@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi · Opidia</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Libre+Bodoni:wght@700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/app.css">
+<style>
+/* Le suivi de l'équipe. Les couleurs et les lettres sont celles de l'app (app/app.css). Une seule teinte pour les barres : il n'y a rien à distinguer. */
+:root{--bar:color-mix(in srgb,var(--ink) 70%,var(--paper))}
+body{max-width:1040px;padding-bottom:48px}
+.top .btn{margin-left:auto;padding:.4em 1em;font-size:.86rem} .top .lnk{font-size:.86rem}
+.at{margin:0 0 16px;color:var(--muted);font-size:.86rem}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 12px}
+.tiles div,.box{padding:16px 18px;border:1px solid var(--rule);border-radius:16px}
+.tiles dt{font-size:.86rem;font-weight:600} .tiles dd{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;line-height:1.2} .tiles small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px} .box{min-width:0} .box.all{grid-column:1/-1}
+.box h2{margin:0 0 4px;font-size:1.02rem;font-weight:800} .box>.mut{margin:0 0 12px;font-size:.84rem}
+.cols{position:relative;margin:26px 0 0} .cols-in{display:flex;align-items:flex-end;height:128px;border-bottom:1px solid var(--muted)}
+.cols-in i{flex:1 1 0;display:flex;align-items:flex-end;justify-content:center;height:100%} .cols-in b{display:block;width:calc(100% - 2px);max-width:24px;border-radius:4px 4px 0 0;background:var(--bar)}
+.cols-in i:hover b{background:var(--ink)} .cols-in i:last-child b{opacity:.5}
+.cols-max{position:absolute;top:-20px;left:0;right:0;border-bottom:1px solid var(--rule);color:var(--muted);font-size:.74rem;line-height:19px}
+.cols-x{display:flex;justify-content:space-between;margin-top:5px;color:var(--muted);font-size:.74rem}
+.tip{position:absolute;bottom:100%;z-index:2;margin-bottom:-14px;padding:6px 10px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:.8rem;line-height:1.3;white-space:nowrap;pointer-events:none} .tip b{display:block;font-size:.95rem}
+.box details{margin-top:12px} .box summary{color:var(--muted);font-size:.82rem;font-weight:600}
+.scroll{max-height:230px;margin-top:8px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;color:var(--muted);font-size:.78rem;font-weight:600;text-align:right} td{padding:7px 0;border-top:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums} th:first-child,td:first-child{text-align:left} td:last-child{font-weight:700}
+.rank li{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr) 5.2rem;gap:12px;align-items:center;min-height:32px;font-size:.88rem} .rank li>span:first-child,.rank a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank em{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px} .rank .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums} .rank .n small{display:inline-block;width:2.5rem;color:var(--muted);font-weight:500} .rank .off{color:var(--muted)} .rank .off em{opacity:.35}
+.msgs{display:grid;gap:10px} .msgs li{padding:13px 15px;border:1px solid var(--rule);border-radius:14px} .msgs p{margin:7px 0 0;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere} .msgs .m-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;color:var(--muted);font-size:.8rem} .msgs .lnk{margin-left:auto;font-size:.82rem} .msgs .done p{color:var(--muted)}
+.box .chips{margin:0 0 12px;padding:0;overflow:visible;flex-wrap:wrap}
+.foot{margin:18px 0 0;color:var(--muted);font-size:.82rem;line-height:1.5}
+.door{max-width:420px;margin:9vh auto 0} .door h1{margin:0 0 6px;font-size:1.5rem;font-weight:800} .door .form{margin-top:18px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)} .grid{grid-template-columns:minmax(0,1fr)} .tiles div,.box{padding:13px 14px} .tiles dd{font-size:1.75rem}}
+@media (max-width:400px){.rank li{grid-template-columns:minmax(0,7rem) minmax(0,1fr) 4.6rem;gap:9px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html" aria-label="Opidia"><svg viewBox="-80 -80 160 160" aria-hidden="true"><path fill="currentColor" d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span aria-hidden="true">pidia</span></a>
+  <span class="tag">Suivi</span>
+  <button type="button" class="btn quiet" data-act="refresh" hidden>Actualiser</button>
+  <button type="button" class="lnk" data-act="out" hidden>Quitter</button>
+</header>
+<main id="main" tabindex="-1"></main>
+<noscript><p style="padding:20px">Cette page a besoin de JavaScript.</p></noscript>
+<script>
+/* Le suivi de l'équipe : des totaux et les messages reçus (server/admin.py). La page n'a rien à elle : sans la clé, elle est vide. */
+(function () {
+  'use strict';
+  var main = document.getElementById('main'), KIND = '', PAGE = 0, BOX = null;
+  var ERR = { key: "Ce n'est pas la bonne clé.", too_many: "Trop d'essais. Réessayez dans 10 minutes.", offline: 'Le serveur ne répond pas.' };
+  var KINDS = { idea: 'Idée', problem: 'Problème', other: 'Autre' };
+  var ACT = { ratings: 'Notes', none: '« Aucun intérêt »', comments: 'Commentaires et réponses', links: 'Articles de presse', blogs: 'Textes longs', pushes: '▲ et ▼', voices: 'Voix données' };
+  var SEX = { F: 'Femmes', M: 'Hommes', X: 'Autre' };
+
+  function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function num(n) { return Number(n).toLocaleString('fr'); }
+  function plus(n) { return (n > 0 ? '+' : '') + num(n); }
+  function country(code) { try { return new Intl.DisplayNames(['fr'], { type: 'region' }).of(code); } catch (err) { return code; } }
+  function when(iso) { return new Date(iso).toLocaleString('fr', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }); }
+  function api(method, path, data) {
+    return fetch('/api/admin/' + path, { method: method, headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined })
+      .then(function (r) { return r.json().catch(function () { throw { error: 'offline' }; }).then(function (d) { if (r.ok) return d; throw d; }); }, function () { throw { error: 'offline' }; });
+  }
+
+  /* ------------------------------------------------------------ la porte */
+  function door(text) {
+    document.querySelectorAll('.top button').forEach(function (b) { b.hidden = true; });
+    main.innerHTML = '<div class="door"><h1>Le suivi d\'Opidia</h1>' + (text ? '<p class="mut">' + esc(text) + '</p>' :
+      '<p class="mut">Cette page est réservée à l\'équipe.' + (/(^|\.)localhost$|^127\./.test(location.hostname) ? ' Sur cet ordinateur, la clé est dans le dossier d\'Opidia : <b>data/cle-admin.txt</b>.' : '') + '</p>' +
+      '<form class="form"><input type="text" name="username" value="equipe" autocomplete="username" hidden><label>La clé de l\'équipe<input type="password" name="key" autocomplete="current-password" required></label><p class="err" role="alert"></p><div class="go"><button class="btn" type="submit">Entrer</button></div></form>') + '</div>';
+    if (!text) main.querySelector('[name=key]').focus();
+  }
+  function trouble(err) {
+    if (err.error === 'admin') return door();
+    if (err.error === 'address') return door("Le suivi est fermé : la clé de l'équipe n'est pas encore réglée sur le serveur (variable OPIDIA_ADMIN).");
+    main.innerHTML = '<div class="empty"><p>' + esc(ERR[err.error] || "Quelque chose n'a pas marché.") + '</p><p style="margin-top:12px"><button type="button" class="btn quiet" data-act="refresh">Réessayer</button></p></div>';
+  }
+
+  /* ------------------------------------------------------------ les dessins */
+  function lastDays(n) {          /* les n derniers jours, à Paris : « 2026-12-21 » */
+    var p = {}, out = [];          /* le jour, le mois et l'année à Paris, chacun à part : selon le navigateur, une date écrite en entier change de forme */
+    new Intl.DateTimeFormat('en', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
+    for (var i = n - 1; i >= 0; i--) out.push(new Date(Date.UTC(p.year, p.month - 1, p.day - i)).toISOString().slice(0, 10));
+    return out;
+  }
+  function dayName(day, long) { return new Date(day + 'T12:00:00Z').toLocaleDateString('fr', { weekday: long ? 'long' : undefined, day: 'numeric', month: long ? 'long' : 'short', timeZone: 'UTC' }); }
+  function columns(title, about, unit, days, values) {
+    var list = days.map(function (d) { return Math.max(0, values[d] || 0); }), top = Math.max.apply(null, list), sum = list.reduce(function (a, b) { return a + b; }, 0);
+    return '<section class="box"><h2>' + title + '</h2><p class="mut">' + about + '</p><div class="cols" role="img" aria-label="' + esc(title + ' : ' + num(sum) + ' en ' + days.length + ' jours, ' + num(top) + ' au plus en un jour. Le détail est dans le tableau.') + '"><div class="cols-max">' + (top ? num(top) : '') + '</div><div class="cols-in">' +
+      list.map(function (n, i) { return '<i data-tip="' + esc(num(n) + ' ' + unit[n > 1 ? 1 : 0]) + '" data-day="' + esc(dayName(days[i], true) + (i === days.length - 1 ? ', en cours' : '')) + '">' + (n ? '<b style="height:' + Math.max(2, 100 * n / top) + '%"></b>' : '') + '</i>'; }).join('') + '</div></div>' +
+      '<div class="cols-x"><span>' + dayName(days[0]) + '</span><span>' + dayName(days[Math.floor(days.length / 2)]) + '</span><span>aujourd\'hui</span></div>' +
+      '<details><summary>Jour par jour</summary><div class="scroll"><table><tbody>' + list.map(function (n, i) { return '<tr><td>' + dayName(days[i], true) + '</td><td>' + num(n) + '</td></tr>'; }).reverse().join('') + '</tbody></table></div></details></section>';
+  }
+  function bars(rows, sum) {          /* rows : [nom en HTML, nombre, pas encore indiqué]. sum : le total, pour montrer aussi la part */
+    var top = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat(1));
+    return '<ul class="rank">' + rows.map(function (r) {
+      return '<li' + (r[2] ? ' class="off"' : '') + '><span>' + r[0] + '</span><em style="width:' + 100 * r[1] / top + '%"></em><span class="n">' + num(r[1]) + (sum ? '<small>' + Math.round(100 * r[1] / sum) + ' %</small>' : '') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function split(rows, name) {          /* « pas encore indiqué » toujours en dernier */
+    return rows.map(function (r) { return [r.id === null ? 'Non indiqué' : esc(name(r.id)), r.n, r.id === null]; }).sort(function (a, b) { return a[2] - b[2]; });
+  }
+
+  /* ------------------------------------------------------------ la page */
+  function draw(d) {
+    var a = d.accounts, days = lastDays(d.days_shown), notes = d.activity[0], lands = split(d.countries, country), known = lands.filter(function (x) { return !x[2]; }), first = known.slice(0, 8).concat(lands.filter(function (x) { return x[2]; })), rest = known.slice(8);
+    document.querySelectorAll('.top button').forEach(function (b) { b.hidden = false; });
+    function tile(name, n, small) { return '<div><dt>' + name + '</dt><dd>' + num(n) + '</dd><small>' + small + '</small></div>'; }
+    main.innerHTML = '<h1 class="sr">Le suivi d\'Opidia</h1><p class="at">' + (d.phase === 'test' ? 'Version de test' : 'Pilote') + ' · le ' + when(d.at) + '</p><dl class="tiles">' +
+      tile('Comptes', a.total, plus(a.week) + ' en 7 jours') + tile('Actifs', a.active, 'ont noté, écrit ou poussé en 7 jours') + tile('Notes', notes.total, plus(notes.week) + ' en 7 jours') +
+      tile('Messages à lire', d.feedback.todo, num(d.feedback.total) + ' en tout') + '</dl><div class="grid">' +
+      columns('Nouveaux comptes', 'Par jour, sur ' + days.length + ' jours.', ['compte', 'comptes'], days, d.days.accounts) +
+      columns('Nouvelles notes', 'Par jour, sur ' + days.length + ' jours. Une note changée ne compte pas en plus.', ['note', 'notes'], days, d.days.ratings) +
+      '<section class="box all"><h2>Messages reçus</h2><p class="mut">Envoyés depuis « Votre avis sur Opidia ». Ils arrivent sans pseudonyme.</p><div id="msgs"></div></section>' +
+      '<section class="box"><h2>Nationalités</h2><p class="mut">Celle que chacun indique, la première fois qu\'il note ou écrit.</p>' + (first.length ? bars(first, a.total) : none()) + (rest.length ? '<details><summary>Voir les ' + rest.length + ' autres</summary>' + bars(rest, a.total) + '</details>' : '') + '</section>' +
+      '<section class="box"><h2>Âge</h2><p class="mut">Par tranche d\'âge.</p>' + (d.ages.length ? bars(split(d.ages, function (x) { return x.replace('-', ' à ').replace('65+', '65 ans et plus') + (x === '65+' ? '' : ' ans'); }), a.total) : none()) + '<h2 style="margin-top:20px">Sexe</h2>' + (d.sexes.length ? bars(split(d.sexes, function (x) { return SEX[x] || x; }), a.total) : none()) + '</section>' +
+      '<section class="box"><h2>Ce que les gens font</h2><table><thead><tr><th></th><th>24 h</th><th>7 jours</th><th>En tout</th></tr></thead><tbody>' + d.activity.map(function (x) { return '<tr><td>' + ACT[x.id] + '</td><td>' + num(x.day) + '</td><td>' + num(x.week) + '</td><td>' + num(x.total) + '</td></tr>'; }).join('') + '</tbody></table></section>' +
+      '<section class="box"><h2>Les plus notés</h2><p class="mut">Le nombre de notes, pas leur valeur.</p>' + (d.topics.length ? bars(d.topics.map(function (x) { return ['<a href="app.html#topic/' + esc(x.id) + '" title="' + esc(x.title) + '">' + esc(x.title) + '</a>', x.n]; })) : none()) + '</section></div>' +
+      '<p class="foot">Cette page montre des totaux et les messages reçus. Elle ne montre ni la liste des comptes, ni les notes d\'une personne. Le site promet de ne pas mesurer son audience : le nombre de visiteurs n\'est donc pas connu. Version ' + esc(d.version) + '.</p>';
+    drawMessages();
+  }
+  function none() { return '<p class="mut">Rien pour l\'instant.</p>'; }
+  function drawMessages() {
+    var all = BOX.todo.idea + BOX.todo.problem + BOX.todo.other;
+    function chip(v, name, n) { return '<button type="button" data-act="kind" data-v="' + v + '" aria-pressed="' + (KIND === v) + '">' + name + (n ? ' · ' + num(n) : '') + '</button>'; }
+    document.getElementById('msgs').innerHTML = '<div class="chips">' + chip('', 'Tous', all) + chip('idea', 'Idées', BOX.todo.idea) + chip('problem', 'Problèmes', BOX.todo.problem) + chip('other', 'Autres', BOX.todo.other) + '</div>' +
+      (BOX.items.length ? '<ul class="msgs">' + BOX.items.map(function (m) {
+        return '<li' + (m.done ? ' class="done"' : '') + '><div class="m-top"><span class="tag">' + KINDS[m.kind] + '</span><span>' + when(m.at) + (m.lang === 'en' ? ' · app en anglais' : '') + '</span><button type="button" class="lnk" data-act="mark" data-id="' + esc(m.id) + '" data-v="' + (m.done ? '' : '1') + '">' + (m.done ? 'Remettre à lire' : 'Marquer comme lu') + '</button></div><p>' + esc(m.text) + '</p></li>';
+      }).join('') + '</ul>' : none()) + (BOX.more ? '<p style="margin-top:12px"><button type="button" class="btn quiet" data-act="more">Voir la suite</button></p>' : '');
+  }
+  function load(page) { return api('GET', 'feedback?kind=' + KIND + '&page=' + (page || 0)).then(function (d) { if (page) d.items = BOX.items.concat(d.items); BOX = d; PAGE = page || 0; }); }
+  function start() { return Promise.all([api('GET', 'stats'), load()]).then(function (r) { draw(r[0]); }).catch(trouble); }
+
+  var ACTS = {
+    refresh: function () { start(); },
+    out: function () { api('DELETE', 'session').then(function () { door(); }, trouble); },
+    kind: function (b) { KIND = b.getAttribute('data-v'); load().then(drawMessages).catch(trouble); },
+    more: function () { load(PAGE + 1).then(drawMessages).catch(trouble); },
+    mark: function (b) { b.disabled = true; api('PUT', 'feedback/' + b.getAttribute('data-id'), { done: !!b.getAttribute('data-v') }).then(start).catch(trouble); }
+  };
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) ACTS[b.getAttribute('data-act')](b); });
+  document.addEventListener('submit', function (e) {
+    var f = e.target, b = f.querySelector('[type=submit]'), out = f.querySelector('.err');
+    e.preventDefault(); b.disabled = true; out.textContent = '';
+    api('POST', 'session', { key: f.key.value }).then(start, function (err) {
+      b.disabled = false;
+      if (err.error === 'address') return trouble(err);
+      out.textContent = ERR[err.error] || "Quelque chose n'a pas marché."; f.key.select();
+    });
+  });
+  document.addEventListener('pointerover', function (e) {          /* le chiffre d'une journée, au survol ou au toucher */
+    var col = e.target.closest && e.target.closest('.cols-in i'), old = document.querySelector('.tip'), box, tip, x;
+    if (old) old.remove();
+    if (!col) return;
+    box = col.closest('.cols'); tip = document.createElement('div'); tip.className = 'tip';
+    tip.innerHTML = '<b>' + esc(col.getAttribute('data-tip')) + '</b>' + esc(col.getAttribute('data-day'));
+    box.appendChild(tip);
+    x = col.offsetLeft + col.offsetWidth / 2 - tip.offsetWidth / 2;
+    tip.style.left = Math.max(0, Math.min(x, box.clientWidth - tip.offsetWidth)) + 'px';
+  });
+  start();
+})();
+</script>
+</body>
+</html>

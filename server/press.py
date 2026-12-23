@@ -1,0 +1,249 @@
+"""Lire le titre et la photo d'un article à partir de son adresse.
+
+Les journaux les écrivent dans l'en-tête de leurs pages, pour les réseaux sociaux
+(balises « og:title » et « og:image »). On se présente sous notre vrai nom, et un
+refus est un refus : certains journaux (Le Monde, par exemple) n'ouvrent leurs pages
+qu'à des lecteurs. Dans ce cas, on propose un titre tiré de l'adresse, à corriger : ce
+titre-là vient de la personne, et l'article le dit à ceux qui le lisent (server/posts.py).
+Si le journal répond que la page n'existe pas, l'article est refusé.
+
+L'adresse est donnée par une personne : le serveur ne doit ouvrir que des pages
+publiques, jamais une machine de notre réseau. Chaque étape est donc vérifiée, y
+compris les redirections, et la connexion se fait à l'adresse IP qui a été vérifiée.
+"""
+from __future__ import annotations
+
+import http.client
+import ipaddress
+import re
+import socket
+import ssl
+import time
+import zlib
+from html.parser import HTMLParser
+from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit, urlunsplit
+
+from .db import ApiError
+from .wiki import user_agent
+
+TIMEOUT = 5                     # secondes, pour chaque échange
+TOTAL = 9                       # secondes, pour tout lire
+MAX_PAGE = 2 * 1024 * 1024      # l'en-tête de certains journaux dépasse 700 Ko
+MAX_REDIRECTS = 4
+MAX_TITLE = 200
+
+
+class Unreadable(Exception):
+    """La page ne s'est pas ouverte. `final` : inutile de réessayer (refus du journal,
+    adresse interdite) ; sinon, c'est peut-être une panne. `missing` : le journal répond
+    que cette page n'existe pas (404) ou n'existe plus (410)."""
+
+    def __init__(self, why: str, final: bool = False, missing: bool = False):
+        super().__init__(why)
+        self.final, self.missing = final, missing
+
+
+# ---------------------------------------------------------------- adresses
+
+def _public(url: str):
+    """Les morceaux d'une adresse web publique, ou None."""
+    try:
+        parts = urlsplit(url)
+        host, port = (parts.hostname or "").lower(), parts.port
+    except ValueError:
+        return None
+    if len(url) > 2000 or parts.scheme not in ("http", "https") or port or parts.username \
+            or re.search(r"[\s<>\"\\]", url) \
+            or not re.fullmatch(r"([a-z0-9-]+\.)+[a-z][a-z0-9-]+", host):
+        return None
+    return parts
+
+
+def clean_url(value) -> str:
+    """Une adresse web publique, sans les mouchards (utm_…) ni l'ancre."""
+    value = value.strip() if isinstance(value, str) else ""
+    if value and "://" not in value:
+        value = "https://" + value
+    parts = _public(value)
+    if parts is None:
+        raise ApiError(400, "url", "Cette adresse ne semble pas être un article.")
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+             if not re.match(r"(utm_|fbclid|gclid|mc_|xtor|at_|igshid)", k, re.IGNORECASE)]
+    return urlunsplit((parts.scheme, parts.hostname.lower(), parts.path or "/", urlencode(query), ""))
+
+
+def source(url: str) -> str:
+    """Le nom court du journal : « lemonde.fr »."""
+    return re.sub(r"^(www|m|amp)\.", "", urlsplit(url).hostname)
+
+
+def key(url: str) -> str:
+    """Deux écritures de la même adresse ne font qu'un article."""
+    parts = urlsplit(url)
+    return source(url) + (parts.path.rstrip("/") or "/") + ("?" + parts.query if parts.query else "")
+
+
+def guess_title(url: str) -> str:
+    """Une ébauche de titre, d'après les mots de l'adresse. Les accents manquent."""
+    parts = [re.sub(r"\.\w{2,5}$", "", unquote(p)) for p in urlsplit(url).path.split("/")]
+    words = re.sub(r"[-_]+", " ", max(parts, key=lambda p: len(re.findall(r"[-_]", p))))
+    words = re.sub(r" \d{4} \d\d? \d\d?$", "", words)
+    words = re.sub(r"^(\d[\w.]* )+|( \d{5,})+$|( \d{5,} \d+)+$|( [a-z]?\d{4,}\w*)+$", "", words).strip()
+    if len(words.split()) < 3:
+        return ""
+    words = re.sub(r"\b(l|d|j|n|c|qu) (?=[aeiouyhéèêà])", r"\1'", words)
+    return (words[0].upper() + words[1:])[:MAX_TITLE]
+
+
+# Beaucoup de journaux écrivent leur rubrique dans l'adresse : /sport/, /politique/…
+_RUBRICS = {
+    "politics": "politique politics elections international monde world afrique africa europe "
+                "asie asia moyen-orient middle-east proche-orient ameriques us-news uk-news diplomatie",
+    "sports": "sport sports football foot rugby tennis basket cyclisme athletisme formule-1",
+    "culture": "culture culturebox arts art cinema film films musique music livres books theatre "
+               "series television tv-and-radio tv-radio medias",
+    "economy": "economie economy eco business argent money entreprises entreprise bourse finance "
+               "finances marches markets emploi conso immobilier",
+    "environment": "environnement environment planete climat climate climate-crisis ecologie nature "
+                   "meteo animaux",
+    "science": "sciences science tech technology technologie technologies high-tech pixels numerique "
+               "espace",
+    "health": "sante health medecine",
+    "places": "voyage voyages travel tourisme",
+    "society": "societe society faits-divers faits_divers justice education",
+}
+_SECTION_OF = {word: name for name, words in _RUBRICS.items() for word in words.split()}
+
+
+def guess_section(url: str) -> str:
+    """La catégorie devinée dans l'adresse de l'article, ou rien."""
+    parts = urlsplit(url).path.lower().split("/")[1:-1]
+    return next((_SECTION_OF[p] for p in parts if p in _SECTION_OF), "")
+
+
+# ------------------------------------------------------------- lire la page
+
+def _address(host: str, port: int) -> str:
+    """Une adresse IP publique de ce site. Refuse tout nom qui mène à un réseau privé."""
+    try:
+        found = {info[4][0] for info in socket.getaddrinfo(host, port, socket.AF_INET,
+                                                           socket.SOCK_STREAM)}
+    except (OSError, UnicodeError):
+        raise Unreadable("nom inconnu")
+    for ip in map(ipaddress.ip_address, found):
+        if not ip.is_global or ip.is_multicast:
+            raise Unreadable("adresse privée", final=True)
+    return sorted(found)[0]
+
+
+def _connect(parts):
+    port = 443 if parts.scheme == "https" else 80
+    sock = socket.create_connection((_address(parts.hostname, port), port), timeout=TIMEOUT)
+    if parts.scheme == "https":
+        try:
+            sock = ssl.create_default_context().wrap_socket(sock, server_hostname=parts.hostname)
+        except (OSError, ValueError):
+            sock.close()
+            raise
+    kind = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
+    connection = kind(parts.hostname, port, timeout=TIMEOUT)
+    connection.sock = sock
+    return connection
+
+
+def fetch(url: str) -> tuple:
+    """(adresse finale, début de la page). S'arrête à la fin de l'en-tête."""
+    end = time.monotonic() + TOTAL
+    for _ in range(MAX_REDIRECTS + 1):
+        parts = _public(url)
+        if parts is None:
+            raise Unreadable("adresse interdite", final=True)
+        connection = None
+        try:
+            connection = _connect(parts)
+            path = (parts.path or "/") + ("?" + parts.query if parts.query else "")
+            connection.request("GET", re.sub(r"[^\x21-\x7e]", lambda m: urlencode({"": m[0]})[1:], path),
+                               headers={"User-Agent": user_agent(), "Accept": "text/html",
+                                        "Accept-Language": "fr,en;q=0.8,*;q=0.5",
+                                        "Accept-Encoding": "gzip", "Connection": "close"})
+            response = connection.getresponse()
+            if response.status in (301, 302, 303, 307, 308):
+                url = urljoin(url, response.getheader("Location") or "").split("#")[0]
+                continue
+            kind = response.getheader("Content-Type") or ""
+            if response.status != 200 or "html" not in kind.lower():
+                raise Unreadable("réponse %d" % response.status, final=response.status < 500,
+                                 missing=response.status in (404, 410))
+            return url, _text(_head(response, end), kind)
+        except (OSError, http.client.HTTPException, zlib.error, ValueError) as error:
+            raise Unreadable(str(error))
+        finally:
+            if connection:
+                connection.close()
+    raise Unreadable("trop de redirections", final=True)
+
+
+def _head(response, end: float) -> bytes:
+    gzipped = (response.getheader("Content-Encoding") or "").lower() == "gzip"
+    unzip = zlib.decompressobj(31) if gzipped else None
+    page = bytearray()
+    while len(page) < MAX_PAGE and time.monotonic() < end:
+        chunk = response.read1(65536)
+        if not chunk:
+            break
+        seen = max(0, len(page) - 8)
+        page += unzip.decompress(chunk, MAX_PAGE) if unzip else chunk
+        if page.find(b"</head", seen) > -1:
+            break
+    return bytes(page[:MAX_PAGE])
+
+
+def _text(page: bytes, kind: str) -> str:
+    found = re.search(r"charset=[\"']?([\w-]+)", kind) \
+        or re.search(r"charset=[\"']?([\w-]+)", page[:4096].decode("ascii", "replace"))
+    try:
+        return page.decode(found.group(1) if found else "utf-8", "replace")
+    except LookupError:
+        return page.decode("utf-8", "replace")
+
+
+class _Tag(HTMLParser):
+    def __init__(self, text: str):
+        super().__init__()
+        self.found = {}
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "meta" and not self.found:
+            self.found = {k: v or "" for k, v in attrs}
+
+
+def read_tags(url: str, page: str) -> dict:
+    """Le titre et la photo annoncés par la page. Le <title> seul ne compte pas : les
+    pages de contrôle (« Êtes-vous un robot ? ») en ont un aussi."""
+    tags = {}
+    for match in list(re.finditer(r"<meta\b[^<]{0,3000}", page, re.IGNORECASE))[:400]:
+        found = _Tag(match.group(0)).found
+        name = (found.get("property") or found.get("name") or "").lower()
+        if found.get("content"):
+            tags.setdefault(name, " ".join(found["content"].split()))
+    title = (tags.get("og:title") or tags.get("twitter:title") or "")[:MAX_TITLE]
+    image = ""
+    for name in ("og:image:secure_url", "og:image", "og:image:url", "twitter:image",
+                 "twitter:image:src"):
+        if tags.get(name):
+            image = re.sub(r"^http:", "https:", urljoin(url, tags[name]))
+            break
+    return {"title": title, "image": image if title and _public(image) else ""}
+
+
+def look(url: str):
+    """{'title', 'image'} ; vides si le journal ne les donne pas. None si la page ne
+    répond pas : on pourra réessayer plus tard. Avec 'missing' si le journal répond
+    que la page n'existe pas."""
+    try:
+        return read_tags(*fetch(url))
+    except Unreadable as error:
+        if error.missing:
+            return {"title": "", "image": "", "missing": True}
+        return {"title": "", "image": ""} if error.final else None

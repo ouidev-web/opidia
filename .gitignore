@@ -1,0 +1,8 @@
+data/
+outils/
+archive/
+__pycache__/
+*.pyc
+.DS_Store
+contact.txt
+publication/*.zip

@@ -1,0 +1,169 @@
+"""Le suivi d'Opidia, pour l'équipe : la page admin.html. Et les messages reçus par « Votre avis sur Opidia ».
+
+On y entre avec la clé de l'équipe, la variable OPIDIA_ADMIN (24 caractères au moins). Sans elle, le suivi est
+fermé et ses adresses répondent « inconnue ». Changer la clé déconnecte tout le monde.
+
+Le suivi ne donne que des totaux : combien de comptes, de quelles nationalités, combien de notes par jour. Il ne
+donne ni la liste des comptes, ni ce qu'une personne a noté. Le site promet de ne pas mesurer son audience : le
+nombre de visiteurs n'y est donc pas.
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import hmac
+import os
+import secrets
+
+from . import accounts
+from .db import ApiError, count, hit, iso, now
+from .version import VERSION
+
+MIN_KEY = 24
+DAYS = 30                    # connexion ouverte, et longueur des courbes
+ZONE = "Europe/Paris"        # une journée commence à minuit à Paris
+KINDS = ("idea", "problem", "other")
+MAX_MESSAGE = 2000
+MAX_PER_DAY = 10             # messages par compte et par jour
+PAGE = 50
+
+
+# ------------------------------------------------------------------ la clé
+
+def _key() -> str:
+    value = (os.environ.get("OPIDIA_ADMIN") or "").strip()
+    if len(value) < MIN_KEY:
+        raise ApiError(404, "address", "Le suivi est fermé : la variable OPIDIA_ADMIN manque.")
+    return value
+
+
+def _print(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def enter(db, key, ip: str) -> str:
+    """Rend le jeton de la connexion, à garder dans un cookie."""
+    good = _key()
+    if count(db, "admin|" + ip, accounts.WINDOW) >= accounts.MAX_FAILS_PER_IP:
+        raise ApiError(429, "too_many", "Trop d'essais. Réessayez dans 10 minutes.")
+    if not isinstance(key, str) or not hmac.compare_digest(_print(key.strip()), _print(good)):
+        hit(db, "admin|" + ip, accounts.MAX_FAILS_PER_IP, accounts.WINDOW)
+        raise ApiError(403, "key", "Ce n'est pas la bonne clé.")
+    token, moment = secrets.token_urlsafe(32), now()
+    db.sessions.insert_one({"_id": _print(token), "account": None, "admin": _print(good), "at": moment,
+                            "expires_at": moment + datetime.timedelta(days=DAYS)})
+    return token
+
+
+def check(db, token) -> None:
+    good = _key()
+    if not token or len(token) > 100 or not db.sessions.find_one(
+            {"_id": _print(token), "admin": _print(good), "expires_at": {"$gt": now()}}, {"_id": 1}):
+        raise ApiError(401, "admin", "Entrez la clé de l'équipe.")
+
+
+def leave(db, token) -> None:
+    if token:
+        db.sessions.delete_one({"_id": _print(token), "account": None})
+
+
+# ------------------------------------------------------------- les messages
+
+def send(db, account: dict, kind, text, lang: str) -> None:
+    """« Votre avis sur Opidia ». Le message est gardé sans le compte : rien ne dit qui l'a écrit."""
+    text = text.strip() if isinstance(text, str) else ""
+    if kind not in KINDS:
+        raise ApiError(400, "kind", "Genre de message inconnu.")
+    if not text:
+        raise ApiError(400, "text_empty", "Le message est vide.")
+    if len(text) > MAX_MESSAGE:
+        raise ApiError(400, "text_long", "Le message est trop long.")
+    if not hit(db, "feedback|" + account["_id"], MAX_PER_DAY, 86400):
+        raise ApiError(429, "feedback_many", "Beaucoup de messages aujourd'hui.")
+    db.feedback.insert_one({"_id": secrets.token_hex(12), "kind": kind, "text": text, "lang": lang,
+                            "version": VERSION, "at": now(), "done": False})
+
+
+def messages(db, kind: str, page: int) -> dict:
+    """Les plus récents d'abord ; ceux qui sont déjà traités passent à la fin."""
+    query = {"kind": kind} if kind in KINDS else {}
+    found = list(db.feedback.find(query).sort([("done", 1), ("at", -1), ("_id", 1)]).skip(page * PAGE).limit(PAGE + 1))
+    return {"items": [{"id": m["_id"], "kind": m["kind"], "text": m["text"], "lang": m["lang"],
+                       "version": m["version"], "at": iso(m["at"]), "done": m["done"]} for m in found[:PAGE]],
+            "more": len(found) > PAGE,
+            "todo": {k: db.feedback.count_documents({"kind": k, "done": False}) for k in KINDS}}
+
+
+def mark(db, message_id: str, done) -> None:
+    if not isinstance(done, bool):
+        raise ApiError(400, "request", "« done » vaut vrai ou faux.")
+    if not db.feedback.update_one({"_id": message_id}, {"$set": {"done": done}}).matched_count:
+        raise ApiError(404, "item", "Message introuvable.")
+
+
+# --------------------------------------------------------------- les totaux
+
+def _groups(collection, field: str, query=None) -> list:
+    """[(valeur, nombre)], du plus grand au plus petit."""
+    rows = collection.aggregate([{"$match": query or {}}, {"$group": {"_id": "$" + field, "n": {"$sum": 1}}}])
+    return sorted(((r["_id"], r["n"]) for r in rows), key=lambda r: (-r[1], str(r[0])))
+
+
+def _per_day(collection, field: str, since, amount=1) -> dict:
+    rows = collection.aggregate([
+        {"$match": {field: {"$gte": since}}},
+        {"$group": {"_id": {"$dateToString": {"format": "%Y-%m-%d", "date": "$" + field, "timezone": ZONE}},
+                    "n": {"$sum": amount}}}])
+    return {r["_id"]: r["n"] for r in rows}
+
+
+def _new_ratings(db, since) -> int:
+    """D'après le journal des notes, comme la courbe : une note changée n'est pas une note de plus."""
+    row = next(db.events.aggregate([{"$match": {"at": {"$gte": since}}}, {"$group": {"_id": None, "n": {"$sum": "$new"}}}]), None)
+    return max(0, row["n"]) if row else 0
+
+
+def _activity(db, day, week) -> list:
+    """Ce que les gens ont fait : en tout, depuis sept jours, depuis vingt-quatre heures."""
+    kept = {"deleted": False}
+    ratings = {"id": "ratings", "total": db.ratings.count_documents({"value": {"$ne": None}}),
+               "week": _new_ratings(db, week), "day": _new_ratings(db, day)}
+    rows = (("none", db.ratings, {"value": None}),
+            ("comments", db.comments, kept), ("links", db.links, {}), ("blogs", db.blogs, {}),
+            ("pushes", db.pushes, {}), ("voices", db.voices, {}))
+    return [ratings] + [{"id": name, "total": box.count_documents(query),
+                         "week": box.count_documents(dict(query, at={"$gte": week})),
+                         "day": box.count_documents(dict(query, at={"$gte": day}))} for name, box, query in rows]
+
+
+def stats(db, lang: str) -> dict:
+    moment = now()
+    day, week = moment - datetime.timedelta(days=1), moment - datetime.timedelta(days=7)
+    # Une journée de plus que la courbe : la première n'est pas coupée au milieu.
+    since = moment - datetime.timedelta(days=DAYS + 1)
+    active = set()
+    for box in (db.ratings, db.comments, db.links, db.blogs, db.pushes):
+        active.update(box.distinct("account", {"at": {"$gte": week}}))
+    ages = {}
+    for year, n in _groups(db.accounts, "birth_year"):
+        label = accounts.age_range(year) if year else None
+        ages[label] = ages.get(label, 0) + n
+    order = [label for _, label in accounts.AGES] + [None]
+    topics = db.topics.find({"stats.n": {"$gt": 0}}, {"titles": 1, "stats.n": 1}).sort([("stats.n", -1), ("_id", 1)]).limit(10)
+    return {
+        "at": iso(moment), "phase": accounts.PHASE, "version": VERSION, "days_shown": DAYS,
+        "accounts": {"total": db.accounts.count_documents({}),
+                     "week": db.accounts.count_documents({"created_at": {"$gte": week}}),
+                     "day": db.accounts.count_documents({"created_at": {"$gte": day}}),
+                     "active": len(active - {None})},
+        "countries": [{"id": c, "n": n} for c, n in _groups(db.accounts, "country")],
+        "sexes": [{"id": s, "n": n} for s, n in _groups(db.accounts, "sex")],
+        "ages": [{"id": a, "n": ages[a]} for a in order if a in ages],
+        "days": {"accounts": _per_day(db.accounts, "created_at", since),
+                 "ratings": _per_day(db.events, "at", since, "$new")},
+        "activity": _activity(db, day, week),
+        "topics": [{"id": t["_id"], "n": t["stats"]["n"],
+                    "title": t["titles"].get(lang) or t["titles"].get("fr") or next(iter(t["titles"].values()), t["_id"])}
+                   for t in topics],
+        "feedback": {"total": db.feedback.count_documents({}),
+                     "todo": db.feedback.count_documents({"done": False})}}

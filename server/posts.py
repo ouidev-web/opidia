@@ -1,0 +1,568 @@
+"""Ce que les gens écrivent et partagent : commentaires, articles de presse, textes longs, ▲ et ▼."""
+from __future__ import annotations
+
+import datetime
+import re
+import secrets
+import unicodedata
+
+from pymongo.errors import DuplicateKeyError
+
+from . import accounts, press, standing, topics
+from .db import ApiError, hit, iso, now, recount
+
+MAX_TEXT = 1000
+MAX_BLOG = 10000        # un texte long : dix fois la place d'un commentaire
+MAX_BLOG_TITLE = 120
+START = 280             # dans la liste, on ne montre que le début d'un texte long
+PAGE = 30
+FRONT_DAYS = 7          # la une se fait avec les articles de la semaine
+
+MAX_POSTS_PER_HOUR = 60
+
+
+def _text(value, maximum: int, code: str) -> str:
+    value = value.strip() if isinstance(value, str) else ""
+    value = re.sub(r"\n{3,}", "\n\n", re.sub(r"[^\S\n]+", " ", value))
+    if not value:
+        raise ApiError(400, code + "_empty", "Le texte est vide.")
+    if len(value) > maximum:
+        raise ApiError(400, code + "_long", "Le texte est trop long (%d signes)." % maximum)
+    return value
+
+
+def _not_too_many(db, account: dict) -> None:
+    if not hit(db, "post|" + account["_id"], MAX_POSTS_PER_HOUR, 3600):
+        raise ApiError(429, "too_many", "Vous publiez beaucoup. Réessayez plus tard.")
+
+
+def _shelf(db, kind):
+    """Où sont rangés les commentaires, les articles de presse et les textes longs."""
+    if not isinstance(kind, str) or kind not in ("comment", "link", "blog"):
+        raise ApiError(400, "item", "Élément inconnu.")
+    return {"comment": db.comments, "link": db.links, "blog": db.blogs}[kind]
+
+
+def _visible(db, kind: str, item_id) -> dict:
+    shelf = _shelf(db, kind)
+    query = {"_id": item_id if isinstance(item_id, str) else "", "hidden": False}
+    if kind != "link":
+        query["deleted"] = False
+    item = shelf.find_one(query)
+    if item is None:
+        raise ApiError(404, "item", "Cet élément n'existe plus.")
+    return item
+
+
+# ------------------------------------------------------------ commentaires
+
+def comment(db, account: dict, kind, target, text, parent=None) -> dict:
+    """Commente un sujet, un article ou un texte long, ou répond à un commentaire."""
+    text = _text(text, MAX_TEXT, "text")
+    if kind == "topic":
+        section = topics.get(db, target)["section"]
+    elif kind in ("link", "blog"):
+        section = _visible(db, kind, target)["section"]
+    else:
+        raise ApiError(400, "item", "Élément inconnu.")
+    if parent is not None:
+        above = _visible(db, "comment", parent)
+        if (above["kind"], above["target"]) != (kind, target):
+            raise ApiError(400, "item", "Élément inconnu.")
+        parent = above["parent"] or above["_id"]      # un seul niveau de réponses
+    standing.check(db, account, "replies" if parent else "comments", section)
+    _not_too_many(db, account)
+    item = {"_id": secrets.token_hex(12), "kind": kind, "target": target, "parent": parent,
+            "section": section, "account": account["_id"], "text": text, "at": now(), "up": 0, "down": 0, "score": 0,
+            "deleted": False, "hidden": False}
+    db.comments.insert_one(item)
+    _recount(db, item)
+    standing.refresh(db, account["_id"], section)
+    return item
+
+
+def _recount(db, item: dict) -> None:
+    if item["kind"] in ("link", "blog"):
+        recount(_shelf(db, item["kind"]), {"_id": item["target"]}, "comments", lambda: {
+            "comments": db.comments.count_documents({"kind": item["kind"], "target": item["target"],
+                                                     "deleted": False, "hidden": False})})
+
+
+def thread(db, account: dict, kind: str, target: str, sort: str = "top") -> list:
+    """Les commentaires d'un sujet, d'un article ou d'un texte long, chacun avec ses réponses."""
+    found = list(db.comments.find({"kind": kind, "target": target, "hidden": False})
+                 .sort("at", -1).limit(1000))
+    views = _comment_views(db, account, found)
+    replies = {}
+    for item, view in zip(found, views):
+        if item["parent"] and not item["deleted"]:
+            replies.setdefault(item["parent"], []).insert(0, view)
+    out = []
+    for item, view in zip(found, views):
+        if item["parent"]:
+            continue
+        view["replies"] = replies.get(item["_id"], [])
+        if not item["deleted"] or view["replies"]:
+            out.append(view)
+    if sort != "recent":
+        out.sort(key=lambda v: -v["score"])           # à égalité, le plus récent d'abord
+    return out
+
+
+def _authors(db, items) -> dict:
+    ids = {i["account"] for i in items if i.get("account")}
+    return {a["_id"]: accounts.author_view(a) for a in db.accounts.find({"_id": {"$in": list(ids)}})}
+
+
+def _my_pushes(db, account: dict, items) -> dict:
+    return {p["item"]: p["value"] for p in db.pushes.find(
+        {"account": account["_id"], "item": {"$in": [i["_id"] for i in items]}})}
+
+
+def _common(item: dict, account: dict, authors: dict, pushes: dict, levels: dict) -> dict:
+    return {"section": item["section"], "level": levels.get((item.get("account"), item["section"])),
+            "id": item["_id"], "at": iso(item["at"]), "score": item["score"],
+            "my": pushes.get(item["_id"], 0), "mine": item.get("account") == account["_id"],
+            "author": authors.get(item.get("account")) or {"pseudo": None}}
+
+
+def _comment_views(db, account: dict, items) -> list:
+    authors, pushes = _authors(db, items), _my_pushes(db, account, items)
+    levels = standing.levels(db, authors)
+    out = []
+    for item in items:
+        view = dict(_common(item, account, authors, pushes, levels), type="comment", text=item["text"],
+                    parent=item["parent"], deleted=item["deleted"])
+        out.append(view)
+    return out
+
+
+def delete_comment(db, account: dict, item_id: str) -> None:
+    item = _visible(db, "comment", item_id)
+    if item["account"] != account["_id"]:
+        raise ApiError(403, "not_yours", "Ce commentaire n'est pas à vous.")
+    _erase(db, item)
+
+
+def _erase(db, item: dict) -> None:
+    db.comments.update_one({"_id": item["_id"]},
+                           {"$set": {"deleted": True, "text": "", "account": None}})
+    _recount(db, item)
+    standing.refresh(db, item["account"], item["section"])
+
+
+# -------------------------------------------------------- articles de presse
+
+def _previewed(db, url: str) -> dict:
+    """Le titre et la photo de l'article, lus une fois puis gardés un jour.
+
+    Une page que le journal dit absente (404, 410) est refusée : sinon, il suffirait d'inventer une adresse
+    chez un vrai journal pour lui faire dire n'importe quoi. Cette réponse-là n'est gardée que dix minutes :
+    un article tout juste publié peut ne pas être encore servi."""
+    found = db.previews.find_one({"_id": press.key(url)})
+    if not found:
+        found = press.look(url)
+        if found is None:
+            return {"title": "", "image": ""}
+        keep = datetime.timedelta(minutes=10) if found.get("missing") else datetime.timedelta(days=1)
+        db.previews.replace_one({"_id": press.key(url)}, dict(found, expires_at=now() + keep), upsert=True)
+    if found.get("missing"):
+        raise ApiError(400, "link_missing", "Le journal répond que cette page n'existe pas.")
+    return found
+
+
+def preview(db, account: dict, url) -> dict:
+    """Ce qu'on montre dès que l'adresse est collée, avant de publier."""
+    url = press.clean_url(url)
+    known = db.links.find_one({"key": press.key(url), "hidden": False}, {"_id": 1})
+    if known:
+        return {"known": known["_id"]}
+    if not hit(db, "preview|" + account["_id"], MAX_POSTS_PER_HOUR, 3600):
+        raise ApiError(429, "too_many", "Vous publiez beaucoup. Réessayez plus tard.")
+    found = _previewed(db, url)
+    return {"known": None, "title": found["title"], "image": found["image"],
+            "source": press.source(url), "guess": "" if found["title"] else press.guess_title(url),
+            "section": press.guess_section(url) or standing.DEFAULT}
+
+
+def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
+    """Ajoute un article. Renvoie (article, nouveau ?) : déjà partagé, on rend le premier.
+
+    Le titre du journal passe avant celui de la personne. `title` ne sert que si le journal ne donne pas
+    le sien (il refuse les robots, ou il est en panne) : l'article garde alors la marque `typed`, et l'écran
+    dit que ce titre vient de la personne qui partage, pas du journal.
+    La catégorie est celle du sujet, sinon celle que la personne a choisie."""
+    url = press.clean_url(url)
+    known = db.links.find_one({"key": press.key(url)})
+    if known:
+        if known["hidden"]:
+            raise ApiError(409, "link_hidden", "Cet article a été retiré.")
+        return known, False
+    if topic:
+        section = topics.get(db, topic)["section"]
+    elif section:
+        standing.check_section(section)
+    else:
+        section = press.guess_section(url) or standing.DEFAULT
+    standing.check(db, account, "articles", section)
+    _not_too_many(db, account)
+    found = _previewed(db, url)
+    title = found["title"] or _text(title, press.MAX_TITLE, "title").replace("\n", " ")
+    item = {"_id": secrets.token_hex(12), "key": press.key(url), "url": url, "title": title,
+            "typed": not found["title"],
+            "image": found["image"], "source": press.source(url), "topic": topic or None, "section": section,
+            "account": account["_id"], "at": now(), "up": 0, "down": 0, "score": 0, "comments": 0,
+            "hidden": False}
+    try:
+        db.links.insert_one(item)
+    except DuplicateKeyError:
+        return db.links.find_one({"key": item["key"]}), False
+    standing.refresh(db, account["_id"], section)
+    return item, True
+
+
+def link_views(db, account: dict, items, lang: str) -> list:
+    authors, pushes = _authors(db, items), _my_pushes(db, account, items)
+    titles = _topic_titles(db, [i["topic"] for i in items], lang)
+    levels = standing.levels(db, authors)
+    return [dict(_common(i, account, authors, pushes, levels), type="link", title=i["title"], url=i["url"],
+                 typed=bool(i.get("typed")),       # le titre vient de la personne qui partage, pas du journal
+                 image=i.get("image", ""), source=i["source"], comments=i["comments"], topic=titles.get(i["topic"]))
+            for i in items]
+
+
+def _topic_titles(db, ids, lang: str) -> dict:
+    out = {}
+    for topic in db.topics.find({"_id": {"$in": [i for i in set(ids) if i]}}):
+        row = topics.row_view(topic, lang)
+        page_lang = topics.page_lang(topic, lang)       # l'image et son fichier : pour nommer l'auteur et la licence
+        out[topic["_id"]] = {"id": row["id"], "title": row["title"], "image": row["image"],
+                             "file": topic["pages"][page_lang]["file"], "page_lang": page_lang}
+    return out
+
+
+def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page: int = 0) -> dict:
+    query = {"hidden": False}
+    if topic:
+        query["topic"] = topic
+    order = [("at", -1)] if sort == "recent" else [("score", -1), ("at", -1)]
+    if sort == "recent" or topic:
+        found = list(db.links.find(query).sort(order).skip(page * PAGE).limit(PAGE + 1))
+    else:
+        # La une : les articles les plus poussés de la semaine d'abord, les plus anciens après.
+        since = now() - datetime.timedelta(days=FRONT_DAYS)
+        fresh, old = dict(query, at={"$gte": since}), dict(query, at={"$lt": since})
+        skip, first = page * PAGE, db.links.count_documents(fresh)
+        found = list(db.links.find(fresh).sort(order).skip(skip).limit(PAGE + 1))
+        if len(found) <= PAGE:
+            found += list(db.links.find(old).sort(order).skip(max(0, skip - first))
+                          .limit(PAGE + 1 - len(found)))
+    return {"items": link_views(db, account, found[:PAGE], lang), "more": len(found) > PAGE}
+
+
+def link(db, account: dict, item_id: str, lang: str) -> dict:
+    return link_views(db, account, [_visible(db, "link", item_id)], lang)[0]
+
+
+def set_topic(db, account: dict, item_id: str, topic) -> None:
+    """Donne un sujet à un article partagé sans sujet. Seulement par la personne qui l'a partagé, et une seule
+    fois : un article déjà poussé ne change pas de sujet. Sa catégorie reste celle du partage (le solde en dépend)."""
+    item = _visible(db, "link", item_id)
+    if item["account"] != account["_id"]:
+        raise ApiError(403, "not_yours", "Cet article n'est pas à vous.")
+    db.links.update_one({"_id": item["_id"], "topic": None}, {"$set": {"topic": topics.get(db, topic)["_id"]}})
+
+
+def delete_link(db, account: dict, item_id: str) -> None:
+    item = _visible(db, "link", item_id)
+    if item["account"] != account["_id"]:
+        raise ApiError(403, "not_yours", "Cet article n'est pas à vous.")
+    if item["comments"]:
+        raise ApiError(409, "link_commented", "D'autres personnes l'ont commenté.")
+    db.links.delete_one({"_id": item["_id"]})
+    standing.refresh(db, account["_id"], item["section"])
+    db.pushes.delete_many({"item": item["_id"]})
+
+
+# ------------------------------------------------------------ textes longs
+
+def write(db, account: dict, title, text, section) -> dict:
+    """Publie un texte long : un titre, une catégorie, et la place de développer une idée."""
+    title = _text(title, MAX_BLOG_TITLE, "heading").replace("\n", " ")
+    text = _text(text, MAX_BLOG, "text")
+    section = standing.check_section(section)
+    standing.check(db, account, "blogs", section)
+    _not_too_many(db, account)
+    item = {"_id": secrets.token_hex(12), "title": title, "text": text, "section": section,
+            "account": account["_id"], "at": now(), "up": 0, "down": 0, "score": 0, "comments": 0,
+            "deleted": False, "hidden": False}
+    db.blogs.insert_one(item)
+    standing.refresh(db, account["_id"], section)
+    return item
+
+
+def _start(text: str) -> str:
+    """Le début d'un texte long, coupé entre deux mots."""
+    flat = " ".join(text.split())
+    return flat if len(flat) <= START else flat[:START].rsplit(" ", 1)[0] + "…"
+
+
+def blog_views(db, account: dict, items, whole: bool = False) -> list:
+    """Dans une liste, seulement le début du texte. `minutes` : le temps de lecture, à
+    1 200 signes par minute (200 mots)."""
+    authors, pushes = _authors(db, items), _my_pushes(db, account, items)
+    levels = standing.levels(db, authors)
+    return [dict(_common(i, account, authors, pushes, levels), type="blog", title=i["title"],
+                 text=i["text"] if whole else _start(i["text"]), deleted=i["deleted"],
+                 minutes=max(1, round(len(i["text"]) / 1200)), comments=i["comments"])
+            for i in items]
+
+
+def blogs(db, account: dict, sort: str = "recent", page: int = 0) -> dict:
+    order = [("score", -1), ("at", -1)] if sort == "top" else [("at", -1)]
+    found = list(db.blogs.find({"deleted": False, "hidden": False}).sort(order)
+                 .skip(page * PAGE).limit(PAGE + 1))
+    return {"items": blog_views(db, account, found[:PAGE]), "more": len(found) > PAGE}
+
+
+def blog(db, account: dict, item_id: str) -> dict:
+    """Le texte entier. Supprimé mais commenté, il reste une page vide avec ses commentaires."""
+    item = db.blogs.find_one({"_id": item_id, "hidden": False})
+    if item is None:
+        raise ApiError(404, "item", "Cet élément n'existe plus.")
+    return blog_views(db, account, [item], True)[0]
+
+
+def delete_blog(db, account: dict, item_id: str) -> None:
+    item = _visible(db, "blog", item_id)
+    if item["account"] != account["_id"]:
+        raise ApiError(403, "not_yours", "Ce texte n'est pas à vous.")
+    _erase_blog(db, item)
+
+
+def _erase_blog(db, item: dict) -> None:
+    """Le texte disparaît. S'il a été commenté, ce que les autres ont écrit dessous reste lisible."""
+    if db.comments.count_documents({"kind": "blog", "target": item["_id"], "deleted": False}, limit=1):
+        db.blogs.update_one({"_id": item["_id"]}, {"$set": {
+            "deleted": True, "title": "", "text": "", "account": None, "up": 0, "down": 0, "score": 0}})
+    else:
+        db.blogs.delete_one({"_id": item["_id"]})
+    db.pushes.delete_many({"item": item["_id"]})
+    standing.refresh(db, item["account"], item["section"])
+
+
+# -------------------------------------------------------- ▲, ▼ et signaler
+
+def push(db, account: dict, kind, item_id, value) -> dict:
+    """▲ (1), ▼ (-1), ou rien (0). Un seul par personne."""
+    if isinstance(value, bool) or value not in (1, 0, -1):
+        raise ApiError(400, "value", "Valeur inconnue.")
+    item = _visible(db, kind, item_id)
+    if item.get("account") == account["_id"]:
+        raise ApiError(403, "own_item", "On ne pousse pas ce qu'on a publié soi-même.")
+    query = {"account": account["_id"], "item": item["_id"]}
+    if value:
+        try:
+            db.pushes.update_one(query, {"$set": {"value": value, "at": now()}}, upsert=True)
+        except DuplicateKeyError:
+            db.pushes.update_one(query, {"$set": {"value": value, "at": now()}})
+    else:
+        db.pushes.delete_one(query)
+    score = _refresh_score(db, kind, item["_id"])
+    if kind != "link":                 # les ▲ et les ▼ comptent pour devenir Voice
+        standing.refresh(db, item.get("account"), item["section"])
+    return {"score": score, "my": value}
+
+
+def _refresh_score(db, kind: str, item_id: str) -> int:
+    """Recompte les ▲ et les ▼ d'un élément. Deux ▲ au même instant : le compte le plus récent reste."""
+    def score() -> dict:
+        up = db.pushes.count_documents({"item": item_id, "value": 1})
+        down = db.pushes.count_documents({"item": item_id, "value": -1})
+        return {"up": up, "down": down, "score": up - down}
+    return recount(_shelf(db, kind), {"_id": item_id}, "score", score)["score"]
+
+
+def report(db, account: dict, kind, item_id) -> None:
+    """Un signalement est enregistré, une fois par personne et par élément. Il ne masque rien : le fondateur
+    l'a décidé le 22 décembre 2026 (« pas de masquage suite au signalement pour le moment, à définir
+    prochainement »). Le champ `hidden` reste dans les requêtes pour la règle qui viendra."""
+    item = _visible(db, kind, item_id)
+    try:
+        db.reports.insert_one({"account": account["_id"], "item": item["_id"], "kind": kind,
+                               "at": now()})
+    except DuplicateKeyError:
+        return
+
+
+def migrate(db) -> None:
+    """Avant le 22 décembre 2026, trois signalements masquaient un commentaire, un article ou un texte long.
+    Seuls les signalements masquaient : ce qui l'a été réapparaît, puisqu'un signalement ne masque plus rien.
+    Une seule fois (c'est noté dans meta) : la règle qui viendra pourra de nouveau masquer."""
+    done = {"_id": "reports", "version": 1}
+    if db.meta.find_one(done):
+        return
+    shown = list(db.comments.find({"hidden": True}))
+    for kind in ("comment", "link", "blog"):
+        for item in _shelf(db, kind).find({"hidden": True}, {"account": 1, "section": 1}):
+            _shelf(db, kind).update_one({"_id": item["_id"]}, {"$set": {"hidden": False}})
+            standing.refresh(db, item.get("account"), item.get("section"))
+    for item in shown:
+        _recount(db, item)
+    db.meta.replace_one({"_id": "reports"}, done, upsert=True)
+
+
+# ------------------------------------------------------------ recherche
+
+SEARCH_EACH = 8         # réponses par rayon quand on cherche partout : personnes, articles, posts, textes longs
+SEARCH_ONE = 30         # réponses quand on ne cherche que dans un rayon
+SEARCH_WORDS = 6        # mots pris en compte dans une demande
+MAX_SEARCHES = 600      # par compte et par dix minutes : une par seconde en moyenne, bien plus qu'en tapant
+_SAME = {"a": "aàâäáãå", "c": "cç", "e": "eéèêë", "i": "iîïíì", "n": "nñ", "o": "oôöóòõ", "u": "uùûüú",
+         "y": "yÿý"}
+
+
+def _wanted(q) -> list:
+    """Les mots demandés, chacun en une expression qui ne tient compte ni des majuscules ni des accents.
+    Elle n'est faite que de lettres protégées : rien de ce que la personne tape n'est lu comme une commande."""
+    if not isinstance(q, str):
+        return []
+    flat = "".join(c for c in unicodedata.normalize("NFD", q.lower()) if not unicodedata.combining(c))
+    return ["".join("[%s%s]" % (_SAME[c], _SAME[c].upper()) if c in _SAME else re.escape(c) for c in word)
+            for word in flat.split() if len(word) > 1][:SEARCH_WORDS]
+
+
+def search(db, account: dict, lang: str, q, only=None) -> dict:
+    """Une recherche classique dans les opinions, comme sur les autres réseaux sociaux (demande du fondateur,
+    le 21 décembre 2026) : les personnes (pseudonyme), les articles de presse (titre, journal), les posts
+    (texte) et les textes longs (titre, texte). Tous les mots demandés doivent s'y trouver. Un post ou un
+    article répond aussi quand c'est le nom de son sujet qui est demandé. Les plus récents d'abord.
+
+    `only` ne garde qu'un rayon : la presse (links), les posts (posts) ou le blogue (blogs). Il rend alors plus
+    de réponses, et les autres rayons restent vides sans être lus.
+
+    Chaque rayon est lu en entier : cela convient à une version de test. Avec beaucoup de textes, il faudra
+    un index de recherche (Atlas Search, par exemple) ; ce qui est rendu ne changera pas."""
+    words = _wanted(q)
+    out = {"people": [], "links": [], "posts": [], "blogs": []}
+    only = only if only in ("links", "posts", "blogs") else None
+    most = SEARCH_ONE if only else SEARCH_EACH
+    if not words:
+        return out
+    # Chaque recherche lit plusieurs rayons en entier : sans limite, un seul compte pourrait ralentir la base.
+    if not hit(db, "search|" + account["_id"], MAX_SEARCHES, 600):
+        raise ApiError(429, "search_busy", "Trop de recherches à la suite. Réessayez dans quelques minutes.")
+
+    def has(*fields):
+        return [{"$or": [{f: {"$regex": w, "$options": "i"}} for f in fields]} for w in words]
+
+    def newest(shelf, query):
+        return list(shelf.find(query).sort("at", -1).limit(most))
+
+    about = [t["_id"] for t in db.topics.find({"$and": has("titles." + lang)}, {"_id": 1}).limit(50)]
+    if not only:
+        people = [a for a in db.accounts.find({"$and": has("pseudo")}).sort("pseudo_key", 1).limit(4 * most)
+                  if accounts.is_complete(a)][:most]
+        out["people"] = [accounts.author_view(a) for a in people]
+    if only in (None, "links"):
+        out["links"] = link_views(db, account, newest(db.links, {
+            "hidden": False, "$or": [{"$and": has("title", "source")}, {"topic": {"$in": about}}]}), lang)
+    if only in (None, "posts"):
+        out["posts"] = _mixed(db, account, newest(db.comments, {
+            "kind": "topic", "parent": None, "deleted": False, "hidden": False,
+            "$or": [{"$and": has("text")}, {"target": {"$in": about}}]}), lang)
+    if only in (None, "blogs"):
+        out["blogs"] = blog_views(db, account, newest(db.blogs, {
+            "deleted": False, "hidden": False, "$and": has("title", "text")}))
+    return out
+
+
+# ------------------------------------------------------------ fil et profil
+
+def feed(db, account: dict, lang: str, sort: str = "recent", page: int = 0) -> dict:
+    """Les posts : ce que les gens écrivent en quelques lignes sur un sujet. Aucun réglage.
+    Les articles de presse ont leur écran (la une), les textes longs aussi (le blogue)."""
+    order = [("score", -1), ("at", -1)] if sort == "top" else [("at", -1)]
+    found = list(db.comments.find({"kind": "topic", "parent": None, "deleted": False,
+                                   "hidden": False}).sort(order).skip(page * PAGE).limit(PAGE + 1))
+    return {"items": _mixed(db, account, found[:PAGE], lang), "more": len(found) > PAGE}
+
+
+def _mixed(db, account: dict, items, lang: str) -> list:
+    """Commentaires (ils ont un `kind`), articles de presse (une `url`) et textes longs."""
+    written = [i for i in items if "kind" in i]
+    titles = _topic_titles(db, [i["target"] for i in written if i["kind"] == "topic"], lang)
+    views = {v["id"]: v for v in _comment_views(db, account, written)}
+    for item in written:
+        view = views[item["_id"]]
+        view["topic"] = titles.get(item["target"])
+        view["link"] = item["target"] if item["kind"] == "link" else None
+        view["blog"] = item["target"] if item["kind"] == "blog" else None
+        view["comments"] = db.comments.count_documents(
+            {"parent": item["_id"], "deleted": False, "hidden": False})
+    views.update({v["id"]: v for v in
+                  link_views(db, account, [i for i in items if "url" in i], lang)})
+    views.update({v["id"]: v for v in blog_views(
+        db, account, [i for i in items if "kind" not in i and "url" not in i])})
+    return [views[i["_id"]] for i in items]
+
+
+MIN_PUBLIC = 20         # la moyenne des notes d'une personne est publique à partir de 20 notes
+
+
+def profile(db, account: dict, pseudo: str, lang: str) -> dict:
+    """Le profil public : jamais une note, seulement la moyenne à partir de 20."""
+    person = db.accounts.find_one({"pseudo_key": pseudo.lower()})
+    if not accounts.is_complete(person):
+        raise ApiError(404, "profile", "Profil introuvable.")
+    row = next(db.ratings.aggregate([
+        {"$match": {"account": person["_id"], "value": {"$ne": None}}},      # « Aucun intérêt » n'est pas une note
+        {"$group": {"_id": None, "n": {"$sum": 1}, "avg": {"$avg": "$value"}}}]), {"n": 0})
+    written = list(db.comments.find({"account": person["_id"], "deleted": False, "hidden": False})
+                   .sort("at", -1).limit(PAGE))
+    shared = list(db.links.find({"account": person["_id"], "hidden": False})
+                  .sort("at", -1).limit(PAGE))
+    long = list(db.blogs.find({"account": person["_id"], "hidden": False})
+                .sort("at", -1).limit(PAGE))
+    items = sorted(written + shared + long, key=lambda i: i["at"], reverse=True)[:PAGE]
+    return dict(accounts.author_view(person), me=person["_id"] == account["_id"],
+                since=iso(person["created_at"]), ratings=row["n"], min_public=MIN_PUBLIC,
+                avg=round(row["avg"], 1) if row["n"] >= MIN_PUBLIC else None,
+                pushed=sum(_total_score(c, person) for c in (db.comments, db.links, db.blogs)),
+                standing=standing.public(db, person["_id"]), items=_mixed(db, account, items, lang))
+
+
+def _total_score(collection, person: dict) -> int:
+    row = next(collection.aggregate([
+        {"$match": {"account": person["_id"], "hidden": False}},
+        {"$group": {"_id": None, "total": {"$sum": "$score"}}}]), {"total": 0})
+    return row["total"]
+
+
+def delete_account(db, account: dict) -> None:
+    """Efface le compte et tout ce qui le concerne : ses notes, ses commentaires, ses textes
+    longs. Un article de presse partagé reste, sans auteur."""
+    me = {"account": account["_id"]}
+    for qid in topics.forget(db, account):
+        topics._refresh(db, qid)
+    pushed = [p["item"] for p in db.pushes.find(me, {"item": 1})]
+    db.pushes.delete_many(me)
+    for item_id in pushed:
+        # Ses ▲ et ses ▼ partent avec lui. Sur un commentaire ou un texte long, ils comptaient pour le statut
+        # de la personne qui l'a écrit : on le recalcule aussi, sinon un badge resterait sans raison.
+        for kind in ("comment", "blog", "link"):
+            item = _shelf(db, kind).find_one({"_id": item_id}, {"account": 1, "section": 1})
+            if item:
+                _refresh_score(db, kind, item_id)
+                if kind != "link":
+                    standing.refresh(db, item.get("account"), item["section"])
+                break
+    for item in list(db.comments.find(me)):
+        _erase(db, item)
+    for item in list(db.blogs.find(me)):
+        _erase_blog(db, item)
+    db.links.update_many(me, {"$set": {"account": None}})
+    db.reports.delete_many(me)
+    standing.forget(db, account["_id"])
+    db.sessions.delete_many(me)
+    db.accounts.delete_one({"_id": account["_id"]})

@@ -1,0 +1,38 @@
+# Les pages que le classement automatique range mal, corrigées à la main : catégorie, puis les pages.
+# Les noms des catégories sont ceux de server/categories.py. Lu par tools/pile_topics.py ecrire.
+p-politics : Winston Churchill | Reza Pahlavi (1960) | Brigitte Macron | Sandrine Rousseau | Roland Lescure | François Ruffin | Robert Ménard | Éric Zemmour | Melania Trump | Jacqueline Kennedy-Onassis | Martin Luther King
+p-art : Annie Ernaux | Mazarine Pingeot | Marcel Pagnol | Sonia Rolland
+p-music : Miley Cyrus | Lio | Élodie Frégé | Benjamin Biolay | Chantal Goya | Lucie Bernardoni | Feu! Chatterton
+p-media : Igor et Grichka Bogdanoff | Dorothée (animatrice) | Sarah Saldmann
+p-sport : Guillaume Cizeron | Laurence Fournier Beaudry | Nathalie Péchalat
+p-business : Ivana Trump
+p-fashion : Carolyn Bessette
+p-other : Christophe Colomb
+science : Dassault Rafale | Éclipse solaire du 12 août 2026
+history : Titanic
+tv-shows : The Voice : La Plus Belle Voix | MobLand
+travels : Sagrada Família
+travels : Madrid | Forêt amazonienne | Statue de la Liberté | Camping | Auberge de jeunesse
+food : Champagne (AOC) | Crème brûlée | Thé à la menthe
+economy : E.Leclerc | Livret A | Bourse (économie) | Retraite en France | Publicité
+politics : Président de la République française | Conseil constitutionnel (France) | Scrutin uninominal majoritaire à deux tours | Sécurité sociale (France)
+arts : Oscars du cinéma | César du cinéma | Cirque | Mode (habillement) | Haute couture
+music : Fête de la musique | Karaoké
+nature : Neige | Pluie | Printemps | Recyclage | Compostage (biologie) | Sac plastique | Jardinage | Zone à faibles émissions
+health : Sommeil | Sieste | Jeûne | Don de sang | Cannabis
+science : Androïde | Impression 3D | Station spatiale internationale | Centrale nucléaire
+sport : Natation | Handball | Supporter
+ideas : Vidéosurveillance
+# L'actualité du 22 décembre 2026
+p-other : Ginette Kolinka | Pippa Middleton
+p-politics : John McEntee
+p-art : Nathacha Appanah
+music : Opéra national de Paris
+ideas : People for the Ethical Treatment of Animals
+economy : Billets de banque en euro | Bazar de l'Hôtel de Ville | Croissance économique
+science : Ligne à haute tension | Hameçonnage
+nature : Mangrove
+travels : Mar-a-Lago
+health : Établissement d'hébergement pour personnes âgées dépendantes
+food : Crémant | Dinde domestique
+movies : James Bond

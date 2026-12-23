@@ -1,0 +1,127 @@
+# Les pages qu'Opidia ne propose pas dans la pile de cartes. Une page par ligne ; relu à la main le 21 décembre 2026.
+# Elles existent toujours sur Opidia : on peut les chercher et les noter. On ne les met simplement pas sous les yeux des gens.
+# Les pays, et les personnes de moins de 18 ans, sont écartés par le programme (tools/pile_topics.py).
+
+# Pages pratiques, doublons, listes : il n'y a rien à noter
+Cookie (informatique)
+.xxx
+Accueil
+Wiki
+Département français
+États des États-Unis
+Signe du zodiaque
+Anniversaire de mariage
+Arobase
+Tableau périodique des éléments
+Six-seven
+6-7 (mème)
+Bloqueur (navigation)
+Salle de concert
+Français
+Canard d'Eaton
+Club des 27
+Box-office France 2026
+Archive d'Anna
+Anna's Archive
+Cléopâtre
+Ulysse
+El Niño
+Canicules de 2026 en Europe
+Détroit d'Ormuz
+Candidatures à l'élection présidentielle française de 2027
+Grève des joueurs français lors de la Coupe du monde de football 2010
+Équipe de France de football à la Coupe du monde 2010
+Équipe de France de football à la Coupe du monde 2018
+Coupe du monde de football 2010
+Coupe du monde de football 2022
+Famille Jackson
+Ceuta
+
+# Pages pour adultes
+XNXX
+XVideos
+Brazzers
+Mia Khalifa
+Clara Morgane
+Film pornographique
+Position sexuelle
+Rapport sexuel
+Sexe
+Vulve humaine
+
+# Crimes, affaires judiciaires, victimes
+Jeffrey Epstein
+Ghislaine Maxwell
+Lizzie Borden
+Jeffrey Dahmer
+Theodore Kaczynski
+Ed Gein
+Ted Bundy
+Guy Georges
+François Vérove
+Jacques Mesrine
+Pablo Escobar
+DZ Mafia
+Mort de Quentin Deranque
+Federico Martín Aramburú
+Oussama ben Laden
+Houthis
+Bertrand Cantat
+Elizabeth Holmes
+Sean Combs
+Gabriel Matzneff
+Olivier Duhamel
+Dominique Strauss-Kahn
+Ceslaw Bojarski
+Alain Soral
+Dieudonné
+
+# Guerres, dictatures, crimes de masse
+Adolf Hitler
+Hermann Göring
+Klaus Barbie
+Otto Abetz
+Jean Luchaire
+Corinne Luchaire
+Philippe Pétain
+François Darlan
+Fernand Bonnier de La Chapelle
+Joseph Staline
+Benito Mussolini
+Mao Zedong
+Mobutu Sese Seko
+Rouhollah Khomeini
+Ali Khamenei
+Shoah
+Seconde Guerre mondiale
+Première Guerre mondiale
+Guerre du Vietnam
+Guerre d'Iran de 2026
+Procès de Nuremberg
+Bataille de Bir Hakeim
+Catastrophe nucléaire de Tchernobyl
+Fascisme
+Franc-maçonnerie
+Nouvel ordre mondial (théorie du complot)
+
+# Proches de personnes connues, très jeunes ou sans vie publique à eux
+Barron Trump
+Monroe (chanteuse)
+Adam Shulman
+Katherine Jackson
+Joseph Jackson
+Paris Jackson
+Maria Carolina de Bourbon des Deux-Siciles
+Kim Jong-un
+# En double avec un autre sujet de la liste, ou une saison parmi d'autres
+Scrutin proportionnel plurinominal
+Éolienne
+Astrologie populaire
+Croisière
+Exploration du système martien
+Ligue des champions de l'UEFA 2025-2026
+Ligue des champions de l'UEFA 2026-2027
+Ligue des nations de l'UEFA 2026-2027
+Ligue Europa 2026-2027
+Coupe du monde de biathlon 2025-2026
+Coupe d'Afrique des nations de football 2027

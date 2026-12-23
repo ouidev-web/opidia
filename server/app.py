@@ -1,0 +1,475 @@
+"""L'API d'Opidia : reçoit une requête, rend une réponse.
+
+Ce fichier ne sait pas s'il tourne sur un Mac (server/local.py) ou sur AWS
+(server/aws.py) : les deux lui passent une Request et renvoient sa réponse.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import traceback
+from http.cookies import CookieError, SimpleCookie
+from urllib.parse import parse_qs, unquote
+
+from pymongo.errors import PyMongoError
+
+from . import accounts, admin, passkey, pile, posts, standing, topics, towns, wiki
+from .version import CODE, VERSION
+from .countries import COUNTRIES
+from .db import ApiError, database, ensure_indexes
+
+COOKIE = "opidia"
+ADMIN_COOKIE = "opidia_admin"      # le suivi de l'équipe (server/admin.py) : une autre connexion, à part
+MAX_BODY = 64 * 1024        # un texte long de 10 000 signes, dans n'importe quelle écriture
+
+# Strict-Transport-Security : une fois reçu, le navigateur ne parle plus à ce site qu'en HTTPS, pendant un an.
+# (Sur un Mac, en http://localhost, les navigateurs n'en tiennent pas compte.)
+HEADERS = (("Content-Type", "application/json; charset=utf-8"), ("Cache-Control", "no-store"),
+           ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
+           ("Strict-Transport-Security", "max-age=31536000"))
+
+
+class Request:
+    def __init__(self, method: str, path: str, query: str = "", headers=None, body: bytes = b"",
+                 ip: str = ""):
+        self.method, self.path, self.ip = method, path, ip or "?"
+        self.query = parse_qs(query)
+        self.headers = {k.lower(): v for k, v in (headers or {}).items()}
+        self.raw = body
+        self.cookie = None         # en-tête Set-Cookie à renvoyer
+        self.db = self.account = None
+
+    def param(self, name: str, default: str = "") -> str:
+        return (self.query.get(name) or [default])[0]
+
+    @property
+    def lang(self) -> str:
+        return "en" if self.param("lang") == "en" else "fr"
+
+    @property
+    def page(self) -> int:
+        value = self.param("page", "0")
+        return min(int(value), 100) if value.isdigit() else 0
+
+    def _cookie(self, name: str):
+        try:
+            found = SimpleCookie(self.headers.get("cookie") or "").get(name)
+        except CookieError:
+            found = None
+        return found.value if found else None
+
+    def _keep(self, name: str, token, days: int, options: str) -> None:
+        secure = "" if os.environ.get("OPIDIA_INSECURE_COOKIE") else "; Secure"
+        self.cookie = "%s=%s; HttpOnly; Max-Age=%d; %s%s" % (
+            name, token or "", days * 86400 if token else 0, options, secure)
+
+    @property
+    def token(self):
+        return self._cookie(COOKIE)
+
+    def set_token(self, token) -> None:
+        self._keep(COOKIE, token, accounts.SESSION_DAYS, "Path=/; SameSite=Lax")
+
+    @property
+    def admin_token(self):
+        return self._cookie(ADMIN_COOKIE)
+
+    def set_admin_token(self, token) -> None:
+        self._keep(ADMIN_COOKIE, token, admin.DAYS, "Path=/api/admin; SameSite=Strict")
+
+    def json(self) -> dict:
+        """Le corps doit être déclaré en JSON : un autre site ne peut pas l'envoyer
+        au nom de la personne depuis un simple formulaire. On lit le type lui-même, avant le « ; » :
+        « text/plain; application/json », qu'un formulaire peut envoyer, n'est pas du JSON."""
+        kind = (self.headers.get("content-type") or "").split(";")[0].strip().lower()
+        if kind != "application/json":
+            raise ApiError(415, "request", "Le corps de la requête doit être en JSON.")
+        if len(self.raw) > MAX_BODY:
+            raise ApiError(413, "request", "Requête trop volumineuse.")
+        try:
+            data = json.loads(self.raw.decode("utf-8") or "{}")
+        except ValueError:
+            data = None
+        if not isinstance(data, dict):
+            raise ApiError(400, "request", "JSON invalide.")
+        return data
+
+
+# ---------------------------------------------------------------- adresses
+
+def me(r):
+    return {"account": accounts.private_view(r.account) if r.account else None,
+            "balance": standing.balance(r.db, r.account) if r.account else None,
+            "countries": list(COUNTRIES), "min_age": accounts.MIN_AGE,
+            "phase": accounts.PHASE, "version": VERSION}
+
+
+def version(r):
+    """Ce que tout le monde peut demander, sans compte : quelle version du code répond, à quelle étape
+    du lancement, et où ce code est publié (rien tant qu'il ne l'est pas)."""
+    return {"version": VERSION, "phase": accounts.PHASE, "code": CODE or None}
+
+
+def _with_key() -> None:
+    if accounts.PHASE == "test":
+        raise ApiError(404, "phase", "La clé d'accès arrive avec le pilote.")
+
+
+def passkey_start(r, kind):
+    """Avant de créer un compte ("new") ou d'entrer ("in") : le défi que l'appareil devra signer."""
+    _with_key()
+    return passkey.start_new(r.db, r.ip) if kind == "new" else passkey.start_in(r.db, r.ip)
+
+
+def sign_up(r):
+    data = r.json()
+    if accounts.PHASE == "test":
+        account = accounts.create(r.db, data.get("code"), r.ip)
+    else:
+        account = passkey.create(r.db, data.get("credential"), r.ip)
+    r.set_token(accounts.open_session(r.db, account))
+    return {"account": accounts.private_view(account)}
+
+
+def log_in(r):
+    data = r.json()
+    if accounts.PHASE == "test":
+        account = accounts.login(r.db, data.get("code"), r.ip)
+    else:
+        account = passkey.login(r.db, data.get("credential"), r.ip)
+    r.set_token(accounts.open_session(r.db, account))
+    return {"account": accounts.private_view(account)}
+
+
+def log_out(r):
+    accounts.close_session(r.db, r.token)
+    r.set_token(None)
+    return {"account": None}
+
+
+def update_me(r):
+    data = r.json()
+    if "pseudo" in data:
+        account = accounts.set_pseudo(r.db, r.account, data["pseudo"])
+    elif "country" not in data and "town" in data:
+        account = accounts.set_town(r.db, r.account, towns.choose(r.db, data["town"]))
+    else:
+        account = accounts.set_identity(r.db, r.account, data.get("country"), data.get("sex"),
+                                        data.get("birth"), towns.choose(r.db, data.get("town")))
+    return {"account": accounts.private_view(account)}
+
+
+def find_towns(r):
+    """Les communes d'un code postal. Il voyage dans le corps de la demande, pas dans l'adresse : les
+    adresses demandées restent dans les journaux du serveur."""
+    return {"towns": towns.search(r.db, r.account, r.json().get("zip"))}
+
+
+def delete_me(r):
+    posts.delete_account(r.db, r.account)
+    r.set_token(None)
+    return {"account": None}
+
+
+def balance(r):
+    return standing.balance(r.db, r.account)
+
+
+def voice(r):
+    data = r.json()
+    standing.give(r.db, r.account, data.get("section"), data.get("to"))
+    return standing.balance(r.db, r.account)
+
+
+def rank(r):
+    return topics.ranking(r.db, r.account, r.lang, r.param("kind", "people"), r.param("group"),
+                          r.param("sort", "median"))
+
+
+def hot(r):
+    return topics.hot(r.db, r.account, r.lang, r.param("kind", "people"), r.param("period", "week"))
+
+
+def deck(r):
+    """En POST, le corps donne les cartes passées : elles ne s'écrivent ni dans l'adresse ni dans la base."""
+    skip = r.json().get("skip") if r.method == "POST" else None
+    return pile.deck(r.db, r.account, r.lang, r.param("kind", "people"), r.param("group"), skip)
+
+
+def pile_rules(r):
+    """Le réglage de la pile : ses catégories, et les règles qui choisissent les cartes."""
+    return pile.choose(r.db, r.account, r.json()) if r.method == "PUT" else pile.view(r.account)
+
+
+def review(r):
+    return pile.review(r.db, r.account, r.lang, r.param("start"))
+
+
+def keep(r, qid):
+    pile.keep(r.db, r.account, qid)
+    return {"ok": True}
+
+
+def open_topic(r):
+    """Une page trouvée par la recherche : on rend (ou crée) le sujet correspondant."""
+    data = r.json()
+    topic = topics.ensure(r.db, data.get("lang"), data.get("title"))
+    return topics.full_view(r.db, topics.complete(r.db, topic, r.lang), r.lang, r.account)
+
+
+def topic(r, qid):
+    found = topics.complete(r.db, topics.get(r.db, qid), r.lang)
+    return topics.full_view(r.db, found, r.lang, r.account)
+
+
+def rate(r, qid):
+    topics.rate(r.db, r.account, qid, r.json().get("value"))
+    return topics.full_view(r.db, topics.get(r.db, qid), r.lang, r.account)
+
+
+def unrate(r, qid):
+    topics.unrate(r.db, r.account, qid)
+    return topics.full_view(r.db, topics.get(r.db, qid), r.lang, r.account)
+
+
+def topic_comments(r, qid):
+    return {"items": posts.thread(r.db, r.account, "topic", qid, r.param("sort", "top"))}
+
+
+def link_comments(r, item_id):
+    return {"items": posts.thread(r.db, r.account, "link", item_id, r.param("sort", "top"))}
+
+
+def comment(r):
+    data = r.json()
+    item = posts.comment(r.db, r.account, data.get("kind"), data.get("target"), data.get("text"),
+                         data.get("parent"))
+    return {"id": item["_id"]}
+
+
+def delete_comment(r, item_id):
+    posts.delete_comment(r.db, r.account, item_id)
+    return {}
+
+
+def links(r):
+    return posts.links(r.db, r.account, r.lang, r.param("topic"), r.param("sort", "top"), r.page)
+
+
+def preview(r):
+    return posts.preview(r.db, r.account, r.json().get("url"))
+
+
+def share(r):
+    data = r.json()
+    item, new = posts.share(r.db, r.account, data.get("url"), data.get("title"), data.get("topic"),
+                            data.get("section"))
+    return {"id": item["_id"], "new": new}
+
+
+def link_topic(r, item_id):
+    posts.set_topic(r.db, r.account, item_id, r.json().get("topic"))
+    return posts.link(r.db, r.account, item_id, r.lang)
+
+
+def link(r, item_id):
+    return posts.link(r.db, r.account, item_id, r.lang)
+
+
+def delete_link(r, item_id):
+    posts.delete_link(r.db, r.account, item_id)
+    return {}
+
+
+def blogs(r):
+    return posts.blogs(r.db, r.account, r.param("sort", "recent"), r.page)
+
+
+def write_blog(r):
+    data = r.json()
+    return {"id": posts.write(r.db, r.account, data.get("title"), data.get("text"),
+                              data.get("section"))["_id"]}
+
+
+def blog(r, item_id):
+    return posts.blog(r.db, r.account, item_id)
+
+
+def delete_blog(r, item_id):
+    posts.delete_blog(r.db, r.account, item_id)
+    return {}
+
+
+def blog_comments(r, item_id):
+    return {"items": posts.thread(r.db, r.account, "blog", item_id, r.param("sort", "top"))}
+
+
+def push(r):
+    data = r.json()
+    return posts.push(r.db, r.account, data.get("kind"), data.get("id"), data.get("value"))
+
+
+def report(r):
+    data = r.json()
+    posts.report(r.db, r.account, data.get("kind"), data.get("id"))
+    return {}
+
+
+def feed(r):
+    return posts.feed(r.db, r.account, r.lang, r.param("sort", "recent"), r.page)
+
+
+def search(r):
+    return posts.search(r.db, r.account, r.lang, r.param("q"), r.param("in"))
+
+
+def profile(r, pseudo):
+    return posts.profile(r.db, r.account, unquote(pseudo), r.lang)
+
+
+def feedback(r):
+    """« Votre avis sur Opidia » : un mot à l'équipe. Un lecteur peut l'envoyer aussi."""
+    data = r.json()
+    admin.send(r.db, r.account, data.get("kind"), data.get("text"), r.lang)
+    return {}
+
+
+def admin_in(r):
+    r.set_admin_token(admin.enter(r.db, r.json().get("key"), r.ip))
+    return {}
+
+
+def admin_out(r):
+    admin.leave(r.db, r.admin_token)
+    r.set_admin_token(None)
+    return {}
+
+
+def admin_stats(r):
+    return admin.stats(r.db, r.lang)
+
+
+def admin_messages(r):
+    return admin.messages(r.db, r.param("kind"), r.page)
+
+
+def admin_mark(r, item_id):
+    admin.mark(r.db, item_id, r.json().get("done"))
+    return {}
+
+
+# Qui peut appeler : tout le monde (0), une personne connectée (1), ou une personne qui a aussi indiqué
+# nationalité, sexe et année de naissance (2). Lire demande seulement d'être connecté : c'est le mode lecteur
+# (« Pour lire, une clé d'accès suffit »). Noter, écrire, pousser, signaler ou donner sa voix demande le niveau 2.
+# TEAM : l'équipe, avec sa propre clé. Un compte, quel qu'il soit, n'y donne pas accès.
+TEAM = "team"
+QID, ID = r"(Q[0-9]{1,12})", r"([0-9a-f]{24})"
+ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
+    ("GET", r"/api/me", 0, me),
+    ("GET", r"/api/version", 0, version),
+    ("POST", r"/api/passkey/(new|in)", 0, passkey_start),
+    ("POST", r"/api/account", 0, sign_up),
+    ("POST", r"/api/session", 0, log_in),
+    ("DELETE", r"/api/session", 0, log_out),
+    ("PUT", r"/api/me", 1, update_me),
+    ("DELETE", r"/api/me", 1, delete_me),
+    ("POST", r"/api/towns", 1, find_towns),
+    ("GET", r"/api/balance", 1, balance),
+    ("PUT", r"/api/voice", 2, voice),
+    ("GET", r"/api/rank", 1, rank),
+    ("GET", r"/api/hot", 1, hot),
+    ("GET", r"/api/deck", 1, deck),
+    ("POST", r"/api/deck", 1, deck),
+    ("GET", r"/api/pile", 1, pile_rules),
+    ("PUT", r"/api/pile", 1, pile_rules),
+    ("GET", r"/api/review", 1, review),
+    ("POST", r"/api/topics", 1, open_topic),
+    ("GET", r"/api/topics/" + QID, 1, topic),
+    ("PUT", r"/api/topics/" + QID + "/rating", 2, rate),
+    ("DELETE", r"/api/topics/" + QID + "/rating", 2, unrate),
+    ("POST", r"/api/topics/" + QID + "/keep", 2, keep),
+    ("GET", r"/api/topics/" + QID + "/comments", 1, topic_comments),
+    ("GET", r"/api/links", 1, links),
+    ("POST", r"/api/links", 2, share),
+    ("POST", r"/api/preview", 2, preview),
+    ("GET", r"/api/links/" + ID, 1, link),
+    ("PUT", r"/api/links/" + ID, 2, link_topic),
+    ("DELETE", r"/api/links/" + ID, 2, delete_link),
+    ("GET", r"/api/links/" + ID + "/comments", 1, link_comments),
+    ("GET", r"/api/blogs", 1, blogs),
+    ("POST", r"/api/blogs", 2, write_blog),
+    ("GET", r"/api/blogs/" + ID, 1, blog),
+    ("DELETE", r"/api/blogs/" + ID, 2, delete_blog),
+    ("GET", r"/api/blogs/" + ID + "/comments", 1, blog_comments),
+    ("POST", r"/api/comments", 2, comment),
+    ("DELETE", r"/api/comments/" + ID, 2, delete_comment),
+    ("PUT", r"/api/push", 2, push),
+    ("POST", r"/api/report", 2, report),
+    ("GET", r"/api/feed", 1, feed),
+    ("GET", r"/api/search", 1, search),
+    ("GET", r"/api/people/([^/]{3,200})", 1, profile),
+    ("POST", r"/api/feedback", 1, feedback),
+    ("POST", r"/api/admin/session", 0, admin_in),
+    ("DELETE", r"/api/admin/session", 0, admin_out),
+    ("GET", r"/api/admin/stats", TEAM, admin_stats),
+    ("GET", r"/api/admin/feedback", TEAM, admin_messages),
+    ("PUT", r"/api/admin/feedback/" + ID, TEAM, admin_mark),
+)]
+
+_ready = set()
+
+
+def prepare(db) -> None:
+    """Une fois par processus : les index, et les sujets de départ."""
+    if db.name not in _ready:
+        ensure_indexes(db)
+        accounts.migrate(db)
+        topics.migrate(db)
+        posts.migrate(db)
+        topics.load_seed(db)
+        standing.migrate(db)
+        _ready.add(db.name)
+
+
+def _run(r: Request):
+    for method, pattern, who, function in ROUTES:
+        match = pattern.fullmatch(r.path)
+        if not match or method != r.method:
+            continue
+        r.db = r.db if r.db is not None else database()
+        prepare(r.db)
+        if who == TEAM:
+            admin.check(r.db, r.admin_token)
+            return 200, function(r, *match.groups())
+        r.account = accounts.from_token(r.db, r.token)
+        if who and r.account is None:
+            raise ApiError(401, "sign_in", "Connectez-vous.")
+        if who == 2 and not accounts.is_complete(r.account):
+            raise ApiError(403, "incomplete", "Indiquez d'abord nationalité, sexe et année de naissance.")
+        return 200, function(r, *match.groups())
+    raise ApiError(404, "address", "Adresse inconnue.")
+
+
+def handle(r: Request):
+    """Renvoie (statut, [(en-tête, valeur)], corps)."""
+    try:
+        status, payload = _run(r)
+    except ApiError as error:
+        status, payload = error.status, {"error": error.code, "message": error.message}
+    except wiki.WikiBusy as busy:
+        status, payload = 429, {"error": "wiki_busy", "message": "Wikipédia demande de ralentir.",
+                                "retry_after": busy.retry_after}
+    except wiki.WikiUnavailable:
+        status, payload = 502, {"error": "wiki_down", "message": "Wikipédia est injoignable."}
+    except PyMongoError:
+        traceback.print_exc(file=sys.stderr)
+        status, payload = 503, {"error": "database", "message": "Base de données injoignable."}
+    except Exception:
+        traceback.print_exc(file=sys.stderr)
+        status, payload = 500, {"error": "server", "message": "Erreur interne du serveur."}
+    headers = list(HEADERS)
+    if r.cookie:
+        headers.append(("Set-Cookie", r.cookie))
+    return status, headers, json.dumps(payload, ensure_ascii=False).encode("utf-8")

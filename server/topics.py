@@ -1,0 +1,655 @@
+"""Les sujets (pages Wikipédia), les notes, les résultats et les tendances."""
+from __future__ import annotations
+
+import datetime
+import functools
+import json
+import os
+import re
+
+from pymongo import UpdateOne
+from pymongo.errors import DuplicateKeyError, OperationFailure
+
+from . import accounts, categories, wiki
+from .db import ApiError, now, recount
+
+VALUES = (-10, -3, 0, 3, 10)
+
+# En dessous de ce nombre de notes, le détail d'un groupe (sexe, âge, nationalité)
+# n'est pas montré : il permettrait de deviner la note de quelqu'un.
+MIN_GROUP = 5
+# Avant MIN_NOTES notes, on dit combien il y en a, jamais ce qu'elles disent : une seule note n'est pas
+# un « avis général », et la publier reviendrait à montrer la note de quelqu'un. C'est 2 dans la version de
+# test, entre quelques testeurs, et 5 dès le pilote, comme pour un groupe (décision du fondateur, 21 décembre
+# 2026). OPIDIA_MIN_NOTES permet de régler autrement.
+MIN_NOTES = max(1, int(os.environ.get("OPIDIA_MIN_NOTES") or (2 if accounts.PHASE == "test" else 5)))
+SPLIT = 0.4             # « avis divisés » : au moins 4 notes sur 10 négatives et au moins 4 sur 10 positives
+
+WEEK = 7                # jours : ce qu'on appelle « tendance »
+PERIODS = {"day": 1, "week": WEEK, "month": 30}     # les périodes des points chauds, en jours
+HOT_GROUPS, HOT_EACH = 6, 3                         # sur la carte : catégories, et sujets par catégorie
+SORTS = ("median", "low", "new", "score", "n")
+TOP, LIST = 3, 50               # premiers d'une catégorie, lignes d'un classement
+HERE = os.path.dirname(os.path.abspath(__file__))
+SEED = os.path.join(HERE, "seed.json")
+
+# Les rubriques affichées, et les catégories de categories.py qui vont dans chacune.
+SECTIONS = {
+    "politics": "politics p-politics",
+    "sports": "sport p-sport",
+    "culture": "apps-games books movies music tv-shows arts food culture-other p-art p-music p-fashion",
+    "society": "ideas history media other p-media p-spiritual p-other",
+    "economy": "economy p-business",
+    "environment": "nature",
+    "science": "science p-science",
+    "health": "health",
+    "places": "travels",
+}
+_SECTION_OF = {c: name for name, ids in SECTIONS.items() for c in ids.split()}
+
+NO_INTEREST = "none"    # « Aucun intérêt » : un avis à part, qui n'est pas une note (en base : value = None)
+EMPTY = {"n": 0, "sum": 0, "dist": [0, 0, 0, 0, 0], "none": 0}
+
+# Personnalités et sujets ne se mélangent pas. Une personnalité est rangée par son métier
+# (categories.py, d'après Wikidata) ; un sujet, par sa rubrique.
+KINDS = ("people", "things")
+PEOPLE = tuple(c["id"] for c in categories.CATEGORIES if c["family"] == "people")
+GROUPS = {"people": PEOPLE, "things": tuple(SECTIONS)}
+
+
+def kind_of(topic: dict) -> str:
+    return "people" if topic.get("category") in PEOPLE else "things"
+
+
+def group_of(topic: dict) -> str:
+    return topic["category"] if topic.get("category") in PEOPLE else topic["section"]
+
+
+def scope(kind: str, group="") -> dict:
+    """Le filtre d'une famille (personnalités ou sujets) et, si on en demande, d'une ou de plusieurs catégories."""
+    wanted = [g for g in ([group] if isinstance(group, str) else group) if g in GROUPS[kind]]
+    if kind == "people":
+        return {"category": {"$in": wanted or list(PEOPLE)}}
+    query = {"category": {"$nin": list(PEOPLE)}}
+    if wanted:
+        query["section"] = {"$in": wanted}
+    return query
+
+
+def groups_there(db, kind: str) -> list:
+    """Les catégories où il y a quelque chose, dans l'ordre d'affichage."""
+    field = "category" if kind == "people" else "section"
+    there = set(db.topics.distinct(field, scope(kind)))
+    return [g for g in GROUPS[kind] if g in there]
+
+
+# ----------------------------------------------------------------- sujets
+
+_classes = None
+
+
+def _known_classes() -> dict:
+    """Arbre des classes les plus courantes, livré avec le serveur."""
+    global _classes
+    if _classes is None:
+        with open(os.path.join(HERE, "wd_classes.json"), encoding="utf-8") as handle:
+            _classes = json.load(handle)
+    return _classes
+
+
+def _parents(db, starts) -> dict:
+    """Remonte l'arbre des classes de Wikidata ; ne demande que ce qu'on ignore encore."""
+    parents, frontier, seen = {}, set(starts), set(starts)
+    shipped = _known_classes()
+    for _ in range(categories.MAX_DEPTH):
+        if not frontier:
+            break
+        known = {q: shipped[q] for q in frontier if q in shipped}
+        rest = [q for q in frontier if q not in known]
+        if rest:
+            known.update({d["_id"]: d["parents"] for d in db.classes.find({"_id": {"$in": rest}})})
+        missing = sorted(q for q in rest if q not in known)
+        for start in range(0, len(missing), wiki.BATCH):
+            fetched = wiki.class_parents(missing[start:start + wiki.BATCH])
+            if fetched:
+                db.classes.bulk_write([UpdateOne({"_id": q}, {"$set": {"parents": p}}, upsert=True)
+                                       for q, p in fetched.items()])
+            known.update(fetched)
+        parents.update(known)
+        frontier = {p for q in frontier for p in known.get(q, ())} - seen
+        seen |= frontier
+    return parents
+
+
+def classify(db, qid: str, facts: dict, description: str) -> dict:
+    parents = _parents(db, categories.start_classes(qid, facts))
+    result = categories.classify(qid, facts, parents, description)
+    return {"category": result["category"], "section": _SECTION_OF[result["category"]],
+            "class_version": categories.VERSION}
+
+
+def ensure(db, lang: str, title) -> dict:
+    """Le sujet de cette page Wikipédia ; créé s'il n'existe pas encore.
+
+    La page est relue chez Wikipédia : on ne croit pas le navigateur sur parole.
+    """
+    title = " ".join(title.split()) if isinstance(title, str) else ""
+    if lang not in wiki.LANGS or not 0 < len(title) <= 255 or re.search(r"[|#<>\[\]{}]", title):
+        raise ApiError(400, "topic", "Page inconnue.")
+    known = db.topics.find_one({"titles.%s" % lang: title})
+    if known:
+        return known
+    page = wiki.page(lang, title)
+    if page is None:
+        raise ApiError(404, "topic", "Cette page n'existe pas sur Wikipédia.")
+    qid = page.pop("qid")
+    topic = {"_id": qid, "titles": {lang: page["title"]}, "pages": {lang: page},
+             "category": "other", "section": "society", "class_version": 0,
+             "stats": dict(EMPTY), "at": now()}
+    try:
+        entity = wiki.entities([qid])[qid]
+        topic["titles"] = dict(entity["titles"], **{lang: page["title"]})
+        topic.update(classify(db, qid, entity["facts"], page["desc"] if lang == "fr" else ""))
+    except wiki.WikiUnavailable:
+        pass                 # le sujet existe quand même ; il sera rangé plus tard
+    try:
+        db.topics.insert_one(topic)
+    except DuplicateKeyError:    # déjà connu sous un autre titre ou dans une autre langue
+        db.topics.update_one({"_id": qid}, {"$set": {"titles.%s" % lang: page["title"],
+                                                     "pages.%s" % lang: page}})
+    return db.topics.find_one({"_id": qid})
+
+
+def get(db, qid) -> dict:
+    topic = db.topics.find_one({"_id": qid}) if wiki.is_qid(qid) else None
+    if topic is None:
+        raise ApiError(404, "topic", "Sujet inconnu.")
+    return topic
+
+
+def complete(db, topic: dict, lang: str) -> dict:
+    """À l'ouverture d'un sujet : va chercher sa page dans la langue de l'interface
+    si on ne l'a pas encore, et le range s'il ne l'est pas. Jamais bloquant."""
+    changes = {}
+    try:
+        if topic.get("class_version") != categories.VERSION:
+            entity = wiki.entities([topic["_id"]])[topic["_id"]]
+            changes.update(classify(db, topic["_id"], entity["facts"],
+                                    (topic["pages"].get("fr") or {}).get("desc", "")))
+            titles = dict(entity["titles"], **topic["titles"])
+            changes["titles"] = topic["titles"] = titles
+        if lang in topic["titles"] and lang not in topic["pages"]:
+            page = wiki.page(lang, topic["titles"][lang])
+            if page and page.pop("qid") == topic["_id"]:
+                changes["pages.%s" % lang] = page
+    except wiki.WikiUnavailable:
+        pass
+    if not changes:
+        return topic
+    db.topics.update_one({"_id": topic["_id"]}, {"$set": changes})
+    return db.topics.find_one({"_id": topic["_id"]})
+
+
+def load_seed(db) -> int:
+    """Les sujets de départ (seed.json, des plus lus aux moins lus sur Wikipédia), pour que l'application
+    ne s'ouvre pas vide.
+    Aucune note n'est inventée : ils attendent d'être notés."""
+    with open(SEED, encoding="utf-8") as handle:
+        version = int(re.search(r'"version": (\d+)', handle.read(40)).group(1))     # la liste est longue : son
+        if db.meta.find_one({"_id": "seed", "version": version}):                    # numéro suffit d'habitude
+            return 0
+        handle.seek(0)
+        seed = json.load(handle)
+    moment = now()
+    db.topics.bulk_write([UpdateOne({"_id": t["_id"]}, {"$setOnInsert": dict(
+        {k: v for k, v in t.items() if k != "_id"}, seed=i, stats=dict(EMPTY), at=moment)},
+        upsert=True) for i, t in enumerate(seed["topics"])])
+    # Leur rang (seed) dit lesquels sont les plus connus : il suit la liste, même pour ceux déjà en base.
+    db.topics.bulk_write([UpdateOne({"_id": t["_id"]}, {"$set": {"seed": i}})
+                          for i, t in enumerate(seed["topics"])])
+    db.topics.update_many({"seed": {"$exists": True}, "_id": {"$nin": [t["_id"] for t in seed["topics"]]}},
+                          {"$unset": {"seed": ""}})          # sortis de la liste : ils restent, sans rang
+    # Les sujets de départ déjà en base n'étaient pas rangés : ils reçoivent leur catégorie.
+    db.topics.bulk_write([UpdateOne({"_id": t["_id"], "category": "other"},
+                                    {"$set": {"category": t["category"]}})
+                          for t in seed["topics"] if t["category"] != "other"])
+    db.meta.update_one({"_id": "seed"}, {"$set": {"version": seed["version"]}}, upsert=True)
+    return len(seed["topics"])
+
+
+# ------------------------------------------------------------------ notes
+
+def _refresh(db, qid: str) -> None:
+    """Recompte les notes d'un sujet à partir de la collection ratings.
+    « Aucun intérêt » est compté à part : il ne change ni la médiane ni le score.
+    Deux notes au même instant : le compte le plus récent reste (recount, dans db.py)."""
+    def stats() -> dict:
+        dist, none = [0, 0, 0, 0, 0], 0
+        for row in db.ratings.aggregate([{"$match": {"topic": qid}},
+                                         {"$group": {"_id": "$value", "n": {"$sum": 1}}}]):
+            if row["_id"] is None:
+                none = row["n"]
+            else:
+                dist[VALUES.index(row["_id"])] = row["n"]
+        return {"stats": {"n": sum(dist), "sum": sum(v * n for v, n in zip(VALUES, dist)), "dist": dist,
+                          "none": none}}
+    recount(db.topics, {"_id": qid}, "stats", stats)
+
+
+def rate(db, account: dict, qid: str, value) -> None:
+    """Une personne, un avis par sujet : le nouveau remplace l'ancien.
+    L'avis est une note, ou « Aucun intérêt » (NO_INTEREST), qui n'en est pas une."""
+    if value == NO_INTEREST and isinstance(value, str):
+        value = None
+    elif isinstance(value, bool) or not isinstance(value, int) or value not in VALUES:
+        raise ApiError(400, "value", "Les notes possibles sont -10, -3, 0, +3 et +10.")
+    get(db, qid)
+    moment = now()
+    query = {"account": account["_id"], "topic": qid}
+    change = {"$set": {"value": value, "at": moment, "seen": moment, "sex": account["sex"],
+                       "country": account["country"], "age": accounts.age_range(account["birth_year"])}}
+    try:
+        old = db.ratings.find_one_and_update(query, change, upsert=True)
+    except DuplicateKeyError:      # deux envois au même instant : le second remplace
+        old = db.ratings.find_one_and_update(query, change)
+    before = old["value"] if old else None
+    _note(db, qid, (value is not None) - (before is not None), moment)
+    _refresh(db, qid)
+
+
+def unrate(db, account: dict, qid: str) -> None:
+    old = db.ratings.find_one_and_delete({"account": account["_id"], "topic": qid})
+    if old:
+        _note(db, qid, -1 if old["value"] is not None else 0)
+        _refresh(db, qid)
+
+
+def _note(db, qid: str, new: int, moment=None) -> None:
+    """Le journal des notes : « une note de plus (ou de moins) sur ce sujet, à ce moment ». Rien d'autre.
+    Il sert à compter les nouvelles notes de la semaine (_moved). Il ne dit ni qui a noté, ni quelle note :
+    la note de chacun est dans ratings, la dernière seulement. Une note changée, ou un « Aucun intérêt »,
+    ne s'y inscrit pas : le nombre de notes n'a pas bougé."""
+    if new:
+        db.events.insert_one({"topic": qid, "at": moment or now(), "new": new})
+
+
+def forget(db, account: dict) -> list:
+    """Efface toutes les notes d'un compte. Le journal le compte comme autant de notes retirées,
+    pour que les nouvelles notes de la semaine restent justes. Rend les sujets à recompter."""
+    mine = list(db.ratings.find({"account": account["_id"]}, {"topic": 1, "value": 1}))
+    db.ratings.delete_many({"account": account["_id"]})
+    moment = now()
+    gone = [{"topic": r["topic"], "at": moment, "new": -1} for r in mine if r["value"] is not None]
+    if gone:
+        db.events.insert_many(gone)
+    return [r["topic"] for r in mine]
+
+
+def migrate(db) -> None:
+    """Le journal d'avant gardait aussi le compte et l'écart entre l'ancienne note et la nouvelle :
+    on les retire, et on efface les lignes qui ne comptaient rien (une note changée). Une seule fois :
+    c'est noté dans meta, pour ne pas relire tout le journal à chaque démarrage."""
+    done = {"_id": "journal", "version": 1}
+    if db.meta.find_one(done):
+        return
+    db.events.update_many({"$or": [{"account": {"$exists": True}}, {"delta": {"$exists": True}}]},
+                          {"$unset": {"account": "", "delta": ""}})
+    db.events.delete_many({"new": 0})
+    try:
+        if "account_1" in db.events.index_information():
+            db.events.drop_index("account_1")
+    except OperationFailure:        # sans le droit de retirer un index : il reste, vide et sans effet
+        pass
+    db.meta.replace_one({"_id": "journal"}, done, upsert=True)
+
+
+# -------------------------------------------------------------- résultats
+
+def summary(dist) -> dict:
+    """Médiane (jugement majoritaire), moyenne et score pop d'une répartition."""
+    n = sum(dist)
+    if not n:
+        return {"n": 0, "dist": list(dist), "score": 0, "avg": None, "median": None}
+    total, half, median = 0, (n + 1) // 2, None
+    for value, number in zip(VALUES, dist):
+        total += number
+        if median is None and total >= half:
+            median = value
+    score = sum(v * k for v, k in zip(VALUES, dist))
+    return {"n": n, "dist": list(dist), "score": score, "avg": round(score / n, 2),
+            "median": median}
+
+
+def shown(dist) -> dict:
+    """Ce qu'on publie d'une répartition : rien d'autre que le nombre de notes tant qu'il en manque."""
+    s = summary(dist)
+    if s["n"] < MIN_NOTES:
+        return {"n": s["n"], "open": False, "need": MIN_NOTES - s["n"], "dist": None,
+                "score": None if s["n"] else 0, "avg": None, "median": None, "split": False}
+    return dict(s, open=True, need=0, split=_split(dist))
+
+
+def majority_runs(dist):
+    """Les médianes successives d'une série : sa médiane, puis celle de la série privée de cette note, et
+    ainsi de suite jusqu'à la dernière note. C'est ainsi que la méthode du site départage deux sujets (Balinski
+    et Laraki). Rendues par paquets (note, nombre de fois de suite) : on ne compte pas une à une des
+    milliers de notes. Avec b notes en dessous de la médiane, m à la médiane et a au-dessus, la médiane
+    reste la même tant qu'on en a retiré moins que m, que m + a - b et que m + b - a + 1."""
+    left = list(dist)
+    n = sum(left)
+    while n:
+        half, below = (n + 1) // 2, 0
+        for i, number in enumerate(left):
+            if below + number >= half:
+                break
+            below += number
+        above = n - below - left[i]
+        run = min(left[i], left[i] + above - below, left[i] + below - above + 1)
+        yield VALUES[i], run
+        left[i] -= run
+        n -= run
+
+
+def compare(a, b) -> int:
+    """Classe deux séries de notes selon le jugement majoritaire, comme l'explique la méthode du site : la médiane
+    la plus haute passe devant ; à égalité, on retire de chaque série une note égale à sa médiane et on
+    compare de nouveau, autant de fois qu'il le faut. Rend 1 si a passe devant, -1 si c'est b, 0 si
+    elles restent ex æquo (deux séries identiques, ou l'une épuisée avant d'avoir été séparée de l'autre)."""
+    if list(a) == list(b):
+        return 0
+    runs_a, runs_b = majority_runs(a), majority_runs(b)
+    left_a = left_b = 0
+    while True:
+        if not left_a:
+            value_a, left_a = next(runs_a, (None, 0))
+        if not left_b:
+            value_b, left_b = next(runs_b, (None, 0))
+        if not left_a or not left_b:
+            return 0
+        if value_a != value_b:
+            return 1 if value_a > value_b else -1
+        step = min(left_a, left_b)
+        left_a, left_b = left_a - step, left_b - step
+
+
+FIELDS = ("sex", "age", "country")       # les trois critères d'un filtre
+REST = "*"                               # les valeurs masquées d'un critère, comptées ensemble
+
+
+def _split(dist) -> bool:
+    """« Avis divisés » : au moins SPLIT des notes sont négatives et au moins SPLIT sont positives."""
+    n = sum(dist)
+    return bool(n) and sum(dist[:2]) / n >= SPLIT and sum(dist[3:]) / n >= SPLIT
+
+
+def _view(dist) -> dict:
+    return dict(summary(dist), split=_split(dist))
+
+
+def _atoms(db, qid: str) -> dict:
+    """Les notes d'un sujet, comptées par sexe, âge et nationalité à la fois :
+    {(sexe, âge, nationalité): répartition}. Aucun compte, aucune date."""
+    found = {}
+    for row in db.ratings.aggregate([
+            {"$match": {"topic": qid, "value": {"$ne": None}}},
+            {"$group": {"_id": {"sex": "$sex", "age": "$age", "country": "$country", "v": "$value"},
+                        "n": {"$sum": 1}}}]):
+        key = tuple(row["_id"].get(field) for field in FIELDS)
+        found.setdefault(key, [0, 0, 0, 0, 0])[VALUES.index(row["_id"]["v"])] += row["n"]
+    return found
+
+
+def _fold(atoms: dict, fields, visible=None) -> dict:
+    """Les mêmes notes, regroupées selon quelques critères seulement : {(valeurs): répartition}.
+    Avec visible, les valeurs masquées d'un critère sont comptées ensemble, sous REST."""
+    out = {}
+    for key, dist in atoms.items():
+        short = tuple(key[FIELDS.index(f)] if not visible or key[FIELDS.index(f)] in visible[f] else REST
+                      for f in fields)
+        have = out.setdefault(short, [0, 0, 0, 0, 0])
+        for i, number in enumerate(dist):
+            have[i] += number
+    return out
+
+
+def _grid(cells: dict) -> tuple:
+    """Croisement de deux critères : les lignes et les colonnes dont les cases communes restent masquées.
+
+    Une case de moins de MIN_GROUP notes est masquée. Cela ne suffit pas : le total de sa ligne et celui de sa
+    colonne sont publics, et une soustraction la retrouverait. On masque donc un rectangle entier : toutes les
+    cases communes à certaines lignes et à certaines colonnes. De ce rectangle, on ne peut alors connaître que
+    la somme de chaque ligne et celle de chaque colonne. Il est élargi (par la plus petite ligne, ou la plus
+    petite colonne) tant qu'une de ces sommes compte moins de MIN_GROUP notes, ou qu'il n'a qu'une ligne ou
+    qu'une colonne (une case seule dans sa colonne se retrouverait par soustraction).
+
+    Exemple : 3 femmes et 6 hommes de 18-24 ans, 2 femmes et 7 hommes de 25-34 ans, 6 femmes et 6 hommes de
+    35-49 ans. Les deux petites cases font masquer les femmes et les hommes de 18-24 et de 25-34 ans : on sait
+    seulement ce que pensent ces 5 femmes ensemble et ces 13 hommes ensemble. Les 35-49 ans se croisent."""
+    n = {key: sum(dist) for key, dist in cells.items()}
+
+    def line(axis, key, among):          # dans une ligne (ou une colonne), les notes des cases du rectangle
+        return sum(number for cell, number in n.items() if cell[axis] == key and cell[1 - axis] in among)
+    every = [sorted({cell[axis] for cell in n}, key=lambda k: (line(axis, k, {c[1 - axis] for c in n}), k))
+             for axis in (0, 1)]
+    held = [{cell[axis] for cell, number in n.items() if number < MIN_GROUP} for axis in (0, 1)]
+    while held[0]:
+        for axis in (0, 1):              # 0 : il faut une ligne de plus ; 1 : une colonne de plus
+            thin = len(held[axis]) < 2 or any(0 < line(1 - axis, k, held[axis]) < MIN_GROUP for k in held[1 - axis])
+            more = [k for k in every[axis] if k not in held[axis]]
+            if thin and more:
+                held[axis].add(more[0])
+                break
+            if thin:                     # plus rien à ajouter : tout le croisement est masqué
+                return set(every[0]), set(every[1])
+        else:
+            break
+    return held[0], held[1]
+
+
+def breakdown(db, qid: str) -> tuple:
+    """Les résultats par sexe, âge et nationalité, puis les croisements de ces critères (le filtre de l'écran).
+
+    Un seul critère : un groupe de moins de MIN_GROUP notes ne donne que son effectif ; si l'on pouvait
+    encore le déduire par soustraction, le plus petit groupe visible est masqué avec lui.
+    Deux critères (femmes de 25-34 ans) : voir _grid. Trois critères : le croisement n'est donné que si
+    aucun de ses groupes n'a moins de MIN_GROUP notes. Dans les deux cas, les valeurs déjà masquées d'un
+    critère comptent ensemble, comme un seul groupe.
+    L'âge et la nationalité ne se croisent, eux, que si le croisement des trois critères est donné. Sinon,
+    trois tableaux à deux critères se combineraient. Avec deux âges et deux nationalités : les femmes de
+    18-24 ans, moins les Marocaines, plus les Marocains de 25-34 ans (hommes et femmes), il reste les
+    Françaises de 18-24 ans et les Marocains hommes de 25-34 ans, peut-être trois personnes. Deux tableaux
+    qui partagent un critère (ici le sexe) ne le permettent pas.
+    Ainsi rien de ce qui est publié, même combiné, ne donne les notes d'un groupe de moins de MIN_GROUP
+    personnes : un test le cherche par force brute (test_a_filter_never_gives_a_small_group).
+    Rend (groupes, croisements) ; un croisement se lit à la clé « sexe|âge|nationalité », vide pour « tous »."""
+    return _published(_atoms(db, qid))
+
+
+def _published(atoms: dict) -> tuple:
+    out, visible, cross = {}, {}, {}
+    for field in FIELDS:
+        found = {key[0]: dist for key, dist in _fold(atoms, (field,)).items()}
+        hidden = {k for k, d in found.items() if sum(d) < MIN_GROUP}
+        seen = sorted((k for k in found if k not in hidden), key=lambda k: (sum(found[k]), k))
+        while hidden and seen and sum(sum(found[k]) for k in hidden) < MIN_GROUP:
+            hidden.add(seen.pop(0))
+        order = {"sex": accounts.SEXES_KNOWN, "age": [label for _, label in accounts.AGES]}.get(field)
+        keys = [k for k in order if k in found] if order \
+            else sorted(found, key=lambda k: (-sum(found[k]), k))
+        out[field] = [{"key": k, "n": sum(found[k])} if k in hidden
+                      else dict(_view(found[k]), key=k) for k in keys]
+        visible[field] = set(seen)
+
+    def give(fields, cells, masked=lambda cell: False):
+        for cell, dist in cells.items():
+            if REST not in cell and not masked(cell):
+                chosen = dict(zip(fields, cell))
+                cross["|".join(chosen.get(f, "") for f in FIELDS)] = _view(dist)
+    whole = all(visible.values()) and _fold(atoms, FIELDS, visible)
+    clean = bool(whole) and all(sum(dist) >= MIN_GROUP for dist in whole.values())
+    if clean:
+        give(FIELDS, whole)
+    for i, first in enumerate(FIELDS):
+        for second in FIELDS[i + 1:]:
+            if visible[first] and visible[second] and (clean or first == FIELDS[0]):
+                cells = _fold(atoms, (first, second), visible)
+                rows, columns = _grid(cells)
+                give((first, second), cells, lambda cell: cell[0] in rows and cell[1] in columns)
+    return out, cross
+
+
+def page_lang(topic: dict, lang: str) -> str:
+    """La langue de la page Wikipédia montrée : celle de l'interface si on l'a, sinon le français, puis l'anglais."""
+    pages = topic["pages"]
+    return next((code for code in (lang, "fr", "en") if pages.get(code)), None) or next(iter(pages))
+
+
+def row_view(topic: dict, lang: str, rated=False) -> dict:
+    """Une ligne de liste."""
+    pages = topic["pages"]
+    page = pages[page_lang(topic, lang)]
+    s = shown(topic["stats"]["dist"])
+    return {"id": topic["_id"], "title": topic["titles"].get(lang) or page["title"],
+            "desc": page["desc"] if pages.get(lang) else "", "image": page["image"],
+            "section": topic["section"], "kind": kind_of(topic), "group": group_of(topic),
+            "n": s["n"], "score": s["score"], "avg": s["avg"], "median": s["median"],
+            "open": s["open"], "need": s["need"], "split": s["split"], "rated": rated}
+
+
+def full_view(db, topic: dict, lang: str, account: dict) -> dict:
+    """La page d'un sujet. Elle dit si la personne a donné son avis, jamais lequel."""
+    shown_lang = page_lang(topic, lang)
+    page = topic["pages"][shown_lang]
+    rated = db.ratings.count_documents({"account": account["_id"], "topic": topic["_id"]}, limit=1)
+    row, none = row_view(topic, lang, bool(rated)), topic["stats"].get("none", 0)
+    groups, cross = breakdown(db, topic["_id"]) if row["open"] else (None, None)
+    return dict(row, desc=page["desc"], extract=page["extract"],
+                url=page["url"], file=page["file"], page_lang=shown_lang,
+                dist=topic["stats"]["dist"] if row["open"] else None,
+                none=none if row["open"] or none >= MIN_NOTES else 0,
+                groups=groups, cross=cross, min_group=MIN_GROUP,
+                comments=db.comments.count_documents(
+                    {"kind": "topic", "target": topic["_id"], "deleted": False, "hidden": False}),
+                links=db.links.count_documents({"topic": topic["_id"], "hidden": False}))
+
+
+def rated_ids(db, account: dict, ids) -> set:
+    return {r["topic"] for r in db.ratings.find(
+        {"account": account["_id"], "topic": {"$in": list(ids)}}, {"topic": 1})}
+
+
+def _moved(db) -> dict:
+    """Ce qui a bougé pendant la semaine : le nombre de nouvelles notes, par sujet.
+    Le score gagné ou perdu dans la semaine n'est pas donné : avec une seule nouvelle note, ce serait
+    la note de quelqu'un. Ce que disent les notes d'une période se lit dans hot(), sous la règle de _clear."""
+    since = now() - datetime.timedelta(days=WEEK)
+    return {row["_id"]: row["new"] for row in db.events.aggregate([
+        {"$match": {"at": {"$gte": since}}},
+        {"$group": {"_id": "$topic", "new": {"$sum": "$new"}}}])}
+
+
+def ranking(db, account: dict, lang: str, kind: str = "people", group: str = "",
+            sort: str = "median") -> dict:
+    """Le classement des sujets notés, personnalités et sujets à part.
+
+    Sans catégorie : les premiers de chaque catégorie. Avec une catégorie : tout son classement.
+    Tris : médiane (jugement majoritaire, ex æquo départagés par compare) dans un sens ou dans l'autre, nouvelles notes de
+    la semaine, score pop, nombre de notes. Les sujets qui n'ont pas encore MIN_NOTES notes ne sont
+    pas classés : ils viennent après, ceux qui en sont le plus près d'abord.
+    """
+    kind = kind if kind in KINDS else "people"
+    sort = sort if sort in SORTS else "median"
+    moved = _moved(db)
+    found = list(db.topics.find(dict(scope(kind, group), **{"stats.n": {"$gt": 0}}))
+                 .sort("stats.n", -1).limit(1000))
+    def best(x, y, way=1):        # la série qui passe devant, puis le sujet le plus noté
+        return way * compare(x["stats"]["dist"], y["stats"]["dist"]) \
+            or (x["stats"]["n"] > y["stats"]["n"]) - (x["stats"]["n"] < y["stats"]["n"])
+
+    keys = {
+        "median": functools.cmp_to_key(best),
+        "low": functools.cmp_to_key(lambda x, y: best(x, y, -1)),
+        "new": lambda t: (moved.get(t["_id"], 0), t["stats"]["n"]),
+        "score": lambda t: (t["stats"]["sum"], t["stats"]["n"]),
+        "n": lambda t: (t["stats"]["n"], t["stats"]["sum"]),
+    }
+    ranked = sorted((t for t in found if t["stats"]["n"] >= MIN_NOTES), key=keys[sort], reverse=True)
+    found = ranked + [t for t in found if t["stats"]["n"] < MIN_NOTES]
+    done = rated_ids(db, account, [t["_id"] for t in found])
+
+    def view(topic):
+        return dict(row_view(topic, lang, topic["_id"] in done), new=max(0, moved.get(topic["_id"], 0)))
+
+    out = {"kind": kind, "sort": sort, "known": groups_there(db, kind), "min_notes": MIN_NOTES}
+    if group in GROUPS[kind]:
+        return dict(out, group=group, total=len(found), rows=[view(t) for t in found[:LIST]])
+    by = {}
+    for topic in found:
+        by.setdefault(group_of(topic), []).append(topic)
+    return dict(out, groups=[{"group": g, "total": len(by[g]), "rows": [view(t) for t in by[g][:TOP]]}
+                             for g in GROUPS[kind] if g in by])
+
+
+def _clear(n: int, counts: dict) -> set:
+    """Les périodes dont on peut donner la moyenne sans donner la note de quelqu'un.
+
+    counts : le nombre de notes du sujet données depuis un jour, une semaine, un mois ; n : toutes ses notes.
+    Ces ensembles sont emboîtés : les notes du jour sont dans celles de la semaine, celles de la semaine
+    dans celles du mois, et toutes dans le total, dont la somme est déjà publiée. Deux résultats publiés
+    se soustraient : si leur écart tient en moins de MIN_NOTES notes, on vient de publier ces notes-là.
+    Une période n'est donc donnée que si elle compte au moins MIN_NOTES notes, et si son écart avec
+    chaque résultat déjà donné est nul ou d'au moins MIN_NOTES notes. La semaine passe d'abord : c'est
+    la période affichée à l'ouverture. La règle ne dépend pas de la période demandée."""
+    if n < MIN_NOTES:
+        return set()
+    known, out = [n], set()
+    for period in ("week", "day", "month"):
+        k = counts[period]
+        if k >= MIN_NOTES and all(k == q or abs(k - q) >= MIN_NOTES for q in known):
+            known.append(k)
+            out.add(period)
+    return out
+
+
+def hot(db, account: dict, lang: str, kind: str = "people", period: str = "week") -> dict:
+    """Les points chauds : où sont allées les notes de la période, et ce qu'elles disent.
+
+    Par catégorie, les HOT_EACH sujets qui ont reçu le plus de notes depuis un jour, une semaine ou un
+    mois, avec leur nombre (« new »), leur médiane (« verdict » : l'avis général de la période, une des
+    cinq notes, c'est elle qui donne la couleur) et leur moyenne (« mean », de -10 à +10). Une note
+    changée pendant la période compte comme une note de la période, avec sa nouvelle valeur ; « Aucun
+    intérêt » n'est pas une note. Médiane et moyenne valent None tant que _clear ne permet pas de les donner.
+    Personnalités et sujets à part ; au plus HOT_GROUPS catégories, les plus notées d'abord."""
+    kind = kind if kind in KINDS else "people"
+    period = period if period in PERIODS else "week"
+    moment = now()
+    since = {p: moment - datetime.timedelta(days=days) for p, days in PERIODS.items()}
+
+    def within(p, value):
+        return {"$sum": {"$cond": [{"$gte": ["$at", since[p]]}, value, 0]}}
+
+    def said(value):        # les notes de la période qui ont cette valeur
+        return {"$sum": {"$cond": [{"$and": [{"$gte": ["$at", since[period]]}, {"$eq": ["$value", value]}]}, 1, 0]}}
+
+    counted = {"_id": "$topic", "day": within("day", 1), "week": within("week", 1), "month": {"$sum": 1}}
+    counted.update(("v%d" % i, said(value)) for i, value in enumerate(VALUES))
+    moved = {row["_id"]: row for row in db.ratings.aggregate([
+        {"$match": {"at": {"$gte": since["month"]}, "value": {"$ne": None}}}, {"$group": counted}])}
+    moved = {qid: row for qid, row in moved.items() if row[period]}
+    done = rated_ids(db, account, moved)
+    by = {}
+    for topic in db.topics.find(dict(scope(kind), _id={"$in": list(moved)})):
+        row, move = row_view(topic, lang, topic["_id"] in done), moved[topic["_id"]]
+        said_now = summary([move["v%d" % i] for i in range(len(VALUES))])
+        told = period in _clear(topic["stats"]["n"], move)
+        row["new"] = move[period]
+        row["verdict"] = said_now["median"] if told else None
+        row["mean"] = round(said_now["score"] / said_now["n"], 1) if told else None
+        by.setdefault(row["group"], []).append(row)
+    order = {group: i for i, group in enumerate(GROUPS[kind])}
+    groups = sorted(({"group": group, "new": sum(r["new"] for r in rows), "total": len(rows),
+                      "rows": sorted(rows, key=lambda r: (-r["new"], -r["n"], r["title"]))[:HOT_EACH]}
+                     for group, rows in by.items()),
+                    key=lambda g: (-g["new"], order.get(g["group"], len(order))))
+    return {"kind": kind, "period": period, "days": PERIODS[period], "min_notes": MIN_NOTES,
+            "new": sum(g["new"] for g in groups), "groups": groups[:HOT_GROUPS]}

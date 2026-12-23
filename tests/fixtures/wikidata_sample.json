@@ -1,0 +1,1369 @@
+[
+ {
+  "title": "Inception",
+  "qid": "Q25188",
+  "description": "film de Christopher Nolan, sorti en 2010",
+  "facts": {
+   "instance_of": [
+    "Q11424"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "movies",
+  "historical": false
+ },
+ {
+  "title": "Minecraft",
+  "qid": "Q49740",
+  "description": "jeu vidéo de 2011",
+  "facts": {
+   "instance_of": [
+    "Q7889",
+    "Q112144412"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "apps-games",
+  "historical": false
+ },
+ {
+  "title": "Le Seigneur des anneaux",
+  "qid": "Q15228",
+  "description": "roman de fantasy de J. R. R. Tolkien, publié en trois parties en 1954 et 1955",
+  "facts": {
+   "instance_of": [
+    "Q1667921",
+    "Q13593966",
+    "Q7725634"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "books",
+  "historical": false
+ },
+ {
+  "title": "Astérix",
+  "qid": "Q42490",
+  "description": "série française de bandes dessinées",
+  "facts": {
+   "instance_of": [
+    "Q14406742"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "books",
+  "historical": false
+ },
+ {
+  "title": "Stranger Things",
+  "qid": "Q19798734",
+  "description": "série télévisée américaine fantastique et science-fiction",
+  "facts": {
+   "instance_of": [
+    "Q5398426"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "tv-shows",
+  "historical": false
+ },
+ {
+  "title": "Random Access Memories",
+  "qid": "Q8119033",
+  "description": "album de Daft Punk, sorti en 2013",
+  "facts": {
+   "instance_of": [
+    "Q482994"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "music",
+  "historical": false
+ },
+ {
+  "title": "La Joconde",
+  "qid": "Q12418",
+  "description": "peinture à l'huile, sur panneau de bois, de Léonard de Vinci, musée du Louvre",
+  "facts": {
+   "instance_of": [
+    "Q3305213"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "arts",
+  "historical": false
+ },
+ {
+  "title": "Paris",
+  "qid": "Q90",
+  "description": "capitale et ville la plus peuplée de France",
+  "facts": {
+   "instance_of": [
+    "Q484170",
+    "Q22923920",
+    "Q200250",
+    "Q1200957",
+    "Q208511",
+    "Q51929311",
+    "Q1187811",
+    "Q1549591",
+    "Q1422929",
+    "Q108178728",
+    "Q1066984",
+    "Q11418818",
+    "Q134445478",
+    "Q2240381",
+    "Q174844"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "travels",
+  "historical": false
+ },
+ {
+  "title": "Japon",
+  "qid": "Q17",
+  "description": "pays d'Asie de l'Est",
+  "facts": {
+   "instance_of": [
+    "Q3624078",
+    "Q112099",
+    "Q6256"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "travels",
+  "historical": false
+ },
+ {
+  "title": "Tour Eiffel",
+  "qid": "Q243",
+  "description": "tour de fer puddlé de 330 mètres à Paris, France",
+  "facts": {
+   "instance_of": [
+    "Q1440476",
+    "Q1440300",
+    "Q2319498"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "travels",
+  "historical": false
+ },
+ {
+  "title": "Football",
+  "qid": "Q2736",
+  "description": "sport collectif où deux équipes s'affrontent pour mettre le ballon dans le but adverse",
+  "facts": {
+   "instance_of": [
+    "Q31629",
+    "Q216048",
+    "Q212434",
+    "Q4356073",
+    "Q47728"
+   ],
+   "subclass_of": [
+    "Q877517"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "sport",
+  "historical": false
+ },
+ {
+  "title": "Paris Saint-Germain Football Club",
+  "qid": "Q483020",
+  "description": "club de football français",
+  "facts": {
+   "instance_of": [
+    "Q476028"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "sport",
+  "historical": false
+ },
+ {
+  "title": "Jeux olympiques d'été de 2024",
+  "qid": "Q995653",
+  "description": "édition des JO d'été à Paris",
+  "facts": {
+   "instance_of": [
+    "Q135976384",
+    "Q14547231"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "sport",
+  "historical": false
+ },
+ {
+  "title": "Pizza",
+  "qid": "Q177",
+  "description": "plat d'origine italienne",
+  "facts": {
+   "instance_of": [
+    "Q19861951"
+   ],
+   "subclass_of": [
+    "Q13030962",
+    "Q1408229",
+    "Q749316",
+    "Q2251745",
+    "Q8195619"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "food",
+  "historical": false
+ },
+ {
+  "title": "Nutella",
+  "qid": "Q212193",
+  "description": "marque de pâte à tartiner",
+  "facts": {
+   "instance_of": [
+    "Q167270",
+    "Q16323605"
+   ],
+   "subclass_of": [
+    "Q3696944",
+    "Q1754566"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "food",
+  "historical": false
+ },
+ {
+  "title": "Instagram",
+  "qid": "Q209330",
+  "description": "réseau social de l'entreprise américaine Meta",
+  "facts": {
+   "instance_of": [
+    "Q3220391",
+    "Q35127",
+    "Q2721136",
+    "Q559856",
+    "Q6576792",
+    "Q118140435",
+    "Q4202064"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "apps-games",
+  "historical": false
+ },
+ {
+  "title": "Tesla (entreprise)",
+  "qid": "Q478214",
+  "description": "constructeur de véhicules électriques, de batteries et de panneaux photovoltaïques",
+  "facts": {
+   "instance_of": [
+    "Q167037",
+    "Q6881511",
+    "Q4830453"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "economy",
+  "historical": false
+ },
+ {
+  "title": "Uber",
+  "qid": "Q780442",
+  "description": "société de mise à disposition de moyens de transport via internet",
+  "facts": {
+   "instance_of": [
+    "Q4830453",
+    "Q6881511",
+    "Q59859818",
+    "Q7397",
+    "Q891723",
+    "Q110029326",
+    "Q1668023",
+    "Q10932402",
+    "Q65295049",
+    "Q27973",
+    "Q43229"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "economy",
+  "historical": false
+ },
+ {
+  "title": "Bitcoin",
+  "qid": "Q131723",
+  "description": "système monétaire numérique et monnaie numérique",
+  "facts": {
+   "instance_of": [
+    "Q341",
+    "Q132364",
+    "Q20514253",
+    "Q8142",
+    "Q756202",
+    "Q19892282",
+    "Q13479982",
+    "Q1643989",
+    "Q986008"
+   ],
+   "subclass_of": [
+    "Q4290"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "economy",
+  "historical": false
+ },
+ {
+  "title": "La France insoumise",
+  "qid": "Q27978402",
+  "description": "parti politique français",
+  "facts": {
+   "instance_of": [
+    "Q7278"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "politics",
+  "historical": false
+ },
+ {
+  "title": "Union européenne",
+  "qid": "Q458",
+  "description": "union politico-économique sui generis d'États européens",
+  "facts": {
+   "instance_of": [
+    "Q4120211",
+    "Q120121699",
+    "Q1335818",
+    "Q170156"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "politics",
+  "historical": false
+ },
+ {
+  "title": "Réforme des retraites en France de 2023",
+  "qid": "Q116510997",
+  "description": "loi française",
+  "facts": {
+   "instance_of": [
+    "Q820655"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "politics",
+  "historical": false
+ },
+ {
+  "title": "Intelligence artificielle",
+  "qid": "Q11660",
+  "description": "ensemble des techniques de simulation de l'intelligence",
+  "facts": {
+   "instance_of": [
+    "Q112057532",
+    "Q123370638",
+    "Q125161275"
+   ],
+   "subclass_of": [
+    "Q21198",
+    "Q120208",
+    "Q1156402"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "science",
+  "historical": false
+ },
+ {
+  "title": "Voiture électrique",
+  "qid": "Q193692",
+  "description": "voiture automobile mue par un moteur électrique alimenté par des accumulateurs",
+  "facts": {
+   "instance_of": [],
+   "subclass_of": [
+    "Q1076882",
+    "Q1420"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "science",
+  "historical": false
+ },
+ {
+  "title": "Énergie nucléaire",
+  "qid": "Q12739",
+  "description": "énergie résultant de la désintégration ou de la fusion des atomes",
+  "facts": {
+   "instance_of": [
+    "Q3406659",
+    "Q268592"
+   ],
+   "subclass_of": [
+    "Q11016",
+    "Q1522115",
+    "Q348091"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "science",
+  "historical": false
+ },
+ {
+  "title": "iPhone",
+  "qid": "Q2766",
+  "description": "gamme de smartphones commercialisée par Apple",
+  "facts": {
+   "instance_of": [
+    "Q71266741"
+   ],
+   "subclass_of": [
+    "Q301662",
+    "Q22645"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "science",
+  "historical": false
+ },
+ {
+  "title": "Cancer",
+  "qid": "Q12078",
+  "description": "maladie",
+  "facts": {
+   "instance_of": [
+    "Q112193867",
+    "Q2057971",
+    "Q12136"
+   ],
+   "subclass_of": [
+    "Q18554796",
+    "Q3137154",
+    "Q140408816"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "health",
+  "historical": false
+ },
+ {
+  "title": "Vaccin contre la Covid-19",
+  "qid": "Q87719492",
+  "description": "vaccin contre le coronavirus SARS-CoV-2",
+  "facts": {
+   "instance_of": [
+    "Q105967696",
+    "Q189603"
+   ],
+   "subclass_of": [
+    "Q58624061"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "health",
+  "historical": false
+ },
+ {
+  "title": "Loup gris",
+  "qid": "Q18498",
+  "description": "espèce de canidé",
+  "facts": {
+   "instance_of": [
+    "Q16521",
+    "Q19067"
+   ],
+   "subclass_of": [
+    "Q25324"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "nature",
+  "historical": false
+ },
+ {
+  "title": "Réchauffement climatique",
+  "qid": "Q125928",
+  "description": "modification durable des paramètres statistiques du climat de la Terre",
+  "facts": {
+   "instance_of": [
+    "Q2629720",
+    "Q574376"
+   ],
+   "subclass_of": [
+    "Q1150070"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "nature",
+  "historical": false
+ },
+ {
+  "title": "Le Monde",
+  "qid": "Q12461",
+  "description": "quotidien français",
+  "facts": {
+   "instance_of": [
+    "Q1110794",
+    "Q1153191"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "media",
+  "historical": false
+ },
+ {
+  "title": "TF1",
+  "qid": "Q214683",
+  "description": "chaîne de télévision française",
+  "facts": {
+   "instance_of": [
+    "Q1616075"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "media",
+  "historical": false
+ },
+ {
+  "title": "Seconde Guerre mondiale",
+  "qid": "Q362",
+  "description": "conflit armé à l'échelle planétaire, de septembre 1939 à septembre 1945",
+  "facts": {
+   "instance_of": [
+    "Q103495",
+    "Q11514315"
+   ],
+   "subclass_of": [
+    "Q198"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "history",
+  "historical": false
+ },
+ {
+  "title": "Révolution française",
+  "qid": "Q6534",
+  "description": "période de l'histoire de France et de ses colonies, du 5 mai 1789 au 9 novembre 1799",
+  "facts": {
+   "instance_of": [
+    "Q13418847",
+    "Q10931",
+    "Q11514315"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "history",
+  "historical": false
+ },
+ {
+  "title": "Islam",
+  "qid": "Q432",
+  "description": "religion monothéiste abrahamique prenant sa source dans le Coran",
+  "facts": {
+   "instance_of": [
+    "Q6957341"
+   ],
+   "subclass_of": [
+    "Q47280"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "ideas",
+  "historical": false
+ },
+ {
+  "title": "Télétravail",
+  "qid": "Q1135326",
+  "description": "activité professionnelle effectuée en tout ou partie à distance du lieu où le résultat du travail est attendu",
+  "facts": {
+   "instance_of": [],
+   "subclass_of": [
+    "Q2992308",
+    "Q89509298",
+    "Q656365"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "ideas",
+  "historical": false
+ },
+ {
+  "title": "Semaine de quatre jours",
+  "qid": "Q5474907",
+  "description": "type de semaine",
+  "facts": {
+   "instance_of": [
+    "Q629418"
+   ],
+   "subclass_of": [
+    "Q19906285",
+    "Q4207345"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "ideas",
+  "historical": false
+ },
+ {
+  "title": "Véganisme",
+  "qid": "Q181138",
+  "description": "mode de vie et d'alimentation qui rejette l'utilisation des animaux et de leurs sous-produits",
+  "facts": {
+   "instance_of": [
+    "Q32090",
+    "Q49773",
+    "Q12331437",
+    "Q7257",
+    "Q118612017"
+   ],
+   "subclass_of": [
+    "Q83364"
+   ],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "ideas",
+  "historical": false
+ },
+ {
+  "title": "Assistance vidéo à l'arbitrage",
+  "qid": "Q1366179",
+  "description": "dispositif pouvant être employé par les arbitres dans certains sports",
+  "facts": {
+   "instance_of": [],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "sport",
+  "historical": false
+ },
+ {
+  "title": "Daft Punk",
+  "qid": "Q185828",
+  "description": "groupe de musique électronique français",
+  "facts": {
+   "instance_of": [
+    "Q71129815",
+    "Q215380",
+    "Q109288825"
+   ],
+   "subclass_of": [],
+   "occupations": [],
+   "positions": [],
+   "dead": false
+  },
+  "category": "p-music",
+  "historical": false
+ },
+ {
+  "title": "Zinédine Zidane",
+  "qid": "Q1835",
+  "description": "footballeur et entraîneur français",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q937857",
+    "Q628099"
+   ],
+   "positions": [
+    "Q19969187"
+   ],
+   "dead": false
+  },
+  "category": "p-sport",
+  "historical": false
+ },
+ {
+  "title": "Taylor Swift",
+  "qid": "Q26876",
+  "description": "autrice-compositrice-interprète américaine",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q488205",
+    "Q177220",
+    "Q822146",
+    "Q639669",
+    "Q36834",
+    "Q33999"
+   ],
+   "positions": [],
+   "dead": false
+  },
+  "category": "p-music",
+  "historical": false
+ },
+ {
+  "title": "Emmanuel Macron",
+  "qid": "Q3052772",
+  "description": "homme d'État français",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q2883465",
+    "Q372436",
+    "Q599151",
+    "Q82955",
+    "Q806798",
+    "Q1238570",
+    "Q4964182"
+   ],
+   "positions": [
+    "Q17618126",
+    "Q17618189",
+    "Q191954",
+    "Q19808845",
+    "Q140686"
+   ],
+   "dead": false
+  },
+  "category": "p-politics",
+  "historical": false
+ },
+ {
+  "title": "Donald Trump",
+  "qid": "Q22686",
+  "description": "homme d'affaires et homme d'État américain",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q911554",
+    "Q557880",
+    "Q82955",
+    "Q22662561",
+    "Q7301138",
+    "Q578109",
+    "Q3282637",
+    "Q36180",
+    "Q33999",
+    "Q484876",
+    "Q215536",
+    "Q43845",
+    "Q131524",
+    "Q48352"
+   ],
+   "positions": [
+    "Q484876",
+    "Q1255921",
+    "Q1162163",
+    "Q1467287",
+    "Q11696"
+   ],
+   "dead": false
+  },
+  "category": "p-politics",
+  "historical": false
+ },
+ {
+  "title": "Volodymyr Zelensky",
+  "qid": "Q3874799",
+  "description": "acteur et homme d'État ukrainien",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q82955",
+    "Q245068",
+    "Q13590141",
+    "Q3282637",
+    "Q33999",
+    "Q578109",
+    "Q947873",
+    "Q138858",
+    "Q177220",
+    "Q12406482",
+    "Q1414443",
+    "Q355242",
+    "Q98925420",
+    "Q1148872",
+    "Q2526255",
+    "Q69423232",
+    "Q10800557"
+   ],
+   "positions": [
+    "Q579677",
+    "Q51695602"
+   ],
+   "dead": false
+  },
+  "category": "p-politics",
+  "historical": false
+ },
+ {
+  "title": "Elon Musk",
+  "qid": "Q317521",
+  "description": "entrepreneur, homme d'affaires et homme politique sud-africain, canadien et américain",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q5482740",
+    "Q81096",
+    "Q131524",
+    "Q557880",
+    "Q82955",
+    "Q212238",
+    "Q133253419",
+    "Q11481802",
+    "Q1979607",
+    "Q12362622"
+   ],
+   "positions": [
+    "Q484876",
+    "Q140686",
+    "Q105490190",
+    "Q7450652"
+   ],
+   "dead": false
+  },
+  "category": "p-business",
+  "historical": false
+ },
+ {
+  "title": "Bill Gates",
+  "qid": "Q5284",
+  "description": "informaticien, entrepreneur, homme d'affaires et philanthrope américain",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q131524",
+    "Q5482740",
+    "Q82594",
+    "Q18437198",
+    "Q557880",
+    "Q12362622",
+    "Q36180",
+    "Q911554",
+    "Q133253419",
+    "Q15472169",
+    "Q4479442"
+   ],
+   "positions": [
+    "Q484876",
+    "Q4479442"
+   ],
+   "dead": false
+  },
+  "category": "p-business",
+  "historical": false
+ },
+ {
+  "title": "Léa Salamé",
+  "qid": "Q3270032",
+  "description": "animatrice de radio et télévision et éditorialiste franco-libanaise",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q1930187",
+    "Q947873",
+    "Q2722764"
+   ],
+   "positions": [],
+   "dead": false
+  },
+  "category": "p-media",
+  "historical": false
+ },
+ {
+  "title": "Omar Sy",
+  "qid": "Q357387",
+  "description": "acteur, producteur de cinéma, scénariste et humoriste français",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q33999",
+    "Q245068",
+    "Q10800557",
+    "Q10798782",
+    "Q28389"
+   ],
+   "positions": [],
+   "dead": false
+  },
+  "category": "p-art",
+  "historical": false
+ },
+ {
+  "title": "Thomas Pesquet",
+  "qid": "Q512266",
+  "description": "astronaute français",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q10497074",
+    "Q11631",
+    "Q81096",
+    "Q2095549",
+    "Q1939892",
+    "Q33231"
+   ],
+   "positions": [
+    "Q20113740"
+   ],
+   "dead": false
+  },
+  "category": "p-science",
+  "historical": false
+ },
+ {
+  "title": "Naomi Campbell",
+  "qid": "Q199369",
+  "description": "mannequin britannique",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q4610556",
+    "Q33999",
+    "Q177220",
+    "Q10800557",
+    "Q578109",
+    "Q3357567",
+    "Q639669",
+    "Q12362622"
+   ],
+   "positions": [],
+   "dead": false
+  },
+  "category": "p-fashion",
+  "historical": false
+ },
+ {
+  "title": "Tenzin Gyatso",
+  "qid": "Q17293",
+  "description": "quatorzième dalaï-lama, chef spirituel des Tibétains",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q854997",
+    "Q191421",
+    "Q82955",
+    "Q2259532"
+   ],
+   "positions": [
+    "Q37349",
+    "Q10891456"
+   ],
+   "dead": false
+  },
+  "category": "p-spiritual",
+  "historical": false
+ },
+ {
+  "title": "Marie Curie",
+  "qid": "Q7186",
+  "description": "physicienne et chimiste polono-française",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q169470",
+    "Q593644",
+    "Q1622272"
+   ],
+   "positions": [
+    "Q121594"
+   ],
+   "dead": true
+  },
+  "category": "p-science",
+  "historical": true
+ },
+ {
+  "title": "Victor Hugo",
+  "qid": "Q535",
+  "description": "romancier, poète, dramaturge, dessinateur et politicien français (1802–1885)",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q214917",
+    "Q6625963",
+    "Q15296811",
+    "Q8178443",
+    "Q11774202",
+    "Q36180",
+    "Q644687",
+    "Q3579035",
+    "Q49757",
+    "Q1792450",
+    "Q6051619",
+    "Q1925963",
+    "Q482980",
+    "Q486839",
+    "Q82955"
+   ],
+   "positions": [
+    "Q58462858",
+    "Q61677129",
+    "Q21032625",
+    "Q18705668",
+    "Q105235015"
+   ],
+   "dead": true
+  },
+  "category": "p-art",
+  "historical": true
+ },
+ {
+  "title": "Léonard de Vinci",
+  "qid": "Q762",
+  "description": "peintre, sculpteur, architecte et ingénieur, théoricien de l'art et chercheur scientifique toscan",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q1028181",
+    "Q81096",
+    "Q11063",
+    "Q10872101",
+    "Q170790",
+    "Q1281618",
+    "Q270141",
+    "Q42973",
+    "Q193391",
+    "Q205375",
+    "Q36834",
+    "Q169470",
+    "Q2055046",
+    "Q2374149",
+    "Q593644",
+    "Q350979",
+    "Q3658608",
+    "Q901",
+    "Q2079935",
+    "Q5322166",
+    "Q36180",
+    "Q3391743",
+    "Q1340643",
+    "Q18805",
+    "Q1925963",
+    "Q327029",
+    "Q483501",
+    "Q639669",
+    "Q8178443",
+    "Q88208585"
+   ],
+   "positions": [],
+   "dead": true
+  },
+  "category": "p-art",
+  "historical": true
+ },
+ {
+  "title": "Napoléon Ier",
+  "qid": "Q517",
+  "description": "militaire, homme d'État et monarque français",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q82955",
+    "Q10732476",
+    "Q39018",
+    "Q2304859",
+    "Q17010072",
+    "Q1402561",
+    "Q38239859"
+   ],
+   "positions": [
+    "Q5373953",
+    "Q19808845",
+    "Q1131971",
+    "Q271148",
+    "Q111840950",
+    "Q23034946"
+   ],
+   "dead": true
+  },
+  "category": "p-politics",
+  "historical": true
+ },
+ {
+  "title": "Coco Chanel",
+  "qid": "Q45661",
+  "description": "créatrice de mode, modiste et grande couturière française",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q3501317",
+    "Q18611810",
+    "Q2961975",
+    "Q18199649",
+    "Q4845479",
+    "Q1323191",
+    "Q131524"
+   ],
+   "positions": [],
+   "dead": true
+  },
+  "category": "p-fashion",
+  "historical": true
+ },
+ {
+  "title": "Johnny Hallyday",
+  "qid": "Q212015",
+  "description": "musicien, chanteur, compositeur et acteur français",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q33999",
+    "Q36834",
+    "Q177220",
+    "Q55960555",
+    "Q10800557",
+    "Q10798782",
+    "Q12374149"
+   ],
+   "positions": [],
+   "dead": true
+  },
+  "category": "p-music",
+  "historical": true
+ },
+ {
+  "title": "Pape François",
+  "qid": "Q450675",
+  "description": "266e pape de l'Église catholique, de 2013 à 2025 (1936–2025)",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q1469535",
+    "Q36180",
+    "Q432386",
+    "Q102039658",
+    "Q82955",
+    "Q5090503",
+    "Q18814623",
+    "Q98833890",
+    "Q1622272",
+    "Q4964182",
+    "Q10800557",
+    "Q29182"
+   ],
+   "positions": [
+    "Q19546",
+    "Q75178",
+    "Q114371233",
+    "Q2033341",
+    "Q104786984",
+    "Q948657",
+    "Q1144278",
+    "Q2282132",
+    "Q109583367",
+    "Q138842504"
+   ],
+   "dead": true
+  },
+  "category": "p-spiritual",
+  "historical": true
+ },
+ {
+  "title": "Mahomet",
+  "qid": "Q9458",
+  "description": "chef politique arabe et fondateur de l’islam",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q42857",
+    "Q12059906",
+    "Q877558",
+    "Q215536",
+    "Q432386",
+    "Q82955",
+    "Q1402561",
+    "Q2142783"
+   ],
+   "positions": [
+    "Q48352"
+   ],
+   "dead": true
+  },
+  "category": "p-spiritual",
+  "historical": true
+ },
+ {
+  "title": "Steve Jobs",
+  "qid": "Q19837",
+  "description": "entrepreneur américain, cofondateur d'Apple Inc.",
+  "facts": {
+   "instance_of": [
+    "Q5"
+   ],
+   "subclass_of": [],
+   "occupations": [
+    "Q131524",
+    "Q205375",
+    "Q5322166",
+    "Q82594",
+    "Q1053574",
+    "Q3282637",
+    "Q1979607",
+    "Q133253419",
+    "Q1210069",
+    "Q4479442"
+   ],
+   "positions": [
+    "Q484876"
+   ],
+   "dead": true
+  },
+  "category": "p-business",
+  "historical": true
+ }
+]

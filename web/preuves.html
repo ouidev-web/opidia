@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture et preuves — Opidia</title>
+<meta name="description" content="Ce qu'Opidia promet, ce qui existe aujourd'hui et ce qui reste à prouver : l'état du projet, engagement par engagement.">
+<link rel="canonical" href="https://opidia.org/preuves.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Opidia">
+<meta property="og:url" content="https://opidia.org/preuves.html">
+<meta property="og:title" content="Architecture et preuves — Opidia">
+<meta property="og:description" content="Ce qu'Opidia promet, ce qui existe aujourd'hui et ce qui reste à prouver.">
+<meta property="og:image" content="https://opidia.org/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<!--
+  Architecture et preuves : où en est Opidia, engagement par engagement.
+  Une page simple, écrite à la main : tout son texte est dans ce fichier, pour que chacun puisse le lire,
+  y compris les moteurs de recherche et les IA. Le seul programme, en bas de page, demande au serveur
+  l'étape du lancement et l'adresse du code (/api/version), et montre les passages qui vont avec :
+  data-only="test" ou "pilote" selon l'étape, data-if="code" quand le serveur donne aussi l'adresse du code avec
+  ses essais (OPIDIA_CODE). La page code.txt, elle, est toujours là (server/source.py).
+  Sans réponse du serveur, la page montre les passages de la version de test.
+  Le numéro de version (id="version") doit être celui de server/version.py : tools/publier.py le contrôle.
+  À tenir à jour à chaque étape (code publié, vérification d'identité, test indépendant, essais),
+  avec la date sous le titre. Chaque phrase doit rester vraie le jour où la page est en ligne.
+  Les phrases entre guillemets viennent du manifeste (manifeste.html) : ne pas les changer ici.
+-->
+<script>
+/* Le mode clair ou sombre choisi avec le bouton du site ; sinon, le réglage de l'appareil */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('opidia-theme'); } catch (err) {}
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Libre+Bodoni:wght@700&amp;display=swap" rel="stylesheet">
+<style>
+/* Les couleurs et les caractères du site (web/index.html) */
+:root{--paper:#fbfaf7;--ink:#1d211e;--body:#393e39;--muted:#656b65;--rule:#dedfd9;--edge:#d1d4ce;--tone:#345e50;
+  --sans:Inter,"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;--logo:"Libre Bodoni","Bodoni 72",Didot,Georgia,serif;--serif:"Iowan Old Style","Baskerville","Palatino Linotype",Georgia,serif;
+  --pad:clamp(20px,4.2vw,72px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151615;--ink:#f6f4ee;--body:#d9dad4;--muted:#b0b4ad;--rule:#383c37;--edge:#494e48;--tone:#acceba;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151615;--ink:#f6f4ee;--body:#d9dad4;--muted:#b0b4ad;--rule:#383c37;--edge:#494e48;--tone:#acceba;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:18px}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--sans);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--edge);text-underline-offset:.24em;-webkit-tap-highlight-color:transparent}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
+h1,h2,h3{margin:0;text-wrap:balance}
+.mast{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 24px;min-height:82px;padding:10px var(--pad);font-size:.875rem}
+.mast a{text-decoration:none}
+.mast nav{display:flex;flex-wrap:wrap;gap:0 clamp(1.1rem,2.1vw,2.5rem)}
+.mast nav a{display:flex;align-items:center;min-height:44px;color:var(--body)}
+.mast nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.logo{display:inline-flex;align-items:baseline;font:700 1.75rem/1 var(--logo);color:var(--ink);white-space:nowrap}
+.logo svg{width:.75em;height:.75em;margin-right:.025em}
+.page{max-width:900px;margin-inline:auto;padding:clamp(40px,6vw,80px) 20px clamp(70px,9vw,131px)}
+.head{padding-bottom:28px;margin-bottom:32px;border-bottom:1px solid var(--rule)}
+.head h1{font:400 clamp(2.4rem,4vw,3.55rem)/1.06 var(--serif);letter-spacing:-.038em}
+.head p{margin:14px 0 0;color:var(--muted)}
+.text>*{max-width:38rem}
+.text p,.text ul,.text ol{font-size:1.0625rem;line-height:1.66;color:var(--body);text-wrap:pretty;margin:0 0 .85em}
+.text ul,.text ol{display:grid;gap:.5em;padding-left:1.2em}
+.text ol{padding-left:1.4em}
+.text .lead{font-size:1.2rem;line-height:1.55;color:var(--ink);margin-bottom:1.2em}
+.text h2{font:400 1.72rem/1.22 var(--serif);letter-spacing:-.017em;margin:1.9em 0 .65em;scroll-margin-top:18px}
+.text b,.text strong{font-weight:600;color:var(--ink)}
+.text q{quotes:"«\00a0" "\00a0»";font-style:italic}
+/* Un engagement : ce qui est promis, comment le vérifier, où nous en sommes */
+.pillar{max-width:46rem;margin:0 0 1.6em;scroll-margin-top:18px}
+.pillar h3{font:600 1.12rem/1.3 var(--sans);letter-spacing:-.01em;padding:18px 0 12px;border-top:1px solid var(--ink)}
+.rows{margin:0}
+.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:4px 24px;padding:12px 0;border-top:1px solid var(--rule)}
+.rows dt{font-weight:600;font-size:.95rem;color:var(--muted)}
+.rows dd{margin:0;font-size:1.0625rem;line-height:1.6;color:var(--body);text-wrap:pretty}
+.state{display:block;margin-bottom:2px;font-weight:600;color:var(--ink)}
+.after{margin-top:2.4em;padding-top:24px;border-top:1px solid var(--rule)}
+.after ul{list-style:none;padding:0;gap:.2em}
+.after a{display:inline-flex;align-items:center;min-height:40px;font-weight:500}
+html:not([data-phase="pilote"]) [data-only="pilote"],html[data-phase="pilote"] [data-only="test"],html:not([data-code]) [data-if="code"]{display:none!important}
+.foot{max-width:65rem;margin:auto;border-top:1px solid var(--rule);padding:30px 22px 42px;color:var(--muted);font-size:.8125rem;line-height:1.6;text-align:center}
+@media (max-width:620px){
+  .mast{min-height:66px;padding-block:9px}
+  .logo{font-size:1.5rem}
+  .head h1{font-size:2.25rem}
+  .text p,.text ul,.text ol,.rows dd{font-size:1.04rem}
+  .text .lead{font-size:1.12rem}
+  .text h2{font-size:1.5rem}
+  .rows div{grid-template-columns:minmax(0,1fr)}
+  .foot{text-align:left}
+}
+@media print{.mast nav,.after{display:none}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <a href="./" aria-label="Opidia, accueil du site"><span class="logo" role="img" aria-label="Opidia"><svg viewBox="-80 -80 160 160" aria-hidden="true"><path fill="currentColor" d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span aria-hidden="true">pidia</span></span></a>
+  <nav aria-label="Autres pages"><a href="manifeste.html">Le manifeste</a><a href="./#faq">Questions et réponses</a></nav>
+</header>
+
+<main class="page">
+  <header class="head">
+    <h1>Architecture et preuves</h1>
+    <p>Mise à jour le 22&nbsp;décembre&nbsp;2026</p>
+  </header>
+
+  <div class="text">
+    <p class="lead">Cette page dit où en est Opidia, sans rien embellir&nbsp;: ce que nous promettons, ce qui existe aujourd'hui et ce qui reste à prouver. Elle est mise à jour à chaque étape.</p>
+
+    <h2 id="en-bref">En bref</h2>
+    <ul>
+      <li data-only="test">Opidia n'est pas encore ouvert au public. Ce site présente le projet, un simulateur et une version de test.</li>
+      <li data-only="pilote">Le pilote est ouvert, du 25 décembre 2026 à fin février 2027. Une clé d'accès suffit pour lire, noter et écrire.</li>
+      <li data-only="test">La version de test ne demande ni nom, ni adresse e-mail, ni numéro de téléphone, ni pièce d'identité.</li>
+      <li data-only="pilote">Opidia ne demande ni nom, ni adresse e-mail, ni numéro de téléphone, ni pièce d'identité.</li>
+      <li>Le code de notre serveur est public&nbsp;: <a href="code.txt">lire le code</a>. Il reste à choisir sa licence open source, et à prouver que c'est bien lui qui tourne en ligne.</li>
+      <li>La vérification d'identité n'existe pas encore, et aucun expert indépendant ne l'a testée.</li>
+      <li data-only="test">Le pilote a lieu du 25 décembre 2026 à fin février 2027&nbsp;: une clé d'accès suffira pour essayer Opidia. La pièce d'identité ne sera demandée qu'ensuite, de mars à mai 2027.</li>
+      <li data-only="pilote">Les notes viennent de comptes qui ne sont pas encore vérifiés, et chaque résultat le dit. À la fin de la vérification, fin mai 2027, les comptes qui ne sont pas vérifiés seront vidés.</li>
+      <li>Vous pouvez contrôler vous-même une partie de ce qui est écrit ici&nbsp;: <a href="#verifier">voir comment</a>.</li>
+    </ul>
+
+    <h2 id="aujourd-hui">Ce qu'il y a sur ce site aujourd'hui</h2>
+    <ul>
+      <li><b>Le site.</b> Il présente le projet. Il ne demande rien pour être lu et ne mesure aucune audience.</li>
+      <li><b>Le simulateur et les grandes tendances.</b> Ils montrent à quoi ressemblera Opidia. Leurs chiffres, leurs commentaires et leurs titres sont des exemples inventés pour la démonstration.</li>
+      <li data-only="test"><b>La version de test.</b> Elle sert à essayer l'idée. Ses notes et ses textes sont ceux des personnes qui testent. Ils pourront être effacés avant l'ouverture d'Opidia.</li>
+      <li data-only="pilote"><b>Le pilote.</b> Ses notes et ses textes sont ceux des personnes qui ont créé un compte avec leur clé d'accès. Ces comptes ne sont pas encore vérifiés.</li>
+    </ul>
+
+    <div data-only="test">
+    <h2 id="version-de-test">Ce que la version de test garde sur vous</h2>
+    <p>Pour créer un compte de test, vous choisissez un code à 6&nbsp;chiffres. Voici tout ce qui est gardé&nbsp;:</p>
+    <ul>
+      <li>votre code à 6&nbsp;chiffres, sous une forme brouillée&nbsp;;</li>
+      <li>votre nationalité, votre sexe et votre année de naissance. Ni le jour ni le mois ne sont demandés&nbsp;;</li>
+      <li>votre ville et votre code postal, si vous les donnez. C'est facultatif, et nous ne les vérifions pas. Pour trouver la ville, notre serveur envoie le code postal, et rien d'autre, à l'annuaire public de l'IGN. Vous pouvez les changer ou les effacer à tout moment, dans «&nbsp;Autre&nbsp;», puis «&nbsp;Ma commune&nbsp;»&nbsp;;</li>
+      <li>un pseudonyme&nbsp;;</li>
+      <li>ce que vous faites, et quand&nbsp;: notes, commentaires, articles, textes longs, ▲ et ▼, et à qui vous donnez votre voix&nbsp;;</li>
+      <li>le réglage de vos cartes à noter, si vous le changez&nbsp;: vos catégories, et ce que vous avez choisi de vous faire proposer. Personne d'autre ne le voit&nbsp;;</li>
+      <li>les messages que vous envoyez depuis «&nbsp;Votre avis sur Opidia&nbsp;», sans votre compte&nbsp;: rien ne dit qui les a écrits, donc ils restent si vous supprimez votre compte&nbsp;;</li>
+      <li>un journal qui compte les nouvelles notes de chaque sujet, jour après jour, pour les tendances. Il ne dit ni qui a noté, ni quelle note&nbsp;;</li>
+      <li>un cookie, qui garde votre connexion ouverte pendant 90&nbsp;jours&nbsp;;</li>
+      <li>votre adresse IP, deux heures au plus, pour arrêter ceux qui essaient de deviner des codes.</li>
+    </ul>
+    <p><b>Ce qui n'est jamais demandé&nbsp;:</b> votre nom, une adresse e-mail, un numéro de téléphone, une pièce d'identité, une photo.</p>
+    <p>L'année de naissance sert à vous faire passer d'une tranche d'âge à la suivante. Les résultats, eux, n'utilisent que la tranche d'âge. Ils n'utilisent pas la ville.</p>
+    <p>Les autres voient votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge et ce que vous publiez. Ils ne voient jamais vos notes&nbsp;: seulement leur moyenne, à partir de 20&nbsp;notes. Ils ne voient pas non plus votre ville.</p>
+    <p>Dans la base, chaque note est rangée avec le compte qui l'a donnée, pour ne la compter qu'une fois et, plus tard, pour vous conseiller. Les personnes qui gèrent le serveur pourraient donc la lire. Elles n'y trouveraient pas votre nom.</p>
+    <p>L'équipe a une page de suivi. Elle montre des totaux (comptes, nationalités, tranches d'âge, sexe, notes par jour, sujets les plus notés) et les messages reçus. Elle ne montre ni la liste des comptes, ni les notes d'une personne. Son code est dans <a href="code.txt">la page du code</a>, au fichier admin.py.</p>
+    <p>Vous pouvez supprimer votre compte dans votre profil, à tout moment. Tout est effacé aussitôt. Les articles que vous avez partagés restent, sans votre nom.</p>
+    <p><b>Une limite à connaître&nbsp;:</b> un code à 6&nbsp;chiffres peut se deviner. N'écrivez rien de privé dans la version de test.</p>
+    </div>
+
+    <div data-only="pilote">
+    <h2 id="pilote">Ce qu'Opidia garde sur vous pendant le pilote</h2>
+    <p>Pour créer un compte, votre téléphone ou votre ordinateur crée une clé d'accès. Voici tout ce qui est gardé&nbsp;:</p>
+    <ul>
+      <li>la moitié publique de votre clé d'accès, qui sert à vous reconnaître. La moitié secrète ne quitte jamais votre appareil&nbsp;;</li>
+      <li>un pseudonyme&nbsp;;</li>
+      <li>votre nationalité, votre sexe et votre année de naissance, demandés la première fois que vous notez ou écrivez. Ni le jour ni le mois ne sont demandés&nbsp;;</li>
+      <li>votre ville et votre code postal, si vous les donnez. C'est facultatif, et nous ne les vérifions pas. Pour trouver la ville, notre serveur envoie le code postal, et rien d'autre, à l'annuaire public de l'IGN. Vous pouvez les changer ou les effacer à tout moment, dans «&nbsp;Autre&nbsp;», puis «&nbsp;Ma commune&nbsp;»&nbsp;;</li>
+      <li>ce que vous faites, et quand&nbsp;: notes, commentaires, articles, textes longs, ▲ et ▼, et à qui vous donnez votre voix&nbsp;;</li>
+      <li>le réglage de vos cartes à noter, si vous le changez&nbsp;: vos catégories, et ce que vous avez choisi de vous faire proposer. Personne d'autre ne le voit&nbsp;;</li>
+      <li>les messages que vous envoyez depuis «&nbsp;Votre avis sur Opidia&nbsp;», sans votre compte&nbsp;: rien ne dit qui les a écrits, donc ils restent si vous supprimez votre compte&nbsp;;</li>
+      <li>un journal qui compte les nouvelles notes de chaque sujet, jour après jour, pour les tendances. Il ne dit ni qui a noté, ni quelle note&nbsp;;</li>
+      <li>un cookie, qui garde votre connexion ouverte pendant 90&nbsp;jours&nbsp;;</li>
+      <li>votre adresse IP, deux heures au plus, pour arrêter ceux qui essaient d'entrer de force dans un compte.</li>
+    </ul>
+    <p><b>Ce qui n'est jamais demandé&nbsp;:</b> votre nom, une adresse e-mail, un numéro de téléphone, une pièce d'identité, une photo.</p>
+    <p>L'année de naissance sert à vous faire passer d'une tranche d'âge à la suivante. Les résultats, eux, n'utilisent que la tranche d'âge. Ils n'utilisent pas la ville.</p>
+    <p>Les autres voient votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge et ce que vous publiez. Ils ne voient jamais vos notes&nbsp;: seulement leur moyenne, à partir de 20&nbsp;notes. Ils ne voient pas non plus votre ville.</p>
+    <p>Dans la base, chaque note est rangée avec le compte qui l'a donnée, pour ne la compter qu'une fois et, plus tard, pour vous conseiller. Les personnes qui gèrent le serveur pourraient donc la lire. Elles n'y trouveraient pas votre nom.</p>
+    <p>L'équipe a une page de suivi. Elle montre des totaux (comptes, nationalités, tranches d'âge, sexe, notes par jour, sujets les plus notés) et les messages reçus. Elle ne montre ni la liste des comptes, ni les notes d'une personne. Son code est dans <a href="code.txt">la page du code</a>, au fichier admin.py.</p>
+    <p>Vous pouvez supprimer votre compte dans votre profil, à tout moment. Tout est effacé aussitôt. Les articles que vous avez partagés restent, sans votre nom.</p>
+    <p><b>Une limite à connaître&nbsp;:</b> sans adresse e-mail, Opidia ne peut pas vous rendre un compte perdu. Si vous perdez l'appareil qui garde votre clé d'accès et qu'elle n'est pas sauvegardée, il faudra créer un nouveau compte.</p>
+    </div>
+
+    <h2 id="ouverture">L'ouverture en deux phases</h2>
+    <p data-only="test">Voici comment l'ouverture se passera.</p>
+    <p data-only="pilote">Le pilote est ouvert. Voici la règle, la même pour tous depuis le premier jour.</p>
+    <ol>
+      <li><b>Phase 1, le pilote, du 25 décembre 2026 à fin février 2027&nbsp;: une clé d'accès suffit.</b> Pas de pièce d'identité, pas de photo. Vous lisez, vous notez, vous publiez, vous commentez.</li>
+      <li><b>Phase 2, la vérification, de mars à mai 2027&nbsp;: chacun fait vérifier son identité.</b> Une seule fois, quand il le souhaite pendant ces trois mois. En attendant, il continue à noter et à écrire.</li>
+      <li><b>Fin mai 2027,</b> les comptes qui ne sont pas vérifiés sont vidés&nbsp;: leurs notes, leurs commentaires et le reste de leurs données sont effacés. Chacun garde son compte et sa clé d'accès. Il peut toujours lire Opidia. Il ne peut plus noter ni s'exprimer tant qu'il n'est pas vérifié.</li>
+    </ol>
+    <p>Pendant ces premiers mois, les notes viendront de comptes qui ne sont pas encore vérifiés, et chaque résultat le dira. À la fin, il ne restera que les notes et les commentaires des personnes vérifiées&nbsp;: c'est ainsi que la règle «&nbsp;une personne vérifiée, une voix&nbsp;» sera tenue.</p>
+    <p>Une clé d'accès, que les téléphones appellent aussi <span lang="en">passkey</span>, permet d'entrer avec son empreinte, son visage ou le code de son appareil. Il n'y a pas de mot de passe.</p>
+
+    <h2 id="engagements">Les sept engagements, un par un</h2>
+    <p>Le manifeste pose la question&nbsp;: <q>Sur les sept piliers d'Opidia, combien devrons-nous vous demander de croire sur parole&nbsp;?</q> Et il répond&nbsp;: <q>Aucun, si nous faisons notre travail.</q></p>
+    <p>Voici, pour chacun, l'engagement, le moyen de le vérifier, et où nous en sommes.</p>
+  </div>
+
+  <section class="pillar" id="wikipedia">
+    <h3>1. Wikipédia</h3>
+    <dl class="rows">
+      <div><dt>L'engagement</dt><dd>Un sujet commun, désigné par sa page.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Distinguer deux homonymes et signaler un sujet absent.</dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> <span data-only="test">Dans la version de test</span><span data-only="pilote">Dans le pilote</span>, chaque sujet est une page Wikipédia, rangée sous son identifiant Wikidata&nbsp;: deux homonymes sont deux sujets distincts. Il n'existe pas encore de moyen de signaler un sujet absent.</dd></div>
+    </dl>
+  </section>
+
+  <section class="pillar" id="donnees">
+    <h3>2. Données structurées</h3>
+    <dl class="rows">
+      <div><dt>L'engagement</dt><dd>−10, −3, 0, +3, +10. Publier effectif, médiane et répartition.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Recalculer la mention et départager deux ex æquo à partir des effectifs.</dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> <span data-only="test">La version de test affiche le nombre de notes, la médiane et la répartition. Quand un sujet a trop peu de notes, elle dit seulement combien il y en a.</span><span data-only="pilote">Le pilote affiche le nombre de notes, la médiane et la répartition. Quand un sujet a moins de 5&nbsp;notes, il dit seulement combien il y en a.</span> Deux ex æquo sont départagés comme l'explique <a href="./#method">la méthode de calcul</a>&nbsp;: on retire à chacun une note du milieu, et on compare de nouveau. Le simulateur montre aussi une moyenne extrapolée à toute la population&nbsp;: ce calcul est encore peu fiable, les notes ne sont pas assez nombreuses.</dd></div>
+    </dl>
+  </section>
+
+  <section class="pillar" id="une-voix">
+    <h3>3. Une personne, une voix</h3>
+    <dl class="rows">
+      <div><dt>L'engagement</dt><dd>Un seul avis par personne et par sujet, révisable.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Tester les doublons, les notes données par un agent sur un compte vérifié et les recours en cas de refus.</dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">Pas encore.</span> Un compte ne peut donner qu'un avis par sujet, et peut le changer. Mais sans vérification d'identité, <span data-only="test">une même personne peut ouvrir plusieurs comptes de test.</span><span data-only="pilote">une même personne peut ouvrir plusieurs comptes. C'est pourquoi, pendant le pilote, chaque résultat dit que ses notes viennent de comptes qui ne sont pas encore vérifiés.</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="pillar" id="anonymat">
+    <h3>4. Anonymat</h3>
+    <dl class="rows">
+      <div><dt>L'engagement</dt><dd>Vérifier l'identité une seule fois, sans jamais la relier au compte.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Faire tester par un tiers si l'on peut remonter d'une note à son auteur. Masquer tout résultat qui le permet.</dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">Pas encore.</span> Le dispositif de vérification n'est pas construit, et aucun tiers ne l'a testé. Le manifeste le dit&nbsp;: <q>Tant que ces vérifications n'auront pas été menées, l'anonymat restera un engagement à démontrer.</q> <span data-only="test">Dans la version de test</span><span data-only="pilote">Dans le pilote</span>, aucun nom n'est demandé. Et dans les résultats par sexe, par âge ou par nationalité, un groupe de moins de 5&nbsp;notes ne donne que son effectif.</dd></div>
+    </dl>
+  </section>
+
+  <section class="pillar" id="fil">
+    <h3>5. Fil personnel</h3>
+    <dl class="rows">
+      <div><dt>L'engagement</dt><dd>La même Une pour tous. Un fil que chacun règle.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Retrouver seul un article écarté et modifier le poids de la presse locale.</dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> <span data-only="test">Dans la version de test</span><span data-only="pilote">Dans le pilote</span>, la Une est la même pour tous&nbsp;: les articles les plus poussés vers le haut arrivent en tête. Un premier réglage marche déjà&nbsp;: chacun choisit les cartes qu'on lui propose à noter, avec ses catégories et une à trois règles. La règle est la même pour tous, et chaque carte dit laquelle l'a amenée. Le réglage du fil, lui, n'existe pas encore. Le simulateur en montre un aperçu.</dd></div>
+    </dl>
+  </section>
+
+  <section class="pillar" id="ia">
+    <h3>6. IA personnelle</h3>
+    <dl class="rows">
+      <div><dt>L'engagement</dt><dd>MyIA utilise les avis autorisés, sans jamais noter.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Deux groupes tirés au sort, avec ou sans ces avis. Combien de sorties ont réuni les amis prévus&nbsp;?</dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">Pas encore.</span> MyIA n'existe pas. <span data-only="test">La version de test</span><span data-only="pilote">Le pilote</span> et le simulateur en montrent un aperçu, sans IA derrière.</dd></div>
+    </dl>
+  </section>
+
+  <section class="pillar" id="code">
+    <h3>7. Code ouvert</h3>
+    <dl class="rows">
+      <div><dt>L'engagement</dt><dd>Publier le code du décompte, des classements, des fils et du conseil.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Reproduire un résultat sur un jeu d'essai et vérifier quelle version du code tourne en ligne.</dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> Le code de notre serveur est public&nbsp;: il compte les notes et classe les articles. <a href="code.txt">Lire le code</a>. Le code des fils et de MyIA n'existe pas encore, et la licence open source reste à choisir. Le manifeste prévient aussi&nbsp;: <q>Il restera à prouver que le code examiné est bien celui qui gouverne le service.</q> Cette preuve n'est pas encore apportée.</dd></div>
+    </dl>
+  </section>
+
+  <div class="text">
+    <h2 id="verifier">Vérifier vous-même, sans être informaticien</h2>
+    <p>Voici ce que chacun peut contrôler seul, en quelques minutes, <span data-only="test">dans la version de test</span><span data-only="pilote">dans le pilote</span>.</p>
+    <ol>
+      <li><b>Ce qu'on vous demande.</b> Créez un compte et comptez les questions. <span data-only="test">Un code à 6&nbsp;chiffres, puis votre nationalité, votre sexe et votre année de naissance.</span><span data-only="pilote">Une clé d'accès pour entrer. Puis, la première fois que vous notez ou écrivez, votre nationalité, votre sexe et votre année de naissance.</span> Votre code postal est facultatif. Rien d'autre&nbsp;: ni nom, ni adresse e-mail, ni numéro de téléphone.</li>
+      <li><b>Votre note compte une seule fois.</b> Ouvrez un sujet et regardez son nombre de notes. Donnez-lui une note&nbsp;: le nombre monte de&nbsp;1. Changez votre note&nbsp;: il ne bouge pas. Retirez-la&nbsp;: il redescend de&nbsp;1.</li>
+      <li><b>Le résultat se recalcule à la main.</b> Sous chaque résultat, vous lisez combien il y a de notes de chaque sorte. Rangez-les de la plus basse à la plus haute&nbsp;: celle du milieu donne le mot affiché. S'il y en a deux au milieu, c'est la plus basse. Quand les avis sont très divisés, Opidia l'écrit à la place du mot.</li>
+      <li><b>Personne ne voit votre note.</b> Demandez à un proche d'ouvrir votre profil depuis son compte. Il voit votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge et ce que vous publiez. Jamais vos notes.</li>
+      <li><b>Vous décidez des cartes.</b> Dans «&nbsp;Autre&nbsp;», puis «&nbsp;Réglages&nbsp;», gardez une seule catégorie de personnalités. Revenez aux cartes&nbsp;: elles viennent toutes de cette catégorie, et chacune dit pourquoi elle est là.</li>
+      <li><b>Supprimer, c'est supprimer.</b> Dans votre profil, supprimez votre compte. Le nombre de notes des sujets que vous aviez notés redescend, et <span data-only="test">votre code</span><span data-only="pilote">votre clé d'accès</span> n'ouvre plus aucun compte.</li>
+      <li><b>Un seul cookie.</b> Dans les réglages de votre navigateur, regardez les cookies de ce site. Avant de vous connecter, il n'y en a aucun. Après, il y en a un seul&nbsp;: celui qui garde votre connexion ouverte.</li>
+      <li><b>La version du code.</b> Le numéro de cette version est <b id="version">2026.12.23</b>. Il est aussi en bas du site. Ouvrez <a href="/api/version">l'adresse où le serveur dit sa version</a>&nbsp;: il doit annoncer le même numéro. Vous le retrouvez aussi en haut de <a href="code.txt">la page du code</a>.<span data-if="code"> Et c'est l'étiquette du <a data-code-link href="code.txt" rel="noopener">code publié avec ses essais</a>.</span></li>
+      <li><b>Faire lire le code.</b> Vous ne lisez pas le code&nbsp;? <a href="./#ask">Demandez à votre IA</a>&nbsp;: un bouton l'ouvre avec les questions déjà écrites. Vous pouvez aussi donner <a href="code.txt">la page du code</a> à une personne du métier.</li>
+    </ol>
+    <p><b>Ce que ces contrôles ne prouvent pas.</b> Le numéro de version, c'est Opidia qui l'annonce&nbsp;: il ne prouve pas à lui seul que le code en ligne est bien le code publié. Et vous ne pouvez pas voir vous-même ce que la base garde. Pour cela, il faudra des contrôles menés par des tiers indépendants. Ils n'ont pas encore eu lieu.</p>
+
+    <h2 id="verification">La vérification d'identité&nbsp;: le dispositif prévu</h2>
+    <p>Rien de ce qui suit n'est encore construit. C'est le dispositif que le manifeste veut faire éprouver.</p>
+    <ul>
+      <li>Un service de vérification vous demandera une seule fois une pièce d'identité et une photo prise en direct.</li>
+      <li>Il devra pouvoir détecter une seconde inscription sans connaître votre compte Opidia ni les avis que vous donnerez.</li>
+      <li>Opidia recevrait une preuve anonyme de cette vérification. Ni votre nom ni vos justificatifs ne seront rattachés au compte.</li>
+      <li>Vous devrez confirmer chaque avis. Un mandat général donné à un agent ne suffira jamais.</li>
+    </ul>
+    <p>Des experts indépendants devront tester ce dispositif. Le manifeste donne leurs questions&nbsp;: un recoupement peut-il révéler l'auteur d'une note&nbsp;? Un agent peut-il noter seul&nbsp;? Qui reste exclu faute de papiers ou de téléphone compatible&nbsp;?</p>
+
+    <h2 id="essais">Les essais</h2>
+    <p>Le manifeste s'y engage&nbsp;: <q>Nous publierons les critères de nos essais avant d'en connaître les résultats. Chacun pourra ensuite comparer ce que nous avons promis à ce que nous avons obtenu.</q></p>
+    <p>Aucun essai n'a encore commencé. Le manifeste en décrit trois, et dit ce qui nous ferait changer d'avis. Par exemple&nbsp;: <q>Si seuls les habitués s'expriment davantage, nous aurons échoué.</q> <a href="manifeste.html#v45-verifier-7">Lire ce passage du manifeste</a>.</p>
+
+    <h2 id="qui">Qui porte le projet</h2>
+    <p>Opidia est un projet indépendant. Son fondateur, Badr EL MOUJTAHID, signe <a href="manifeste.html">le manifeste</a>. Le projet est porté par la société NFGO SAS, en attendant la création, début 2027, d'une entité à part avec de nouveaux associés. L'équipe est en cours de formation.</p>
+    <p>Les <a href="cgu.html">conditions générales d'utilisation</a> et la <a href="confidentialite.html">politique de confidentialité</a> complètes sont des projets en cours de relecture. Elles font des engagements du manifeste de véritables droits.</p>
+
+    <nav class="after" aria-label="À lire aussi">
+      <ul>
+        <li><a href="manifeste.html">Le manifeste</a></li>
+        <li><a href="./#faq">Questions et réponses</a></li>
+        <li><a href="./#pillars">Les sept piliers</a></li>
+        <li><a href="./#method">La méthode de calcul</a></li>
+        <li><a href="./#privacy">Confidentialité</a></li>
+        <li><a href="./#story">Notre histoire</a></li>
+      </ul>
+    </nav>
+  </div>
+</main>
+
+<footer class="foot">Projet indépendant, sans lien avec Wikipédia ni la Fondation Wikimedia.<br><a href="#verifier">Version 2026.12.23</a></footer>
+
+<script>
+/* L'étape du lancement et l'adresse du code, dites par le serveur. Tout le texte est déjà dans la page :
+   ce programme ne fait que montrer les passages qui vont avec. */
+fetch('/api/version').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+  var root = document.documentElement;
+  if (!d) return;
+  if (d.phase === 'pilote') root.setAttribute('data-phase', 'pilote');
+  if (typeof d.code === 'string' && /^https:\/\//.test(d.code)) {
+    root.setAttribute('data-code', '');
+    document.querySelectorAll('a[data-code-link]').forEach(function (a) { a.href = d.code; });
+  }
+}, function () {});
+</script>
+
+</body>
+</html>

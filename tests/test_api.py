@@ -1,0 +1,2420 @@
+"""Vérifie l'API avec une vraie base MongoDB.   Lancer :  python3 -m unittest discover tests
+
+Une base vide est créée dans un dossier temporaire, puis effacée. Wikipédia et
+Wikidata sont remplacés par des réponses écrites ici : aucun appel sur internet.
+"""
+import datetime
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(1, os.path.join(ROOT, "outils", "python"))
+os.environ["OPIDIA_SECRET"] = "secret-pour-les-tests-seulement"
+os.environ["OPIDIA_DB_NAME"] = "opidia_tests"
+MONGOD = os.path.join(ROOT, "outils", "mongodb", "bin", "mongod")
+MONGO = {}
+
+
+def setUpModule():
+    from server import topics
+    topics.SEED = os.path.join(ROOT, "tests", "seed.json")      # une petite liste fixe : 103 sujets
+    if not os.path.isfile(MONGOD):
+        raise unittest.SkipTest("MongoDB n'est pas dans outils/mongodb")
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    MONGO["dir"] = tempfile.mkdtemp(prefix="opidia-tests-")
+    MONGO["process"] = subprocess.Popen(
+        [MONGOD, "--dbpath", MONGO["dir"], "--port", str(port), "--bind_ip", "127.0.0.1",
+         "--wiredTigerCacheSizeGB", "0.25"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.environ["MONGODB_URI"] = "mongodb://127.0.0.1:%d" % port
+    for _ in range(100):
+        with socket.socket() as probe:
+            if probe.connect_ex(("127.0.0.1", port)) == 0:
+                return
+        time.sleep(0.1)
+    raise RuntimeError("MongoDB n'a pas démarré")
+
+
+def empty_base(db):
+    """Une base vide pour chaque test. Refaire tous les index à chaque fois est long : on vide les collections.
+    Si le test d'avant a touché aux index, la base entière est refaite."""
+    base = db.database()
+    assert base.name == "opidia_tests", base.name
+
+    def indexes():
+        return {name: base[name].index_information() for name in base.list_collection_names()}
+    now = indexes()
+    if not MONGO.get("indexes") or any(MONGO["indexes"].get(name, {"_id_"}) != (kept if name in MONGO["indexes"] else set(kept))
+                                       for name, kept in now.items()) or not set(MONGO["indexes"]) <= set(now):
+        db.client().drop_database("opidia_tests")
+        db.ensure_indexes(base)
+        MONGO["indexes"] = indexes()
+        return
+    for name in now:
+        base[name].delete_many({})
+
+
+def tearDownModule():
+    if MONGO:
+        from server import db
+        db.client().close()
+        MONGO["process"].terminate()
+        MONGO["process"].wait(20)
+        shutil.rmtree(MONGO["dir"], ignore_errors=True)
+
+
+# ------------------------------------------------------- un faux Wikipédia
+
+PAGES = {   # (langue, titre): (identifiant, nature selon Wikidata, titres dans les autres langues)
+    ("fr", "Inception"): ("Q25188", ["Q11424"], {"enwiki": "Inception"}),
+    ("en", "Inception"): ("Q25188", ["Q11424"], {"frwiki": "Inception"}),
+    ("fr", "Couscous"): ("Q9001", [], {"enwiki": "Couscous", "arwiki": "كسكس"}),
+    ("ar", "كسكس"): ("Q9001", [], {"frwiki": "Couscous", "enwiki": "Couscous"}),
+    ("en", "Couscous"): ("Q9001", [], {"frwiki": "Couscous"}),
+}
+
+
+class FakeWiki:
+    def __init__(self):
+        self.calls, self.down = [], False
+
+    def __call__(self, url, params):
+        from server import wiki
+        self.calls.append((url, dict(params)))
+        if self.down:
+            raise wiki.WikiUnavailable("en panne")
+        if "wikidata" in url:
+            found = {}
+            for qid in params["ids"].split("|"):
+                known = [v for v in PAGES.values() if v[0] == qid]
+                claims = {"P31": [{"rank": "normal", "mainsnak": {"datavalue": {"value": {"id": i}}}}
+                                  for i in known[0][1]]} if known else {}
+                links = known[0][2] if known else {}
+                found[qid] = {"id": qid, "claims": claims,
+                              "sitelinks": {k: {"title": v} for k, v in links.items()}}
+            return {"entities": found}
+        lang = url.split("//")[1].split(".")[0]
+        pages = []
+        for title in params["titles"].split("|"):
+            known = PAGES.get((lang, title))
+            if title == "Mercure":
+                pages.append({"ns": 0, "title": title, "pageprops": {
+                    "wikibase_item": "Q1", "disambiguation": ""}})
+            elif known:
+                pages.append({"ns": 0, "title": title, "description": "description %s" % lang,
+                              "extract": "Texte.", "fullurl": "https://%s.wikipedia.org/x" % lang,
+                              "pageprops": {"wikibase_item": known[0]}})
+            else:
+                pages.append({"ns": 0, "title": title, "missing": True})
+        return {"query": {"pages": pages}}
+
+
+class Person:
+    """Un navigateur : garde son cookie, parle à l'API."""
+
+    def __init__(self, ip="10.0.0.1"):
+        self.cookie, self.ip = None, ip
+
+    def call(self, method, path, body=None, content_type="application/json"):
+        from server.app import Request, handle
+        path, _, query = path.partition("?")
+        headers = {"Content-Type": content_type}
+        if self.cookie:
+            headers["Cookie"] = self.cookie
+        raw = b"" if body is None else json.dumps(body).encode("utf-8")
+        status, out, data = handle(Request(method, path, query, headers, raw, self.ip))
+        for name, value in out:
+            if name == "Set-Cookie":
+                self.cookie = value.split(";")[0]
+                self.cookie_options = value
+        return status, json.loads(data.decode("utf-8"))
+
+    def ok(self, method, path, body=None):
+        status, data = self.call(method, path, body)
+        if status != 200:
+            raise AssertionError("%s %s : %s %s" % (method, path, status, data))
+        return data
+
+
+class ApiTest(unittest.TestCase):
+    number = 0
+
+    def setUp(self):
+        from server import app, db, press, topics, towns, wiki
+        empty_base(db)
+        app._ready.clear()
+        self._min, topics.MIN_NOTES = topics.MIN_NOTES, 1     # les calculs se vérifient dès la première note
+        self.db, self.wiki = db.database(), FakeWiki()
+        self._real, wiki.get_json = wiki.get_json, self.wiki
+        self.papers, self._fetch = {}, press.fetch        # {adresse: page du journal}
+        press.fetch = self.read_paper
+        self._towns, towns.fetch = towns.fetch, self.read_towns      # l'annuaire des communes
+        self.towns_down, self.towns_asked = False, []
+
+    def tearDown(self):
+        from server import press, topics, towns, wiki
+        towns.fetch = self._towns
+        wiki.get_json, press.fetch, topics.MIN_NOTES = self._real, self._fetch, self._min
+
+    def read_towns(self, zip_code):
+        if self.towns_down:
+            raise OSError("en panne")
+        self.towns_asked.append(zip_code)
+        known = {"75011": [("Paris 11e Arrondissement", "75111")], "01400": [("Romans", "01328"), ("Condeissiat", "01113")],
+                 "13001": [("Marseille", "13055"), ("Marseille 1er Arrondissement", "13201")]}
+        return {"features": [{"properties": {"city": name, "citycode": code}} for name, code in known.get(zip_code, [])]}
+
+    def read_paper(self, url):
+        from server.press import Unreadable
+        if url not in self.papers:
+            raise Unreadable("réponse 403", final=True)
+        if self.papers[url] is None:
+            raise Unreadable("panne")
+        if self.papers[url] == 404:                 # le journal répond que la page n'existe pas
+            raise Unreadable("réponse 404", final=True, missing=True)
+        return url, self.papers[url]
+
+    def person(self, sex="F", country="FR", birth="1990"):
+        ApiTest.number += 1
+        who = Person("10.1.%d.%d" % (self.number // 250, self.number % 250))
+        who.code = "%06d" % self.number
+        who.pseudo = who.ok("POST", "/api/account", {"code": who.code})["account"]["pseudo"]
+        who.ok("PUT", "/api/me", {"country": country, "sex": sex, "birth": birth})
+        return who
+
+    def error(self, expected, answer):
+        self.assertEqual((answer[0], answer[1].get("error")), expected)
+
+
+class Accounts(ApiTest):
+    def test_create_then_describe_yourself_then_come_back(self):
+        someone = Person()
+        self.assertIsNone(someone.ok("GET", "/api/me")["account"])
+        created = someone.ok("POST", "/api/account", {"code": "061234"})["account"]
+        self.assertFalse(created["complete"])
+        self.assertIn("HttpOnly", someone.cookie_options)
+        self.assertIn("SameSite=Lax", someone.cookie_options)
+        self.assertIn("Secure", someone.cookie_options)
+        self.assertEqual(someone.call("GET", "/api/rank")[0], 200)      # lire : le compte suffit (mode lecteur)
+        self.error((403, "incomplete"), someone.call("PUT", "/api/topics/Q90/rating", {"value": 3}))
+        done = someone.ok("PUT", "/api/me", {"country": "MA", "sex": "M", "birth": "1985"})
+        self.assertTrue(done["account"]["complete"])
+        self.assertEqual(done["account"]["age"], "35-49")
+        someone.ok("DELETE", "/api/session")
+        self.error((401, "sign_in"), someone.call("GET", "/api/rank"))
+
+        phone = Person("10.0.0.2")
+        back = phone.ok("POST", "/api/session", {"code": "061234"})["account"]
+        self.assertEqual((back["pseudo"], back["country"]), (created["pseudo"], "MA"))
+        phone.ok("GET", "/api/rank")
+
+    def test_signing_out_really_closes_the_session(self):
+        someone = self.person()
+        old = someone.cookie
+        someone.ok("DELETE", "/api/session")
+        someone.cookie = old
+        self.error((401, "sign_in"), someone.call("GET", "/api/rank"))
+
+    def test_a_code_belongs_to_one_account(self):
+        Person().ok("POST", "/api/account", {"code": "123456"})
+        self.error((409, "code_taken"), Person().call("POST", "/api/account", {"code": "123456"}))
+
+    def test_wrong_codes(self):
+        for code in ("12345", "1234567", "12a456", "", None, 123456, "１２３４５６"):
+            self.error((400, "code_format"), Person().call("POST", "/api/account", {"code": code}))
+        self.error((404, "code_unknown"), Person().call("POST", "/api/session", {"code": "999999"}))
+
+    def test_the_code_is_never_stored_nor_sent_back(self):
+        someone = Person()
+        answer = someone.ok("POST", "/api/account", {"code": "777123"})
+        self.assertNotIn("777123", json.dumps(answer))
+        self.assertNotIn("777123", str(list(self.db.accounts.find()) + list(self.db.sessions.find())))
+        self.assertNotIn(someone.cookie.split("=")[1], str(list(self.db.sessions.find())))
+
+    def test_guessing_codes_is_stopped(self):
+        guesser = Person("10.9.9.9")
+        answers = [guesser.call("POST", "/api/session", {"code": "%06d" % (500000 + i)})[0]
+                   for i in range(12)]
+        self.assertEqual(answers, [404] * 10 + [429] * 2)
+        self.error((404, "code_unknown"), Person("10.9.9.8").call("POST", "/api/session",
+                                                                  {"code": "500000"}))
+
+    def test_identity_rules(self):
+        someone = Person()
+        someone.ok("POST", "/api/account", {"code": "222333"})
+        this_year = datetime.date.today().year
+        good = {"country": "FR", "sex": "F", "birth": "1990"}
+        for field, value, code in (("country", "ZZ", "country"), ("sex", "Z", "sex"),
+                                   ("sex", "X", "sex"),      # « Autre » n'est plus proposé à l'inscription
+                                   ("birth", None, "birth"), ("birth", "", "birth"), ("birth", "90", "birth"),
+                                   ("birth", 1990, "birth"), ("birth", "1990-05", "birth"),
+                                   ("birth", "1990-02-30", "birth"),      # l'ancienne page : une date qui n'existe pas
+                                   ("birth", "1801", "birth"),
+                                   ("birth", "%d" % (this_year + 1), "birth"),
+                                   ("birth", "%d" % (this_year - 10), "too_young"),
+                                   ("birth", "%d" % (this_year - 17), "too_young")):
+            self.error((400, code), someone.call("PUT", "/api/me", dict(good, **{field: value})))
+        someone.ok("PUT", "/api/me", good)
+        self.error((409, "identity_set"), someone.call("PUT", "/api/me", good))
+
+    def test_the_town_is_optional_and_never_shown_to_others(self):
+        paris = {"zip": "75011", "code": "75056", "name": "Paris"}
+        good = {"country": "FR", "sex": "F", "birth": "1990"}
+        self.error((401, "sign_in"), Person().call("POST", "/api/towns", {"zip": "75011"}))
+        someone, other = Person(), self.person()
+        name = someone.ok("POST", "/api/account", {"code": "222444"})["account"]["pseudo"]
+        self.assertEqual(someone.ok("POST", "/api/towns", {"zip": "75011"})["towns"], [{"code": "75056", "name": "Paris"}])
+        self.assertEqual([t["name"] for t in someone.ok("POST", "/api/towns", {"zip": "01400"})["towns"]],
+                         ["Condeissiat", "Romans"])
+        self.assertEqual(someone.ok("POST", "/api/towns", {"zip": "13001"})["towns"], [{"code": "13055", "name": "Marseille"}])
+        self.assertEqual(someone.ok("POST", "/api/towns", {"zip": "99999"})["towns"], [])
+        for bad in ("7501", "750111", "75O11", "", None, 75011, "７５０１１"):
+            self.error((400, "zip"), someone.call("POST", "/api/towns", {"zip": bad}))
+        # une ville qui n'est pas dans l'annuaire : rien n'est enregistré, pas même le reste
+        self.error((400, "town"), someone.call("PUT", "/api/me", dict(good, town={"zip": "75011", "code": "01328"})))
+        self.assertFalse(someone.ok("GET", "/api/me")["account"]["complete"])
+        # le nom gardé est celui de l'annuaire, pas celui que la page envoie
+        done = someone.ok("PUT", "/api/me", dict(good, town={"zip": "75011", "code": "75056", "name": "<b>Lyon</b>"}))
+        self.assertEqual(done["account"]["town"], paris)
+        self.assertNotIn("town", self.db.topics.find_one() or {})
+        seen = json.dumps(other.ok("GET", "/api/people/" + name))
+        self.assertNotIn("Paris", seen)
+        self.assertNotIn("75011", seen)
+        self.assertEqual(self.towns_asked.count("75011"), 1)          # l'annuaire n'est interrogé qu'une fois
+        # elle se change et s'efface ; le reste ne bouge pas
+        moved = someone.ok("PUT", "/api/me", {"town": {"zip": "01400", "code": "01328"}})["account"]
+        self.assertEqual((moved["town"]["name"], moved["country"], moved["complete"]), ("Romans", "FR", True))
+        self.assertIsNone(someone.ok("PUT", "/api/me", {"town": None})["account"]["town"])
+        self.assertNotIn("town", self.db.accounts.find_one({"pseudo": name}))
+        self.assertIsNone(other.ok("GET", "/api/me")["account"]["town"])      # jamais donnée
+
+    def test_the_town_service_can_be_down(self):
+        self.towns_down = True
+        someone = Person()
+        someone.ok("POST", "/api/account", {"code": "222555"})
+        good = {"country": "FR", "sex": "F", "birth": "1990"}
+        self.error((502, "town_down"), someone.call("POST", "/api/towns", {"zip": "75011"}))
+        self.error((502, "town_down"), someone.call("PUT", "/api/me", dict(good, town={"zip": "75011", "code": "75056"})))
+        self.assertTrue(someone.ok("PUT", "/api/me", good)["account"]["complete"])      # sans la ville, on entre
+
+    def test_age_group_changes_with_the_year(self):
+        from server.accounts import age_range
+        day = datetime.date
+        self.assertEqual(age_range(2000, day(2024, 12, 31)), "18-24")
+        self.assertEqual(age_range(2000, day(2025, 1, 1)), "25-34")
+        self.assertEqual(age_range(1950, day(2026, 1, 1)), "65+")
+
+    def test_only_the_year_of_birth_is_kept(self):
+        from server import accounts
+        new = self.person(birth="1988")
+        old_page = self.person(birth="1990-05-17")      # une page de l'ancienne version, restée ouverte
+        kept = {a["pseudo"]: a for a in self.db.accounts.find({"pseudo": {"$in": [new.pseudo, old_page.pseudo]}})}
+        self.assertEqual((kept[new.pseudo]["birth_year"], kept[old_page.pseudo]["birth_year"]), (1988, 1990))
+        self.assertFalse([a for a in kept.values() if "birth" in a])
+        self.assertNotIn("1990-05-17", json.dumps(old_page.ok("GET", "/api/me")))
+
+        # les comptes d'avant : la date entière devient une année, et un compte resté sans identité le reste
+        self.db.accounts.insert_many([
+            {"_id": "avant-1", "code": "a1", "pseudo": "Avant_1", "pseudo_key": "avant_1",
+             "country": "FR", "sex": "F", "birth": "1972-03-04"},
+            {"_id": "avant-2", "code": "a2", "pseudo": "Avant_2", "pseudo_key": "avant_2",
+             "country": None, "sex": None, "birth": None}])
+        for _ in range(2):      # une seconde fois : sans effet
+            accounts.migrate(self.db)
+            done, empty = (self.db.accounts.find_one({"_id": i}) for i in ("avant-1", "avant-2"))
+            self.assertEqual((done["birth_year"], empty["birth_year"]), (1972, None))
+            self.assertTrue(accounts.is_complete(done) and not accounts.is_complete(empty))
+        self.assertEqual(self.db.accounts.count_documents({"birth": {"$exists": True}}), 0)
+        self.db.accounts.delete_many({"_id": {"$in": ["avant-1", "avant-2"]}})
+
+    def test_pseudo_can_change_but_not_to_one_already_taken(self):
+        one, two = self.person(), self.person()
+        self.assertEqual(one.ok("PUT", "/api/me", {"pseudo": "Élodie-75"})["account"]["pseudo"], "Élodie-75")
+        self.error((409, "pseudo_taken"), two.call("PUT", "/api/me", {"pseudo": "élodie-75"}))
+        for bad in ("ab", "<b>x</b>", "a b c", "_abc", "x" * 25, None):
+            self.error((400, "pseudo_format"), two.call("PUT", "/api/me", {"pseudo": bad}))
+
+    def test_a_form_from_another_site_is_refused(self):
+        someone = self.person()
+        self.error((415, "request"), someone.call("POST", "/api/links", {"url": "a.fr"}, "text/plain"))
+        # ce qu'un formulaire d'un autre site peut envoyer : le mot « json » ne suffit pas, il faut le vrai type
+        for kind in ("text/plain; application/json", "text/plain;charset=application/json", "application/jsonp", ""):
+            self.error((415, "request"), someone.call("POST", "/api/links", {"url": "a.fr"}, kind))
+        for kind in ("application/json; charset=utf-8", "Application/JSON"):
+            self.assertNotEqual(someone.call("POST", "/api/links", {"url": "a.fr"}, kind)[0], 415, kind)
+
+    def test_database_failures_and_bad_requests_stay_clean(self):
+        someone = self.person()
+        self.error((404, "address"), someone.call("GET", "/api/nothing"))
+        self.error((404, "address"), someone.call("POST", "/api/me", {}))
+        for body in ({"code": {"$gt": ""}}, {"code": ["1"]}):
+            self.error((400, "code_format"), Person().call("POST", "/api/session", body))
+        self.error((404, "topic"), someone.call("POST", "/api/comments",
+                                                {"kind": "topic", "target": {"$ne": 1}, "text": "x"}))
+        self.error((404, "item"), someone.call("PUT", "/api/push",
+                                               {"kind": "comment", "id": {"$ne": 1}, "value": 1}))
+
+
+class Topics(ApiTest):
+    def test_starter_topics_have_no_rating(self):
+        someone = self.person()
+        for kind in ("people", "things"):
+            self.assertEqual(someone.ok("GET", "/api/rank?kind=" + kind)["groups"], [])
+        answer = someone.ok("GET", "/api/deck?kind=things")
+        self.assertEqual((len(answer["cards"]), answer["left"]), (20, 68))
+        self.assertTrue(all(t["n"] == 0 and t["kind"] == "things" for t in answer["cards"]))
+        english = someone.ok("GET", "/api/deck?kind=things&lang=en")["cards"]
+        self.assertNotEqual([t["title"] for t in answer["cards"]], [t["title"] for t in english])
+
+    def test_people_and_topics_are_never_mixed(self):
+        someone = self.person()
+        people = someone.ok("GET", "/api/deck?kind=people")
+        self.assertEqual(people["left"], 35)
+        self.assertTrue(all(t["kind"] == "people" and t["group"].startswith("p-") for t in people["cards"]))
+        self.assertEqual(people["known"], ["p-art", "p-business", "p-media", "p-music", "p-politics",
+                                           "p-spiritual", "p-sport"])
+        players = someone.ok("GET", "/api/deck?kind=people&group=p-sport")
+        self.assertEqual((players["left"], {t["group"] for t in players["cards"]}), (10, {"p-sport"}))
+        self.assertEqual(someone.ok("GET", "/api/deck?kind=things&group=places")["left"], 6)
+        for qid, value in (("Q21621995", 10), ("Q22686", -3), ("Q90", 3)):     # Mbappé, Trump, Paris
+            someone.ok("PUT", "/api/topics/%s/rating" % qid, {"value": value})
+        ranked = someone.ok("GET", "/api/rank?kind=people")["groups"]
+        self.assertEqual([(g["group"], [t["id"] for t in g["rows"]]) for g in ranked],
+                         [("p-politics", ["Q22686"]), ("p-sport", ["Q21621995"])])
+        things = someone.ok("GET", "/api/rank?kind=things")["groups"]
+        self.assertEqual([(g["group"], g["total"]) for g in things], [("places", 1)])
+        self.assertEqual(someone.ok("GET", "/api/deck?kind=people&group=p-sport")["left"], 9)
+        self.assertEqual(someone.ok("GET", "/api/deck?kind=inconnu")["kind"], "people")
+
+    def test_starter_topics_already_there_get_their_category(self):
+        from server import app
+        self.db.topics.update_many({}, {"$set": {"category": "other"}, "$unset": {"seed": ""}})      # comme avant
+        self.db.meta.delete_one({"_id": "seed"})
+        app._ready.clear()
+        self.assertEqual(self.person().ok("GET", "/api/deck?kind=people")["left"], 35)
+
+    def test_the_list_of_well_known_pages_can_change(self):
+        from server import app
+        kept = self.person()
+        self.db.topics.update_one({"_id": "Q90"}, {"$set": {"seed": 900}})
+        self.db.topics.insert_one(dict(self.db.topics.find_one({"_id": "Q90"}), _id="Q1", seed=0))      # sorti de la liste
+        self.db.meta.update_one({"_id": "seed"}, {"$set": {"version": 1}})
+        app._ready.clear()
+        kept.ok("GET", "/api/me")
+        self.assertLess(self.db.topics.find_one({"_id": "Q90"})["seed"], 103)
+        self.assertNotIn("seed", self.db.topics.find_one({"_id": "Q1"}))                 # il reste, sans rang
+        self.assertEqual(self.db.topics.count_documents({"seed": {"$exists": True}}), 103)
+
+    def test_one_topic_for_all_languages(self):
+        someone = self.person()
+        french = someone.ok("POST", "/api/topics", {"lang": "fr", "title": "Couscous"})
+        arabic = someone.ok("POST", "/api/topics", {"lang": "ar", "title": "كسكس"})
+        self.assertEqual(french["id"], arabic["id"])
+        self.assertEqual(self.db.topics.count_documents({"_id": "Q9001"}), 1)
+        english = someone.ok("GET", "/api/topics/Q9001?lang=en")
+        self.assertEqual((english["page_lang"], english["desc"]), ("en", "description en"))
+
+    def test_topic_is_filed_in_its_section(self):
+        self.assertEqual(self.person().ok("POST", "/api/topics", {"lang": "fr", "title": "Inception"})
+                         ["section"], "culture")
+
+    def test_a_known_topic_asks_wikipedia_nothing(self):
+        someone = self.person()
+        someone.ok("POST", "/api/topics", {"lang": "fr", "title": "Inception"})
+        before = len(self.wiki.calls)
+        someone.ok("POST", "/api/topics", {"lang": "fr", "title": "Inception"})
+        someone.ok("GET", "/api/topics/Q25188")
+        self.assertEqual(len(self.wiki.calls), before)
+
+    def test_pages_that_are_not_topics(self):
+        someone = self.person()
+        for title in ("Cette page n'existe pas", "Mercure"):
+            self.error((404, "topic"), someone.call("POST", "/api/topics", {"lang": "fr", "title": title}))
+        for lang, title in (("xx", "Paris"), ("fr", ""), ("fr", "A|B"), ("fr", None), ("../", "x")):
+            self.error((400, "topic"), someone.call("POST", "/api/topics", {"lang": lang, "title": title}))
+        self.error((404, "topic"), someone.call("GET", "/api/topics/Q999999999"))
+
+    def test_wikipedia_down(self):
+        someone = self.person()
+        self.wiki.down = True
+        self.error((502, "wiki_down"), someone.call("POST", "/api/topics", {"lang": "fr", "title": "Inception"}))
+        someone.ok("GET", "/api/topics/Q90")      # un sujet déjà connu s'ouvre quand même
+
+
+class Ratings(ApiTest):
+    def rate(self, who, value, qid="Q90"):
+        return who.ok("PUT", "/api/topics/%s/rating" % qid, {"value": value})
+
+    def test_one_rating_per_person_and_the_new_one_replaces_the_old(self):
+        one, two = self.person(), self.person()
+        self.rate(one, 10)
+        self.rate(two, 3)
+        seen = self.rate(one, -3)
+        self.assertEqual((seen["n"], seen["score"], seen["dist"]), (2, 0, [0, 1, 0, 1, 0]))
+        self.assertEqual(self.db.ratings.count_documents({}), 2)
+
+    def test_two_ratings_at_the_same_instant_are_both_counted(self):
+        """La première personne compte les notes ; pendant ce temps, une deuxième note arrive. Le total de la
+        première, déjà dépassé, ne doit pas remplacer le bon (avant : 3 notes comptées pour 4 en base)."""
+        from server import topics
+        slow, quick = self.person(), self.person()
+        real, waiting = topics.recount, [True]
+
+        def recount(collection, query, what, compute, **more):
+            def overtaken():
+                values = compute()                  # elle a compté : une seule note
+                if waiting:
+                    waiting.clear()
+                    self.rate(quick, -10)           # l'autre note arrive, et son compte passe avant
+                return values
+            return real(collection, query, what, overtaken, **more)
+        topics.recount = recount
+        try:
+            self.rate(slow, 10)
+        finally:
+            topics.recount = real
+        self.assertEqual(self.db.topics.find_one({"_id": "Q90"})["stats"],
+                         {"n": 2, "sum": 0, "dist": [1, 0, 0, 0, 1], "none": 0})
+        self.assertEqual(slow.ok("GET", "/api/topics/Q90")["n"], 2)
+
+    def test_only_five_values(self):
+        someone = self.person()
+        for value in (1, 5, -11, "10", None, True, 3.5, [3], "", "NONE", "aucun"):
+            self.error((400, "value"), someone.call("PUT", "/api/topics/Q90/rating", {"value": value}))
+
+    def test_no_interest_is_an_opinion_but_not_a_rating(self):
+        one, two, three = self.person(), self.person(), self.person()
+        self.rate(one, 10)
+        seen = self.rate(two, "none")
+        self.assertEqual((seen["n"], seen["score"], seen["median"], seen["dist"], seen["none"], seen["rated"]),
+                         (1, 10, 10, [0, 0, 0, 0, 1], 1, True))
+        self.assertEqual(self.db.ratings.count_documents({"value": None}), 1)
+        self.assertEqual([g["n"] for g in seen["groups"]["sex"]], [1])
+        self.assertNotIn("Q90", [c["id"] for c in two.ok("GET", "/api/deck?kind=things&group=places")["cards"]])
+
+        def trend():
+            row = one.ok("GET", "/api/rank?kind=things&group=places&sort=new")["rows"][0]
+            self.assertNotIn("delta", row)      # le score gagné dans la semaine ne se publie pas : voir HotSpots
+            return row["id"], row["n"], row["new"], sum(e["new"] for e in self.db.events.find({"topic": row["id"]}))
+        self.assertEqual(trend(), ("Q90", 1, 1, 1))
+        seen = self.rate(two, -3)                       # la personne se décide : c'est une nouvelle note
+        self.assertEqual((seen["n"], seen["none"], seen["score"]), (2, 0, 7))
+        self.assertEqual(trend(), ("Q90", 2, 2, 2))
+        seen = self.rate(two, "none")                   # et revient à « Aucun intérêt »
+        self.assertEqual((seen["n"], seen["none"], seen["score"]), (1, 1, 10))
+        self.assertEqual(trend(), ("Q90", 1, 1, 1))
+        seen = two.ok("DELETE", "/api/topics/Q90/rating")
+        self.assertEqual((seen["n"], seen["none"], seen["rated"]), (1, 0, False))
+        self.assertEqual(trend(), ("Q90", 1, 1, 1))
+        seen = self.rate(three, "none", "Q101625")      # un sujet que personne n'a noté n'entre pas au classement
+        self.assertEqual((seen["n"], seen["none"], seen["median"]), (0, 1, None))
+        self.assertEqual([r["id"] for r in one.ok("GET", "/api/rank?kind=things&group=places")["rows"]], ["Q90"])
+        self.assertEqual(three.ok("GET", "/api/people/" + three.pseudo)["ratings"], 0)
+
+    def test_nobody_is_told_which_rating_was_given(self):
+        someone = self.person()
+        seen = self.rate(someone, -10)
+        self.assertIs(seen["rated"], True)
+        self.assertFalse({"value", "my", "mine", "rating"} & set(seen))
+        self.assertIs(self.person().ok("GET", "/api/topics/Q90")["rated"], False)
+
+    def test_withdrawing_a_rating(self):
+        someone = self.person()
+        self.rate(someone, 10)
+        seen = someone.ok("DELETE", "/api/topics/Q90/rating")
+        self.assertEqual((seen["n"], seen["score"], seen["rated"]), (0, 0, False))
+        self.assertEqual(someone.ok("GET", "/api/rank?kind=things")["groups"], [])
+
+    def test_no_result_is_published_before_enough_ratings(self):
+        from server import topics
+        topics.MIN_NOTES = 3
+        one, two, three, four = self.person(), self.person(), self.person(), self.person()
+        self.rate(one, 10)
+        self.rate(one, 10, "Q641")
+        self.rate(two, "none")
+        seen = self.rate(two, -3, "Q641")          # deux notes : on dit combien, pas ce qu'elles disent
+        self.assertEqual((seen["n"], seen["open"], seen["need"]), (2, False, 1))
+        for key in ("median", "score", "avg", "dist", "groups"):
+            self.assertIsNone(seen[key], key)
+        self.assertEqual((seen["split"], seen["none"], seen["rated"]), (False, 0, True))
+        self.assertEqual(one.ok("GET", "/api/topics/Q90")["none"], 0)       # un seul « Aucun intérêt » ne se voit pas
+        for who, value in ((two, 3), (three, 3), (four, -3)):
+            self.rate(who, value)
+        seen = one.ok("GET", "/api/topics/Q90")
+        self.assertEqual((seen["n"], seen["open"], seen["need"], seen["median"], seen["dist"]),
+                         (4, True, 0, 3, [0, 1, 0, 2, 1]))
+        listed = one.ok("GET", "/api/rank?kind=things&group=places&sort=low")
+        self.assertEqual(listed["min_notes"], 3)
+        self.assertEqual([(r["id"], r["open"], r["median"], r["score"]) for r in listed["rows"]],
+                         [("Q90", True, 3, 13), ("Q641", False, None, None)])        # pas classé : à la fin
+        self.assertEqual(self.rate(three, 3, "Q641")["median"], 3)          # la troisième note ouvre le résultat
+
+    def test_skipping_a_card_records_nothing(self):
+        someone = self.person()
+        before = someone.ok("GET", "/api/deck?kind=things&group=places")
+        first = before["cards"][0]["id"]
+        seen = someone.ok("POST", "/api/deck?kind=things&group=places", {"skip": [first, "Q0", 7, "x", None]})
+        self.assertNotIn(first, [c["id"] for c in seen["cards"]])
+        self.assertEqual((seen["left"], seen["skipped"]), (before["left"] - 1, 1))
+        self.assertEqual(self.db.ratings.count_documents({}), 0)                 # passer n'est pas un avis
+        self.assertIn(first, [c["id"] for c in someone.ok("GET", "/api/deck?kind=things&group=places")["cards"]])
+        self.rate(someone, 3, first)                                             # une fois notée, elle ne compte plus comme passée
+        self.assertEqual(someone.ok("POST", "/api/deck?kind=things&group=places", {"skip": [first]})["skipped"], 0)
+        self.assertEqual(someone.ok("POST", "/api/deck?kind=things", {"skip": "Q90"})["skipped"], 0)
+
+    def test_each_person_sets_their_own_pile(self):
+        one, two = self.person(), self.person()
+        rules = one.ok("GET", "/api/pile")
+        self.assertEqual((rules["groups"], rules["rules"], rules["shares"]),
+                         ([], ["known", "near", "any"], {"known": 6, "near": 3, "any": 1}))
+        self.assertIn("p-sport", rules["known"]["people"])
+        # Des catégories : la pile ne montre qu'elles, une famille sans choix montre tout
+        changed = one.ok("PUT", "/api/pile", {"groups": ["p-music", "p-sport"], "rules": ["any"]})
+        self.assertEqual((changed["groups"], changed["rules"], changed["shares"]),
+                         (["p-music", "p-sport"], ["any"], {"any": 10}))
+        people = one.ok("GET", "/api/deck?kind=people")
+        self.assertEqual(({c["group"] for c in people["cards"]}, people["mine"], {c["why"] for c in people["cards"]}),
+                         ({"p-music", "p-sport"}, ["p-music", "p-sport"], {"any"}))
+        self.assertEqual((one.ok("GET", "/api/deck?kind=things")["left"], one.ok("GET", "/api/deck?kind=things")["mine"]), (68, []))
+        self.assertEqual({c["group"] for c in one.ok("GET", "/api/deck?kind=people&group=p-politics")["cards"]}, {"p-politics"})
+        self.assertEqual(two.ok("GET", "/api/deck?kind=people")["left"], 35)            # son réglage n'est qu'à lui
+        # Personne d'autre ne le voit
+        name = one.ok("GET", "/api/me")["account"]["pseudo"]
+        self.assertNotIn("p-music", json.dumps(two.ok("GET", "/api/people/" + name)))
+        # Toutes les catégories et les trois règles : c'est le réglage de départ, rien n'est gardé
+        one.ok("PUT", "/api/pile", {"groups": rules["known"]["people"], "rules": ["any", "near", "known"]})
+        self.assertEqual(self.db.accounts.count_documents({"pile": {"$exists": True}}), 0)
+        for bad in ({}, {"groups": [], "rules": []}, {"groups": ["x"], "rules": ["any"]}, {"groups": [], "rules": ["y"]},
+                    {"groups": [{"$ne": 1}], "rules": ["any"]}, {"groups": "p-music", "rules": ["any"]}):
+            self.error((400, "pile"), one.call("PUT", "/api/pile", bad))
+
+    def test_the_pile_follows_its_rules(self):
+        from unittest import mock
+        from server import pile, topics
+        one, two = self.person(), self.person()
+        self.rate(one, 3, "Q90")
+        self.rate(one, 3, "Q641")
+        self.rate(two, 3, "Q641")
+        with mock.patch.object(topics, "MIN_NOTES", 5):
+            three = self.person()
+            cards = three.ok("GET", "/api/deck?kind=things")["cards"]
+            self.assertEqual(len({c["id"] for c in cards}), 20)                         # jamais deux fois la même
+            near = [c["id"] for c in cards if c["why"] == "near"]
+            # La plus proche d'un résultat d'abord (sauf si « les plus connues », tirées au hasard, l'ont déjà donnée)
+            self.assertEqual(near[0], "Q90" if cards[0]["id"] == "Q641" else "Q641")
+            self.assertIn("Q90", [c["id"] for c in cards])
+            self.assertEqual(cards[0]["why"], "known")
+            # Une règle qui n'a plus rien : la pile continue au lieu de s'arrêter
+            three.ok("PUT", "/api/pile", {"groups": [], "rules": ["near"]})
+            alone = three.ok("GET", "/api/deck?kind=things")
+            self.assertEqual([c["why"] for c in alone["cards"][:3]], ["near", "near", "any"])
+            self.assertEqual((alone["cards"][0]["id"], len(alone["cards"])), ("Q641", 20))
+        # Les parts promises, sur dix cartes, quand chaque règle a de quoi faire
+        with mock.patch.object(pile, "_draw", lambda db, query, rule: [{"_id": rule + str(i)} for i in range(60)]):
+            for rules, shares in pile.SHARES.items():
+                drawn = [rule for _, rule in pile._mix(None, {}, rules)][:10]
+                self.assertEqual(tuple(drawn.count(r) for r in rules), shares)
+
+    def test_reviewing_never_shows_the_rating(self):
+        one, two = self.person(), self.person()
+        self.assertEqual((one.ok("GET", "/api/review")["cards"], one.ok("GET", "/api/review")["left"]), ([], 0))
+        for qid, value in (("Q90", 10), ("Q641", -3), ("Q22686", "none")):
+            one.ok("PUT", "/api/topics/%s/rating" % qid, {"value": value})
+        self.rate(two, 3, "Q90")
+        first = one.ok("GET", "/api/review")
+        self.assertEqual(([c["id"] for c in first["cards"]], first["left"]), (["Q90", "Q641", "Q22686"], 3))
+        self.assertNotIn("value", first["cards"][0])
+        self.assertTrue(all(c["rated"] and c["given"] for c in first["cards"]))
+        # « Je garde » ne change ni la note, ni son jour ; une nouvelle note remplace l'ancienne
+        before = self.db.ratings.find_one({"topic": "Q90", "value": 10})
+        one.ok("POST", "/api/topics/Q90/keep")
+        after = self.db.ratings.find_one({"topic": "Q90", "value": 10})
+        self.assertEqual((after["at"], after["seen"] > before["seen"]), (before["at"], True))
+        one.ok("PUT", "/api/topics/Q641/rating", {"value": 10})
+        rest = one.ok("GET", "/api/review?start=" + first["start"])
+        self.assertEqual(([c["id"] for c in rest["cards"]], rest["left"], rest["start"]), (["Q22686"], 1, first["start"]))
+        self.assertEqual([c["id"] for c in one.ok("GET", "/api/review")["cards"]], ["Q22686", "Q90", "Q641"])
+        self.assertEqual(self.db.ratings.count_documents({}), 4)
+        two.ok("POST", "/api/topics/Q641/keep")                                         # pas noté : rien ne se crée
+        self.assertEqual(self.db.ratings.count_documents({}), 4)
+        self.assertEqual(one.ok("GET", "/api/review?start=abc")["left"], 3)
+
+    def test_divided_opinions_are_told_apart(self):
+        from server.topics import shown
+        self.assertTrue(shown([4, 0, 1, 0, 4])["split"])       # médiane 0, et pourtant personne n'est neutre
+        self.assertTrue(shown([0, 2, 0, 1, 2])["split"])       # 2 sur 5 d'un côté, 3 sur 5 de l'autre
+        self.assertFalse(shown([1, 0, 0, 4, 4])["split"])
+        self.assertFalse(shown([0, 0, 5, 0, 0])["split"])
+        one, two = self.person(), self.person()
+        self.rate(one, -10)
+        self.assertTrue(self.rate(two, 10)["split"])
+        self.assertTrue(one.ok("GET", "/api/rank?kind=things&group=places")["rows"][0]["split"])
+
+    def test_median_is_the_majority_judgment(self):
+        from server.topics import compare, majority_runs, summary
+        self.assertEqual(summary([0, 0, 0, 1, 1])["median"], 3)       # au milieu : la plus basse
+        self.assertEqual(summary([0, 1, 1, 1, 0])["median"], 0)
+        self.assertEqual(summary([3, 0, 0, 0, 2]), {"n": 5, "dist": [3, 0, 0, 0, 2], "score": -10,
+                                                   "avg": -2.0, "median": -10})
+        self.assertIsNone(summary([0, 0, 0, 0, 0])["avg"])
+        # Les ex æquo, comme dans le manifeste : Lockdown (-10, -10, +3, +3, +3) et une chanson qui reçoit cinq +3
+        # ont la même médiane. On retire un +3 à chacune : il reste -10 d'un côté, +3 de l'autre.
+        lockdown, other = [2, 0, 0, 3, 0], [0, 0, 0, 5, 0]
+        self.assertEqual(list(majority_runs(lockdown)), [(3, 1), (-10, 1), (3, 1), (-10, 1), (3, 1)])
+        self.assertEqual(list(majority_runs(other)), [(3, 5)])
+        self.assertEqual((compare(other, lockdown), compare(lockdown, other)), (1, -1))
+        self.assertEqual(compare([0, 0, 1, 2, 2], [0, 2, 1, 2, 0]), 1)          # la médiane d'abord
+        self.assertEqual(compare(lockdown, lockdown), 0)                         # deux séries identiques restent ex æquo
+        self.assertEqual(compare([0, 0, 0, 2, 0], [0, 0, 0, 5, 0]), 0)           # l'une épuisée avant d'être séparée
+        self.assertEqual(compare([], [0, 0, 0, 1, 0]), 0)
+
+        def slowly(dist):                               # la même chose, une note à la fois
+            left, out = list(dist), []
+            while sum(left):
+                half, total = (sum(left) + 1) // 2, 0
+                for i, number in enumerate(left):
+                    total += number
+                    if total >= half:
+                        break
+                out.append((-10, -3, 0, 3, 10)[i])
+                left[i] -= 1
+            return out
+        import itertools
+        import random
+        dice = random.Random(19)
+        series = [list(d) for d in itertools.product(range(4), repeat=5)] + \
+                 [[dice.randrange(0, 40) for _ in range(5)] for _ in range(300)]
+        for dist in series:
+            self.assertEqual([v for v, k in majority_runs(dist) for _ in range(k)], slowly(dist), dist)
+        for a, b in zip(series, reversed(series)):
+            x, y = slowly(a), slowly(b)
+            short = min(len(x), len(y))
+            want = (x[:short] > y[:short]) - (x[:short] < y[:short])
+            self.assertEqual(compare(a, b), want, (a, b))
+
+    def test_small_groups_stay_hidden(self):
+        for _ in range(6):
+            self.rate(self.person("F", "FR"), 10)
+        for _ in range(2):
+            last = self.person("M", "MA")
+            seen = self.rate(last, -10)
+        # 8 notes : 2 hommes masqués ; les 6 femmes le sont aussi, sinon une soustraction suffit.
+        self.assertEqual(seen["groups"]["sex"], [{"key": "F", "n": 6}, {"key": "M", "n": 2}])
+        for _ in range(3):
+            seen = self.rate(self.person("M", "MA"), -10)
+        women, men = seen["groups"]["sex"]
+        self.assertEqual((women["n"], women["avg"], men["n"], men["avg"]), (6, 10.0, 5, -10.0))
+        self.assertEqual([c["key"] for c in seen["groups"]["country"]], ["FR", "MA"])
+
+    def test_a_filter_crosses_sex_and_age(self):
+        """Le filtre de la page d'un sujet : « femmes de 35-49 ans ». Un petit groupe fait masquer son rectangle."""
+        year = datetime.date.today().year
+        young, middle, older = str(year - 21), str(year - 30), str(year - 40)
+        seen = None
+        for sex, birth, number, value in (("F", young, 3, 0), ("M", young, 6, 3), ("F", middle, 2, 0), ("M", middle, 7, 3),
+                                          ("F", older, 6, 10), ("M", older, 6, -10)):
+            for _ in range(number):
+                seen = self.rate(self.person(sex, "FR", birth), value)
+        # 3 femmes de 18-24 ans et 2 de 25-34 ans : ces deux âges restent masqués pour les deux sexes, sinon le total
+        # des femmes et celui de chaque âge les donneraient par soustraction. Les 35-49 ans se croisent.
+        self.assertEqual(set(seen["cross"]), {"F|35-49|", "M|35-49|", "F||FR", "M||FR"})
+        women, men = seen["cross"]["F|35-49|"], seen["cross"]["M|35-49|"]
+        self.assertEqual((women["n"], women["median"], women["avg"], women["split"]), (6, 10, 10.0, False))
+        self.assertEqual((men["n"], men["median"], men["dist"]), (6, -10, [6, 0, 0, 0, 0]))
+        self.assertEqual((seen["cross"]["F||FR"]["n"], seen["cross"]["M||FR"]["n"]), (11, 19))
+        self.assertEqual([(g["key"], g["n"], g["split"]) for g in seen["groups"]["age"]],
+                         [("18-24", 9, False), ("25-34", 9, False), ("35-49", 12, True)])
+        # Avec 5 notes dans chaque groupe du croisement complet, tout se croise, l'âge et la nationalité aussi.
+        for sex in "FM":
+            for _ in range(5):
+                seen = self.rate(self.person(sex, "MA", older), 3, "Q101625")
+        self.assertEqual(set(seen["cross"]), {"F|35-49|MA", "M|35-49|MA", "F|35-49|", "M|35-49|", "F||MA", "M||MA", "|35-49|MA"})
+        self.assertEqual((seen["cross"]["F|35-49|MA"]["n"], seen["cross"]["|35-49|MA"]["n"]), (5, 10))
+        # Tant que le résultat général n'est pas montré, rien ne l'est.
+        from unittest import mock
+        from server import topics
+        with mock.patch.object(topics, "MIN_NOTES", 50):
+            closed = self.person().ok("GET", "/api/topics/Q101625")
+        self.assertEqual((closed["open"], closed["groups"], closed["cross"]), (False, None, None))
+
+    def test_an_account_from_before_keeps_its_third_choice(self):
+        """Jusqu'au 19 décembre 2026 l'inscription proposait « Autre » : ces comptes continuent de compter."""
+        old = self.person()
+        self.db.accounts.update_one({"pseudo": old.pseudo}, {"$set": {"sex": "X"}})
+        self.assertEqual(old.ok("GET", "/api/me")["account"]["sex"], "X")
+        seen = self.rate(old, 3)
+        self.assertEqual((seen["n"], seen["median"]), (1, 3))
+        self.assertEqual(seen["groups"]["sex"], [{"key": "X", "n": 1}])
+        for _ in range(5):
+            seen = self.rate(self.person("F"), 10)
+        # 6 notes : la note « X » est seule, donc masquée ; les 5 femmes le sont aussi, sinon une soustraction suffit.
+        self.assertEqual(seen["groups"]["sex"], [{"key": "F", "n": 5}, {"key": "X", "n": 1}])
+
+    def test_trends_count_new_ratings_of_the_period(self):
+        people = [self.person() for _ in range(4)]
+        for who in people[:3]:
+            self.rate(who, 3, "Q90")                 # Paris
+        self.rate(people[3], 10, "Q101625")          # Marrakech
+        self.rate(people[3], 3, "Q7889")             # Jeu vidéo : une autre catégorie
+        watch = people[0]
+
+        def places(sort):
+            return watch.ok("GET", "/api/rank?kind=things&group=places&sort=" + sort)["rows"]
+        self.assertEqual([(t["id"], t["new"], t["score"]) for t in places("new")],
+                         [("Q90", 3, 9), ("Q101625", 1, 10)])
+        old = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=12)
+        self.db.events.update_many({"topic": "Q90"}, {"$set": {"at": old}})
+        self.assertEqual([(t["id"], t["new"]) for t in places("new")], [("Q101625", 1), ("Q90", 0)])
+        for sort, first in (("median", "Q101625"), ("low", "Q90"), ("score", "Q101625"), ("n", "Q90"),
+                            ("inconnu", "Q101625")):
+            self.assertEqual(places(sort)[0]["id"], first, sort)
+        self.assertEqual([t["rated"] for t in places("n")], [True, False])
+        every = watch.ok("GET", "/api/rank?kind=things&sort=n")
+        self.assertEqual([(g["group"], g["total"], [t["id"] for t in g["rows"]]) for g in every["groups"]],
+                         [("culture", 1, ["Q7889"]), ("places", 2, ["Q90", "Q101625"])])
+        self.assertNotIn("Q90", [t["id"] for t in watch.ok("GET", "/api/deck?kind=things&group=places")["cards"]])
+
+    def test_changing_a_rating_is_not_a_new_one(self):
+        someone = self.person()
+        self.rate(someone, 3)
+        self.rate(someone, 10)
+        self.rate(someone, 10)
+        trend = someone.ok("GET", "/api/rank?kind=things")["groups"][0]["rows"][0]
+        self.assertEqual((trend["new"], trend["score"]), (1, 10))
+        # Le journal : une note de plus sur ce sujet, et quand. Ni le compte, ni la note, ni la note changée.
+        self.assertEqual([sorted(e) for e in self.db.events.find()], [["_id", "at", "new", "topic"]])
+        self.assertEqual(self.db.events.find_one()["new"], 1)
+
+    def test_the_journal_never_says_who(self):
+        from server import topics
+        one, two = self.person(), self.person()
+        self.rate(one, 3)
+        self.rate(one, 10, "Q101625")
+        self.rate(one, "none", "Q7889")                 # « Aucun intérêt » ne s'inscrit pas
+        self.rate(two, -3)
+        watch = lambda: {r["id"]: r["new"] for r in two.ok(      # noqa: E731
+            "GET", "/api/rank?kind=things&group=places&sort=new")["rows"]}
+        self.assertEqual(watch(), {"Q90": 2, "Q101625": 1})
+        one.ok("DELETE", "/api/me")                     # ses notes partent : le journal en compte autant en moins
+        self.assertEqual(watch(), {"Q90": 1})
+        self.assertEqual(self.db.events.count_documents({}), 5)
+        self.assertEqual({key for e in self.db.events.find() for key in e}, {"_id", "at", "new", "topic"})
+        # Le journal d'avant : le compte et l'écart sont retirés, les notes changées effacées. Deux fois de suite.
+        when = datetime.datetime.now(datetime.timezone.utc)
+        self.db.events.insert_many([{"account": "a1", "topic": "Q90", "at": when, "new": 1, "delta": 3},
+                                    {"account": "a1", "topic": "Q90", "at": when, "new": 0, "delta": 7}])
+        self.db.events.create_index("account")
+        self.db.meta.delete_one({"_id": "journal"})     # comme une base d'avant le changement
+        for _ in range(2):
+            topics.migrate(self.db)
+            self.assertEqual(self.db.events.count_documents({}), 6)
+            self.assertEqual({key for e in self.db.events.find() for key in e}, {"_id", "at", "new", "topic"})
+            self.assertNotIn("account_1", self.db.events.index_information())
+        self.assertEqual(watch(), {"Q90": 2})
+
+
+class Filters(unittest.TestCase):
+    """Le filtre par sexe, âge et nationalité : ce que topics._published accepte de donner. Sans base."""
+    def test_a_small_group_hides_its_rectangle(self):
+        from server import topics
+        table = {("F", "18-24"): 3, ("M", "18-24"): 6, ("F", "25-34"): 2, ("M", "25-34"): 7, ("F", "35-49"): 6, ("M", "35-49"): 6}
+        groups, cross = topics._published({(sex, age, "FR"): [0, 0, n, 0, 0] for (sex, age), n in table.items()})
+        self.assertEqual({k: v["n"] for k, v in cross.items()}, {"F|35-49|": 6, "M|35-49|": 6, "F||FR": 11, "M||FR": 19})
+        # une seule petite case : elle ne peut pas rester seule dans sa ligne ni dans sa colonne
+        table = {("F", "18-24"): 4, ("M", "18-24"): 9, ("F", "25-34"): 8, ("M", "25-34"): 9, ("F", "35-49"): 6, ("M", "35-49"): 7}
+        groups, cross = topics._published({(sex, age, "FR"): [n, 0, 0, 0, 0] for (sex, age), n in table.items()})
+        self.assertEqual({k for k in cross if k.endswith("|")}, {"F|25-34|", "M|25-34|"})
+        # un critère dont tous les groupes sont masqués (ici 3 Françaises et 3 Marocaines) ne se croise avec rien
+        groups, cross = topics._published({("F", "18-24", "FR"): [0, 0, 3, 0, 0], ("F", "18-24", "MA"): [0, 0, 3, 0, 0]})
+        self.assertEqual((set(cross), [g for g in groups["country"] if "dist" in g]), ({"F|18-24|"}, []))
+
+    def test_a_filter_never_gives_a_small_group(self):
+        """Par force brute, sur des tableaux tirés au hasard : en additionnant et en soustrayant tout ce qui est publié
+        (le total, les groupes, les croisements), on ne retrouve jamais les notes d'un groupe de moins de 5 personnes."""
+        import fractions
+        import itertools
+        import math
+        import random
+        from unittest import mock
+        from server import topics
+
+        def blind(rows, width):
+            """Les vecteurs entiers auxquels aucune combinaison des ensembles publiés n'est sensible."""
+            rows, pivots, r = [[fractions.Fraction(x) for x in row] for row in rows], [], 0
+            for col in range(width):
+                hit = next((i for i in range(r, len(rows)) if rows[i][col]), None)
+                if hit is None:
+                    continue
+                rows[r], rows[hit] = rows[hit], rows[r]
+                rows[r] = [x / rows[r][col] for x in rows[r]]
+                for i in range(len(rows)):
+                    if i != r and rows[i][col]:
+                        rows[i] = [a - rows[i][col] * b for a, b in zip(rows[i], rows[r])]
+                pivots.append(col)
+                r += 1
+            out = []
+            for free in (c for c in range(width) if c not in pivots):
+                vec = [fractions.Fraction(0)] * width
+                vec[free] = fractions.Fraction(1)
+                for i, col in enumerate(pivots):
+                    vec[col] = -rows[i][free]
+                scale = math.lcm(*(x.denominator for x in vec))
+                out.append([int(x * scale) for x in vec])
+            return out
+
+        def found(people, counts):
+            """Un groupe de moins de 5 notes que l'on peut reconstituer, ou None ; et le nombre de croisements publiés."""
+            groups, cross = topics._published({key: [0, n, 0, 0, 0] for key, n in zip(people, counts) if n})
+            sets = [[1] * len(people)]
+            for i, field in enumerate(topics.FIELDS):
+                sets += [[int(key[i] == g["key"]) for key in people] for g in groups[field] if "dist" in g]
+            for name, cell in cross.items():
+                want = name.split("|")
+                inside = [int(all(not w or key[i] == w for i, w in enumerate(want))) for key in people]
+                self.assertEqual(sum(n for n, yes in zip(counts, inside) if yes), cell["n"], name)
+                self.assertGreaterEqual(cell["n"], topics.MIN_GROUP, name)
+                sets.append(inside)
+            kernel = blind(sets, len(people))
+
+            def walk(i, notes, sums, chosen):
+                if i == len(people):
+                    return chosen if 0 < notes < topics.MIN_GROUP and not any(sums) else None
+                kept = walk(i + 1, notes, sums, chosen)
+                if kept is None and notes + counts[i] < topics.MIN_GROUP:
+                    kept = walk(i + 1, notes + counts[i], [s + v[i] for s, v in zip(sums, kernel)], chosen + [people[i]])
+                return kept
+            return walk(0, 0, [0] * len(kernel), []), len(cross)
+        shapes = [("FM", ("18-24", "25-34", "35-49"), ("FR", "MA")), ("FMX", ("18-24", "25-34"), ("FR", "MA")),
+                  ("FM", ("18-24", "25-34", "35-49", "50-64"), ("FR",)), ("FM", ("18-24", "25-34"), ("FR", "MA", "BE")),
+                  ("FM", ("18-24", "25-34", "35-49", "50-64", "65+"), ("FR",)), ("FMX", ("18-24", "25-34", "35-49"), ("FR",))]
+        draws = [lambda d: d.choice((0, 0, 1, 2, 3, 6, 7, 9)), lambda d: d.randrange(0, 4) + 5 * d.randrange(0, 3),
+                 lambda d: d.randrange(4, 12), lambda d: d.choice((0, 5, 5, 6, 8, 1)), lambda d: d.randrange(0, 9),
+                 lambda d: d.randrange(5, 9), lambda d: d.choice((5, 6, 7, 5, 9, 4))]
+        dice, crossed = random.Random(22), 0
+        for turn in range(420):
+            people = list(itertools.product(*shapes[turn % len(shapes)]))
+            counts = [draws[turn % len(draws)](dice) for _ in people]
+            if sum(counts) >= topics.MIN_GROUP:
+                small, number = found(people, counts)
+                self.assertIsNone(small, dict(zip(people, counts)))
+                crossed += number
+        self.assertGreater(crossed, 3000)            # l'essai porte bien sur des croisements publiés
+
+        # Et il a des dents : sans élargir le rectangle masqué, il retrouve un petit groupe.
+        def weak(cells):
+            few = [cell for cell, dist in cells.items() if sum(dist) < topics.MIN_GROUP]
+            return {cell[0] for cell in few}, {cell[1] for cell in few}
+        people = list(itertools.product("FM", ("18-24", "25-34", "35-49"), ("FR",)))
+        with mock.patch.object(topics, "_grid", weak):
+            self.assertIsNotNone(found(people, [3, 6, 6, 6, 6, 6])[0])
+        self.assertIsNone(found(people, [3, 6, 6, 6, 6, 6])[0])
+
+
+class HotSpots(ApiTest):
+    """Les points chauds : où sont allées les notes d'une période, et leur moyenne."""
+
+    def rate(self, who, value, qid="Q90"):
+        return who.ok("PUT", "/api/topics/%s/rating" % qid, {"value": value})
+
+    def age(self, days, qid="Q90", who=None):
+        """Comme si des notes avaient été données il y a tant de jours."""
+        query = {"topic": qid}
+        if who:
+            query["account"] = self.db.accounts.find_one({"pseudo": who.pseudo})["_id"]
+        when = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)
+        self.assertTrue(self.db.ratings.update_many(query, {"$set": {"at": when}}).modified_count)
+
+    def hot(self, who, kind="things", period="week"):
+        return who.ok("GET", "/api/hot?kind=%s&period=%s" % (kind, period))
+
+    def boxes(self, answer):
+        return [(g["group"], g["new"], [(r["id"], r["new"], r["mean"]) for r in g["rows"]])
+                for g in answer["groups"]]
+
+    def test_where_the_ratings_of_the_period_went(self):
+        people = [self.person() for _ in range(4)]
+        for who, value in zip(people, (10, 3, 3)):
+            self.rate(who, value)                        # Paris : trois notes
+        self.rate(people[3], -10, "Q101625")             # Marrakech : une note
+        self.rate(people[3], 3, "Q7889")                 # Jeu vidéo : une autre catégorie
+        self.rate(people[3], "none", "Q641")             # « Aucun intérêt » n'est pas une note
+        self.rate(people[0], 10, "Q21621995")            # Mbappé : une personnalité, jamais sur la carte des sujets
+        watch = people[0]
+        seen = self.hot(watch)
+        self.assertEqual((seen["kind"], seen["period"], seen["days"], seen["new"]), ("things", "week", 7, 5))
+        self.assertEqual(self.boxes(seen), [("places", 4, [("Q90", 3, 5.3), ("Q101625", 1, -10.0)]),
+                                            ("culture", 1, [("Q7889", 1, 3.0)])])
+        self.assertEqual([(r["rated"], r["title"], r["n"]) for r in seen["groups"][0]["rows"]],
+                         [(True, "Paris", 3), (False, "Marrakech", 1)])
+        # La couleur d'une case : la médiane des notes de la période (10, 3, 3 : « Positif »), pas leur moyenne
+        self.assertEqual([r["verdict"] for r in seen["groups"][0]["rows"]], [3, -10])
+        self.assertEqual(self.boxes(self.hot(watch, "people")), [("p-sport", 1, [("Q21621995", 1, 10.0)])])
+        unknown = watch.ok("GET", "/api/hot?kind=inconnu&period=toujours")
+        self.assertEqual((unknown["kind"], unknown["period"]), ("people", "week"))
+        self.error((401, "sign_in"), Person().call("GET", "/api/hot"))
+
+        self.age(3)                                      # Paris : noté il y a trois jours
+        self.assertEqual(self.boxes(self.hot(watch, period="day")),
+                         [("culture", 1, [("Q7889", 1, 3.0)]), ("places", 1, [("Q101625", 1, -10.0)])])
+        self.assertEqual(self.boxes(self.hot(watch))[0], ("places", 4, [("Q90", 3, 5.3), ("Q101625", 1, -10.0)]))
+        self.age(12)                                     # il y a douze jours : plus dans la semaine
+        self.assertEqual(self.boxes(self.hot(watch))[1], ("places", 1, [("Q101625", 1, -10.0)]))
+        self.assertEqual(self.boxes(self.hot(watch, period="month"))[0][2][0], ("Q90", 3, 5.3))
+        self.age(40)                                     # ni dans le mois
+        self.assertEqual(self.boxes(self.hot(watch, period="month"))[1], ("places", 1, [("Q101625", 1, -10.0)]))
+        self.rate(people[1], -3)                         # une note changée redevient une note de la période
+        self.assertEqual(self.boxes(self.hot(watch))[0], ("places", 2, [("Q90", 1, -3.0), ("Q101625", 1, -10.0)]))
+        self.assertEqual(self.hot(watch)["groups"][0]["rows"][0]["verdict"], -3)     # la médiane de la période, pas celle du sujet
+        self.assertEqual(self.hot(watch, period="month")["groups"][0]["rows"][0]["verdict"], -3)
+
+    def test_one_rating_is_never_given_away(self):
+        from server import topics
+        topics.MIN_NOTES = 2
+        people = [self.person() for _ in range(5)]
+        watch = people[0]
+
+        def box(period="week"):
+            rows = [r for g in self.hot(watch, period=period)["groups"] for r in g["rows"] if r["id"] == "Q90"]
+            self.assertEqual(rows and rows[0]["verdict"] is None, rows and rows[0]["mean"] is None)   # jamais l'une sans l'autre
+            return (rows[0]["new"], rows[0]["mean"]) if rows else None
+        self.rate(people[0], 10)
+        self.assertEqual(box(), (1, None))               # une seule note : on dit qu'elle existe, pas ce qu'elle dit
+        self.rate(people[1], 3)
+        self.assertEqual(box(), (2, 6.5))                # deux notes : leur moyenne, comme le score du sujet
+        self.age(12, who=people[0])
+        self.rate(people[2], -3)
+        # Trois notes, dont deux cette semaine : donner leur moyenne donnerait la troisième, par soustraction.
+        self.assertEqual((box(), box("month")), ((2, None), (3, 3.3)))
+        self.rate(people[3], 10)
+        self.age(12, who=people[3])
+        self.assertEqual(box(), (2, 0.0))                # deux notes anciennes, deux nouvelles : rien ne se déduit
+        self.age(3, who=people[1])
+        self.age(3, who=people[2])
+        self.rate(people[4], 10)
+        self.assertEqual((box("day"), box()), ((1, None), (3, 3.3)))
+        self.rate(people[0], 10)                         # la plus ancienne revient aujourd'hui
+        # Cinq notes : quatre cette semaine (la cinquième se déduirait), deux aujourd'hui, cinq ce mois-ci.
+        self.assertEqual((box(), box("day"), box("month")), ((4, None), (2, 10.0), (5, 6.0)))
+
+        clear = topics._clear
+        self.assertEqual(clear(1, {"day": 1, "week": 1, "month": 1}), set())
+        self.assertEqual(clear(3, {"day": 0, "week": 2, "month": 2}), set())
+        self.assertEqual(clear(5, {"day": 2, "week": 3, "month": 5}), {"week", "month"})     # le jour : à une note de la semaine
+        self.assertEqual(clear(9, {"day": 2, "week": 2, "month": 6}), {"day", "week", "month"})
+
+    def test_only_the_busiest_are_on_the_map(self):
+        from server import topics
+        one, two = self.person(), self.person()
+        for who in (one, two):
+            self.rate(who, 3)
+        self.rate(one, 3, "Q101625")
+        self.rate(one, 3, "Q7889")
+        each, groups = topics.HOT_EACH, topics.HOT_GROUPS
+        try:
+            topics.HOT_EACH = topics.HOT_GROUPS = 1
+            seen = self.hot(one)
+        finally:
+            topics.HOT_EACH, topics.HOT_GROUPS = each, groups
+        self.assertEqual(seen["new"], 4)
+        self.assertEqual([(g["group"], g["new"], g["total"], [r["id"] for r in g["rows"]]) for g in seen["groups"]],
+                         [("places", 3, 2, ["Q90"])])
+        self.assertEqual(self.hot(self.person(), "people")["groups"], [])
+
+
+class Posts(ApiTest):
+    def setUp(self):
+        super().setUp()
+        self.ana, self.bob = self.person(), self.person("M", "MA", "1960-01-01")
+
+    def say(self, who, text, target="Q90", kind="topic", parent=None):
+        return who.ok("POST", "/api/comments", {"kind": kind, "target": target, "text": text,
+                                                "parent": parent})["id"]
+
+    def test_comment_reply_and_order(self):
+        first = self.say(self.ana, "Premier")
+        self.say(self.ana, "Deuxième")
+        reply = self.say(self.bob, "Réponse", parent=first)
+        self.say(self.ana, "Réponse à la réponse", parent=reply)
+        seen = self.bob.ok("GET", "/api/topics/Q90/comments")["items"]
+        self.assertEqual([c["text"] for c in seen], ["Deuxième", "Premier"])
+        self.assertEqual([c["text"] for c in seen[1]["replies"]], ["Réponse", "Réponse à la réponse"])
+        self.bob.ok("PUT", "/api/push", {"kind": "comment", "id": first, "value": 1})
+        seen = self.bob.ok("GET", "/api/topics/Q90/comments")["items"]
+        self.assertEqual((seen[0]["text"], seen[0]["score"], seen[0]["my"]), ("Premier", 1, 1))
+        self.assertEqual(seen[0]["author"], {"pseudo": self.ana.pseudo, "country": "FR", "sex": "F",
+                                             "age": seen[0]["author"]["age"]})
+        self.assertEqual(self.bob.ok("GET", "/api/topics/Q90")["comments"], 4)
+
+    def test_comment_rules(self):
+        for text, code in (("", "text_empty"), ("   \n ", "text_empty"), ("x" * 1001, "text_long"),
+                           (None, "text_empty")):
+            self.error((400, code), self.ana.call("POST", "/api/comments",
+                                                  {"kind": "topic", "target": "Q90", "text": text}))
+        other = self.say(self.ana, "Ailleurs", "Q7889")
+        self.error((400, "item"), self.ana.call("POST", "/api/comments", {
+            "kind": "topic", "target": "Q90", "text": "x", "parent": other}))
+
+    def test_only_the_author_deletes_and_replies_remain(self):
+        first = self.say(self.ana, "À effacer")
+        self.say(self.bob, "Je réponds", parent=first)
+        self.error((403, "not_yours"), self.bob.call("DELETE", "/api/comments/" + first))
+        self.ana.ok("DELETE", "/api/comments/" + first)
+        seen = self.bob.ok("GET", "/api/topics/Q90/comments")["items"][0]
+        self.assertEqual((seen["deleted"], seen["text"], seen["author"]["pseudo"], len(seen["replies"])),
+                         (True, "", None, 1))
+        self.assertNotIn("À effacer", str(list(self.db.comments.find())))
+
+    def test_push_up_down_and_undo(self):
+        item = self.say(self.ana, "Bonjour")
+        push = lambda who, value: who.call("PUT", "/api/push",      # noqa: E731
+                                           {"kind": "comment", "id": item, "value": value})
+        self.assertEqual(push(self.bob, 1)[1], {"score": 1, "my": 1})
+        self.assertEqual(push(self.bob, 1)[1], {"score": 1, "my": 1})
+        self.assertEqual(push(self.bob, -1)[1], {"score": -1, "my": -1})
+        self.assertEqual(push(self.bob, 0)[1], {"score": 0, "my": 0})
+        self.error((403, "own_item"), push(self.ana, 1))
+        self.error((400, "value"), push(self.bob, 5))
+
+    def test_two_pushes_at_the_same_instant_are_both_counted(self):
+        from server import posts
+        item, eve = self.say(self.ana, "Bonjour"), self.person()
+        real, waiting = posts.recount, [True]
+
+        def recount(collection, query, what, compute, **more):
+            def overtaken():
+                values = compute()
+                if waiting and what == "score":
+                    waiting.clear()
+                    eve.ok("PUT", "/api/push", {"kind": "comment", "id": item, "value": 1})
+                return values
+            return real(collection, query, what, overtaken, **more)
+        posts.recount = recount
+        try:
+            self.bob.ok("PUT", "/api/push", {"kind": "comment", "id": item, "value": 1})
+        finally:
+            posts.recount = real
+        kept = self.db.comments.find_one({"_id": item})
+        self.assertEqual((kept["up"], kept["down"], kept["score"]), (2, 0, 2))
+
+    def test_press_links(self):
+        share = lambda who, **body: who.call("POST", "/api/links", body)      # noqa: E731
+        status, first = share(self.ana, url="https://www.lemonde.fr/article/un.html?utm_source=x#haut",
+                              title="  Un   titre ", topic="Q90")
+        self.assertEqual((status, first["new"]), (200, True))
+        again = share(self.bob, url="lemonde.fr/article/un.html", title="Autre titre")[1]
+        self.assertEqual((again["new"], again["id"]), (False, first["id"]))
+        seen = self.bob.ok("GET", "/api/links")["items"]
+        self.assertEqual(len(seen), 1)
+        self.assertEqual((seen[0]["url"], seen[0]["title"], seen[0]["source"], seen[0]["topic"]["title"]),
+                         ("https://www.lemonde.fr/article/un.html", "Un titre", "lemonde.fr", "Paris"))
+        self.assertEqual(len(self.bob.ok("GET", "/api/links?topic=Q90")["items"]), 1)
+        self.assertEqual(self.bob.ok("GET", "/api/links?topic=Q7889")["items"], [])
+        self.say(self.bob, "Bon article", first["id"], "link")
+        self.assertEqual(self.ana.ok("GET", "/api/links/" + first["id"])["comments"], 1)
+        self.assertEqual(len(self.ana.ok("GET", "/api/links/%s/comments" % first["id"])["items"]), 1)
+        self.error((409, "link_commented"), self.ana.call("DELETE", "/api/links/" + first["id"]))
+
+    def test_search_in_opinions(self):
+        from urllib.parse import quote
+        from server import posts
+
+        def find(who, q):
+            return who.ok("GET", "/api/search?q=" + quote(q))
+
+        def ids(found, shelf):
+            return [x["id"] for x in found[shelf]]
+        post = self.say(self.ana, "La tour Eiffel est trop éclairée la nuit.")
+        other = self.say(self.bob, "Rien à voir avec le reste", "Q7889")
+        self.say(self.bob, "Éclairée, oui", parent=post)                 # une réponse n'est pas un post
+        link = self.ana.ok("POST", "/api/links", {"url": "https://www.lemonde.fr/article/un.html",
+                                                  "title": "Le budget de l'ÉCLAIRAGE public", "topic": "Q7889"})["id"]
+        self.say(self.bob, "Un commentaire éclairé sous l'article", link, "link")
+        blog = self.bob.ok("POST", "/api/blogs", {"title": "Pourquoi éteindre", "section": "society",
+                                                  "text": "Les villes s'eclairent trop. " * 4})["id"]
+        seen = find(self.bob, "eclair")                                  # ni majuscules, ni accents
+        self.assertEqual((ids(seen, "posts"), ids(seen, "links"), ids(seen, "blogs"), seen["people"]),
+                         ([post], [link], [blog], []))
+        self.assertEqual((seen["posts"][0]["topic"]["title"], seen["links"][0]["source"], seen["blogs"][0]["title"]),
+                         ("Paris", "lemonde.fr", "Pourquoi éteindre"))
+        self.assertEqual(ids(find(self.bob, "  NUIT   tour "), "posts"), [post])      # tous les mots, dans n'importe quel ordre
+        self.assertEqual(ids(find(self.bob, "tour jour"), "posts"), [])
+        self.assertEqual(ids(find(self.ana, "lemonde"), "links"), [link])             # le journal
+        self.assertEqual(ids(find(self.ana, "paris"), "posts"), [post])               # le nom du sujet
+        seen = find(self.ana, "jeu video")
+        self.assertEqual((ids(seen, "posts"), ids(seen, "links")), ([other], [link]))
+        self.assertEqual([p["pseudo"] for p in find(self.ana, self.bob.pseudo.upper())["people"]], [self.bob.pseudo])
+        self.assertEqual(sorted(find(self.ana, self.bob.pseudo)["people"][0]), ["age", "country", "pseudo", "sex"])
+        empty = {"people": [], "links": [], "posts": [], "blogs": []}
+        # un seul rayon demandé : lui seul répond, avec plus de réponses ; un rayon inconnu ne change rien
+        for shelf, right in (("links", [link]), ("posts", [post]), ("blogs", [blog])):
+            only = self.bob.ok("GET", "/api/search?q=eclair&in=" + shelf)
+            self.assertEqual((ids(only, shelf), {k: v for k, v in only.items() if k != shelf}),
+                             (right, {k: v for k, v in empty.items() if k != shelf}), shelf)
+        self.assertEqual(self.bob.ok("GET", "/api/search?q=eclair&in=people"), find(self.bob, "eclair"))
+        self.assertGreater(posts.SEARCH_ONE, posts.SEARCH_EACH)
+        for q in ("", "a", "é l", ".*", "(", "[a-z]+", "\\", "$where", "zzqxjv"):   # rien n'est lu comme une commande
+            self.assertEqual(find(self.ana, q), empty, q)
+        self.assertEqual(self.ana.ok("GET", "/api/search"), empty)
+        kept, posts.MAX_SEARCHES = posts.MAX_SEARCHES, 2                 # une limite par compte, pas pour tous
+        try:
+            eve = self.person()
+            for _ in range(2):
+                eve.ok("GET", "/api/search?q=eclair")
+            self.error((429, "search_busy"), eve.call("GET", "/api/search?q=eclair"))
+            self.assertEqual(eve.ok("GET", "/api/search?q="), empty)     # une demande vide ne lit rien : elle ne compte pas
+        finally:
+            posts.MAX_SEARCHES = kept
+        self.assertEqual(ids(find(self.bob, "eclair"), "blogs"), [blog])
+        self.ana.ok("DELETE", "/api/comments/" + post)                   # supprimé : introuvable
+        self.assertEqual(ids(find(self.bob, "eclair"), "posts"), [])
+        self.error((401, "sign_in"), Person().call("GET", "/api/search?q=paris"))
+
+    def test_dangerous_or_private_addresses_are_refused(self):
+        for url in ("javascript:alert(1)", "data:text/html,x", "ftp://a.fr/x", "http://localhost/x",
+                    "http://192.168.1.1/x", "https://user:pw@a.fr/", "https://a.fr:8080/x", "bonjour",
+                    "", None, "https://a.fr/\"onclick=x", "https://[::1"):
+            self.error((400, "url"), self.ana.call("POST", "/api/links", {"url": url, "title": "T"}))
+
+    def test_title_and_photo_come_from_the_newspaper(self):
+        url = "https://www.journal.fr/monde/un-titre-dans-l-adresse_123456.html"
+        self.papers[url] = ("<head><title>x</title><meta property='og:title' content='Le vrai &quot;titre&quot;'>"
+                            '<meta content="/photo.jpg?a=1&amp;b=2" property="og:image"></head>')
+        seen = self.ana.ok("POST", "/api/preview", {"url": url + "?utm_source=x"})
+        photo = "https://www.journal.fr/photo.jpg?a=1&b=2"
+        self.assertEqual(seen, {"known": None, "title": 'Le vrai "titre"', "image": photo,
+                                "source": "journal.fr", "guess": "", "section": "politics"})
+        item = self.ana.ok("POST", "/api/links", {"url": url, "title": "Un faux titre"})["id"]
+        shown = self.bob.ok("GET", "/api/links/" + item)
+        self.assertEqual((shown["title"], shown["image"], shown["typed"]), ('Le vrai "titre"', photo, False))
+        self.assertEqual(self.bob.ok("POST", "/api/preview", {"url": url}), {"known": item})
+
+    def test_a_newspaper_that_refuses_robots(self):
+        url = "https://journal.fr/afrique/soudan-des-frappes-a-la-frontiere-avec-l-ethiopie_6822230_3212.html"
+        for page in (None, "<head><title>Client Challenge</title></head>"):
+            self.papers[url] = page
+            self.assertEqual(self.ana.ok("POST", "/api/preview", {"url": url}), {
+                "known": None, "title": "", "image": "", "source": "journal.fr",
+                "guess": "Soudan des frappes a la frontiere avec l'ethiopie", "section": "politics"})
+        self.error((400, "title_empty"), self.ana.call("POST", "/api/links", {"url": url, "title": ""}))
+        item = self.ana.ok("POST", "/api/links", {"url": url, "title": "Soudan : des frappes"})["id"]
+        shown = self.bob.ok("GET", "/api/links/" + item)
+        self.assertEqual((shown["title"], shown["image"]), ("Soudan : des frappes", ""))
+        # ce titre vient de la personne, pas du journal : chaque écran qui montre l'article le sait
+        self.assertTrue(shown["typed"])
+        self.assertTrue(self.bob.ok("GET", "/api/links")["items"][0]["typed"])
+        self.assertTrue(self.bob.ok("GET", "/api/search?q=soudan")["links"][0]["typed"])
+
+    def test_a_page_the_newspaper_does_not_have_is_refused(self):
+        """Inventer une adresse chez un vrai journal ne suffit pas à lui faire dire n'importe quoi."""
+        url = "https://www.journal.fr/politique/le-president-demissionne_1.html"
+        self.papers[url] = 404
+        self.error((400, "link_missing"), self.ana.call("POST", "/api/preview", {"url": url}))
+        self.error((400, "link_missing"), self.ana.call("POST", "/api/links", {"url": url, "title": "Le président démissionne"}))
+        self.assertEqual(self.db.links.count_documents({}), 0)
+        self.assertEqual(self.ana.ok("GET", "/api/balance")["articles"], 9)      # rien n'est retiré de son solde
+        kept = self.db.previews.find_one({})                                    # gardé dix minutes, pas un jour
+        self.assertLess(kept["expires_at"] - datetime.datetime.now(datetime.timezone.utc), datetime.timedelta(minutes=11))
+        self.db.previews.delete_many({})
+        self.papers[url] = '<meta property="og:title" content="Paru à l\'instant">'       # l'article vient de paraître
+        item = self.ana.ok("POST", "/api/links", {"url": url})["id"]
+        shown = self.bob.ok("GET", "/api/links/" + item)
+        self.assertEqual((shown["title"], shown["typed"]), ("Paru à l'instant", False))
+
+    def test_a_page_is_read_once(self):
+        calls = []
+        real = self.read_paper
+        from server import press
+        press.fetch = lambda url: calls.append(url) or real(url)
+        url = "https://journal.fr/un-article-de-test"
+        self.papers[url] = '<meta property="og:title" content="T">'
+        for who in (self.ana, self.bob):
+            who.ok("POST", "/api/preview", {"url": url})
+        self.ana.ok("POST", "/api/links", {"url": url})
+        self.assertEqual(len(calls), 1)
+
+    def test_a_topic_can_be_added_later_to_an_article(self):
+        url = "https://www.lemonde.fr/afrique/article/2026/12/16/un-article-sans-photo_1.html"      # ce journal refuse : ni titre, ni photo
+        item = self.ana.ok("POST", "/api/links", {"url": url, "title": "Un article sans photo", "section": "politics"})["id"]
+        self.assertIsNone(self.ana.ok("GET", "/api/links/" + item)["topic"])
+        self.db.topics.update_one({"_id": "Q90"}, {"$set": {"pages.fr.image": "https://upload.wikimedia.org/a.jpg", "pages.fr.file": "A.jpg"}})
+        self.error((403, "not_yours"), self.bob.call("PUT", "/api/links/" + item, {"topic": "Q90"}))
+        for wrong in (None, "", "Q0", "Q999999", 90, {"$ne": None}):
+            self.assertIn(self.ana.call("PUT", "/api/links/" + item, {"topic": wrong})[0], (400, 404), wrong)
+        self.say(self.bob, "Bon article", item, "link")                  # commenté : il ne peut plus être supprimé, mais il peut recevoir un sujet
+        seen = self.ana.ok("PUT", "/api/links/" + item, {"topic": "Q90"})
+        self.assertEqual((seen["topic"]["title"], seen["topic"]["image"], seen["topic"]["file"], seen["topic"]["page_lang"], seen["image"], seen["section"]),
+                         ("Paris", "https://upload.wikimedia.org/a.jpg", "A.jpg", "fr", "", "politics"))
+        self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?topic=Q90")["items"]], [item])
+        self.assertEqual(self.ana.ok("PUT", "/api/links/" + item, {"topic": "Q7889"})["topic"]["title"], "Paris")      # une seule fois
+
+    def test_links_are_sorted_by_push(self):
+        ids = [self.ana.ok("POST", "/api/links", {"url": "https://a.fr/%d" % i, "title": "T%d" % i,
+                                                  "section": s})["id"]
+               for i, s in enumerate(("sports", "culture", "health"))]
+        self.bob.ok("PUT", "/api/push", {"kind": "link", "id": ids[0], "value": 1})
+        titles = lambda q: [i["title"] for i in self.bob.ok("GET", "/api/links?sort=" + q)["items"]]  # noqa
+        self.assertEqual(titles("top"), ["T0", "T2", "T1"])
+        self.assertEqual(titles("recent"), ["T2", "T1", "T0"])
+
+    def test_the_front_page_is_made_with_the_articles_of_the_week(self):
+        ids = [self.ana.ok("POST", "/api/links", {"url": "https://a.fr/%d" % i, "title": "T%d" % i,
+                                                  "section": s})["id"]
+               for i, s in enumerate(("sports", "culture", "health"))]
+        self.bob.ok("PUT", "/api/push", {"kind": "link", "id": ids[0], "value": 1})
+        old = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=9)
+        self.db.links.update_one({"_id": ids[0]}, {"$set": {"at": old}})      # très poussé, mais ancien
+        front = self.bob.ok("GET", "/api/links?sort=top")
+        self.assertEqual(([i["title"] for i in front["items"]], front["more"]), (["T2", "T1", "T0"], False))
+        self.db.links.update_many({}, {"$set": {"at": old}})                # une semaine sans article
+        self.assertEqual(self.bob.ok("GET", "/api/links?sort=top")["items"][0]["title"], "T0")
+
+    def test_a_report_is_kept_and_hides_nothing(self):
+        """Pas de masquage après un signalement pour le moment (décision du fondateur, 22 décembre 2026)."""
+        item = self.say(self.ana, "Insulte")
+        for _ in range(3):
+            self.bob.ok("POST", "/api/report", {"kind": "comment", "id": item})
+        for who in (self.person(), self.person()):
+            who.ok("POST", "/api/report", {"kind": "comment", "id": item})
+        self.assertEqual(self.db.reports.count_documents({"item": item}), 3)          # une fois par personne
+        self.assertEqual(len(self.bob.ok("GET", "/api/topics/Q90/comments")["items"]), 1)
+
+    def test_posts_are_the_short_opinions_on_topics(self):
+        one = self.say(self.ana, "Sur Paris")
+        link = self.ana.ok("POST", "/api/links", {"url": "https://a.fr/1", "title": "Article"})["id"]
+        long = self.write(self.ana)[1]["id"]
+        self.say(self.bob, "Réponse", parent=one)
+        self.say(self.bob, "Sous l'article", link, "link")
+        self.say(self.bob, "Sous le texte long", long, "blog")
+        two = self.say(self.bob, "Aussi sur Paris")
+        seen = self.bob.ok("GET", "/api/feed")["items"]
+        self.assertEqual([i["id"] for i in seen], [two, one])        # ni la presse, ni les textes longs
+        self.assertEqual((seen[1]["topic"]["title"], seen[1]["comments"]), ("Paris", 1))
+        self.assertTrue(seen[1]["topic"]["image"].startswith("https://"))
+        self.bob.ok("PUT", "/api/push", {"kind": "comment", "id": one, "value": 1})
+        self.assertEqual([i["id"] for i in self.bob.ok("GET", "/api/feed?sort=top")["items"]], [one, two])
+
+    def write(self, who, title="Mon titre", text="Un texte long.", section="places"):
+        return who.call("POST", "/api/blogs", {"title": title, "text": text, "section": section})
+
+    def test_long_posts(self):
+        text = "Premier paragraphe.\n\nDeuxième paragraphe. " + "mot " * 400
+        item = self.write(self.ana, "  Une   idée ", text)[1]["id"]
+        seen = self.bob.ok("GET", "/api/blogs")["items"]
+        self.assertEqual((len(seen), seen[0]["type"], seen[0]["title"], seen[0]["section"], seen[0]["comments"]),
+                         (1, "blog", "Une idée", "places", 0))
+        self.assertTrue(len(seen[0]["text"]) <= 281 and seen[0]["text"].endswith("mot…"))      # le début seulement
+        self.assertEqual(seen[0]["minutes"], 1)
+        whole = self.bob.ok("GET", "/api/blogs/" + item)
+        self.assertEqual((whole["text"], whole["author"]["pseudo"], whole["mine"], whole["deleted"]),
+                         (text.strip(), self.ana.pseudo, False, False))
+        self.say(self.bob, "Bien vu", item, "blog")
+        self.assertEqual(self.bob.ok("GET", "/api/blogs/%s/comments" % item)["items"][0]["text"], "Bien vu")
+        self.assertEqual(self.bob.ok("GET", "/api/blogs")["items"][0]["comments"], 1)
+        push = {"kind": "blog", "id": item, "value": 1}
+        self.assertEqual(self.bob.ok("PUT", "/api/push", push), {"score": 1, "my": 1})
+        self.error((403, "own_item"), self.ana.call("PUT", "/api/push", push))
+        other = self.write(self.bob, "Autre", "Plus récent", "culture")[1]["id"]
+        self.assertEqual([i["id"] for i in self.bob.ok("GET", "/api/blogs")["items"]], [other, item])
+        self.assertEqual([i["id"] for i in self.bob.ok("GET", "/api/blogs?sort=top")["items"]], [item, other])
+        mine = self.ana.ok("GET", "/api/people/" + self.ana.pseudo)
+        self.assertEqual(([i["type"] for i in mine["items"]], mine["pushed"]), (["blog"], 1))
+        his = self.ana.ok("GET", "/api/people/" + self.bob.pseudo)["items"]
+        self.assertEqual([(i["type"], i.get("blog")) for i in his], [("blog", None), ("comment", item)])
+
+    def test_long_post_rules(self):
+        for body, code in ((dict(title=""), "heading_empty"), (dict(title="x" * 121), "heading_long"),
+                           (dict(text="  "), "text_empty"), (dict(text="x" * 10001), "text_long"),
+                           (dict(section="nulle part"), "section"), (dict(section=None), "section")):
+            self.error((400, code), self.ana.call("POST", "/api/blogs", dict(
+                {"title": "Titre", "text": "Texte", "section": "places"}, **body)))
+        self.assertEqual(self.write(self.ana, text="é" * 10000)[0], 200)       # 10 000 signes, accents compris
+        self.error((404, "item"), self.ana.call("GET", "/api/blogs/" + "0" * 24))
+        self.error((400, "item"), self.ana.call("PUT", "/api/push", {"kind": "page", "id": "x", "value": 1}))
+        self.error((400, "item"), self.ana.call("POST", "/api/report", {"kind": ["blog"], "id": "x"}))
+
+    def test_a_deleted_long_post_leaves_what_others_wrote_under_it(self):
+        alone = self.write(self.ana, "Seul", "Texte", "culture")[1]["id"]
+        item = self.write(self.ana)[1]["id"]
+        self.say(self.bob, "Je commente", item, "blog")
+        self.error((403, "not_yours"), self.bob.call("DELETE", "/api/blogs/" + item))
+        self.assertEqual(self.ana.ok("GET", "/api/balance")["blogs"], 7)
+        self.ana.ok("DELETE", "/api/blogs/" + alone)
+        self.ana.ok("DELETE", "/api/blogs/" + item)
+        self.assertEqual(self.ana.ok("GET", "/api/balance")["blogs"], 9)        # supprimer rend le solde
+        self.assertEqual(self.bob.ok("GET", "/api/blogs")["items"], [])
+        self.error((404, "item"), self.bob.call("GET", "/api/blogs/" + alone))        # jamais commenté : il ne reste rien
+        gone = self.bob.ok("GET", "/api/blogs/" + item)
+        self.assertEqual((gone["deleted"], gone["title"], gone["text"], gone["author"]["pseudo"]),
+                         (True, "", "", None))
+        self.assertEqual(len(self.bob.ok("GET", "/api/blogs/%s/comments" % item)["items"]), 1)
+        self.error((404, "item"), self.bob.call("POST", "/api/comments", {
+            "kind": "blog", "target": item, "text": "Encore"}))
+        self.assertNotIn("Un texte long.", str(list(self.db.blogs.find())))
+
+    def test_reports_do_not_hide_a_long_post(self):
+        item = self.write(self.ana)[1]["id"]
+        for who in (self.bob, self.person(), self.person()):
+            who.ok("POST", "/api/report", {"kind": "blog", "id": item})
+        self.assertEqual([i["id"] for i in self.bob.ok("GET", "/api/blogs")["items"]], [item])
+        self.bob.ok("GET", "/api/blogs/" + item)
+
+    def test_what_three_reports_had_hidden_comes_back_once(self):
+        """L'ancienne règle (trois signalements masquaient) a pu masquer des choses en ligne : elles réapparaissent."""
+        from server import posts
+        note = self.say(self.ana, "masqué par l'ancienne règle")
+        blog = self.write(self.ana)[1]["id"]
+        self.db.comments.update_one({"_id": note}, {"$set": {"hidden": True}})
+        self.db.blogs.update_one({"_id": blog}, {"$set": {"hidden": True}})
+        self.db.meta.delete_one({"_id": "reports"})
+        self.assertNotIn(note, [i["id"] for i in self.bob.ok("GET", "/api/feed")["items"]])
+        posts.migrate(self.db)
+        self.assertIn(note, [i["id"] for i in self.bob.ok("GET", "/api/feed")["items"]])
+        self.assertEqual([i["id"] for i in self.bob.ok("GET", "/api/blogs")["items"]], [blog])
+        self.db.comments.update_one({"_id": note}, {"$set": {"hidden": True}})      # la règle qui viendra
+        posts.migrate(self.db)                                                      # n'est pas défaite
+        self.assertNotIn(note, [i["id"] for i in self.bob.ok("GET", "/api/feed")["items"]])
+
+    def test_pages_of_the_feed(self):
+        moment = datetime.datetime.now(datetime.timezone.utc)
+        self.say(self.ana, "modèle")
+        model = self.db.comments.find_one()
+        self.db.comments.insert_many([dict(model, _id="%024x" % i, text=str(i),
+                                           at=moment - datetime.timedelta(minutes=i + 1)) for i in range(64)])
+        pages = [self.bob.ok("GET", "/api/feed?page=%d" % i) for i in range(3)]
+        self.assertEqual([(len(p["items"]), p["more"]) for p in pages], [(30, True), (30, True), (5, False)])
+        self.assertEqual(len({i["id"] for p in pages for i in p["items"]}), 65)
+
+    def test_profile_shows_the_average_only_from_twenty_ratings(self):
+        ids = [t["_id"] for t in self.db.topics.find().limit(20)]
+        for qid in ids[:19]:
+            self.ana.ok("PUT", "/api/topics/%s/rating" % qid, {"value": 3})
+        address = "/api/people/" + self.ana.pseudo
+        seen = self.bob.ok("GET", address)
+        self.assertEqual((seen["ratings"], seen["avg"], seen["me"]), (19, None, False))
+        self.ana.ok("PUT", "/api/topics/%s/rating" % ids[19], {"value": 3})
+        self.assertEqual(self.ana.ok("GET", address)["avg"], 3.0)
+        self.assertFalse([key for key in seen if "birth" in key])
+        self.error((404, "profile"), self.bob.call("GET", "/api/people/personne"))
+
+    def test_deleting_an_account_erases_everything_about_the_person(self):
+        self.ana.ok("PUT", "/api/topics/Q90/rating", {"value": 10})
+        self.bob.ok("PUT", "/api/topics/Q90/rating", {"value": 3})
+        mine = self.say(self.ana, "Mon texte")
+        his = self.say(self.bob, "Le sien")
+        self.say(self.bob, "Réponse", parent=mine)
+        self.ana.ok("PUT", "/api/push", {"kind": "comment", "id": his, "value": 1})
+        link = self.ana.ok("POST", "/api/links", {"url": "https://a.fr/1", "title": "T"})["id"]
+        long = self.write(self.ana, text="Ma réflexion")[1]["id"]
+        self.say(self.bob, "Sous son texte", long, "blog")
+        theirs = self.write(self.bob, section="culture")[1]["id"]
+        self.ana.ok("PUT", "/api/push", {"kind": "blog", "id": theirs, "value": 1})
+        self.ana.ok("PUT", "/api/voice", {"section": "places", "to": self.bob.pseudo})
+        self.bob.ok("PUT", "/api/voice", {"section": "places", "to": self.ana.pseudo})
+        person = self.db.accounts.find_one({"pseudo": self.ana.pseudo})["_id"]
+        self.ana.ok("DELETE", "/api/me")
+        self.error((401, "sign_in"), self.ana.call("GET", "/api/rank"))
+        self.error((404, "code_unknown"), Person().call("POST", "/api/session", {"code": self.ana.code}))
+        for name in self.db.list_collection_names():
+            if name != "limits":
+                self.assertNotIn(person, str(list(self.db[name].find())), name)
+        topic = self.bob.ok("GET", "/api/topics/Q90")
+        self.assertEqual((topic["n"], topic["score"]), (1, 3))
+        self.assertIsNone(self.bob.ok("GET", "/api/links/" + link)["author"]["pseudo"])
+        gone = self.bob.ok("GET", "/api/blogs/" + long)        # son texte long est effacé, le commentaire de l'autre reste
+        self.assertEqual((gone["deleted"], gone["text"], self.bob.ok("GET", "/api/blogs/" + theirs)["score"]),
+                         (True, "", 0))
+        self.assertNotIn("Ma réflexion", str(list(self.db.blogs.find())))
+        texts = {c["id"]: c for c in self.bob.ok("GET", "/api/topics/Q90/comments")["items"]}
+        self.assertEqual((texts[his]["score"], texts[mine]["text"]), (0, ""))
+        places = [s for s in self.bob.ok("GET", "/api/balance")["sections"] if s["section"] == "places"][0]
+        self.assertEqual((places["voices"], places["to"], places["comments"]["max"]), (0, None, 3))
+
+
+class Standing(ApiTest):
+    """Le solde, les voix et les statuts. Q90 (Paris) est dans « places »."""
+
+    def setUp(self):
+        super().setUp()
+        self.ana, self.bob = self.person(), self.person("M", "MA", "1960-01-01")
+
+    def say(self, who, text="Bonjour", target="Q90", kind="topic", parent=None):
+        return who.call("POST", "/api/comments", {"kind": kind, "target": target, "text": text,
+                                                  "parent": parent})
+
+    def line(self, who, section="places"):
+        return [s for s in who.ok("GET", "/api/balance")["sections"] if s["section"] == section][0]
+
+    def give(self, who, to, section="places"):
+        return who.call("PUT", "/api/voice", {"section": section, "to": to and to.pseudo})
+
+    def test_a_new_account_starts_full(self):
+        seen = self.ana.ok("GET", "/api/me")["balance"]
+        self.assertEqual((seen["comments"], seen["articles"], seen["blogs"], seen["replies"]),
+                         (27, 9, 9, {"left": 10, "max": 10}))
+        self.assertEqual(self.line(self.ana), {
+            "section": "places", "level": "member", "voices": 0, "to": None,
+            "comments": {"left": 3, "max": 3}, "articles": {"left": 1, "max": 1},
+            "blogs": {"left": 1, "max": 1}})
+        reset = datetime.datetime.fromisoformat(seen["reset"].replace("Z", "+00:00"))
+        self.assertEqual((reset.weekday(), reset.hour), (0, 0))
+        self.assertGreater(reset, datetime.datetime.now(datetime.timezone.utc))
+        self.assertIsNone(Person("10.9.9.9").ok("GET", "/api/me")["balance"])
+
+    def test_three_comments_a_week_in_a_category(self):
+        ids = [self.say(self.ana)[1]["id"] for _ in range(3)]
+        self.error((409, "no_comments"), self.say(self.ana))
+        self.assertEqual(self.ana.ok("GET", "/api/balance")["comments"], 24)
+        self.assertEqual(self.say(self.ana, parent=ids[0])[0], 200)       # répondre reste possible
+        film = self.ana.ok("POST", "/api/topics", {"lang": "fr", "title": "Inception"})["id"]
+        self.assertEqual(self.say(self.ana, target=film)[0], 200)         # une autre catégorie aussi
+        self.ana.ok("DELETE", "/api/comments/" + ids[2])                  # supprimer rend le commentaire
+        self.assertEqual(self.line(self.ana)["comments"]["left"], 1)
+        self.assertEqual(self.say(self.ana)[0], 200)
+
+    def test_monday_fills_the_balance_again(self):
+        for _ in range(3):
+            self.say(self.ana)
+        week = datetime.timedelta(days=7)
+        for item in self.db.comments.find():
+            self.db.comments.update_one({"_id": item["_id"]}, {"$set": {"at": item["at"] - week}})
+        line = self.db.standings.find_one({"section": "places"})
+        before = (datetime.date.fromisoformat(line["week"]) - week).isoformat()
+        self.db.standings.update_one({"_id": line["_id"]}, {"$set": {"week": before}})
+        self.assertEqual(self.line(self.ana)["comments"], {"left": 3, "max": 3})
+        self.assertEqual(self.say(self.ana)[0], 200)
+        self.assertEqual(self.line(self.ana)["comments"]["left"], 2)
+        self.assertEqual(self.db.standings.find_one({"section": "places"})["posts"], 4)
+
+    def test_ten_replies_a_day(self):
+        first = self.say(self.bob)[1]["id"]
+        for _ in range(10):
+            self.assertEqual(self.say(self.ana, parent=first)[0], 200)
+        self.error((409, "no_replies"), self.say(self.ana, parent=first))
+        self.assertEqual(self.ana.ok("GET", "/api/balance")["replies"]["left"], 0)
+        self.assertEqual(self.say(self.ana)[0], 200)
+
+    def test_one_article_a_week_in_a_category(self):
+        share = lambda n, **more: self.ana.call("POST", "/api/links", dict(        # noqa: E731
+            {"url": "https://a.fr/sport/%d" % n, "title": "T"}, **more))
+        self.assertEqual(share(1)[0], 200)                   # catégorie devinée : sport
+        self.error((409, "no_articles"), share(2))
+        self.assertEqual(share(2, section="health")[0], 200)
+        self.assertEqual(share(3, topic="Q90", section="health")[0], 200)    # celle du sujet passe avant
+        self.error((400, "section"), share(4, section="nulle part"))
+        self.error((400, "section"), share(4, section=["sports"]))
+        left = {s["section"]: s["articles"]["left"] for s in self.ana.ok("GET", "/api/balance")["sections"]}
+        self.assertEqual([k for k, v in left.items() if not v], ["sports", "health", "places"])
+
+    def test_one_long_post_a_week_in_a_category(self):
+        write = lambda section: self.ana.call("POST", "/api/blogs", {        # noqa: E731
+            "title": "T", "text": "x", "section": section})
+        item = write("places")[1]["id"]
+        self.error((409, "no_blogs"), write("places"))
+        self.assertEqual(write("culture")[0], 200)
+        seen = self.ana.ok("GET", "/api/balance")           # un solde à part : ni les commentaires ni les articles ne bougent
+        self.assertEqual((seen["blogs"], seen["articles"], seen["comments"], seen["rules"]["blogs"]), (7, 9, 27, 1))
+        self.assertEqual(self.line(self.ana)["blogs"], {"left": 0, "max": 1})
+        self.assertEqual(self.say(self.bob, target=item, kind="blog")[0], 200)
+        self.assertEqual(self.line(self.bob)["comments"]["left"], 2)        # commenter un texte long compte dans sa catégorie
+        self.assertEqual(self.give(self.bob, self.ana)[0], 200)             # un texte long suffit pour recevoir une voix
+
+    def test_a_comment_under_an_article_counts_in_its_category(self):
+        item = self.ana.ok("POST", "/api/links", {"url": "https://a.fr/sport/1", "title": "T"})["id"]
+        self.say(self.bob, target=item, kind="link")
+        self.assertEqual(self.line(self.bob, "sports")["comments"]["left"], 2)
+
+    def test_giving_a_voice_costs_one_comment_and_can_be_taken_back(self):
+        self.error((409, "no_posts"), self.give(self.ana, self.bob))
+        self.say(self.bob)
+        self.assertEqual(self.give(self.ana, self.bob)[0], 200)
+        self.give(self.ana, self.bob)                                     # deux fois : une seule voix
+        mine, his = self.line(self.ana), self.line(self.bob)
+        self.assertEqual((mine["to"], mine["comments"]), (self.bob.pseudo, {"left": 2, "max": 2}))
+        self.assertEqual((his["voices"], his["comments"]["max"]), (1, 3))
+        self.assertEqual(self.ana.ok("GET", "/api/people/" + self.bob.pseudo)["standing"],
+                         [{"section": "places", "posts": 1, "voices": 1, "level": "member"}])
+        self.assertEqual(self.give(self.ana, None)[0], 200)
+        self.assertEqual((self.line(self.ana)["comments"]["max"], self.line(self.bob)["voices"]), (3, 0))
+
+    def test_one_spokesperson_per_category(self):
+        eve = self.person()
+        for who in (self.bob, eve):
+            self.say(who)
+        self.give(self.ana, self.bob)
+        self.give(self.ana, eve)
+        self.assertEqual((self.line(self.bob)["voices"], self.line(eve)["voices"]), (0, 1))
+        self.assertEqual(self.line(self.ana)["comments"]["max"], 2)
+        self.error((403, "own_voice"), self.give(eve, eve))
+        self.error((404, "profile"), self.ana.call("PUT", "/api/voice", {"section": "places", "to": "personne"}))
+        self.error((400, "section"), self.give(self.ana, eve, "ailleurs"))
+
+    def test_nobody_learns_who_gave_a_voice(self):
+        self.say(self.bob)
+        self.give(self.ana, self.bob)
+        for address in ("/api/me", "/api/balance", "/api/people/" + self.bob.pseudo, "/api/people/" + self.ana.pseudo):
+            self.assertNotIn(self.ana.pseudo, json.dumps(self.bob.ok("GET", address).get("standing", "")))
+        self.assertNotIn(self.ana.pseudo, json.dumps(self.bob.ok("GET", "/api/balance")))
+
+    def test_statuses(self):
+        from server import standing
+        limits = standing.VOICE, standing.BIG_VOICE
+        standing.VOICE, standing.BIG_VOICE = 2, 3
+        try:
+            item, fans = self.say(self.bob)[1]["id"], [self.person() for _ in range(3)]
+            for fan in fans[:2]:
+                self.give(fan, self.bob)
+            self.assertEqual(self.line(self.bob)["level"], "member")      # pas encore plus de ▲ que de ▼
+            self.ana.ok("PUT", "/api/push", {"kind": "comment", "id": item, "value": 1})
+            line = self.line(self.bob)                                    # tout de suite
+            self.assertEqual((line["level"], line["comments"]["max"], line["articles"]["max"]), ("voice", 10, 2))
+            self.assertEqual(self.ana.ok("GET", "/api/topics/Q90/comments")["items"][0]["level"], "voice")
+            self.give(fans[2], self.bob)
+            self.assertEqual(self.line(self.bob)["level"], "big_voice")
+            self.ana.ok("PUT", "/api/push", {"kind": "comment", "id": item, "value": -1})
+            self.assertEqual(self.line(self.bob)["level"], "member")
+        finally:
+            standing.VOICE, standing.BIG_VOICE = limits
+
+    def test_a_deleted_account_takes_its_pushes_back_and_the_badge_follows(self):
+        """Bob est Voice grâce au ▲ d'Ana. Ana supprime son compte : son ▲ part, le badge aussi, tout de suite."""
+        from server import standing
+        limit, standing.VOICE = standing.VOICE, 2
+        try:
+            item = self.say(self.bob)[1]["id"]
+            for fan in (self.person(), self.person()):
+                self.give(fan, self.bob)
+            self.ana.ok("PUT", "/api/push", {"kind": "comment", "id": item, "value": 1})
+            self.assertEqual(self.line(self.bob)["level"], "voice")
+            self.ana.ok("DELETE", "/api/me")
+            self.assertEqual(self.db.comments.find_one({"_id": item})["score"], 0)
+            self.assertEqual(self.line(self.bob)["level"], "member")
+            self.assertIsNone(self.bob.ok("GET", "/api/topics/Q90/comments")["items"][0]["level"])
+        finally:
+            standing.VOICE = limit
+
+    def test_a_line_is_whole_as_soon_as_it_exists(self):
+        """Une ligne du comptage se crée avec toutes ses cases : une page qui la lit à ce moment-là ne casse pas."""
+        from server import db as base, standing
+        fresh = base.recount(self.db.standings, {"account": "x", "section": "places"}, "line", dict,
+                             new=dict(standing.EMPTY))
+        self.assertEqual(fresh, {})
+        kept = self.db.standings.find_one({"account": "x"}, {"_id": 0})
+        self.assertEqual(kept, dict(standing.EMPTY, account="x", section="places", turn={"line": 1}))
+        # et sans « new », on ne crée rien : un sujet, un article ou un commentaire effacé ne revient pas
+        base.recount(self.db.topics, {"_id": "Q-absent"}, "stats", lambda: {"stats": {}})
+        self.assertIsNone(self.db.topics.find_one({"_id": "Q-absent"}))
+
+    def test_five_voices_during_the_test(self):
+        item = self.say(self.bob)[1]["id"]
+        self.ana.ok("PUT", "/api/push", {"kind": "comment", "id": item, "value": 1})
+        for expected in ("member", "member", "member", "member", "voice"):
+            self.give(self.person(), self.bob)
+            self.assertEqual(self.line(self.bob)["level"], expected)
+        self.assertEqual(self.ana.ok("GET", "/api/balance")["rules"]["voice"], 5)
+
+    def test_a_new_threshold_applies_at_the_next_start(self):
+        from server import app, standing
+        item = self.say(self.bob)[1]["id"]
+        self.ana.ok("PUT", "/api/push", {"kind": "comment", "id": item, "value": 1})
+        self.give(self.ana, self.bob)
+        self.assertEqual(self.line(self.bob)["level"], "member")
+        limits = standing.VOICE
+        try:
+            standing.VOICE = 1
+            app._ready.clear()
+            self.assertEqual(self.line(self.bob)["level"], "voice")
+        finally:
+            standing.VOICE = limits
+            app._ready.clear()
+
+    def test_what_was_written_before_is_counted_once(self):
+        from server import app
+        item = self.ana.ok("POST", "/api/links", {"url": "https://a.fr/sport/1", "title": "T"})["id"]
+        self.say(self.ana)
+        self.say(self.ana, target=item, kind="link")
+        for name in ("comments", "links"):                                # comme avant le solde
+            self.db[name].update_many({}, {"$unset": {"section": ""}})
+        self.db.standings.drop()
+        self.db.meta.delete_one({"_id": "standing"})
+        app._ready.clear()
+        self.assertEqual(self.line(self.ana)["comments"]["left"], 2)
+        sports = self.line(self.ana, "sports")
+        self.assertEqual((sports["comments"]["left"], sports["articles"]["left"]), (2, 0))
+        self.assertEqual(self.db.comments.count_documents({"section": {"$exists": False}}), 0)
+
+
+class Team(ApiTest):
+    """Le suivi de l'équipe (admin.html) et « Votre avis sur Opidia »."""
+    KEY = "une-cle-d-essai-assez-longue-123"
+
+    def setUp(self):
+        super().setUp()
+        os.environ["OPIDIA_ADMIN"] = self.KEY
+        self.addCleanup(os.environ.pop, "OPIDIA_ADMIN", None)
+
+    def team(self, ip="10.9.0.1"):
+        who = Person(ip)
+        who.ok("POST", "/api/admin/session", {"key": " %s\n" % self.KEY})      # collée avec un espace et un retour
+        return who
+
+    def test_only_the_team_key_opens_the_door(self):
+        anna = self.person()
+        for method, path in (("GET", "stats"), ("GET", "feedback"), ("PUT", "feedback/" + "a" * 24)):
+            self.error((401, "admin"), anna.call(method, "/api/admin/" + path, {"done": True}))       # un compte ne suffit pas
+        self.error((403, "key"), anna.call("POST", "/api/admin/session", {"key": "autre"}))
+        self.error((403, "key"), anna.call("POST", "/api/admin/session", {"key": None}))
+        team = self.team()
+        self.assertIn("HttpOnly", team.cookie_options)
+        self.assertIn("SameSite=Strict", team.cookie_options)
+        self.assertIn("Path=/api/admin", team.cookie_options)
+        team.ok("GET", "/api/admin/stats")
+        spy = Person()
+        spy.cookie = team.cookie.replace("opidia_admin=", "opidia=")            # le jeton de l'équipe n'ouvre aucun compte
+        self.assertIsNone(spy.ok("GET", "/api/me")["account"])
+        os.environ["OPIDIA_ADMIN"] = self.KEY + "-nouvelle"                      # changer la clé déconnecte tout le monde
+        self.error((401, "admin"), team.call("GET", "/api/admin/stats"))
+        os.environ["OPIDIA_ADMIN"] = self.KEY
+        kept = team.cookie
+        team.ok("DELETE", "/api/admin/session")
+        team.cookie = kept
+        self.error((401, "admin"), team.call("GET", "/api/admin/stats"))
+
+    def test_without_a_key_the_door_does_not_exist(self):
+        team = self.team()
+        for value in ("", "trop-courte"):
+            os.environ["OPIDIA_ADMIN"] = value
+            self.error((404, "address"), team.call("GET", "/api/admin/stats"))
+            self.error((404, "address"), team.call("POST", "/api/admin/session", {"key": value}))
+
+    def test_guessing_the_key_is_stopped(self):
+        spy = Person("10.9.9.9")
+        for _ in range(10):
+            self.error((403, "key"), spy.call("POST", "/api/admin/session", {"key": "x" * 30}))
+        self.error((429, "too_many"), spy.call("POST", "/api/admin/session", {"key": self.KEY}))
+        self.team("10.9.9.8")                                                     # les autres entrent toujours
+
+    def test_the_figures(self):
+        team, anna, ben = self.team(), self.person("F", "FR", "1990"), self.person("M", "MA", "2003")
+        reader = Person("10.8.0.1")
+        reader.ok("POST", "/api/account", {"code": "987654"})
+        anna.ok("PUT", "/api/topics/Q90/rating", {"value": 10})
+        anna.ok("PUT", "/api/topics/Q90/rating", {"value": 3})                   # changée : toujours une seule note
+        ben.ok("PUT", "/api/topics/Q90/rating", {"value": -3})
+        ben.ok("PUT", "/api/topics/%s/rating" % self.db.topics.find_one({"_id": {"$ne": "Q90"}})["_id"], {"value": "none"})
+        anna.ok("POST", "/api/comments", {"kind": "topic", "target": "Q90", "text": "Belle ville"})
+        found = team.ok("GET", "/api/admin/stats")
+        self.assertEqual(found["accounts"], {"total": 3, "week": 3, "day": 3, "active": 2})
+        self.assertEqual({c["id"]: c["n"] for c in found["countries"]}, {"FR": 1, "MA": 1, None: 1})
+        self.assertEqual({c["id"]: c["n"] for c in found["sexes"]}, {"F": 1, "M": 1, None: 1})
+        self.assertEqual([a["id"] for a in found["ages"]][-1], None)
+        self.assertEqual(sum(a["n"] for a in found["ages"]), 3)
+        done = {a["id"]: (a["total"], a["week"], a["day"]) for a in found["activity"]}
+        self.assertEqual((done["ratings"], done["none"], done["comments"], done["blogs"]), ((2, 2, 2), (1, 1, 1), (1, 1, 1), (0, 0, 0)))
+        self.assertEqual(list(found["days"]["accounts"].values()), [3])
+        self.assertEqual(list(found["days"]["ratings"].values()), [2])
+        self.assertEqual([(t["id"], t["n"]) for t in found["topics"]], [("Q90", 2)])
+        ben.ok("DELETE", "/api/me")
+        found = team.ok("GET", "/api/admin/stats")
+        self.assertEqual((found["accounts"]["total"], found["activity"][0]["total"]), (2, 1))
+
+    def test_the_figures_never_name_anyone(self):
+        team, anna = self.team(), self.person()
+        anna.ok("PUT", "/api/topics/Q90/rating", {"value": -10})
+        anna.ok("POST", "/api/feedback", {"kind": "idea", "text": "Une carte du monde"})
+        account = self.db.accounts.find_one({"pseudo": anna.pseudo})
+        seen = json.dumps([team.ok("GET", "/api/admin/stats"), team.ok("GET", "/api/admin/feedback")])
+        self.assertNotIn(anna.pseudo, seen)
+        self.assertNotIn(account["_id"], seen)
+        self.assertNotIn("-10", seen)                                             # ni la note donnée
+        kept = self.db.feedback.find_one()
+        self.assertEqual(set(kept), {"_id", "kind", "text", "lang", "version", "at", "done"})
+        self.assertNotIn(account["_id"], json.dumps(kept, default=str))           # rien ne dit qui a écrit
+
+    def test_messages_to_the_team(self):
+        team, reader = self.team(), Person("10.8.0.2")
+        self.error((401, "sign_in"), Person().call("POST", "/api/feedback", {"kind": "idea", "text": "Bonjour"}))
+        reader.ok("POST", "/api/account", {"code": "987655"})                      # un lecteur peut écrire aussi
+        reader.ok("POST", "/api/feedback?lang=en", {"kind": "problem", "text": "  <b>Bug</b>  "})
+        for body, expected in (({"kind": "idea", "text": "   "}, (400, "text_empty")), ({"kind": "idea", "text": "x" * 2001}, (400, "text_long")),
+                               ({"kind": "autre", "text": "Bonjour"}, (400, "kind")), ({"text": "Bonjour"}, (400, "kind"))):
+            self.error(expected, reader.call("POST", "/api/feedback", body))
+        reader.ok("POST", "/api/feedback", {"kind": "idea", "text": "x" * 2000})
+        box = team.ok("GET", "/api/admin/feedback")
+        self.assertEqual([m["kind"] for m in box["items"]], ["idea", "problem"])
+        self.assertEqual((box["items"][1]["text"], box["items"][1]["lang"]), ("<b>Bug</b>", "en"))
+        self.assertEqual(box["todo"], {"idea": 1, "problem": 1, "other": 0})
+        self.assertEqual(team.ok("GET", "/api/admin/stats")["feedback"], {"total": 2, "todo": 2})
+        team.ok("PUT", "/api/admin/feedback/" + box["items"][0]["id"], {"done": True})
+        box = team.ok("GET", "/api/admin/feedback")
+        self.assertEqual([(m["kind"], m["done"]) for m in box["items"]], [("problem", False), ("idea", True)])      # traité : à la fin
+        self.assertEqual([m["kind"] for m in team.ok("GET", "/api/admin/feedback?kind=idea")["items"]], ["idea"])
+        self.error((400, "request"), team.call("PUT", "/api/admin/feedback/" + box["items"][0]["id"], {"done": "oui"}))
+        self.error((404, "item"), team.call("PUT", "/api/admin/feedback/" + "a" * 24, {"done": True}))
+        for _ in range(8):
+            reader.ok("POST", "/api/feedback", {"kind": "other", "text": "Encore"})
+        self.error((429, "feedback_many"), reader.call("POST", "/api/feedback", {"kind": "other", "text": "Encore"}))
+
+
+class Delivery(unittest.TestCase):
+    def test_the_pile_offered_at_the_start(self):
+        """La vraie liste (tools/pile_topics.py) : assez longue, rangée, avec des photos, sans ce qu'on a écarté."""
+        from server import topics
+        from tools import pile_topics
+        with open(pile_topics.SEED, encoding="utf-8") as handle:
+            self.assertRegex(handle.read(40), r'"version": \d+')
+            handle.seek(0)
+            seed = json.load(handle)
+        found = {t["_id"]: t for t in seed["topics"]}
+        self.assertEqual(len(found), len(seed["topics"]))
+        self.assertGreater(len(found), 900)
+        self.assertTrue(set(seed["base"]) <= set(found))
+        out = set(pile_topics.lines(pile_topics.OUT))
+        for qid, t in found.items():
+            page = t["pages"].get("fr") or t["pages"]["en"]
+            self.assertIn(topics.group_of(t), topics.GROUPS[topics.kind_of(t)], page["title"])
+            if qid not in seed["base"]:
+                self.assertNotIn(page["title"], out)
+                self.assertRegex(page["image"], r"^https://(upload|thumb)\.wikimedia\.org/", page["title"])
+        for kind in topics.KINDS:
+            self.assertGreater(sum(topics.kind_of(t) == kind for t in found.values()), 300, kind)
+
+    def test_every_file_a_page_needs_is_in_the_zip(self):
+        import re
+        from tools import publier
+        files = publier.site()
+        for page in ("site/index.html", "site/app.html", "site/manifeste.html", "site/admin.html",
+                     "site/cgu.html", "site/confidentialite.html"):
+            needed = re.findall(r'(?:src|href)="/?([\w./-]+\.(?:js|css|svg|png))"', files[page].decode("utf-8"))
+            self.assertTrue(needed, page)
+            for name in needed:
+                self.assertIn("site/" + name, files, page)
+        self.assertIn("site/app/apercu.js", files)
+
+    def test_the_manifesto_is_delivered_and_the_site_leads_to_it(self):
+        """Le manifeste est une page à part (tools/manifeste.py l'installe telle que le fondateur la fournit)."""
+        import re
+        from tools import publier
+        files = publier.site()
+        site, page = files["site/index.html"].decode("utf-8"), files["site/manifeste.html"].decode("utf-8")
+        self.assertEqual(len(re.findall(r'<a [^>]*href="manifeste\.html"', site)), 4)    # menu (deux fois), accueil, pied de page
+        self.assertIn("location.replace('manifeste.html')", site)                        # un ancien lien #manifesto y mène encore
+        self.assertNotIn('id="manifesto"', site)
+        ids = set(re.findall(r'\bid="([^"]+)"', page))
+        targets = set(re.findall(r'href="#([^"]+)"', page))
+        self.assertTrue(targets)
+        self.assertFalse(sorted(targets - ids))                                          # sommaire, notes, retours : aucun lien dans le vide
+        self.assertIn('<a href="./" class="brand"', page)                                # le logo ramène à l'accueil du site
+        for name, other in files.items():                                                # un lien vers un passage y mène
+            if name.endswith((".html", ".js")):
+                for anchor in re.findall(r'manifeste\.html#([\w-]+)', other.decode("utf-8")):
+                    self.assertIn(anchor, ids, name)
+
+    def test_the_manifesto_cites_the_lines_of_the_code_delivered_with_it(self):
+        """Une note du manifeste renvoie à des lignes du code. Elles doivent être celles du code livré avec lui.
+        Si ce test échoue, le code a bougé : relancer tools/manifeste.py sur le document du fondateur (CITED)."""
+        from tools import manifeste, publier
+        page = publier.site()["site/manifeste.html"].decode("utf-8")
+        said = {tuple(int(number) for number in found) for found in manifeste.CITED.findall(page)}
+        now = manifeste.cited_lines()
+        self.assertLessEqual(said, {now})                # aucune citation, ou les numéros d'aujourd'hui partout
+
+        def lines(name, first, last):
+            with open(os.path.join(ROOT, "server", name), encoding="utf-8") as handle:
+                return "\n".join(handle.read().split("\n")[first - 1:last])
+        self.assertIn("LEVELS = ", lines("standing.py", *now[0:2]))                  # ce que chaque statut peut écrire
+        self.assertIn("VOICE_COST = ", lines("standing.py", *now[0:2]))              # ce que coûte une voix donnée
+        self.assertIn("comments -= VOICE_COST", lines("standing.py", *now[2:4]))     # le commentaire en moins
+        self.assertIn("up - down", lines("posts.py", *now[4:6]))                     # un ▲ vaut un point, pour tout le monde
+        if said:                                         # une page en retard : l'outil remet les numéros, rien d'autre
+            late = manifeste.CITED.sub(lambda found: found.group(0).replace(str(now[2]), "96"), page, count=1)
+            self.assertNotEqual(late, page)
+            self.assertEqual(manifeste.cite(late), (page, sorted({now, now[:2] + (96,) + now[3:]})))
+
+    def test_the_terms_and_the_privacy_policy_are_delivered_and_linked(self):
+        """Les deux textes du fondateur (tools/conditions.py) : livrés, reliés entre eux et au site, sans script."""
+        import re
+        from tools import publier
+        files = publier.site()
+        site = files["site/index.html"].decode("utf-8")
+        self.assertIn('href="cgu.html"', site)
+        self.assertEqual(site.count('href="confidentialite.html"'), 2)                   # depuis Conditions et Confidentialité
+        for name, other in (("cgu.html", "confidentialite.html"), ("confidentialite.html", "cgu.html")):
+            page = files["site/" + name].decode("utf-8")
+            self.assertNotIn('href="Opidia_', page)                                      # les noms de ses fichiers sont devenus ceux du site
+            self.assertIn('href="%s' % other, page)
+            self.assertIn('href="manifeste.html"', page)
+            self.assertIn('<a class="brand" href="./"', page)
+            self.assertEqual(len(re.findall(r"<script\b", page)), 1)                    # seulement le mode clair ou sombre du site
+
+
+class Newspapers(unittest.TestCase):
+    """La lecture d'une page, avec un petit serveur sur ce Mac."""
+
+    def test_private_machines_are_never_opened(self):
+        from server import press
+        real = press.socket.getaddrinfo
+        try:
+            for ip in ("127.0.0.1", "10.0.0.5", "169.254.169.254", "192.168.1.1", "100.64.0.1", "0.0.0.0", "224.0.0.1"):
+                press.socket.getaddrinfo = lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 80)), (2, 1, 6, "", (ip, 80))]
+                with self.assertRaises(press.Unreadable, msg=ip):
+                    press.fetch("http://piege.example.com/")
+        finally:
+            press.socket.getaddrinfo = real
+        for url in ("http://localhost/", "http://127.0.0.1/", "file:///etc/passwd", "http://a.fr:22/", "http://u@a.fr/"):
+            with self.assertRaises(press.Unreadable):
+                press.fetch(url)
+
+    def test_the_category_is_guessed_from_the_address(self):
+        from server.press import guess_section
+        for url, expected in (
+                ("https://www.lemonde.fr/afrique/article/2026/12/16/soudan-des-frappes_1_3212.html", "politics"),
+                ("https://www.lefigaro.fr/sports/football/un-match-20261216", "sports"),
+                ("https://www.theguardian.com/environment/2026/dec/16/title", "environment"),
+                ("https://www.bbc.com/news/articles/abc", ""), ("https://a.fr/sport", ""), ("https://a.fr/", "")):
+            self.assertEqual(guess_section(url), expected, url)
+
+    def test_redirects_gzip_accents_and_limits(self):
+        import gzip
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        from server import press
+
+        class Paper(BaseHTTPRequestHandler):
+            def do_GET(self):
+                pages = {"/old": (302, [("Location", "/%C3%A9t%C3%A9")], b""),
+                         "/out": (302, [("Location", "http://127.0.0.1/secret")], b""),
+                         "/loop": (302, [("Location", "/loop")], b""),
+                         "/pdf": (200, [("Content-Type", "application/pdf")], b"x"),
+                         "/down": (503, [("Content-Type", "text/html")], b"x"),
+                         "/gone": (404, [("Content-Type", "text/html")], b"x"),
+                         "/closed": (403, [("Content-Type", "text/html")], b"x"),
+                         "/%C3%A9t%C3%A9": (200, [("Content-Type", "text/html; charset=iso-8859-1"),
+                                                 ("Content-Encoding", "gzip")],
+                                           gzip.compress('<head><meta name="og:title" content="L\'été"></head>'.encode("latin-1") + b"y" * 10 ** 7))}
+                status, headers, body = pages[self.path]
+                self.send_response(status)
+                for pair in headers + [("Content-Length", str(len(body)))]:
+                    self.send_header(*pair)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Paper)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        real = press._connect
+
+        def connect(parts):
+            if not parts.hostname.endswith(".example.com"):
+                raise AssertionError("ne devait pas être ouvert : " + parts.hostname)
+            return press.http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+        press._connect = connect
+        try:
+            url, page = press.fetch("http://journal.example.com/old")
+            self.assertEqual(url, "http://journal.example.com/%C3%A9t%C3%A9")
+            self.assertLessEqual(len(page), press.MAX_PAGE)
+            self.assertEqual(press.read_tags(url, page)["title"], "L'été")
+            for path, final in (("out", True), ("loop", True), ("pdf", True), ("down", False)):
+                with self.assertRaises(press.Unreadable) as caught:
+                    press.fetch("http://journal.example.com/" + path)
+                self.assertIs(caught.exception.final, final, path)
+                self.assertFalse(caught.exception.missing, path)
+            # « cette page n'existe pas » n'est pas « je ne vous ouvre pas » : la première réponse fait refuser l'article
+            self.assertEqual(press.look("http://journal.example.com/gone"), {"title": "", "image": "", "missing": True})
+            self.assertEqual(press.look("http://journal.example.com/closed"), {"title": "", "image": ""})
+            self.assertIsNone(press.look("http://journal.example.com/down"))
+        finally:
+            press._connect = real
+            server.shutdown()
+            server.server_close()
+
+    def test_photos_must_be_public_and_secure(self):
+        from server.press import read_tags
+        for value, expected in (("http://img.fr/a.jpg", "https://img.fr/a.jpg"), ("//img.fr/a.jpg", "https://img.fr/a.jpg"),
+                                ("javascript:alert(1)", ""), ("data:image/png;base64,xx", ""), ("http://10.0.0.1/a.jpg", "")):
+            tags = read_tags("https://j.fr/x", '<meta property="og:title" content="T"><meta property="og:image" content="%s">' % value)
+            self.assertEqual(tags["image"], expected, value)
+
+
+class OnAws(ApiTest):
+    def event(self, method, path, body=None, cookies=(), query="", **headers):
+        return {"rawPath": path, "rawQueryString": query, "cookies": list(cookies), "body": body,
+                "headers": dict({"content-type": "application/json"}, **headers),
+                "requestContext": {"http": {"method": method, "sourceIp": "1.2.3.4"}}}
+
+    def test_lambda_round_trip(self):
+        import base64
+        from server.aws import handler
+        answer = handler(self.event("POST", "/api/account", '{"code": "606060"}'), None)
+        self.assertEqual(answer["statusCode"], 200)
+        self.assertEqual(len(answer["cookies"]), 1)
+        self.assertNotIn("Set-Cookie", answer["headers"])
+        event = self.event("PUT", "/api/me", base64.b64encode(
+            b'{"country": "FR", "sex": "F", "birth": "1999-12-31"}').decode(),
+            [answer["cookies"][0].split(";")[0]])
+        event["isBase64Encoded"] = True
+        answer = handler(event, None)
+        self.assertTrue(json.loads(answer["body"])["account"]["complete"])
+        self.assertEqual(handler(self.event("GET", "/api/me", None), None)["statusCode"], 200)
+
+    def test_errors_are_never_replaced_by_the_error_page_of_the_site(self):
+        from server.aws import handler
+        for body, code in (('{"code": "1"}', "code_format"), ('{"code": "303030"}', "code_unknown")):
+            answer = handler(self.event("POST", "/api/session", body), None)
+            self.assertEqual(json.loads(answer["body"])["error"], code)
+            self.assertNotIn(answer["statusCode"], (200, 400, 403, 404, 405))
+
+    def test_with_a_lock_only_cloudfront_is_answered(self):
+        from server import aws
+        kept, aws.ORIGIN = aws.ORIGIN, "valeur-d-essai-sans-valeur"
+        try:
+            for headers in ({}, {"x-opidia-origin": "autre-chose"}):       # appelée en direct, l'API ne répond pas
+                answer = aws.handler(self.event("GET", "/api/version", **headers), None)
+                self.assertEqual((answer["statusCode"], json.loads(answer["body"])["error"]), (409, "origin"))
+            answer = aws.handler(self.event("GET", "/api/version", **{"x-opidia-origin": "valeur-d-essai-sans-valeur"}), None)
+            self.assertEqual(answer["statusCode"], 200)
+        finally:
+            aws.ORIGIN = kept
+        self.assertEqual(aws.handler(self.event("GET", "/api/version"), None)["statusCode"], 200)      # sans réglage, comme avant
+
+    def test_the_pilot_does_not_open_without_the_lock(self):
+        """Au pilote, tout le monde peut s'inscrire : sans le verrou, on appellerait l'API en direct en changeant
+        d'adresse à chaque appel. Elle ne répond donc à rien, et dit quel réglage manque."""
+        from server import accounts, aws
+        kept, accounts.PHASE = accounts.PHASE, "pilote"
+        try:
+            for path in ("/api/version", "/api/me"):
+                answer = aws.handler(self.event("GET", path), None)
+                self.assertEqual((answer["statusCode"], json.loads(answer["body"])["error"]), (503, "setup"))
+                self.assertIn("OPIDIA_ORIGIN", json.loads(answer["body"])["message"])
+            lock, aws.ORIGIN = aws.ORIGIN, "valeur-d-essai-sans-valeur"
+            try:
+                answer = aws.handler(self.event("GET", "/api/version", **{"x-opidia-origin": "valeur-d-essai-sans-valeur"}), None)
+                self.assertEqual((answer["statusCode"], json.loads(answer["body"])["phase"]), (200, "pilote"))
+                self.assertEqual(aws.handler(self.event("GET", "/api/version"), None)["statusCode"], 409)
+            finally:
+                aws.ORIGIN = lock
+        finally:
+            accounts.PHASE = kept
+
+    def test_visitor_address_behind_cloudfront(self):
+        from server.aws import _visitor_ip
+        event = self.event("GET", "/")
+        self.assertEqual(_visitor_ip({}, event), "1.2.3.4")
+        self.assertEqual(_visitor_ip({"x-forwarded-for": "5.6.7.8"}, event), "5.6.7.8")
+        self.assertEqual(_visitor_ip({"x-forwarded-for": "faux, 5.6.7.8, 1.2.3.4"}, event), "5.6.7.8")
+        # Cet en-tête, un visiteur peut l'écrire lui-même : on ne le croit pas.
+        self.assertEqual(_visitor_ip({"cloudfront-viewer-address": "9.9.9.9:443",
+                                      "x-forwarded-for": "6.6.6.6"}, event), "6.6.6.6")
+        self.assertEqual(_visitor_ip({"cloudfront-viewer-address": "9.9.9.9:443"}, event), "1.2.3.4")
+        self.assertEqual(_visitor_ip({"x-forwarded-for": "2001:db8::1, 1.2.3.4"}, event), "2001:db8::1")
+
+
+# ------------------------------------------------- la clé d'accès et le mode lecteur
+
+# Des signatures faites par un autre programme (OpenSSL, le 21 décembre 2026) avec des clés d'essai, jetées
+# depuis sauf RSA_D : elle sert ici à jouer le rôle d'un ordinateur à clé RSA. Elles ne protègent rien.
+SIGNED = "Opidia : une personne, une voix.".encode("utf-8")
+EC_X = int(
+    "db2ea7b34b6fb1633976c1933895258c19370e4a3d72f713341290446b2fcf40", 16)
+EC_Y = int(
+    "65fb2bc8d81bf6edd6729b5b3cc069a7a55eb9be65eea1c55d9372964e7f80f2", 16)
+EC_SIG = bytes.fromhex(
+    "3046022100e3e1aa0ba540ae93ada08724b49fef33bc99e6382013f987b3510fdc3065ec24022100c95bbab4ae3b0260"
+    "e4445e341d7a87dfacd57e1539ad10c51d73a90483445da1")
+RSA_N = int(
+    "e9e2c8842c5dca890a12401f7c095e7c1a4925977c133ffa0b476ffcd90fcb3021c92dc29bbf169742acb27f8c08402c"
+    "863f0b4947f495c3cf87a326359d783c7c13751a7b02e55ce2555c049da5b516b86f327087ea8bb501287f7af074e801"
+    "c6c81b966eb807c73acb825c8c4d9df5b1f811c18d8198e539f070b45cdf3672a314e147cc081d6bf92052ffc057e3c9"
+    "7e491262f646c7bcf914478d659890223985981bead4449cec6678d22fe91c594b419e57e40f8ed3afaf023f0190abe7"
+    "c328d4f164e3011b909c656ce8f901f8ce17977590ed14a682a75a255e121536f86f1e9dd1c8869bfbdb9c6911e7d756"
+    "012de66d027b99c919e98c68692fdf33", 16)
+RSA_D = int(
+    "8a36ebba3821c113d4f0ce160d0dd8594c8b577cbae50154b99fa0cd7254c40590a1bbba1aa2052ea4473c40e5b6e67d"
+    "a963ce3ea31825fd0e4220a6eede3cf4b97a2224e0f6e82648d69ac75b86568ab3b97abc4785d2c3c78870356dae1881"
+    "1c409b14fe1f20f19a8c33608fc53a88bc8055b5e4f2e630e8596fb116850e3df56ef04e2979a313a3d4848fce4250e5"
+    "e890dd49c21aa824a459c76b8c3a45bb338265ad88dcca1b7ff5f2c8a3152bae62f5b958f01a020f5ad133d662557663"
+    "83ae4b26c2a254e17a2f584fbc028dc087672993ffc58dc0aa3be7b59a9f83dda1f0442a8840cf94c7af9419eab3e08b"
+    "4308954bdabea7cefcaa4405b75df699", 16)
+RSA_SIG = bytes.fromhex(
+    "28e2fda8fd6d1158d35e67e0f4aa31fc4186b07154e6e63af1001e3cd8c25303965924c4fde5d54f22d9ec59ed83526a"
+    "4b3c4f4edeeb55fc43c07129a5da759f414c51d3050fa79980b196bc81070f10cf87a5cda5ccd4d9a3c63f47c32b5ad1"
+    "61b93ffff38941f3cc19a37099771531bc84d26b1f18fd72d8a0f3325e8b6233ac55288120d80b9f2baa488e7033ed6d"
+    "de59cbb160820a0a4e9c418be11a1d2d6eb9ad50ba0c9e3855ddcc2cf0a9e469643d23ec564fde0246d5ca73d5fec0b8"
+    "df15d7d9b621be035f22b30bf8e03be6ba21e5cda7b8a63eeb9a3d49fe689a1062589aa6f53c894ab2757196bf4bd172"
+    "9d7c880b13caec137a3dd43d635e24b5")
+
+
+def _b64(data: bytes) -> str:
+    import base64
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _cbor(value) -> bytes:
+    """Écrit du CBOR : juste ce qu'un appareil envoie pour une clé d'accès."""
+    def head(major, n):
+        if n < 24:
+            return bytes([major << 5 | n])
+        size = 1 if n < 256 else 2 if n < 65536 else 4
+        return bytes([major << 5 | {1: 24, 2: 25, 4: 26}[size]]) + n.to_bytes(size, "big")
+    if isinstance(value, bool):
+        return bytes([0xF5 if value else 0xF4])
+    if isinstance(value, int):
+        return head(0, value) if value >= 0 else head(1, -1 - value)
+    if isinstance(value, bytes):
+        return head(2, len(value)) + value
+    if isinstance(value, str):
+        return head(3, len(value.encode("utf-8"))) + value.encode("utf-8")
+    if isinstance(value, list):
+        return head(4, len(value)) + b"".join(_cbor(v) for v in value)
+    return head(5, len(value)) + b"".join(_cbor(k) + _cbor(v) for k, v in value.items())
+
+
+def _der(r: int, s: int) -> bytes:
+    def number(n):
+        raw = n.to_bytes(33, "big").lstrip(b"\x00") or b"\x00"
+        return b"\x02" + bytes([len(raw) + (raw[0] >> 7)]) + (b"\x00" if raw[0] >> 7 else b"") + raw
+    body = number(r) + number(s)
+    return b"\x30" + bytes([len(body)]) + body
+
+
+class Device:
+    """Un faux téléphone : il fabrique une clé, la garde, et signe les défis. kind : "ec" (ES256) ou "rsa" (RS256)."""
+
+    def __init__(self, kind="ec", site="https://opidia.test", rp="opidia.test"):
+        import hashlib
+        import secrets
+        from server import passkey
+        self.kind, self.site, self.rp = kind, site, hashlib.sha256(rp.encode()).digest()
+        self.id = secrets.token_bytes(20)
+        if kind == "ec":
+            self.d = secrets.randbelow(passkey._N - 1) + 1
+            x, y = passkey.times(self.d, passkey._G)
+            self.cose = {1: 2, 3: -7, -1: 1, -2: x.to_bytes(32, "big"), -3: y.to_bytes(32, "big")}
+        else:
+            self.cose = {1: 3, 3: -257, -1: RSA_N.to_bytes(256, "big"), -2: b"\x01\x00\x01"}
+
+    def sign(self, message: bytes) -> bytes:
+        import hashlib
+        import secrets
+        from server import passkey
+        digest = hashlib.sha256(message).digest()
+        if self.kind == "rsa":
+            padded = b"\x00\x01" + b"\xff" * (256 - 3 - 19 - 32) + b"\x00" + passkey._SHA256 + digest
+            return pow(int.from_bytes(padded, "big"), RSA_D, RSA_N).to_bytes(256, "big")
+        k = secrets.randbelow(passkey._N - 1) + 1
+        r = passkey.times(k, passkey._G)[0] % passkey._N
+        s = pow(k, -1, passkey._N) * (int.from_bytes(digest, "big") + r * self.d) % passkey._N
+        return _der(r, s)
+
+    def client(self, kind, challenge, origin=None) -> bytes:
+        return json.dumps({"type": "webauthn." + kind, "challenge": challenge,
+                           "origin": origin or self.site, "crossOrigin": False}).encode("utf-8")
+
+    def create(self, options, origin=None, flags=0x45) -> dict:
+        data = self.rp + bytes([flags]) + (0).to_bytes(4, "big") + bytes(16) \
+            + len(self.id).to_bytes(2, "big") + self.id + _cbor(self.cose)
+        return {"id": _b64(self.id), "type": "public-key",
+                "clientDataJSON": _b64(self.client("create", options["publicKey"]["challenge"], origin)),
+                "attestationObject": _b64(_cbor({"fmt": "none", "attStmt": {}, "authData": data}))}
+
+    def get(self, options, origin=None, flags=0x05) -> dict:
+        import hashlib
+        client = self.client("get", options["publicKey"]["challenge"], origin)
+        data = self.rp + bytes([flags]) + (7).to_bytes(4, "big")
+        return {"id": _b64(self.id), "type": "public-key", "clientDataJSON": _b64(client),
+                "authenticatorData": _b64(data), "signature": _b64(self.sign(data + hashlib.sha256(client).digest()))}
+
+
+class Version(unittest.TestCase):
+    """Le numéro de version : le même sur les pages et dans la bouche du serveur."""
+
+    def test_the_code_page_holds_every_file_of_the_server(self):
+        from server import source, version
+        text, here = source.text(), os.path.join(ROOT, "server")
+        self.assertIn("Version " + version.VERSION, text)
+        for name in os.listdir(here):
+            if name.endswith(".py") and name not in source.ABSENT:
+                with open(os.path.join(here, name), encoding="utf-8") as handle:
+                    self.assertIn(handle.read(), text, name)
+        for word in re.findall(r"(\w+) (?:et (\w+) )?dans (\w+)\.py", source.HEAD):       # les fonctions citées existent
+            with open(os.path.join(here, word[2] + ".py"), encoding="utf-8") as handle:
+                code = handle.read()
+            for name in filter(None, word[:2]):
+                self.assertRegex(code, r"(?m)^(def )?%s\b" % name, name)
+        self.assertTrue(source.page().startswith(b"\xef\xbb\xbf"))                      # les accents, même sans en-tête
+        kept, source.FILES = source.FILES, source.FILES[1:]
+        try:
+            self.assertRaises(RuntimeError, source.text)                                # un fichier oublié : pas de page
+        finally:
+            source.FILES = kept
+
+    def test_the_pages_show_the_version_of_the_server(self):
+        from server import version
+        for path in version.PAGES:
+            with open(os.path.join(ROOT, path), encoding="utf-8") as page:
+                seen = version.shown(page.read())
+            self.assertTrue(seen, path)
+            self.assertEqual(set(seen), {version.VERSION}, path)
+
+    def test_the_address_of_the_code(self):
+        """Une adresse https, ou rien : jamais un texte quelconque glissé dans les pages."""
+        import importlib
+        from server import version
+        kept = os.environ.get("OPIDIA_CODE")
+        try:
+            for given, expected in (("https://github.com/opidia/opidia", "https://github.com/opidia/opidia"),
+                                    ("", ""), ("http://exemple.org/code", ""),
+                                    ("javascript:alert(1)", ""), ('https://exemple.org/"><script>', "")):
+                os.environ["OPIDIA_CODE"] = given
+                self.assertEqual(importlib.reload(version).CODE, expected, given)
+        finally:
+            os.environ.pop("OPIDIA_CODE", None)
+            if kept is not None:
+                os.environ["OPIDIA_CODE"] = kept
+            importlib.reload(version)
+
+
+class Signatures(unittest.TestCase):
+    """Le contrôle des signatures, comparé à d'autres programmes : il ne doit rien accepter à tort."""
+
+    def test_the_curve(self):
+        from server import passkey
+        self.assertTrue(passkey.on_curve(*passkey._G))
+        self.assertIsNone(passkey.times(passkey._N, passkey._G))
+        self.assertEqual(passkey.times(passkey._N + 1, passkey._G), passkey._G)
+
+    def test_es256_as_openssl_and_as_the_standard(self):
+        from server.passkey import es256, times, _G
+        self.assertTrue(es256(EC_X, EC_Y, SIGNED, EC_SIG))
+        self.assertFalse(es256(EC_X, EC_Y, SIGNED + b"!", EC_SIG))
+        self.assertFalse(es256(EC_X, EC_Y, SIGNED, EC_SIG[:-1] + bytes([EC_SIG[-1] ^ 1])))
+        self.assertFalse(es256(EC_X, EC_Y + 1, SIGNED, EC_SIG))                 # un point hors de la courbe
+        # RFC 6979, annexe A.2.5 : courbe P-256, SHA-256
+        secret = 0xC9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721
+        x = 0x60FED4BA255A9D31C961EB74C6356D68C049B8923B61FA6CE669622E60F29FB6
+        y = 0x7903FE1008B8BC99A41AE9E95628BC64F2F1B20C2D7E9F5177A3C294D4462299
+        self.assertEqual(times(secret, _G), (x, y))
+        sample = _der(0xEFD48B2AACB6A8FD1140DD9CD45E81D69D2C877B56AAF991C34D0EA84EAF3716,
+                      0xF7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA8)
+        test = _der(0xF1ABB023518351CD71D881567B1EA663ED3EFCF6C5132B354F28D3B0B7D38367,
+                    0x019F4113742A2B14BD25926B49C649155F267E60D3814B4C0CC84250E46F0083)
+        self.assertTrue(es256(x, y, b"sample", sample))
+        self.assertTrue(es256(x, y, b"test", test))
+        self.assertFalse(es256(x, y, b"test", sample))
+        for broken in (b"", b"\x30\x00", _der(0, 1), _der(1, 0), sample + b"\x00", sample[:-2],
+                       _der(2 ** 256 - 1, 5)):
+            self.assertFalse(es256(x, y, b"sample", broken), broken)
+
+    def test_rs256_as_openssl(self):
+        from server.passkey import rs256
+        self.assertTrue(rs256(RSA_N, 65537, SIGNED, RSA_SIG))
+        self.assertFalse(rs256(RSA_N, 65537, SIGNED + b"!", RSA_SIG))
+        self.assertFalse(rs256(RSA_N, 65537, SIGNED, RSA_SIG[:-1] + bytes([RSA_SIG[-1] ^ 1])))
+        self.assertFalse(rs256(RSA_N, 65537, SIGNED, RSA_SIG[1:]))
+        self.assertFalse(rs256(RSA_N, 1, SIGNED, RSA_SIG))                       # e = 1 : la « signature » serait le message
+        self.assertFalse(rs256(RSA_N, 65537, SIGNED, (RSA_N + 5).to_bytes(256, "big")))
+
+    def test_cbor(self):
+        from server.passkey import cbor
+        value = {"fmt": "none", "attStmt": {}, "authData": bytes(range(200)), "n": [1, -7, -257, 70000, True, False]}
+        self.assertEqual(cbor(_cbor(value)), (value, len(_cbor(value))))
+        self.assertEqual(cbor(b"\x00" + _cbor({1: 2}), 1), ({1: 2}, 4))
+        for broken in (b"", b"\x5f", b"\x9f\xff", b"\xfb" + bytes(8), b"\x58\x10abc", b"\x9b" + b"\xff" * 8,
+                       b"\xa1\x80\x00", b"\x81" * 9 + b"\x00", b"\x63\xff\xfe\xfd"):
+            with self.assertRaises((ValueError, IndexError, UnicodeDecodeError), msg=broken):
+                cbor(broken)
+
+
+class Pilot(ApiTest):
+    """Le pilote : on entre avec une clé d'accès, on lit tout de suite, et on dit qui on est au moment de noter."""
+
+    def setUp(self):
+        super().setUp()
+        from server import accounts
+        self._phase, accounts.PHASE = accounts.PHASE, "pilote"
+        os.environ["OPIDIA_SITE"] = "https://opidia.test"
+
+    def tearDown(self):
+        from server import accounts
+        accounts.PHASE = self._phase
+        os.environ.pop("OPIDIA_SITE", None)
+        super().tearDown()
+
+    def enter(self, device, who=None, new=True, **change):
+        """Le navigateur demande un défi, l'appareil répond, le navigateur envoie la réponse."""
+        who = who or Person()
+        asked = who.ok("POST", "/api/passkey/" + ("new" if new else "in"))
+        answer = device.create(asked, **change) if new else device.get(asked, **change)
+        return who, asked, who.call("POST", "/api/account" if new else "/api/session", {"credential": answer})
+
+    def test_failed_entries_never_close_the_door_to_everyone(self):
+        from server import accounts
+        phone = Device()
+        self.enter(phone)
+        for n in range(accounts.MAX_FAILS_TOTAL + 5):                                   # beaucoup d'essais ratés, de partout
+            accounts.failed(self.db, "203.0.113.%d" % n)
+        self.assertEqual(self.enter(phone, new=False)[2][0], 200)
+
+    def test_anyone_can_ask_which_version_answers(self):
+        from server import app, version
+        self.assertEqual(Person().ok("GET", "/api/version"), {"version": version.VERSION, "phase": "pilote", "code": None})
+        kept, app.CODE = app.CODE, "https://exemple.org/opidia"
+        try:
+            self.assertEqual(Person().ok("GET", "/api/version")["code"], "https://exemple.org/opidia")
+        finally:
+            app.CODE = kept
+
+    def test_a_key_then_read_then_say_who_you_are_to_rate(self):
+        phone = Device()
+        who, asked, (status, made) = self.enter(phone)
+        self.assertEqual(status, 200, made)
+        options = asked["publicKey"]
+        self.assertEqual((options["rp"], options["attestation"], options["authenticatorSelection"]["residentKey"]),
+                         ({"name": "Opidia", "id": "opidia.test"}, "none", "required"))
+        self.assertEqual([p["alg"] for p in options["pubKeyCredParams"]], [-7, -257])
+        self.assertEqual((made["account"]["pseudo"], made["account"]["complete"]), (options["user"]["name"], False))
+        self.assertIn("HttpOnly", who.cookie_options)
+        kept = self.db.accounts.find_one()
+        self.assertEqual(sorted(kept["key"]), ["alg", "id", "x", "y"])                  # la clé publique, rien d'autre
+        self.assertNotIn("code", kept)
+        self.assertNotIn(options["user"]["id"], json.dumps(kept, default=str))          # l'identifiant tiré n'est pas gardé
+        self.assertEqual(self.db.challenges.count_documents({}), 0)                     # un défi ne sert qu'une fois
+        seen = who.ok("GET", "/api/me")
+        self.assertEqual((seen["phase"], seen["balance"]["comments"] > 0, seen["account"]["complete"]), ("pilote", True, False))
+        # Le mode lecteur : tout se lit avec la clé seule
+        for path in ("/api/rank", "/api/hot", "/api/deck", "/api/pile", "/api/review", "/api/topics/Q90", "/api/topics/Q90/comments",
+                     "/api/links", "/api/blogs", "/api/feed", "/api/search?q=paris"):
+            self.assertEqual(who.call("GET", path)[0], 200, path)
+        self.assertEqual(who.call("POST", "/api/topics", {"lang": "fr", "title": "Inception"})[0], 200)
+        # ... et rien ne s'écrit
+        for method, path, body in (("PUT", "/api/topics/Q90/rating", {"value": 3}),
+                                   ("POST", "/api/comments", {"kind": "topic", "target": "Q90", "text": "Bonjour"}),
+                                   ("POST", "/api/links", {"url": "https://www.lemonde.fr/a.html", "title": "Un titre"}),
+                                   ("POST", "/api/blogs", {"title": "Titre", "text": "x" * 300, "section": "society"}),
+                                   ("PUT", "/api/push", {"kind": "link", "id": "0" * 24, "value": 1}),
+                                   ("POST", "/api/topics/Q90/keep", {}),
+                                   ("PUT", "/api/voice", {"section": "society", "to": "Quelquun"})):
+            self.error((403, "incomplete"), who.call(method, path, body))
+        self.error((404, "profile"), who.call("GET", "/api/people/" + made["account"]["pseudo"]))
+        who.ok("PUT", "/api/me", {"country": "FR", "sex": "F", "birth": "1990"})
+        self.assertEqual(who.ok("PUT", "/api/topics/Q90/rating", {"value": 3})["rated"], True)
+        # Revenir : la même clé ouvre le même compte, depuis un autre navigateur
+        back, _, (status, found) = self.enter(phone, new=False)
+        self.assertEqual((status, found["account"]["pseudo"], found["account"]["complete"]),
+                         (200, made["account"]["pseudo"], True))
+        self.assertEqual(back.ok("GET", "/api/topics/Q90")["rated"], True)
+
+    def test_a_computer_with_an_rsa_key(self):
+        laptop = Device("rsa")
+        _, _, (status, made) = self.enter(laptop)
+        self.assertEqual(status, 200, made)
+        self.assertEqual(sorted(self.db.accounts.find_one()["key"]), ["alg", "e", "id", "n"])
+        _, _, (status, found) = self.enter(laptop, new=False)
+        self.assertEqual((status, found["account"]["pseudo"]), (200, made["account"]["pseudo"]))
+
+    def test_what_is_refused(self):
+        from server import accounts
+        phone = Device()
+        self.error((400, "key_refused"), self.enter(phone, origin="https://opidia.test.evil.example")[2])   # un autre site
+        self.error((400, "key_refused"), self.enter(Device(rp="evil.example"))[2])
+        self.error((400, "key_refused"), self.enter(phone, flags=0x44)[2])              # personne n'était là
+        self.error((400, "key_refused"), self.enter(phone, flags=0x05)[2])              # pas de clé dans la réponse
+        self.assertEqual(self.db.accounts.count_documents({}), 0)
+        who = Person()
+        self.error((400, "key_refused"), who.call("POST", "/api/account", {"code": "123456"}))     # plus de code au pilote
+        self.error((400, "key_refused"), who.call("POST", "/api/account", {"credential": "x"}))
+        self.error((400, "key_refused"), who.call("POST", "/api/session", {}))
+        asked = who.ok("POST", "/api/passkey/new")
+        answer = phone.create(asked)
+        self.assertEqual(who.call("POST", "/api/account", {"credential": answer})[0], 200)
+        self.error((400, "key_expired"), who.call("POST", "/api/account", {"credential": answer}))  # rejouer la même réponse
+        self.error((400, "key_expired"), Person().call("POST", "/api/account", {"credential": Device().create(
+            {"publicKey": {"challenge": "A" * 43}})}))                                   # un défi que nous n'avons pas tiré
+        again = Person().ok("POST", "/api/passkey/new")                                  # une clé déjà inscrite
+        self.error((409, "key_taken"), Person().call("POST", "/api/account", {"credential": phone.create(again)}))
+        self.assertEqual(self.db.accounts.count_documents({}), 1)
+        # Entrer
+        self.error((404, "key_unknown"), self.enter(Device(), new=False)[2])
+        self.error((400, "key_refused"), self.enter(phone, new=False, origin="https://evil.example")[2])
+        self.error((400, "key_refused"), self.enter(phone, new=False, flags=0x04)[2])
+        thief = Device()
+        thief.id = phone.id                                                             # la bonne clé, signée par un autre
+        self.error((400, "key_refused"), self.enter(thief, new=False)[2])
+        new_one = Person().ok("POST", "/api/passkey/new")                                # un défi « créer » ne sert pas à entrer
+        self.error((400, "key_expired"), Person().call("POST", "/api/session", {"credential": phone.get(new_one)}))
+        late = Person().ok("POST", "/api/passkey/in")
+        self.db.challenges.update_many({}, {"$set": {"expires_at": datetime.datetime.now(datetime.timezone.utc)}})
+        self.error((400, "key_expired"), Person().call("POST", "/api/session", {"credential": phone.get(late)}))
+        self.assertEqual(self.enter(phone, new=False)[2][0], 200)
+        for _ in range(accounts.MAX_FAILS_PER_IP):                                      # deviner à la chaîne : arrêté
+            self.enter(Device(), new=False)
+        self.error((429, "too_many"), self.enter(phone, new=False)[2])
+
+    def test_the_version_of_test_keeps_its_code(self):
+        from server import accounts
+        accounts.PHASE = "test"
+        self.error((404, "phase"), Person().call("POST", "/api/passkey/new"))
+        self.error((404, "phase"), Person().call("POST", "/api/passkey/in"))
+        seen = Person().ok("GET", "/api/version")
+        self.assertEqual((seen["phase"], bool(seen["version"])), ("test", True))
+        self.assertEqual(self.person().ok("GET", "/api/me")["phase"], "test")
+
+    def test_accounts_with_a_code_and_accounts_with_a_key_live_together(self):
+        from server import accounts, app, db
+        self.db.accounts.drop_indexes()
+        self.db.accounts.create_index("code", unique=True)              # l'index d'avant : un code obligatoire
+        app._ready.clear()
+        accounts.PHASE = "test"
+        old = self.person()
+        accounts.PHASE = "pilote"
+        for _ in range(2):                                              # deux comptes sans code : l'ancien index l'interdisait
+            self.assertEqual(self.enter(Device())[2][0], 200)
+        index = self.db.accounts.index_information()
+        self.assertEqual(index["code_1"]["partialFilterExpression"], {"code": {"$exists": True}})
+        self.assertEqual(index["key.id_1"]["partialFilterExpression"], {"key.id": {"$exists": True}})
+        self.assertEqual(old.ok("GET", "/api/me")["account"]["complete"], True)
+        db.ensure_indexes(self.db)                                      # une deuxième fois : sans effet
+
+    def test_the_opening_day_erases_what_the_test_version_left(self):
+        """tools/ouvrir_pilote.py : plus rien des comptes de test, les sujets restent, à zéro note.
+        Et dès qu'un compte a une clé d'accès, l'outil ne touche plus à rien."""
+        import importlib.util
+        from server import accounts
+        spec = importlib.util.spec_from_file_location("ouvrir_pilote", os.path.join(ROOT, "tools", "ouvrir_pilote.py"))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        accounts.PHASE = "test"
+        ann, bob = self.person(), self.person()
+        ann.ok("PUT", "/api/topics/Q90/rating", {"value": 10})
+        bob.ok("PUT", "/api/topics/Q90/rating", {"value": "none"})
+        ann.ok("POST", "/api/comments", {"kind": "topic", "target": "Q90", "text": "Un essai.", "parent": None})
+        self.assertEqual(self.db.topics.find_one({"_id": "Q90"})["stats"]["n"], 1)
+        topics = self.db.topics.count_documents({})
+        before = tool.empty(self.db)
+        self.assertEqual((before["accounts"], before["ratings"], before["comments"]), (2, 2, 1))
+        self.assertEqual(set(tool.counts(self.db).values()), {0})
+        self.assertEqual(self.db.topics.count_documents({}), topics)
+        self.assertEqual(self.db.topics.find_one({"_id": "Q90"})["stats"], {"n": 0, "sum": 0, "dist": [0, 0, 0, 0, 0], "none": 0})
+        accounts.PHASE = "pilote"
+        who, _, (status, _) = self.enter(Device())
+        self.assertEqual(status, 200)
+        self.assertEqual(who.ok("GET", "/api/topics/Q90")["n"], 0)
+        with self.assertRaises(RuntimeError):
+            tool.empty(self.db)
+        self.assertEqual(self.db.accounts.count_documents({}), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
