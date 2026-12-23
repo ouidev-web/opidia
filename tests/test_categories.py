@@ -66,7 +66,7 @@ class Rules(unittest.TestCase):
     def test_exact_class_like_in_2021(self):
         self.assertEqual(self.classify(instance_of=["Q11424"])["category"], "movies")
         self.assertEqual(self.classify(instance_of=["Q5398426"])["category"], "tv-shows")
-        self.assertEqual(self.classify(instance_of=["Q7889"])["category"], "apps-games")
+        self.assertEqual(self.classify(instance_of=["Q7889"])["category"], "games")
 
     def test_climbs_the_class_tree(self):
         parents = {"Q900001": ["Q900002"], "Q900002": ["Q11424"]}
@@ -85,7 +85,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(result["category"], "food")
 
     def test_the_topic_itself_can_be_a_class(self):
-        self.assertEqual(self.classify(qid="Q7889")["category"], "apps-games")
+        self.assertEqual(self.classify(qid="Q7889")["category"], "games")
 
     def test_nothing_known_falls_back(self):
         self.assertEqual(self.classify()["category"], "other")

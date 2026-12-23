@@ -11,7 +11,8 @@ L'outil refuse d'effacer si un compte a déjà une clé d'accès : le pilote a c
 dans la base n'est plus « de test ».
 
 La base visée est celle que lit le serveur : les variables MONGODB_URI et OPIDIA_DB_NAME.
-Ensuite, sur le serveur : OPIDIA_PHASE=pilote et OPIDIA_SITE=https://opidia.org (voir LISEZ-MOI.md).
+Ensuite, sur le serveur : OPIDIA_SITE=https://opidia.org, et OPIDIA_PHASE retirée ou mise à pilote (sans
+réglage, c'est le pilote : voir LISEZ-MOI.md).
 """
 import os
 import sys
@@ -65,7 +66,8 @@ def main() -> None:
         sys.exit("Ce n'est pas le nom de la base. Rien n'est effacé.")
     empty(db)
     print("Effacé. Il reste %d sujets, à zéro note." % db.topics.count_documents({}))
-    print("Sur le serveur, mettre maintenant OPIDIA_PHASE=pilote et OPIDIA_SITE=https://opidia.org.")
+    print("Sur le serveur, mettre maintenant OPIDIA_SITE (l'adresse du site, par exemple https://opidia.org),\n"
+          "et retirer OPIDIA_PHASE si elle vaut test : sans réglage, c'est le pilote.")
 
 
 if __name__ == "__main__":

@@ -31,6 +31,8 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("version.py", "le numéro de version"),
     ("source.py", "la fabrication de cette page"),
     ("categories.py", "le rangement des sujets par catégorie"),
+    ("roles.py", "les rôles des personnalités, la liste rangée à la main, les pages sans classement"),
+    ("ia.py", "ce qui est envoyé à l'IA pour ranger une personnalité, et ce qu'on vérifie de sa réponse"),
     ("countries.py", "la liste des nationalités"),
 )
 ABSENT = ("__init__.py", "local.py")     # un fichier vide, et le lancement sur l'ordinateur de l'équipe

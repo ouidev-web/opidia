@@ -36,3 +36,5 @@ travels : Mar-a-Lago
 health : Établissement d'hébergement pour personnes âgées dépendantes
 food : Crémant | Dinde domestique
 movies : James Bond
+# 23 décembre 2026 : les jeux ont leur catégorie, à part des applis et des sites
+games : Grand Theft Auto VI | Grand Theft Auto V | The Legend of Zelda | Assassin's Creed | Fortnite | Tetris | World of Warcraft | League of Legends | Les Sims | EA Sports FC | Jeu vidéo | Échecs | Scrabble | Monopoly | Poker | Belote

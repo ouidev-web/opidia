@@ -19,6 +19,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(1, os.path.join(ROOT, "outils", "python"))
 os.environ["OPIDIA_SECRET"] = "secret-pour-les-tests-seulement"
+# Sans réglage, le serveur est au pilote. Ici, la plupart des tests créent leurs comptes avec le code à 6 chiffres
+# de la version de test, plus court à écrire qu'une clé d'accès ; ceux du pilote changent d'étape eux-mêmes.
+os.environ["OPIDIA_PHASE"] = "test"
 os.environ["OPIDIA_DB_NAME"] = "opidia_tests"
 MONGOD = os.path.join(ROOT, "outils", "mongodb", "bin", "mongod")
 MONGO = {}
@@ -2010,15 +2013,46 @@ class OnAws(ApiTest):
 
     def test_visitor_address_behind_cloudfront(self):
         from server.aws import _visitor_ip
-        event = self.event("GET", "/")
-        self.assertEqual(_visitor_ip({}, event), "1.2.3.4")
-        self.assertEqual(_visitor_ip({"x-forwarded-for": "5.6.7.8"}, event), "5.6.7.8")
-        self.assertEqual(_visitor_ip({"x-forwarded-for": "faux, 5.6.7.8, 1.2.3.4"}, event), "5.6.7.8")
+        event = self.event("GET", "/")          # l'adresse de la connexion : 1.2.3.4
+        # Passé par CloudFront : la dernière adresse de X-Forwarded-For, celle qu'AWS écrit.
+        self.assertEqual(_visitor_ip({}, event, True), "1.2.3.4")
+        self.assertEqual(_visitor_ip({"x-forwarded-for": "5.6.7.8"}, event, True), "5.6.7.8")
+        self.assertEqual(_visitor_ip({"x-forwarded-for": "faux, 2001:db8::1"}, event, True), "2001:db8::1")
+        # Trouvé en ligne le 23 décembre 2026 : l'adresse de la connexion est déjà celle du visiteur, et il écrit
+        # une fausse adresse devant. Avant, c'est la fausse qui était gardée.
+        for forged in ("9.9.9.9, 1.2.3.4", "9.9.9.9, 8.8.8.8, 1.2.3.4", "1.2.3.4, 9.9.9.9, 1.2.3.4", " , 9.9.9.9,1.2.3.4 ,"):
+            self.assertEqual(_visitor_ip({"x-forwarded-for": forged}, event, True), "1.2.3.4", forged)
+        # Sans le verrou, rien ne dit qui a écrit X-Forwarded-For : il ne compte pas.
+        self.assertEqual(_visitor_ip({"x-forwarded-for": "9.9.9.9"}, event, False), "1.2.3.4")
         # Cet en-tête, un visiteur peut l'écrire lui-même : on ne le croit pas.
         self.assertEqual(_visitor_ip({"cloudfront-viewer-address": "9.9.9.9:443",
-                                      "x-forwarded-for": "6.6.6.6"}, event), "6.6.6.6")
-        self.assertEqual(_visitor_ip({"cloudfront-viewer-address": "9.9.9.9:443"}, event), "1.2.3.4")
-        self.assertEqual(_visitor_ip({"x-forwarded-for": "2001:db8::1, 1.2.3.4"}, event), "2001:db8::1")
+                                      "x-forwarded-for": "6.6.6.6"}, event, True), "6.6.6.6")
+        self.assertEqual(_visitor_ip({"cloudfront-viewer-address": "9.9.9.9:443"}, event, True), "1.2.3.4")
+
+    def test_an_invented_address_does_not_lift_the_limit_per_address(self):
+        """L'essai fait en ligne le 23 décembre 2026 : dix erreurs, chacune avec un X-Forwarded-For inventé.
+        La onzième doit être refusée, comme sans l'en-tête."""
+        from server import accounts, aws
+        lock, aws.ORIGIN = aws.ORIGIN, "valeur-d-essai-sans-valeur"
+        try:
+            def attempt(n):
+                answer = aws.handler(self.event("POST", "/api/session", '{"code": "303030"}', **{
+                    "x-opidia-origin": "valeur-d-essai-sans-valeur", "x-forwarded-for": "10.0.0.%d, 1.2.3.4" % n}), None)
+                return json.loads(answer["body"])["error"]
+            self.assertEqual({attempt(n) for n in range(accounts.MAX_FAILS_PER_IP)}, {"code_unknown"})
+            self.assertEqual(attempt(99), "too_many")
+        finally:
+            aws.ORIGIN = lock
+
+    def test_without_a_setting_the_server_is_at_the_pilot(self):
+        """La version 2026.12.24 ouvre le pilote : il ne faut plus rien régler pour y être."""
+        env = {k: v for k, v in os.environ.items() if k != "OPIDIA_PHASE"}
+        for value, phase in ((None, "pilote"), ("pilote", "pilote"), ("test", "test")):
+            out = subprocess.run([sys.executable, "-c", "from server import accounts, topics; print(accounts.PHASE, topics.MIN_NOTES)"],
+                                 cwd=ROOT, env=dict(env, PYTHONPATH=os.path.join(ROOT, "outils", "python"),
+                                                    **({"OPIDIA_PHASE": value} if value else {})),
+                                 capture_output=True, text=True, check=True).stdout.split()
+            self.assertEqual(out, [phase, "5" if phase == "pilote" else "2"], value)
 
 
 # ------------------------------------------------- la clé d'accès et le mode lecteur
@@ -2414,6 +2448,258 @@ class Pilot(ApiTest):
         with self.assertRaises(RuntimeError):
             tool.empty(self.db)
         self.assertEqual(self.db.accounts.count_documents({}), 1)
+
+
+
+class Roles(ApiTest):
+    """Le rangement par rôle : qui décide, ce qui part chez l'IA, et les classements plus fins."""
+
+    PERSON = {"lang": "fr", "title": "Ada Lovelace"}
+
+    def setUp(self):
+        super().setUp()
+        from server import ia
+        PAGES[("fr", "Ada Lovelace")] = ("Q7259", ["Q5"], {"enwiki": "Ada Lovelace"})
+        self.sent, self.reply = [], {"role1": "scientifique", "preuve1": "description fr", "role2": None, "preuve2": None}
+        self._send, ia._send = ia._send, self.ai
+        os.environ["OPIDIA_AI_KEY"] = "clef-de-test"
+
+    def tearDown(self):
+        from server import ia
+        ia._send = self._send
+        os.environ.pop("OPIDIA_AI_KEY", None)
+        PAGES.pop(("fr", "Ada Lovelace"), None)
+        super().tearDown()
+
+    def ai(self, body, key):
+        self.sent.append((body, key))
+        if self.reply is None:
+            raise OSError("en panne")
+        return {"choices": [{"message": {"content": json.dumps(self.reply)}}]}
+
+    def test_a_person_gets_the_role_the_ai_read_and_the_category_follows(self):
+        someone = self.person()
+        topic = someone.ok("POST", "/api/topics", self.PERSON)
+        self.assertEqual((topic["roles"], topic["why"], topic["role_by"]), (["scientifique"], ["description fr"], "ia"))
+        self.assertEqual((topic["kind"], topic["group"]), ("people", "p-science"))
+        someone.ok("GET", "/api/topics/Q7259")
+        self.assertEqual(len(self.sent), 1)                     # rangée une fois : on ne redemande pas
+
+    def test_only_the_public_page_goes_to_the_ai(self):
+        someone = self.person()
+        someone.ok("POST", "/api/topics", self.PERSON)
+        body, key = self.sent[0]
+        self.assertEqual(key, "clef-de-test")
+        self.assertEqual([m["role"] for m in body["messages"]], ["system", "user"])
+        card = json.loads(body["messages"][1]["content"])
+        self.assertEqual(card, {"titre": "Ada Lovelace", "description": "description fr", "debut": "Texte."})
+        whole = json.dumps(body, ensure_ascii=False)
+        for secret in (someone.pseudo, someone.code, someone.ip, "clef-de-test"):
+            self.assertNotIn(secret, whole)
+
+    def test_a_topic_that_is_not_a_person_is_never_sent(self):
+        topic = self.person().ok("POST", "/api/topics", {"lang": "fr", "title": "Inception"})
+        self.assertEqual((self.sent, topic["roles"]), ([], []))
+
+    def test_a_role_without_its_words_in_the_page_is_refused(self):
+        from server import ia
+        card = {"titre": "Ada Lovelace", "description": "mathématicienne britannique",
+                "debut": "Ada Lovelace est une pionnière de la science informatique, et une poétesse."}
+        def check(**answer):
+            return ia.check(dict({"role2": None, "preuve2": None}, **answer), card)
+        self.assertEqual(check(role1="scientifique", preuve1="pionnière de la science informatique"),
+                         {"roles": ["scientifique"], "why": ["pionnière de la science informatique"]})
+        self.assertEqual(check(role1="scientifique", preuve1="Mathématicienne  britannique")["roles"], ["scientifique"])
+        self.assertIsNone(check(role1="footballeur", preuve1="joueuse de football anglaise"))        # inventé
+        self.assertIsNone(check(role1="astronaute", preuve1="mathématicienne britannique"))          # rôle inconnu
+        self.assertIsNone(check(role1="scientifique", preuve1=""))
+        both = check(role1="scientifique", preuve1="mathématicienne britannique", role2="ecrivain", preuve2="une poétesse")
+        self.assertEqual(both["roles"], ["scientifique", "ecrivain"])
+        for second, proof in (("ecrivain", "romancière célèbre"), ("scientifique", "mathématicienne britannique"),
+                              ("autre_personne", "une poétesse"), ("ecrivain", None)):
+            kept = check(role1="scientifique", preuve1="mathématicienne britannique", role2=second, preuve2=proof)
+            self.assertEqual(kept["roles"], ["scientifique"], (second, proof))
+        pieces = check(role1="scientifique", preuve1="Ada Lovelace [...] pionnière de la science informatique")
+        self.assertEqual(pieces["roles"], ["scientifique"])
+        self.assertIsNone(check(role1="scientifique", preuve1="Ada Lovelace [...] prix Nobel de physique"))
+        self.assertEqual(check(role1="autre_personne", preuve1="mathématicienne britannique"), {"roles": [], "why": []})
+        self.assertIsNone(ia.check("pas une réponse", card))
+
+    def test_without_a_key_or_an_answer_the_topic_is_there_and_can_be_rated(self):
+        from server import topics
+        someone = self.person()
+        self.reply = None                                       # le fournisseur est en panne
+        topic = someone.ok("POST", "/api/topics", self.PERSON)
+        self.assertEqual((topic["roles"], topic["kind"]), ([], "people"))
+        someone.ok("PUT", "/api/topics/Q7259/rating", {"value": 10})
+        self.assertEqual(someone.ok("GET", "/api/topics/Q7259")["n"], 1)
+        self.assertEqual(len(self.sent), 1)                     # pas redemandé tout de suite
+        self.reply = {"role1": "scientifique", "preuve1": "description fr", "role2": None, "preuve2": None}
+        self.db.topics.update_one({"_id": "Q7259"}, {"$set": {"role_try": topics.now() - 2 * topics.RETRY}})
+        self.assertEqual(someone.ok("GET", "/api/topics/Q7259")["roles"], ["scientifique"])
+        os.environ.pop("OPIDIA_AI_KEY")                         # sans clé : rien n'est envoyé, rien ne casse
+        self.db.topics.delete_one({"_id": "Q7259"})
+        self.db.ratings.delete_many({"topic": "Q7259"})
+        again = someone.ok("POST", "/api/topics", self.PERSON)
+        self.assertEqual((again["roles"], len(self.sent)), ([], 2))
+
+    def test_the_ai_reads_no_more_pages_than_the_limit_of_the_day(self):
+        from server import topics
+        PAGES[("fr", "Grace Hopper")] = ("Q11641", ["Q5"], {})
+        self._per_day, topics.AI_PER_DAY = topics.AI_PER_DAY, 1
+        try:
+            someone = self.person()
+            first = someone.ok("POST", "/api/topics", self.PERSON)
+            second = someone.ok("POST", "/api/topics", {"lang": "fr", "title": "Grace Hopper"})
+        finally:
+            topics.AI_PER_DAY = self._per_day
+            del PAGES[("fr", "Grace Hopper")]
+        self.assertEqual((first["roles"], second["roles"], len(self.sent)), (["scientifique"], [], 1))
+        self.assertEqual(second["kind"], "people")              # rangée sans l'IA, et on peut la noter
+        someone.ok("PUT", "/api/topics/Q11641/rating", {"value": 3})
+
+    def test_the_list_made_by_hand_has_the_last_word(self):
+        from server import roles
+        roles.BY_HAND["Q7259"] = ("ecrivain", "scientifique")
+        try:
+            topic = self.person().ok("POST", "/api/topics", self.PERSON)
+        finally:
+            del roles.BY_HAND["Q7259"]
+        self.assertEqual((topic["roles"], topic["role_by"], topic["group"], self.sent),
+                         (["ecrivain", "scientifique"], "main", "p-art", []))
+
+    def ranked(self, someone, query):
+        return [row["id"] for row in someone.ok("GET", "/api/rank?" + query)["rows"]]
+
+    def test_one_rating_two_rankings(self):
+        someone = self.person()
+        for qid, found in (("Q3874799", ["chef_etat", "acteur"]), ("Q22686", ["chef_etat"]), ("Q3052772", ["chef_etat"]),
+                           ("Q40655898", ["responsable_politique"]), ("Q451791", ["responsable_politique"]),
+                           ("Q1058", ["responsable_politique"])):
+            self.db.topics.update_one({"_id": qid}, {"$set": {"roles": found}})
+            someone.ok("PUT", "/api/topics/%s/rating" % qid, {"value": 3})
+        whole = someone.ok("GET", "/api/rank?kind=people&group=p-politics")
+        self.assertEqual((whole["total"], whole["role"]), (6, ""))
+        self.assertEqual(whole["chips"], [{"id": "chef_etat", "n": 3}, {"id": "responsable_politique", "n": 3}])
+        heads = someone.ok("GET", "/api/rank?kind=people&group=p-politics&role=chef_etat")
+        self.assertEqual((heads["role"], sorted(r["id"] for r in heads["rows"])), ("chef_etat", ["Q22686", "Q3052772", "Q3874799"]))
+        # Zelensky, classé en politique, est aussi parmi les acteurs : la même fiche, la même note
+        self.assertEqual(self.ranked(someone, "kind=people&group=p-art&role=acteur"), ["Q3874799"])
+        self.assertEqual({r["id"]: r["n"] for r in heads["rows"]}["Q3874799"], 1)
+        self.assertEqual(someone.ok("GET", "/api/rank?kind=people&group=p-art")["chips"], [])      # un seul acteur noté
+        for wrong in ("acteur", "inconnu", "movies"):           # un rôle d'une autre catégorie : ignoré
+            self.assertEqual(someone.ok("GET", "/api/rank?kind=people&group=p-politics&role=" + wrong)["role"], "")
+
+    def test_topics_are_narrowed_by_the_categories_of_their_section(self):
+        someone = self.person()
+        films = ["Q462", "Q113244839", "Q124714245"]
+        for qid in films + ["Q7889"]:
+            someone.ok("PUT", "/api/topics/%s/rating" % qid, {"value": 3})
+        for qid, category in (("Q182415", "games"), ("Q131547207", "games")):          # deux pages mises parmi les jeux pour le test
+            self.db.topics.update_one({"_id": qid}, {"$set": {"category": category}})
+            someone.ok("PUT", "/api/topics/%s/rating" % qid, {"value": 3})
+        whole = someone.ok("GET", "/api/rank?kind=things&group=culture")
+        self.assertEqual(whole["chips"], [{"id": "games", "n": 3}, {"id": "movies", "n": 3}])
+        self.assertEqual(sorted(self.ranked(someone, "kind=things&group=culture&role=movies")), sorted(films))
+        self.assertEqual(someone.ok("GET", "/api/rank?kind=things&group=culture&role=p-art")["role"], "")
+
+    def test_living_and_deceased_come_from_the_date_of_death(self):
+        someone = self.person()
+        for qid, died in (("Q22686", None), ("Q7747", 1953), ("Q15031", 0)):
+            self.db.topics.update_one({"_id": qid}, {"$set": {"died": died}})
+            someone.ok("PUT", "/api/topics/%s/rating" % qid, {"value": 3})
+        self.assertEqual(self.ranked(someone, "kind=people&group=p-politics&life=alive"), ["Q22686"])
+        self.assertEqual(sorted(self.ranked(someone, "kind=people&group=p-politics&life=dead")), ["Q15031", "Q7747"])
+        self.assertEqual(len(self.ranked(someone, "kind=people&group=p-politics&life=autre")), 3)
+
+    def test_the_year_of_death_is_read_from_wikidata(self):
+        from server import wiki
+        def claim(time=None, rank="normal", kind="value"):
+            snak = {"snaktype": kind}
+            if time:
+                snak["datavalue"] = {"value": {"time": time}}
+            return {"rank": rank, "mainsnak": snak}
+        def year(*claims):
+            return wiki._year({"claims": {"P570": list(claims)}}, "P570")
+        self.assertEqual(year(claim("+1885-05-22T00:00:00Z")), 1885)
+        self.assertEqual(year(claim("-0044-03-15T00:00:00Z")), -44)
+        self.assertEqual(year(claim(kind="somevalue")), 0)                     # décédée, date inconnue
+        self.assertIsNone(year())
+        self.assertIsNone(year(claim("+1999-01-01T00:00:00Z", rank="deprecated")))
+        self.assertIsNone(year(claim(kind="novalue")))
+
+    def test_a_page_without_ranking_is_rated_but_never_ranked_nor_pushed(self):
+        someone = self.person()
+        self.db.topics.update_one({"_id": "Q22686"}, {"$set": {"quiet": True, "roles": ["chef_etat"]}})
+        for qid in ("Q22686", "Q7747"):
+            someone.ok("PUT", "/api/topics/%s/rating" % qid, {"value": 3})
+        page = someone.ok("GET", "/api/topics/Q22686")
+        self.assertEqual((page["quiet"], page["n"], page["median"]), (True, 1, 3))      # on la note, on lit son résultat
+        self.assertEqual(self.ranked(someone, "kind=people&group=p-politics"), ["Q7747"])
+        self.assertEqual(self.ranked(someone, "kind=people&group=p-politics&role=chef_etat"), [])
+        hot = someone.ok("GET", "/api/hot?kind=people")
+        self.assertEqual([r["id"] for g in hot["groups"] for r in g["rows"]], ["Q7747"])
+        other = self.person()
+        self.assertNotIn("Q22686", [c["id"] for c in other.ok("GET", "/api/deck?kind=people&group=p-politics")["cards"]])
+
+    def test_the_pages_without_ranking_are_known_from_their_first_opening(self):
+        from server import roles
+        roles.QUIET = roles.QUIET | {"Q7259"}
+        try:
+            topic = self.person().ok("POST", "/api/topics", self.PERSON)
+        finally:
+            roles.QUIET = roles.QUIET - {"Q7259"}
+        self.assertEqual((topic["quiet"], topic["roles"], self.sent), (True, [], []))      # rien n'est demandé à l'IA
+
+    def test_a_band_is_ranked_with_bands_without_the_ai(self):
+        PAGES[("fr", "Les Inconnus du test")] = ("Q99990001", ["Q215380"], {})        # un groupe absent du catalogue
+        try:
+            topic = self.person().ok("POST", "/api/topics", {"lang": "fr", "title": "Les Inconnus du test"})
+        finally:
+            del PAGES[("fr", "Les Inconnus du test")]
+        self.assertEqual((topic["roles"], topic["role_by"], topic["group"], self.sent), (["groupe"], "regle", "p-music", []))
+
+
+class StartingList(unittest.TestCase):
+    """Le catalogue de départ (server/seed.json) : ce qui y est écrit se vérifie sans rien demander à personne."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(ROOT, "server", "seed.json"), encoding="utf-8") as handle:
+            cls.topics = json.load(handle)["topics"]
+
+    def test_every_role_is_known_and_people_only_have_them(self):
+        from server import categories, roles
+        for topic in self.topics:
+            self.assertEqual(topic["roles"], roles.clean(topic["roles"]), topic["_id"])
+            self.assertEqual((topic["role_version"], topic["class_version"]), (roles.VERSION, categories.VERSION))
+            if topic["roles"]:
+                self.assertTrue(topic["category"].startswith("p-"), topic["_id"])
+                self.assertIn(topic["role_by"], ("ia", "main", "regle"))
+            if topic["role_by"] == "ia":
+                self.assertTrue(topic["human"], topic["_id"])
+            if not topic["human"]:
+                self.assertIsNone(topic["died"], topic["_id"])
+
+    def test_every_proof_kept_is_written_in_the_page(self):
+        from server import ia, topics
+        checked = 0
+        for topic in self.topics:
+            if topic["role_by"] == "ia":
+                self.assertEqual(len(topic["why"]), len(topic["roles"]), topic["_id"])
+                card = ia.card(topics._ai_page(topic))
+                for proof in topic["why"]:
+                    self.assertTrue(ia._quoted(proof, card), (topic["_id"], proof))
+                    checked += 1
+        self.assertGreater(checked, 1000)
+
+    def test_the_list_made_by_hand_is_applied(self):
+        from server import roles
+        by_id = {t["_id"]: t for t in self.topics}
+        for qid, wanted in roles.BY_HAND.items():
+            if qid in by_id:
+                self.assertEqual((by_id[qid]["roles"], by_id[qid]["role_by"]), (list(wanted), "main"), qid)
+        self.assertFalse([t["_id"] for t in self.topics if t["quiet"]])        # aucune dans la pile de départ
 
 
 if __name__ == "__main__":

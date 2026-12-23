@@ -1,4 +1,5 @@
-"""Les comptes. Comment on y entre dépend de l'étape du lancement (OPIDIA_PHASE) :
+"""Les comptes. Comment on y entre dépend de l'étape du lancement (OPIDIA_PHASE). Sans réglage, c'est
+le pilote (depuis la version 2026.12.24, celle qui l'ouvre) ; OPIDIA_PHASE=test rend la version de test.
 
   test     la version de test : un code à 6 chiffres. Il se devine : il ne protège rien d'important,
            et la page d'inscription le dit.
@@ -25,7 +26,7 @@ from .countries import COUNTRIES
 from .db import ApiError, count, hit, now
 
 PHASES = ("test", "pilote")
-PHASE = os.environ.get("OPIDIA_PHASE") or "test"
+PHASE = os.environ.get("OPIDIA_PHASE") or "pilote"
 if PHASE not in PHASES:
     raise RuntimeError("OPIDIA_PHASE vaut « test » ou « pilote ».")
 

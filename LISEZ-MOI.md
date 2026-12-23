@@ -17,13 +17,14 @@ Il faut Python 3 (déjà présent) et internet, pour Wikipédia. La base MongoDB
 
 Le serveur est à l'une des deux étapes du lancement, selon la variable `OPIDIA_PHASE` :
 
-- `test` (la valeur par défaut, donc celle d'opidia.org tant qu'on ne la change pas) : on entre avec
-  un code à 6 chiffres, puis nationalité, sexe et année de naissance.
-- `pilote` (la valeur par défaut **sur ce Mac**, pour voir le pilote) : on entre avec une clé d'accès
-  (passkey), on lit tout, et les trois questions viennent au moment de noter ou d'écrire.
+- `pilote` (la valeur par défaut depuis la version 2026.12.24, en ligne comme sur ce Mac) : on entre
+  avec une clé d'accès (passkey), on lit tout, et les trois questions viennent au moment de noter ou d'écrire.
+- `test` (à régler exprès, sur un serveur d'essai) : on entre avec un code à 6 chiffres, puis nationalité,
+  sexe et année de naissance.
 
 Le site, la web app et la page des preuves demandent l'étape au serveur (`/api/version`) et montrent
-les textes qui vont avec. Pour revoir la version de test sur ce Mac : `OPIDIA_PHASE=test python3 run.py`
+les textes qui vont avec ; sans réponse du serveur, les pages montrent le pilote. Pour revoir la version
+de test sur ce Mac : `OPIDIA_PHASE=test python3 run.py`
 
 Essayer le pilote : ouvrir http://localhost:8787/#sign-up dans Chrome ou Safari, « Créer ma clé
 d'accès ». L'ordinateur demande l'empreinte ou le mot de passe de la session. Les comptes créés avec un
@@ -216,10 +217,13 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/db.py` | Connexion MongoDB, index ; la liste des collections est en tête du fichier |
 | `server/towns.py` | La ville, à partir du code postal : `POST /api/towns`, lu chez l'IGN (`data.geopf.fr`, sans clé), gardé un mois dans `towns` |
 | `server/wiki.py` | Wikipédia et Wikidata. Un sujet = un identifiant Wikidata, commun à toutes les langues |
-| `server/categories.py` | Classement automatique d'un sujet, d'après Wikidata |
+| `server/categories.py` | La grande catégorie d'un sujet, d'après Wikidata (personnalité ou sujet, et laquelle) |
+| `server/roles.py` | Les 38 rôles des personnalités (acteur, chef d'État, footballeur…), la liste rangée à la main (`BY_HAND`), les pages qui se notent sans entrer dans un classement (`QUIET`) |
+| `server/ia.py` | L'IA qui lit la fiche Wikipédia d'une personnalité pour lui donner un ou deux rôles. On ne lui envoie que le titre, la description et le début de la page ; chaque rôle doit s'appuyer sur des mots de la fiche, et le programme vérifie qu'ils y sont. Sans clé ou sans réponse, la page garde sa grande catégorie et se note quand même |
 | `server/local.py`, `server/aws.py` | Les deux façons de lancer l'API : sur un Mac, et sur Lambda |
 | `server/seed.json` | Les pages proposées dans la pile, sans aucune note, de la plus lue à la moins lue. Fait par `tools/pile_topics.py` |
 | `tools/pile_topics.py` | Refait cette liste, à relancer tous les quelques mois : `lire DOSSIER` (une vingtaine de minutes), puis `ecrire DOSSIER`. Trois listes relues à la main, à côté : `pile_ajouts.txt` (sujets du quotidien), `pile_exclus.txt` (pages qu'on ne propose pas, mais qu'on peut chercher et noter), `pile_rangement.txt` (catégories corrigées) |
+| `tools/roles_topics.py` | Donne leurs rôles aux pages de `server/seed.json`, à relancer après `pile_topics.py` : `lire DOSSIER` (les faits de Wikidata, puis l'IA, une réponse gardée par page), puis `ecrire DOSSIER`. La clé de l'IA se lit dans `OPIDIA_AI_KEY` ou dans `data/cle-openai.txt`, jamais dans le code |
 | `tools/seed_topics.py` | Refait les 103 sujets du simulateur, la « base » de cette liste |
 | `web/index.html` | Le site et l'inscription, en un seul fichier. Voir `SITE-HANDOFF.md` |
 | `web/manifeste.html` | Le manifeste, une page à part (version du 22 décembre 2026 : trois lectures, 6, 15 et 45 minutes). Ne pas la corriger à la main : `python3 tools/manifeste.py <le document du fondateur>` la réinstalle après l'avoir contrôlée |
@@ -264,11 +268,28 @@ Le manifeste du 22 décembre 2026 résume cette règle autrement (les parts d'av
 de la mention) et renvoie à la méthode : les deux façons de faire ne donnent pas toujours le même ordre
 entre deux sujets qui n'ont pas le même nombre de notes. C'est au fondateur de dire laquelle garder.
 
-Le pilote. Quatre variables, toutes facultatives tant qu'on reste en version de test :
+Le rangement par rôle (version 2026.12.25). Une personnalité a un ou deux rôles ; le premier donne sa grande
+catégorie. Dans l'ordre : la liste à la main (`roles.BY_HAND`), une règle (un groupe de musique, d'après
+Wikidata), puis l'IA (`server/ia.py`), sinon aucun rôle. Ce qui est un fait vient de Wikidata, jamais de l'IA :
+est-ce une personne, et l'année de son décès (`died`). Une page, une note : elle peut paraître dans deux
+classements (`GET /api/rank?group=…&role=…`), et le choix « en vie ou non » (`life=alive` ou `dead`) se fait
+sur l'écran d'une catégorie de personnalités. Pour les sujets, `role` est une catégorie de la rubrique
+(« Films », « Jeux »…). Un choix ne s'affiche que s'il compte au moins 3 pages notées (`roles.MIN_PAGES`).
+La page d'un sujet dit « Pourquoi ici ? » : les mots de Wikipédia retenus, ou « rangée à la main ».
+Les pages de `roles.QUIET` (fondateurs de religions, noms de Dieu) se notent et se cherchent, mais
+n'entrent ni dans les classements, ni dans les points chauds, ni dans la pile.
 
 | Variable | Rôle |
 |---|---|
-| `OPIDIA_PHASE` | `test` (par défaut) ou `pilote` |
+| `OPIDIA_AI_KEY` | Facultatif. La clé de l'IA (OpenAI). Sans elle, rien n'est envoyé : les pages du catalogue de départ sont déjà rangées (`server/seed.json`), les nouvelles gardent leur grande catégorie. Sur ce Mac : le fichier `data/cle-openai.txt` |
+| `OPIDIA_AI_MODEL` | Facultatif. Le modèle : `gpt-4.1` sans réglage |
+| `OPIDIA_AI_PER_DAY` | Facultatif. Le nombre de pages que l'IA lit en un jour, au plus : `2000` sans réglage. Au-delà, les nouvelles pages sont rangées sans elle jusqu'au lendemain |
+
+Le pilote. Quatre variables :
+
+| Variable | Rôle |
+|---|---|
+| `OPIDIA_PHASE` | `pilote` (par défaut) ou `test` |
 | `OPIDIA_ORIGIN` | Le verrou de l'API en ligne (`server/aws.py`) : la valeur que CloudFront ajoute à chaque appel (en-tête `x-opidia-origin`). **Obligatoire au pilote** : sans elle, l'entrée AWS répond 503 `setup` à tout. Sur un Mac (`server/local.py`), elle ne sert pas |
 | `OPIDIA_SITE` | L'adresse du site, par exemple `https://opidia.org`. Une clé d'accès est liée à ce nom : elle ne marche qu'à cette adresse (avec ou sans `www.`) |
 | `OPIDIA_CODE` | L'adresse du code avec ses essais et son historique, par exemple `https://github.com/…`. Vide : les pages n'en parlent pas. Le code du serveur, lui, se lit toujours sur le site, à `/code.txt` |
@@ -292,7 +313,7 @@ Le pilote. Quatre variables, toutes facultatives tant qu'on reste en version de 
   étape ; `data-if="code"` seulement si `OPIDIA_CODE` est donnée. Dans la web app, une
   clé de texte « …_p » remplace la clé du même nom dès qu'on n'est plus en version de test.
 - Le jour de l'ouverture : `python3 tools/ouvrir_pilote.py` (il montre), puis `--effacer` (il demande
-  de taper le nom de la base), puis `OPIDIA_PHASE=pilote` et `OPIDIA_SITE` sur le serveur.
+  de taper le nom de la base), puis `OPIDIA_SITE` sur le serveur, où `OPIDIA_PHASE` ne doit pas valoir `test`.
 
 Wikimedia n'accorde que 10 requêtes par minute aux outils qui ne s'identifient pas. La variable
 `OPIDIA_CONTACT` (une adresse de site suffit) lève cette limite ; elle est prévue en ligne.

@@ -185,7 +185,7 @@ def voice(r):
 
 def rank(r):
     return topics.ranking(r.db, r.account, r.lang, r.param("kind", "people"), r.param("group"),
-                          r.param("sort", "median"))
+                          r.param("sort", "median"), r.param("role") or "", r.param("life") or "")
 
 
 def hot(r):

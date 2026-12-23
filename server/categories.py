@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 
-VERSION = 1
+VERSION = 2          # 2 : les jeux ont leur catégorie, à part des applis et des sites (23 décembre 2026)
 
 # Nombre de niveaux remontés dans l'arbre des classes de Wikidata. Plus haut,
 # les classes deviennent si générales (« entité », « objet ») qu'elles trompent.
@@ -36,7 +36,8 @@ FAMILIES = (
 # (identifiant, famille, libellé). L'ordre est celui de l'affichage.
 _CATEGORIES = (
     # --- 2021 : « Activities »
-    ("apps-games", "culture", "Applis et jeux"),
+    ("apps-games", "culture", "Applis et sites"),
+    ("games", "culture", "Jeux"),                 # 2026 : sortis de « Applis et jeux »
     ("books", "culture", "Livres"),
     ("movies", "culture", "Films"),
     ("music", "culture", "Musique"),
@@ -145,7 +146,7 @@ def tree(counts=None) -> list:
 
 _RULES = (
     # rang 1 — œuvres et jeux
-    (1, "apps-games", 3, "Q7889 Q131436 Q142714 Q7058673 Q11410:0"),  # jeu vidéo, de société, de cartes
+    (1, "games", 3, "Q7889 Q131436 Q142714 Q7058673 Q11410:0"),  # jeu vidéo, de société, de cartes
     (1, "movies", 2, "Q11424 Q130371093 Q24856 Q220505"),     # film, franchise, festival de cinéma
     (1, "tv-shows", 2, "Q5398426 Q15416 Q24634210 Q1555508 Q11578774:1"),  # série, émission, podcast
     (1, "arts", 2, "Q3305213 Q15079786 Q7777570 Q110013395 Q860861 Q4801521 Q132241 Q4502142"),
@@ -407,7 +408,7 @@ def _classify_person(facts: dict, parents: dict, description) -> dict:
 
 
 def classify(qid: str, facts: dict, parents: dict, description=None) -> dict:
-    """Range un sujet. Renvoie {"category", "historical", "via"}.
+    """Range un sujet. Renvoie {"category", "historical", "via"}, et "human" pour une personne.
 
     `facts` : réponse de wiki.entity_facts ; `parents` : {classe: classes
     parentes} ; `description` : la courte description Wikipedia, si connue.
@@ -416,7 +417,7 @@ def classify(qid: str, facts: dict, parents: dict, description=None) -> dict:
     facts = facts or {}
     instance_of = list(facts.get("instance_of") or ())
     if HUMAN in instance_of:
-        return _classify_person(facts, parents, description)
+        return dict(_classify_person(facts, parents, description), human=True)
 
     starts = [qid] + instance_of + list(facts.get("subclass_of") or ())
     best = None

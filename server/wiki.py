@@ -135,6 +135,18 @@ def _claim_ids(entity: dict, prop: str) -> list:
     return out
 
 
+def _year(entity: dict, prop: str):
+    """L'année d'une date (décès : P570), ou None si la fiche n'en a pas. 0 : la date existe, Wikidata ne la connaît pas.
+    Une ligne retirée par Wikidata (« deprecated ») ou qui dit « aucune valeur » ne compte pas."""
+    for claim in (entity.get("claims") or {}).get(prop) or []:
+        snak = claim.get("mainsnak") or {}
+        if claim.get("rank") == "deprecated" or snak.get("snaktype") == "novalue":
+            continue
+        match = re.match(r"([+-]\d+)-", ((snak.get("datavalue") or {}).get("value") or {}).get("time") or "")
+        return int(match.group(1)) if match else 0
+    return None
+
+
 def _entities(qids, props: str) -> dict:
     qids = [q for q in qids if is_qid(q)][:BATCH]
     if not qids:
@@ -166,6 +178,7 @@ def entities(qids) -> dict:
                 "occupations": _claim_ids(entity, "P106"),
                 "positions": _claim_ids(entity, "P39"),
                 "dead": bool((entity.get("claims") or {}).get("P570")),
+                "died": _year(entity, "P570"),
             },
             "titles": {lang: links[lang + "wiki"]["title"] for lang in LANGS
                        if (links.get(lang + "wiki") or {}).get("title")},

@@ -37,6 +37,18 @@
     people: ['Personnalités', 'People'], things: ['Sujets', 'Topics'], all_groups: ['Catégories', 'Categories'],
     'p-art': ['Art et culture', 'Arts and culture'], 'p-business': ['Business', 'Business'], 'p-fashion': ['Mode', 'Fashion'], 'p-media': ['Médias', 'Media'], 'p-music': ['Musique', 'Music'],
     'p-politics': ['Politique', 'Politics'], 'p-science': ['Sciences', 'Science'], 'p-spiritual': ['Spiritualité', 'Spirituality'], 'p-sport': ['Sport', 'Sports'], 'p-other': ['Autres', 'Others'],
+    /* Les rôles des personnalités (server/roles.py) et, pour les sujets, les catégories d'une rubrique (server/categories.py) :
+       les classements plus fins qu'on propose dans une catégorie. */
+    'r-acteur': ['Acteurs et actrices', 'Actors'], 'r-realisateur': ['Réalisation', 'Directing'], 'r-humoriste': ['Humoristes', 'Comedians'], 'r-ecrivain': ['Écrivains', 'Writers'], 'r-artiste_visuel': ['Arts visuels', 'Visual arts'], 'r-danseur': ['Danse', 'Dance'], 'r-cuisinier': ['Cuisine', 'Chefs'], 'r-chanteur': ['Chant', 'Singers'], 'r-rappeur': ['Rap', 'Rap'], 'r-musicien': ['Musiciens', 'Musicians'], 'r-groupe': ['Groupes', 'Bands'], 'r-footballeur': ['Football', 'Football'], 'r-tennis': ['Tennis', 'Tennis'], 'r-rugby': ['Rugby', 'Rugby'], 'r-basket': ['Basket', 'Basketball'], 'r-cyclisme': ['Cyclisme', 'Cycling'], 'r-athletisme': ['Athlétisme', 'Athletics'], 'r-sport_mecanique': ['Sports mécaniques', 'Motorsport'], 'r-sport_combat': ['Sports de combat', 'Combat sports'], 'r-autre_sportif': ['Autres sports', 'Other sports'], 'r-entraineur': ['Entraîneurs', 'Coaches'], 'r-chef_etat': ['Chefs d\'État et de gouvernement', 'Heads of state and government'], 'r-souverain': ['Familles royales', 'Royal families'], 'r-responsable_politique': ['Responsables politiques', 'Politicians'], 'r-militant': ['Militants', 'Activists'], 'r-juriste': ['Juristes', 'Lawyers and judges'], 'r-militaire': ['Militaires', 'Military'], 'r-journaliste': ['Journalistes', 'Journalists'], 'r-commentateur': ['Commentateurs', 'Commentators'], 'r-animateur': ['Animateurs', 'TV and radio hosts'], 'r-createur_web': ['Créateurs web', 'Web creators'], 'r-celebrite': ['Célébrités', 'Celebrities'], 'r-dirigeant': ['Dirigeants', 'Business leaders'], 'r-scientifique': ['Scientifiques', 'Scientists'], 'r-intellectuel': ['Intellectuels', 'Thinkers'], 'r-religieux': ['Figures religieuses', 'Religious figures'], 'r-mode': ['Mode', 'Fashion'], 'r-fait_divers': ['Faits divers', 'Crime and court cases'],
+    'k-apps-games': ['Applis et sites', 'Apps and sites'], 'k-games': ['Jeux', 'Games'], 'k-books': ['Livres', 'Books'], 'k-movies': ['Films', 'Films'], 'k-music': ['Musique', 'Music'], 'k-tv-shows': ['Séries et émissions', 'Series and shows'], 'k-travels': ['Voyages et lieux', 'Travel and places'], 'k-arts': ['Arts et spectacles', 'Arts and shows'], 'k-sport': ['Sport', 'Sports'], 'k-food': ['Cuisine et boissons', 'Food and drink'], 'k-culture-other': ['Autres loisirs', 'Other leisure'], 'k-politics': ['Politique', 'Politics'], 'k-economy': ['Économie et entreprises', 'Economy and business'], 'k-science': ['Sciences et technologies', 'Science and technology'], 'k-health': ['Santé', 'Health'], 'k-nature': ['Nature et environnement', 'Nature and environment'], 'k-media': ['Médias', 'Media'], 'k-history': ['Histoire', 'History'], 'k-ideas': ['Idées et société', 'Ideas and society'], 'k-other': ['Autres sujets', 'Other topics'],
+    role_all: ['Tous', 'All'], role_pick: ['Affiner le classement', 'Narrow the ranking'], life: ['En vie ou disparues', 'Living or deceased'],
+    life_all: ['En vie ou non', 'Living or not'], life_alive: ['En vie', 'Living'], life_dead: ['Disparues', 'Deceased'],
+    why_t: ['Pourquoi ici ?', 'Why here?'],
+    why_ia: ["Cette page est rangée d'après ce que dit Wikipédia : {0}. Une IA a lu la page ; le programme a vérifié que ces mots y sont bien.", 'This page is placed according to what Wikipedia says: {0}. An AI read the page; the program checked that these words are really there.'],
+    why_main: ["Cette page a été rangée à la main par l'équipe d'Opidia.", 'This page was placed by hand by the Opidia team.'],
+    why_regle: ["Wikidata dit que cette page est celle d'un groupe de musique.", 'Wikidata says this page is about a band.'],
+    why_wrong: ['Une erreur ? {0}', 'A mistake? {0}'], why_tell: ['Dites-le-nous', 'Tell us'],
+    quiet: ["Cette page n'entre dans aucun classement ni dans les points chauds. Vous pouvez la noter et lire son résultat ici.", 'This page is in no ranking and not in hot spots. You can rate it and read its result here.'],
     skip: ['Passer', 'Skip'], skip_how: ["Passer sans donner d'avis : la carte reviendra plus tard", 'Skip without giving an opinion: the card will come back later'],
     dk_seen_t: ['Vous avez vu toutes les cartes ici.', 'You have seen every card here.'], dk_again_one: ['Revoir la carte passée', 'See the skipped card again'], dk_again: ['Revoir les {0} cartes passées', 'See the {0} skipped cards again'],
     rv_first: ['Vous avez donné le premier avis', 'You gave the first opinion'],
@@ -194,7 +206,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var main = $('main'), LANG = 'fr', ME = null, BAL = null, PHASE = 'test';      /* PHASE : l'étape du lancement, dite par le serveur (« test » ou « pilote ») */
-  var S = { kind: 'people', group: '', sort: 'median', hot: 'week', feed: 'recent', news: 'top', blog: 'recent', tab: 'comments', q: '', scope: 'all', wiki: '' };
+  var S = { kind: 'people', group: '', sort: 'median', life: '', hot: 'week', feed: 'recent', news: 'top', blog: 'recent', tab: 'comments', q: '', scope: 'all', wiki: '' };
   var KINDS = ['people', 'things'], SORTS = ['median', 'low', 'new', 'score', 'n'];
   var scrolls = {}, route = '', seq = 0;
 
@@ -652,7 +664,21 @@
   }
 
   /* ------------------------------------------------------------ Popularité, écran 2 : le classement, catégorie par catégorie */
-  function rankUrl() { var group = route.split('/')[1]; return 'rank?kind=' + S.kind + '&sort=' + S.sort + (group ? '&group=' + group : ''); }
+  function rankUrl() {
+    var parts = route.split('/'), group = parts[1], role = parts[2];
+    return 'rank?kind=' + S.kind + '&sort=' + S.sort + (group ? '&group=' + group : '') + (group && role ? '&role=' + encodeURIComponent(role) : '') + (group && S.kind === 'people' && S.life ? '&life=' + S.life : '');
+  }
+  /* Dans une catégorie, les classements plus fins : les rôles pour les personnalités (« Acteurs et actrices »), les catégories de la rubrique
+     pour les sujets (« Films », « Jeux »). Le serveur ne les propose que s'ils comptent assez de pages notées (topics.chips). */
+  var ROLE_HOME = { acteur: 'p-art', realisateur: 'p-art', humoriste: 'p-art', ecrivain: 'p-art', artiste_visuel: 'p-art', danseur: 'p-art', cuisinier: 'p-art', chanteur: 'p-music', rappeur: 'p-music', musicien: 'p-music', groupe: 'p-music', footballeur: 'p-sport', tennis: 'p-sport', rugby: 'p-sport', basket: 'p-sport', cyclisme: 'p-sport', athletisme: 'p-sport', sport_mecanique: 'p-sport', sport_combat: 'p-sport', autre_sportif: 'p-sport', entraineur: 'p-sport', chef_etat: 'p-politics', souverain: 'p-politics', responsable_politique: 'p-politics', militant: 'p-politics', juriste: 'p-politics', militaire: 'p-politics', journaliste: 'p-media', commentateur: 'p-media', animateur: 'p-media', createur_web: 'p-media', celebrite: 'p-media', dirigeant: 'p-business', scientifique: 'p-science', intellectuel: 'p-science', religieux: 'p-spiritual', mode: 'p-fashion', fait_divers: 'p-other' };      /* la grande catégorie de chaque rôle (server/roles.py) */
+  function roleName(kind, id) { return t((kind === 'people' ? 'r-' : 'k-') + id); }
+  function roleChips(d) {
+    var list = d.chips.slice();
+    if (d.role && !list.some(function (c) { return c.id === d.role; })) list.push({ id: d.role });
+    if (!list.length) return '';
+    return '<div class="chips" role="group" aria-label="' + esc(t('role_pick')) + '"><button type="button" data-act="role" data-v="" aria-pressed="' + !d.role + '">' + t('role_all') + '</button>' +
+      list.map(function (c) { return '<button type="button" data-act="role" data-v="' + esc(c.id) + '" aria-pressed="' + (c.id === d.role) + '">' + esc(roleName(d.kind, c.id)) + '</button>'; }).join('') + '</div>';
+  }
   function viewRank(group) {
     if (group) S.kind = group.indexOf('p-') === 0 ? 'people' : 'things';
     return api('GET', rankUrl()).then(function (d) {
@@ -664,7 +690,8 @@
   function board(d) {
     var none = '<div class="empty"><p>' + t('rank_none') + '</p><p style="margin-top:12px"><a class="btn" href="#rate">' + t('rank_go') + '</a></p></div>';
     var how = $('board') && $('board').querySelector('.how') && $('board').querySelector('.how').open;
-    var bar = '<div class="bar">' + (d.group ? '' : kindSeg()) + picker('so', t('so'), S.sort, SORTS.map(function (k) { return [k, t('so_' + k)]; })) + '</div>',
+    var bar = (d.group ? roleChips(d) : '') + '<div class="bar">' + (d.group ? '' : kindSeg()) + picker('so', t('so'), S.sort, SORTS.map(function (k) { return [k, t('so_' + k)]; })) +
+        (d.group && d.kind === 'people' ? picker('life', t('life'), S.life, [['', t('life_all')], ['alive', t('life_alive')], ['dead', t('life_dead')]]) : '') + '</div>',
       hint = '<p class="sub">' + t('swipe_hint') + '</p><details class="how"' + (how ? ' open' : '') + '><summary>' + t('rank_how_t') + '</summary><p>' + t('rank_how', d.min_notes) + '</p></details>';
     if (d.rows) return bar + (d.rows.length ? hint + '<ol class="rows">' + rowList(d.rows) + '</ol>' : none);
     return bar + (d.groups.length ? hint + d.groups.map(function (g) {
@@ -797,12 +824,25 @@
     return api('GET', 'topics/' + id).then(function (d) {
       if (FIL_OF !== d.id) { FIL_OF = d.id; FIL = { sex: '', age: '', country: '' }; }
       topic = d; topic.again = false;
-      return '<a class="back" href="#rank" data-act="back">' + t('back') + '</a><div class="cover">' + thumb(d, true) + '<div><a class="kind" href="#rank/' + d.group + '">' + t(d.kind) + ' · ' + t(d.group) + '</a><h1 tabindex="-1" dir="auto">' + esc(d.title) + '</h1><p dir="auto">' + esc(d.desc) + '</p></div></div>' +
+      return '<a class="back" href="#rank" data-act="back">' + t('back') + '</a><div class="cover">' + thumb(d, true) + '<div><a class="kind" href="#rank/' + d.group + '">' + t(d.kind) + ' · ' + t(d.group) + '</a><h1 tabindex="-1" dir="auto">' + esc(d.title) + '</h1><p dir="auto">' + esc(d.desc) + '</p>' + topicRoles(d) + '</div></div>' +
         '<div class="sum-box cut" id="t-sum-box"><p class="sum" id="t-sum" dir="auto" lang="' + d.page_lang + '">' + esc(d.extract) + '</p><button type="button" class="lnk sum-more" data-act="sum" aria-expanded="false" aria-controls="t-sum" hidden>' + t('sum_more') + '</button></div>' +
         '<p class="src"><a href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">' + t('on_wiki') + '</a>' +
         (d.image && d.file ? ' · <a href="https://' + d.page_lang + '.wikipedia.org/wiki/File:' + encodeURIComponent(d.file) + '" target="_blank" rel="noopener noreferrer">' + t('photo') + '</a>' : '') + '</p>' +
-        '<div id="t-main">' + topicMain() + '</div><div id="t-tabs" class="opts">' + topicTabs() + '</div><div id="t-body"></div>';
+        topicWhy(d) + '<div id="t-main">' + topicMain() + '</div><div id="t-tabs" class="opts">' + topicTabs() + '</div><div id="t-body"></div>';
     });
+  }
+  /* Avec qui cette page est classée : un ou deux rôles, chacun mène à son classement. Les notes sont les mêmes dans les deux. */
+  function topicRoles(d) {
+    if (!d.roles.length || d.quiet) return '';
+    return '<p class="roles">' + d.roles.map(function (r) { return '<a href="#rank/' + ROLE_HOME[r] + '/' + r + '">' + esc(t('r-' + r)) + '</a>'; }).join(' · ') + '</p>';
+  }
+  /* « Pourquoi ici ? » : qui a rangé la page, et sur quels mots de Wikipédia. Replié : on vient d'abord pour le résultat. */
+  function topicWhy(d) {
+    var said;
+    if (d.quiet) return '<p class="sub">' + t('quiet') + '</p>';
+    if (!d.roles.length || !d.role_by) return '';
+    said = d.role_by === 'ia' ? t('why_ia', d.why.map(function (w) { return '« ' + esc(w) + ' »'; }).join(' ; ')) : t(d.role_by === 'main' ? 'why_main' : 'why_regle');
+    return '<details class="how why"><summary>' + t('why_t') + '</summary><p dir="auto">' + said + ' ' + t('why_wrong', '<a href="#feedback">' + t('why_tell') + '</a>') + '</p></details>';
   }
   function sumFit() {           /* après l'affichage : un résumé qui tient en deux lignes n'a pas besoin de bouton */
     var box = $('t-sum-box'), p = $('t-sum');
@@ -1190,7 +1230,7 @@
   function render(quiet) {
     var hash = location.hash.slice(1) || 'rate', parts = hash.split('/'), name = parts[0], arg = parts[1], mine = ++seq, views, promise, top, timer;
     views = {
-      rate: viewRate, review: viewReview, rank: (!arg || STR[arg]) && viewRank, hot: !arg && viewHot, feed: viewFeed, news: viewNews, blog: arg ? /^[0-9a-f]{24}$/.test(arg) && viewBlog : viewBlogs, me: function () { return ME.complete ? viewProfile(ME.pseudo) : viewReader(); }, search: viewSearch, more: viewMore,
+      rate: viewRate, review: viewReview, rank: (!arg || STR[arg]) && (!parts[2] || STR['r-' + parts[2]] || STR['k-' + parts[2]]) && viewRank, hot: !arg && viewHot, feed: viewFeed, news: viewNews, blog: arg ? /^[0-9a-f]{24}$/.test(arg) && viewBlog : viewBlogs, me: function () { return ME.complete ? viewProfile(ME.pseudo) : viewReader(); }, search: viewSearch, more: viewMore,
       reco: function () { return Promise.resolve(OpidiaPreview.reco(LANG)); },
       polls: function () { return Promise.resolve(toMore() + OpidiaPreview.asks(LANG, 'polls')); }, town: function () { return Promise.resolve(toMore() + OpidiaPreview.asks(LANG, 'town', townBox())); },
       settings: viewSettings, feedback: viewFeedback,
@@ -1334,6 +1374,7 @@
       find();
     },
     hot: function (el, v) { if (HOT.periods.indexOf(v) > -1 && v !== S.hot) { S.hot = v; render(true); } },
+    role: function (el, v) { var group = route.split('/')[1]; if (group) location.hash = 'rank/' + group + (v ? '/' + v : ''); },
     kind: function (el, v) { S.kind = v; S.group = ''; store('opidia-kind', v); if (route === 'rate' || route === 'hot') render(true); else { el.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === el)); }); refreshBoard(); } },
     'deck-rate': function (el) { deckRate(levelOf(el)); },
     'deck-undo': function () {          /* on s'est trompé : l'avis est retiré et la carte revient */
@@ -1636,6 +1677,7 @@
     if (e.target.id === 'wl') { S.wiki = e.target.value; store('opidia-wiki', S.wiki); $('found-list').innerHTML = ''; find(); }
     if (e.target.id === 'grp') { S.group = e.target.value; render(true); }
     if (e.target.id === 'so') { S.sort = e.target.value; refreshBoard(); }
+    if (e.target.id === 'life') { S.life = e.target.value; refreshBoard(); }
   });
 
   /* ------------------------------------------------------------ au départ */

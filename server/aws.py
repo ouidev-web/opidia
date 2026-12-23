@@ -26,16 +26,21 @@ STATUS = {400: 422, 403: 409, 404: 410}
 ORIGIN = (os.environ.get("OPIDIA_ORIGIN") or "").strip()
 
 
-def _visitor_ip(headers: dict, event: dict) -> str:
-    """L'adresse du visiteur. Derrière CloudFront, celle de la connexion est celle de
-    CloudFront. La vraie est la dernière que CloudFront a ajoutée à X-Forwarded-For :
-    celles d'avant viennent du visiteur, qui peut y écrire ce qu'il veut.
+def _visitor_ip(headers: dict, event: dict, through_cloudfront: bool) -> str:
+    """L'adresse du visiteur. Quand l'appel est passé par CloudFront (le verrou le prouve), c'est la dernière
+    de X-Forwarded-For : AWS l'écrit lui-même, après celles que le visiteur a pu inventer. Sans le verrou,
+    rien ne dit qui a écrit cet en-tête : on garde l'adresse de la connexion, que donne AWS.
+
+    Jusqu'à la version 2026.12.23, on écartait de X-Forwarded-For l'adresse de la connexion, prise pour celle
+    de CloudFront. Or, derrière CloudFront, AWS donne déjà là l'adresse du visiteur : on écartait donc la
+    vraie, et on gardait celle d'avant, que le visiteur écrit comme il veut. La limite par adresse se
+    contournait (trouvé en ligne par l'associé le 23 décembre 2026). On ne choisit plus : la dernière, toujours.
 
     On ne lit pas l'en-tête « CloudFront-Viewer-Address » : avec la règle d'origine de la notice,
     CloudFront ne l'écrit pas, et un visiteur pourrait donc l'écrire lui-même pour changer d'adresse."""
     connection = event["requestContext"]["http"].get("sourceIp") or ""
-    forwarded = [ip.strip() for ip in (headers.get("x-forwarded-for") or "").split(",")]
-    return next((ip for ip in reversed(forwarded) if ip and ip != connection), connection)
+    forwarded = [ip.strip() for ip in (headers.get("x-forwarded-for") or "").split(",") if ip.strip()]
+    return forwarded[-1] if through_cloudfront and forwarded else connection
 
 
 def _refuse(status: int, error: str, message: str) -> dict:
@@ -46,8 +51,8 @@ def _refuse(status: int, error: str, message: str) -> dict:
 def handler(event, context):
     headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
     if not ORIGIN and accounts.PHASE != "test":
-        # Le pilote est ouvert à tous : sans le verrou, on pourrait appeler l'API en direct et se faire
-        # passer pour une autre adresse à chaque appel. Les limites par adresse ne tiendraient plus.
+        # Le pilote est ouvert à tous : sans le verrou, on pourrait appeler l'API en direct, sans limite
+        # sûre par adresse (voir _visitor_ip).
         return _refuse(503, "setup", "Réglage manquant sur le serveur : OPIDIA_ORIGIN (voir la notice).")
     if ORIGIN and not hmac.compare_digest((headers.get("x-opidia-origin") or "").encode(), ORIGIN.encode()):
         return _refuse(STATUS[403], "origin", "Passez par https://opidia.org.")
@@ -57,7 +62,7 @@ def handler(event, context):
     raw = base64.b64decode(body) if event.get("isBase64Encoded") else body.encode("utf-8")
     status, out, payload = handle(Request(
         event["requestContext"]["http"]["method"], event.get("rawPath") or "/",
-        event.get("rawQueryString") or "", headers, raw, _visitor_ip(headers, event)))
+        event.get("rawQueryString") or "", headers, raw, _visitor_ip(headers, event, bool(ORIGIN))))
     return {"statusCode": STATUS.get(status, status), "body": payload.decode("utf-8"), "isBase64Encoded": False,
             "headers": {k: v for k, v in out if k != "Set-Cookie"},
             "cookies": [v for k, v in out if k == "Set-Cookie"]}

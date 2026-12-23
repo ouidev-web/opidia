@@ -2,7 +2,7 @@
 
 Écrit publication/opidia-org.zip :
   A-LIRE-EN-PREMIER.md   la notice, pas à pas
-  site/                  les pages, pour S3 (dont code.txt, le code du serveur que chacun peut lire)
+  site/                  les pages, pour Amplify (dont code.txt, le code du serveur que chacun peut lire)
   opidia-api.zip         l'API, pour AWS Lambda (à envoyer tel quel, sans le décompresser)
   code/                  le code complet, pour l'équipe
 

@@ -7,10 +7,10 @@ import json
 import os
 import re
 
-from pymongo import UpdateOne
+from pymongo import ReturnDocument, UpdateOne
 from pymongo.errors import DuplicateKeyError, OperationFailure
 
-from . import accounts, categories, wiki
+from . import accounts, categories, ia, roles, wiki
 from .db import ApiError, now, recount
 
 VALUES = (-10, -3, 0, 3, 10)
@@ -37,7 +37,7 @@ SEED = os.path.join(HERE, "seed.json")
 SECTIONS = {
     "politics": "politics p-politics",
     "sports": "sport p-sport",
-    "culture": "apps-games books movies music tv-shows arts food culture-other p-art p-music p-fashion",
+    "culture": "apps-games games books movies music tv-shows arts food culture-other p-art p-music p-fashion",
     "society": "ideas history media other p-media p-spiritual p-other",
     "economy": "economy p-business",
     "environment": "nature",
@@ -69,8 +69,8 @@ def scope(kind: str, group="") -> dict:
     """Le filtre d'une famille (personnalités ou sujets) et, si on en demande, d'une ou de plusieurs catégories."""
     wanted = [g for g in ([group] if isinstance(group, str) else group) if g in GROUPS[kind]]
     if kind == "people":
-        return {"category": {"$in": wanted or list(PEOPLE)}}
-    query = {"category": {"$nin": list(PEOPLE)}}
+        return {"category": {"$in": wanted or list(PEOPLE)}, "quiet": {"$ne": True}}
+    query = {"category": {"$nin": list(PEOPLE)}, "quiet": {"$ne": True}}     # quiet : roles.QUIET, les pages sans classement
     if wanted:
         query["section"] = {"$in": wanted}
     return query
@@ -121,11 +121,84 @@ def _parents(db, starts) -> dict:
     return parents
 
 
+BAND = "Q215380"            # « groupe de musique » dans Wikidata : rangé avec les personnalités de la musique
+RETRY = datetime.timedelta(hours=1)     # l'IA n'a pas répondu : on ne lui redemande pas avant
+AI_PER_DAY = max(0, int(os.environ.get("OPIDIA_AI_PER_DAY") or 2000))      # pages lues par l'IA en un jour, au plus
+
+
 def classify(db, qid: str, facts: dict, description: str) -> dict:
+    """La grande catégorie d'une page, et les faits qui viennent de Wikidata : est-ce une personne (human),
+    l'année de son décès (died : None si elle est en vie, 0 si l'année n'est pas connue). Un groupe de musique
+    reçoit ici son rôle, par règle. quiet : la page est dans la liste des pages sans classement (roles.QUIET)."""
     parents = _parents(db, categories.start_classes(qid, facts))
     result = categories.classify(qid, facts, parents, description)
-    return {"category": result["category"], "section": _SECTION_OF[result["category"]],
-            "class_version": categories.VERSION}
+    human = bool(result.get("human"))
+    died = facts.get("died") if human else None
+    if human and died is None and facts.get("dead"):
+        died = 0
+    out = {"category": result["category"], "section": _SECTION_OF[result["category"]],
+           "class_version": categories.VERSION, "human": human, "died": died, "quiet": qid in roles.QUIET}
+    if result.get("via") == BAND and result["category"] in PEOPLE:
+        out.update(roles=[roles.GROUP], why=[], role_by="regle", role_version=roles.VERSION)
+    return out
+
+
+def _ai_page(topic: dict) -> dict:
+    """La fiche qu'on fait lire à l'IA : la page en français si on l'a, sinon celle qu'on a."""
+    pages = topic.get("pages") or {}
+    return pages.get("fr") or pages.get("en") or next(iter(pages.values()), {})
+
+
+def _ai_turn(db) -> bool:
+    """Compte une page de plus lue par l'IA aujourd'hui ; faux sans clé, ou une fois le plafond du jour atteint.
+    La dépense a ainsi une limite, même si quelqu'un ouvre des pages à la chaîne."""
+    if not ia.available():
+        return False
+    day = now().strftime("%Y-%m-%d")
+    seen = db.meta.find_one_and_update({"_id": "ia", "day": day}, {"$inc": {"n": 1}},
+                                       return_document=ReturnDocument.AFTER)
+    if seen is None:                            # premier appel du jour
+        db.meta.update_one({"_id": "ia"}, {"$set": {"day": day, "n": 1}}, upsert=True)
+        return AI_PER_DAY >= 1
+    return seen["n"] <= AI_PER_DAY
+
+
+def role_fields(db, qid: str, found: dict, page: dict) -> dict:
+    """Le ou les rôles d'une page (server/roles.py), prêts à être écrits sur le sujet.
+
+    found : ce que classify vient de rendre, ou le sujet tel qu'il est en base. Dans l'ordre : la liste à la main,
+    la règle (un groupe de musique), puis l'IA pour une personne. La grande catégorie suit le premier rôle.
+    L'IA n'a pas répondu, ou il n'y a pas de clé : rien n'est décidé, on note l'heure de l'essai (role_try) et la
+    page garde sa catégorie. Jamais bloquant : ia.ask ne lève pas d'erreur."""
+    done = {"why": [], "role_version": roles.VERSION}
+    if qid in roles.QUIET:                      # une page sans classement n'a pas de rôle : rien à demander
+        return dict(done, roles=[], role_by=None)
+    if qid in roles.BY_HAND:
+        done.update(roles=roles.clean(roles.BY_HAND[qid]), role_by="main")
+    elif found.get("role_by") == "regle":
+        return {"role_version": roles.VERSION}
+    elif not found.get("human"):
+        return dict(done, roles=[], role_by=None)
+    else:
+        answer = ia.ask(page) if _ai_turn(db) else None
+        if answer is None:
+            return {"role_try": now()}
+        done.update(roles=roles.clean(answer["roles"]), why=answer["why"], role_by="ia")
+    if done["roles"]:
+        done["category"] = roles.CATEGORY[done["roles"][0]]
+        done["section"] = _SECTION_OF[done["category"]]
+    return done
+
+
+def _role_due(topic: dict) -> bool:
+    """Faut-il (re)demander le rôle de cette page ? Oui si elle n'est pas à jour et qu'on peut y répondre :
+    elle est dans la liste à la main, ou c'est une personne, l'IA est branchée et n'a pas été essayée depuis peu."""
+    if topic.get("role_version") == roles.VERSION:
+        return False
+    if topic["_id"] in roles.BY_HAND or not topic.get("human"):
+        return True
+    tried = topic.get("role_try")
+    return ia.available() and (tried is None or now() - tried > RETRY)
 
 
 def ensure(db, lang: str, title) -> dict:
@@ -149,7 +222,9 @@ def ensure(db, lang: str, title) -> dict:
     try:
         entity = wiki.entities([qid])[qid]
         topic["titles"] = dict(entity["titles"], **{lang: page["title"]})
-        topic.update(classify(db, qid, entity["facts"], page["desc"] if lang == "fr" else ""))
+        found = classify(db, qid, entity["facts"], page["desc"] if lang == "fr" else "")
+        topic.update(found)
+        topic.update(role_fields(db, qid, found, page))
     except wiki.WikiUnavailable:
         pass                 # le sujet existe quand même ; il sera rangé plus tard
     try:
@@ -174,10 +249,14 @@ def complete(db, topic: dict, lang: str) -> dict:
     try:
         if topic.get("class_version") != categories.VERSION:
             entity = wiki.entities([topic["_id"]])[topic["_id"]]
-            changes.update(classify(db, topic["_id"], entity["facts"],
-                                    (topic["pages"].get("fr") or {}).get("desc", "")))
+            found = classify(db, topic["_id"], entity["facts"],
+                             (topic["pages"].get("fr") or {}).get("desc", ""))
+            changes.update(found)
+            changes.update(role_fields(db, topic["_id"], found, _ai_page(topic)))
             titles = dict(entity["titles"], **topic["titles"])
             changes["titles"] = topic["titles"] = titles
+        elif _role_due(topic):
+            changes.update(role_fields(db, topic["_id"], topic, _ai_page(topic)))
         if lang in topic["titles"] and lang not in topic["pages"]:
             page = wiki.page(lang, topic["titles"][lang])
             if page and page.pop("qid") == topic["_id"]:
@@ -188,6 +267,10 @@ def complete(db, topic: dict, lang: str) -> dict:
         return topic
     db.topics.update_one({"_id": topic["_id"]}, {"$set": changes})
     return db.topics.find_one({"_id": topic["_id"]})
+
+
+SEED_KEEPS = ("category", "section", "class_version", "human", "died", "quiet", "roles", "why", "role_by",
+              "role_version")
 
 
 def load_seed(db) -> int:
@@ -209,10 +292,9 @@ def load_seed(db) -> int:
                           for i, t in enumerate(seed["topics"])])
     db.topics.update_many({"seed": {"$exists": True}, "_id": {"$nin": [t["_id"] for t in seed["topics"]]}},
                           {"$unset": {"seed": ""}})          # sortis de la liste : ils restent, sans rang
-    # Les sujets de départ déjà en base n'étaient pas rangés : ils reçoivent leur catégorie.
-    db.topics.bulk_write([UpdateOne({"_id": t["_id"], "category": "other"},
-                                    {"$set": {"category": t["category"]}})
-                          for t in seed["topics"] if t["category"] != "other"])
+    # Le rangement des sujets de départ a été relu à la main : pour eux, la liste fait foi, même déjà en base.
+    db.topics.bulk_write([UpdateOne({"_id": t["_id"]}, {"$set": {k: t[k] for k in SEED_KEEPS if k in t}})
+                          for t in seed["topics"]])
     db.meta.update_one({"_id": "seed"}, {"$set": {"version": seed["version"]}}, upsert=True)
     return len(seed["topics"])
 
@@ -512,6 +594,7 @@ def row_view(topic: dict, lang: str, rated=False) -> dict:
     return {"id": topic["_id"], "title": topic["titles"].get(lang) or page["title"],
             "desc": page["desc"] if pages.get(lang) else "", "image": page["image"],
             "section": topic["section"], "kind": kind_of(topic), "group": group_of(topic),
+            "roles": roles.clean(topic.get("roles")),
             "n": s["n"], "score": s["score"], "avg": s["avg"], "median": s["median"],
             "open": s["open"], "need": s["need"], "split": s["split"], "rated": rated}
 
@@ -525,6 +608,8 @@ def full_view(db, topic: dict, lang: str, account: dict) -> dict:
     groups, cross = breakdown(db, topic["_id"]) if row["open"] else (None, None)
     return dict(row, desc=page["desc"], extract=page["extract"],
                 url=page["url"], file=page["file"], page_lang=shown_lang,
+                category=topic["category"], why=topic.get("why") or [], role_by=topic.get("role_by"),
+                quiet=bool(topic.get("quiet")),
                 dist=topic["stats"]["dist"] if row["open"] else None,
                 none=none if row["open"] or none >= MIN_NOTES else 0,
                 groups=groups, cross=cross, min_group=MIN_GROUP,
@@ -548,9 +633,35 @@ def _moved(db) -> dict:
         {"$group": {"_id": "$topic", "new": {"$sum": "$new"}}}])}
 
 
+LIVES = {"alive": {"died": None}, "dead": {"died": {"$ne": None}}}      # died vient de Wikidata (classify)
+
+
+def chips(db, kind: str, group: str) -> list:
+    """Les classements plus fins proposés dans une catégorie : pour les personnalités, les rôles de cette
+    catégorie (server/roles.py) ; pour les sujets, les catégories de la rubrique (« Films », « Jeux »…).
+    Un classement n'est proposé que s'il compte au moins roles.MIN_PAGES pages notées, et s'il y en a deux."""
+    listed = {"stats.n": {"$gt": 0}, "quiet": {"$ne": True}}
+    if kind == "people":
+        order = roles.of_category(group)
+        rows = db.topics.aggregate([{"$match": dict(listed, roles={"$in": order})}, {"$unwind": "$roles"},
+                                    {"$match": {"roles": {"$in": order}}},
+                                    {"$group": {"_id": "$roles", "n": {"$sum": 1}}}])
+    else:
+        order = [c for c in SECTIONS[group].split() if c not in PEOPLE]
+        rows = db.topics.aggregate([{"$match": dict(scope(kind, group), **{"stats.n": {"$gt": 0}})},
+                                    {"$group": {"_id": "$category", "n": {"$sum": 1}}}])
+    counts = {row["_id"]: row["n"] for row in rows}
+    found = [{"id": r, "n": counts[r]} for r in order if counts.get(r, 0) >= roles.MIN_PAGES]
+    return found if len(found) > 1 else []
+
+
 def ranking(db, account: dict, lang: str, kind: str = "people", group: str = "",
-            sort: str = "median") -> dict:
+            sort: str = "median", role: str = "", life: str = "") -> dict:
     """Le classement des sujets notés, personnalités et sujets à part.
+
+    role : dans une catégorie, un classement plus fin (voir chips). Une personnalité qui a deux rôles paraît dans
+    les deux, avec les mêmes notes ; elle y paraît même si sa grande catégorie est une autre.
+    life : « alive » ou « dead », pour les personnalités seulement (l'année du décès vient de Wikidata).
 
     Sans catégorie : les premiers de chaque catégorie. Avec une catégorie : tout son classement.
     Tris : médiane (jugement majoritaire, ex æquo départagés par compare) dans un sens ou dans l'autre, nouvelles notes de
@@ -560,7 +671,18 @@ def ranking(db, account: dict, lang: str, kind: str = "people", group: str = "",
     kind = kind if kind in KINDS else "people"
     sort = sort if sort in SORTS else "median"
     moved = _moved(db)
-    found = list(db.topics.find(dict(scope(kind, group), **{"stats.n": {"$gt": 0}}))
+    query = scope(kind, group)
+    if group not in GROUPS[kind]:
+        role = ""
+    elif kind == "people" and role in roles.of_category(group):
+        query = {"roles": role, "quiet": {"$ne": True}}
+    elif kind == "things" and role in SECTIONS[group].split() and role not in PEOPLE:
+        query["category"] = role
+    else:
+        role = ""
+    life = life if kind == "people" and life in LIVES else ""
+    query.update(LIVES.get(life, {}))
+    found = list(db.topics.find(dict(query, **{"stats.n": {"$gt": 0}}))
                  .sort("stats.n", -1).limit(1000))
     def best(x, y, way=1):        # la série qui passe devant, puis le sujet le plus noté
         return way * compare(x["stats"]["dist"], y["stats"]["dist"]) \
@@ -580,9 +702,10 @@ def ranking(db, account: dict, lang: str, kind: str = "people", group: str = "",
     def view(topic):
         return dict(row_view(topic, lang, topic["_id"] in done), new=max(0, moved.get(topic["_id"], 0)))
 
-    out = {"kind": kind, "sort": sort, "known": groups_there(db, kind), "min_notes": MIN_NOTES}
+    out = {"kind": kind, "sort": sort, "known": groups_there(db, kind), "min_notes": MIN_NOTES, "life": life}
     if group in GROUPS[kind]:
-        return dict(out, group=group, total=len(found), rows=[view(t) for t in found[:LIST]])
+        return dict(out, group=group, role=role, chips=chips(db, kind, group), total=len(found),
+                    rows=[view(t) for t in found[:LIST]])
     by = {}
     for topic in found:
         by.setdefault(group_of(topic), []).append(topic)

@@ -64,12 +64,15 @@ def start_mongo():
 def local_settings() -> None:
     os.makedirs(DATA_DIR, exist_ok=True)
     os.environ.setdefault("OPIDIA_INSECURE_COOKIE", "1")      # http://localhost, pas https
-    # Sur ce Mac on regarde ce qui se prépare : le pilote, avec la clé d'accès. Pour revoir la version de
+    # Sans réglage, c'est le pilote, avec la clé d'accès (server/accounts.py). Pour revoir la version de
     # test (le code à 6 chiffres) :  OPIDIA_PHASE=test python3 run.py
-    os.environ.setdefault("OPIDIA_PHASE", "pilote")
     os.environ.setdefault("OPIDIA_SITE", "http://localhost:%d" % PORT)      # une clé d'accès vaut pour un site
     _own("OPIDIA_SECRET", "secret.txt")
     _own("OPIDIA_ADMIN", "cle-admin.txt")      # à coller sur la page admin.html
+    ai_key = os.path.join(DATA_DIR, "cle-openai.txt")       # la clé de l'IA qui range les nouvelles pages par rôle
+    if not os.environ.get("OPIDIA_AI_KEY") and os.path.isfile(ai_key):          # (server/ia.py) ; sans ce fichier,
+        with open(ai_key, encoding="ascii") as handle:                          # tout marche, sans l'IA
+            os.environ["OPIDIA_AI_KEY"] = handle.read().strip()
 
 
 def _own(variable: str, name: str) -> None:

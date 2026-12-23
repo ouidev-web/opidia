@@ -1476,9 +1476,9 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 <style>
 /* Sign-up. Test version: a notice with the real terms, then a 6-digit code, then nationality, sex and year of birth.
    Pilot: the rule of the launch, then a passkey; nationality, sex and year of birth are asked later, before the first rating. */
-/* The stage of the launch. The server says it (/api/version): "test" until the pilot opens, then "pilote". A passage marked data-only shows in its own stage only,
-   so the day the server changes stage, the questions and answers, the terms and the privacy page change with it, with nothing to publish again. */
-html:not([data-phase="pilote"]) [data-only="pilote"],html[data-phase="pilote"] [data-only="test"]{display:none!important}
+/* The stage of the launch. The server says it (/api/version): "pilote", or "test" on a test server. A passage marked data-only shows in its own stage only,
+   so the questions and answers, the terms and the privacy page follow the server, with nothing to publish again. Until the server answers, the page shows the pilot. */
+html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data-only="test"]{display:none!important}
 /* Same idea for the code: code.txt is always there; data-if="code" shows once the server also gives the address of the code with its tests (GitHub). */
 html:not([data-code]) [data-if="code"]{display:none!important}
 .su-note{margin:0 0 28px;padding:18px 20px 4px;border:1.5px solid var(--ink);border-radius:16px}
@@ -1954,7 +1954,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">Figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2026.12.23</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2026.12.25</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span></div></div>
 
@@ -3559,7 +3559,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     key_none: 'This browser does not know passkeys. Update it, or try another device.', key_stopped: 'Nothing was done: the request was cancelled, or it took too long.',
     key_site: 'Passkeys do not work at this address.' };
   function stage(phase) {   /* "test" or "pilote": shows the passages marked data-only for this stage */
-    if (phase === 'pilote') document.documentElement.setAttribute('data-phase', phase); else document.documentElement.removeAttribute('data-phase');
+    if (phase === 'test') document.documentElement.setAttribute('data-phase', phase); else document.documentElement.removeAttribute('data-phase');
   }
   fetch('/api/version').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d) return;
@@ -3589,7 +3589,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     suShow(!account ? (test ? 'su-code' : 'su-key') : account.complete || !(test || SU.ask) ? 'su-in' : 'su-who');
   }
   function suCheck() {
-    suApi('GET', 'me').then(function (d) { SU.phase = d.phase || 'test'; stage(SU.phase); SU.ask = suMark('opidia-ask') === '1'; SU.countries = d.countries; suState(d.account); }, function () { suShow('su-off'); });
+    suApi('GET', 'me').then(function (d) { SU.phase = d.phase || 'pilote'; stage(SU.phase); SU.ask = suMark('opidia-ask') === '1'; SU.countries = d.countries; suState(d.account); }, function () { suShow('su-off'); });
   }
   function suError(where, d) {
     if (!d || !d.error) { suShow('su-off'); return; }

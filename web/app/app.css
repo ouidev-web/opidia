@@ -225,6 +225,9 @@ button{cursor:pointer}
 
 /* Classement : une catégorie après l'autre */
 .grp-sec .h{margin:22px 0 2px} .grp-sec:first-of-type .h{margin-top:6px} .grp-sec .h a{display:flex;align-items:baseline;justify-content:space-between;gap:10px;text-decoration:none} .grp-sec .h small{color:var(--muted);font-size:.8rem;font-weight:600;white-space:nowrap} .grp-sec .h a:hover small{color:var(--ink)}
+.roles{margin-top:6px;font-size:.84rem;font-weight:700} .cover .roles{color:var(--ink)} .roles a{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px} .roles a:hover{text-decoration-color:currentColor}
+.why{margin:-10px 0 16px} .why a{color:inherit}
+.pick ~ .pick{margin-left:0}      /* deux choix dans la barre : côte à côte, à droite */
 .kind{display:inline-block;margin:0 0 4px;color:var(--muted);font-size:.78rem;font-weight:700;text-decoration:none} .kind:hover{color:var(--ink);text-decoration:underline}
 
 /* Les résultats d'un sujet : l'avis général en un mot, puis le détail, comme un sondage */
