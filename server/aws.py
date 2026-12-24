@@ -34,7 +34,7 @@ def _visitor_ip(headers: dict, event: dict, through_cloudfront: bool) -> str:
     Jusqu'à la version 2026.12.23, on écartait de X-Forwarded-For l'adresse de la connexion, prise pour celle
     de CloudFront. Or, derrière CloudFront, AWS donne déjà là l'adresse du visiteur : on écartait donc la
     vraie, et on gardait celle d'avant, que le visiteur écrit comme il veut. La limite par adresse se
-    contournait (trouvé en ligne par l'associé le 23 décembre 2026). On ne choisit plus : la dernière, toujours.
+    contournait. On ne choisit plus : la dernière, toujours.
 
     On ne lit pas l'en-tête « CloudFront-Viewer-Address » : avec la règle d'origine de la notice,
     CloudFront ne l'écrit pas, et un visiteur pourrait donc l'écrire lui-même pour changer d'adresse."""

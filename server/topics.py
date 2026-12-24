@@ -7,11 +7,11 @@ import json
 import os
 import re
 
-from pymongo import ReturnDocument, UpdateOne
+from pymongo import DESCENDING, ReturnDocument, UpdateOne
 from pymongo.errors import DuplicateKeyError, OperationFailure
 
 from . import accounts, categories, ia, roles, wiki
-from .db import ApiError, now, recount
+from .db import ApiError, iso, now, recount
 
 VALUES = (-10, -3, 0, 3, 10)
 
@@ -20,8 +20,8 @@ VALUES = (-10, -3, 0, 3, 10)
 MIN_GROUP = 5
 # Avant MIN_NOTES notes, on dit combien il y en a, jamais ce qu'elles disent : une seule note n'est pas
 # un « avis général », et la publier reviendrait à montrer la note de quelqu'un. C'est 2 dans la version de
-# test, entre quelques testeurs, et 5 dès le pilote, comme pour un groupe (décision du fondateur, 21 décembre
-# 2026). OPIDIA_MIN_NOTES permet de régler autrement.
+# test, entre quelques testeurs, et 5 dès le pilote, comme pour un groupe.
+# OPIDIA_MIN_NOTES permet de régler autrement.
 MIN_NOTES = max(1, int(os.environ.get("OPIDIA_MIN_NOTES") or (2 if accounts.PHASE == "test" else 5)))
 SPLIT = 0.4             # « avis divisés » : au moins 4 notes sur 10 négatives et au moins 4 sur 10 positives
 
@@ -69,8 +69,8 @@ def scope(kind: str, group="") -> dict:
     """Le filtre d'une famille (personnalités ou sujets) et, si on en demande, d'une ou de plusieurs catégories."""
     wanted = [g for g in ([group] if isinstance(group, str) else group) if g in GROUPS[kind]]
     if kind == "people":
-        return {"category": {"$in": wanted or list(PEOPLE)}, "quiet": {"$ne": True}}
-    query = {"category": {"$nin": list(PEOPLE)}, "quiet": {"$ne": True}}     # quiet : roles.QUIET, les pages sans classement
+        return {"category": {"$in": wanted or list(PEOPLE)}, "closed": None}
+    query = {"category": {"$nin": list(PEOPLE)}, "closed": None}        # closed : une page fermée n'est jamais proposée
     if wanted:
         query["section"] = {"$in": wanted}
     return query
@@ -129,15 +129,16 @@ AI_PER_DAY = max(0, int(os.environ.get("OPIDIA_AI_PER_DAY") or 2000))      # pag
 def classify(db, qid: str, facts: dict, description: str) -> dict:
     """La grande catégorie d'une page, et les faits qui viennent de Wikidata : est-ce une personne (human),
     l'année de son décès (died : None si elle est en vie, 0 si l'année n'est pas connue). Un groupe de musique
-    reçoit ici son rôle, par règle. quiet : la page est dans la liste des pages sans classement (roles.QUIET)."""
+    reçoit ici son rôle, par règle. closed : le motif qui ferme la page à la note, ou None (categories.closed)."""
     parents = _parents(db, categories.start_classes(qid, facts))
     result = categories.classify(qid, facts, parents, description)
     human = bool(result.get("human"))
     died = facts.get("died") if human else None
     if human and died is None and facts.get("dead"):
         died = 0
+    shut = roles.CLOSED_BY_HAND[qid] if qid in roles.CLOSED_BY_HAND else categories.closed(qid, facts, parents)
     out = {"category": result["category"], "section": _SECTION_OF[result["category"]],
-           "class_version": categories.VERSION, "human": human, "died": died, "quiet": qid in roles.QUIET}
+           "class_version": categories.VERSION, "human": human, "died": died, "closed": shut}
     if result.get("via") == BAND and result["category"] in PEOPLE:
         out.update(roles=[roles.GROUP], why=[], role_by="regle", role_version=roles.VERSION)
     return out
@@ -164,38 +165,52 @@ def _ai_turn(db) -> bool:
 
 
 def role_fields(db, qid: str, found: dict, page: dict) -> dict:
-    """Le ou les rôles d'une page (server/roles.py), prêts à être écrits sur le sujet.
+    """Le ou les rôles d'une personnalité, ou la rubrique d'un sujet (server/roles.py), prêts à être écrits en base.
 
     found : ce que classify vient de rendre, ou le sujet tel qu'il est en base. Dans l'ordre : la liste à la main,
-    la règle (un groupe de musique), puis l'IA pour une personne. La grande catégorie suit le premier rôle.
+    la règle (un groupe de musique), puis l'IA. La grande catégorie suit le premier rôle, ou la rubrique. Deux
+    rubriques ferment la page (roles.CLOSED_RUBRICS : les religions, les groupes de personnes).
     L'IA n'a pas répondu, ou il n'y a pas de clé : rien n'est décidé, on note l'heure de l'essai (role_try) et la
     page garde sa catégorie. Jamais bloquant : ia.ask ne lève pas d'erreur."""
     done = {"why": [], "role_version": roles.VERSION}
-    if qid in roles.QUIET:                      # une page sans classement n'a pas de rôle : rien à demander
+    if found.get("closed"):                     # une page fermée n'est pas classée : rien à demander
         return dict(done, roles=[], role_by=None)
     if qid in roles.BY_HAND:
-        done.update(roles=roles.clean(roles.BY_HAND[qid]), role_by="main")
+        done.update(roles=roles.clean(roles.BY_HAND[qid]), role_by="main",
+                    countries=list(roles.COUNTRIES_BY_HAND.get(qid, ())), where="")
     elif found.get("role_by") == "regle":
         return {"role_version": roles.VERSION}
+    elif not found.get("human") and found.get("category") in PEOPLE:
+        return dict(done, roles=[], role_by=None)       # un duo, une famille : ni une personne, ni un sujet
     elif not found.get("human"):
-        return dict(done, roles=[], role_by=None)
+        answer = ia.ask_topic(page) if _ai_turn(db) else None
+        if answer is None:
+            return {"role_try": now()}
+        done.update(roles=roles.clean(answer["roles"]), why=answer["why"], role_by="ia")
     else:
         answer = ia.ask(page) if _ai_turn(db) else None
         if answer is None:
             return {"role_try": now()}
-        done.update(roles=roles.clean(answer["roles"]), why=answer["why"], role_by="ia")
+        done.update(roles=roles.clean(answer["roles"]), why=answer["why"], role_by="ia",
+                    countries=answer["countries"], where=answer["where"])
+        if qid in roles.COUNTRIES_BY_HAND:
+            done.update(countries=list(roles.COUNTRIES_BY_HAND[qid]), where="")
     if done["roles"]:
         done["category"] = roles.CATEGORY[done["roles"][0]]
         done["section"] = _SECTION_OF[done["category"]]
+        if qid not in roles.CLOSED_BY_HAND:
+            done["closed"] = roles.CLOSED_RUBRICS.get(done["roles"][0])
     return done
 
 
 def _role_due(topic: dict) -> bool:
-    """Faut-il (re)demander le rôle de cette page ? Oui si elle n'est pas à jour et qu'on peut y répondre :
-    elle est dans la liste à la main, ou c'est une personne, l'IA est branchée et n'a pas été essayée depuis peu."""
+    """Faut-il (re)demander le rôle ou la rubrique de cette page ? Oui si elle n'est pas à jour et qu'on peut y
+    répondre : par la liste à la main, sans rien demander, ou parce que l'IA est branchée et n'a pas été essayée
+    depuis peu."""
     if topic.get("role_version") == roles.VERSION:
         return False
-    if topic["_id"] in roles.BY_HAND or not topic.get("human"):
+    if topic["_id"] in roles.BY_HAND or topic.get("closed") \
+            or not topic.get("human") and topic.get("category") in PEOPLE:
         return True
     tried = topic.get("role_try")
     return ia.available() and (tried is None or now() - tried > RETRY)
@@ -242,6 +257,16 @@ def get(db, qid) -> dict:
     return topic
 
 
+def opened(db, qid) -> dict:
+    """Un sujet sur lequel on peut donner son avis : une page fermée se lit, mais ne se note ni ne se commente."""
+    topic = get(db, qid)
+    if not topic.get("closed") and topic.get("class_version") != categories.VERSION:
+        topic = complete(db, topic, "fr")           # rangée par une version d'avant : on relit la règle, une seule fois
+    if topic.get("closed"):
+        raise ApiError(403, "closed", "Cette page n'est pas ouverte sur Opidia.")
+    return topic
+
+
 def complete(db, topic: dict, lang: str) -> dict:
     """À l'ouverture d'un sujet : va chercher sa page dans la langue de l'interface
     si on ne l'a pas encore, et le range s'il ne l'est pas. Jamais bloquant."""
@@ -269,8 +294,25 @@ def complete(db, topic: dict, lang: str) -> dict:
     return db.topics.find_one({"_id": topic["_id"]})
 
 
-SEED_KEEPS = ("category", "section", "class_version", "human", "died", "quiet", "roles", "why", "role_by",
-              "role_version")
+SEED_KEEPS = ("category", "section", "class_version", "human", "died", "closed", "roles", "why", "role_by",
+              "role_version", "countries", "where")
+
+
+def _close_known(db) -> None:
+    """Quand les règles changent : les pages déjà en base, hors de la liste de départ, sont revues sans attendre qu'on
+    y revienne, pour qu'une page à fermer sorte tout de suite des classements. Quatre demandes à Wikidata au plus, sans
+    remonter les classes : ce qui échappe ici est revu à l'ouverture (complete) ou avant la prochaine note (opened)."""
+    stale = [t["_id"] for t in db.topics.find({"class_version": {"$ne": categories.VERSION}}, {"_id": 1}).limit(200)]
+    for qid in roles.CLOSED_BY_HAND.keys() & set(stale):
+        db.topics.update_one({"_id": qid}, {"$set": {"closed": roles.CLOSED_BY_HAND[qid]}})
+    try:
+        for start in range(0, len(stale), wiki.BATCH):
+            for qid, entity in wiki.entities(stale[start:start + wiki.BATCH]).items():
+                shut = categories.closed(qid, entity["facts"], _known_classes())
+                if shut and qid not in roles.CLOSED_BY_HAND:
+                    db.topics.update_one({"_id": qid}, {"$set": {"closed": shut}})
+    except wiki.WikiUnavailable:
+        pass
 
 
 def load_seed(db) -> int:
@@ -295,14 +337,15 @@ def load_seed(db) -> int:
     # Le rangement des sujets de départ a été relu à la main : pour eux, la liste fait foi, même déjà en base.
     db.topics.bulk_write([UpdateOne({"_id": t["_id"]}, {"$set": {k: t[k] for k in SEED_KEEPS if k in t}})
                           for t in seed["topics"]])
+    _close_known(db)
     db.meta.update_one({"_id": "seed"}, {"$set": {"version": seed["version"]}}, upsert=True)
     return len(seed["topics"])
 
 
 # ------------------------------------------------------------------ notes
 
-def _refresh(db, qid: str) -> None:
-    """Recompte les notes d'un sujet à partir de la collection ratings.
+def _refresh(db, qid: str) -> dict:
+    """Recompte les notes d'un sujet à partir de la collection ratings, et rend le nouveau compte.
     « Aucun intérêt » est compté à part : il ne change ni la médiane ni le score.
     Deux notes au même instant : le compte le plus récent reste (recount, dans db.py)."""
     def stats() -> dict:
@@ -315,7 +358,9 @@ def _refresh(db, qid: str) -> None:
                 dist[VALUES.index(row["_id"])] = row["n"]
         return {"stats": {"n": sum(dist), "sum": sum(v * n for v, n in zip(VALUES, dist)), "dist": dist,
                           "none": none}}
-    recount(db.topics, {"_id": qid}, "stats", stats)
+    found = recount(db.topics, {"_id": qid}, "stats", stats)["stats"]
+    _remember(db, qid, found)
+    return found
 
 
 def rate(db, account: dict, qid: str, value) -> None:
@@ -325,10 +370,10 @@ def rate(db, account: dict, qid: str, value) -> None:
         value = None
     elif isinstance(value, bool) or not isinstance(value, int) or value not in VALUES:
         raise ApiError(400, "value", "Les notes possibles sont -10, -3, 0, +3 et +10.")
-    get(db, qid)
+    opened(db, qid)
     moment = now()
     query = {"account": account["_id"], "topic": qid}
-    change = {"$set": {"value": value, "at": moment, "seen": moment, "sex": account["sex"],
+    change = {"$set": {"value": value, "at": moment, "sex": account["sex"],
                        "country": account["country"], "age": accounts.age_range(account["birth_year"])}}
     try:
         old = db.ratings.find_one_and_update(query, change, upsert=True)
@@ -336,7 +381,33 @@ def rate(db, account: dict, qid: str, value) -> None:
         old = db.ratings.find_one_and_update(query, change)
     before = old["value"] if old else None
     _note(db, qid, (value is not None) - (before is not None), moment)
-    _refresh(db, qid)
+    waits = _refresh(db, qid)["n"] < MIN_NOTES and value is not None
+    db.ratings.update_one({"account": account["_id"], "topic": qid},
+                          {"$set": {"wait": True}} if waits else {"$unset": {"wait": ""}})
+
+
+# Les résultats qui s'ouvrent. Une note donnée avant que le sujet en ait assez porte la marque « wait » : la personne
+# n'a encore rien pu voir. Quand il y en a assez, l'écran « Noter » le lui dit, et la marque part dès qu'elle l'a vu.
+# La marque n'est lue que pour la personne elle-même, et la réponse ne dit pas quelle note elle avait donnée.
+NEWS = 30               # résultats montrés à la fois ; les suivants viennent à la visite d'après
+
+
+def news(db, account: dict, lang: str) -> dict:
+    """Les résultats ouverts depuis que la personne a noté, et qu'elle n'a pas encore vus."""
+    mine = [r["topic"] for r in db.ratings.find({"account": account["_id"], "wait": True}, {"topic": 1})
+            .sort("at", DESCENDING)]
+    found = {t["_id"]: t for t in db.topics.find({"_id": {"$in": mine}, "closed": None,
+                                                  "stats.n": {"$gte": MIN_NOTES}})} if mine else {}
+    rows = [found[qid] for qid in mine if qid in found]
+    return {"n": len(rows), "items": [row_view(topic, lang, True) for topic in rows[:NEWS]]}
+
+
+def seen(db, account: dict, ids) -> None:
+    """Ces résultats sont vus : on n'en parle plus."""
+    if not isinstance(ids, list) or not all(isinstance(q, str) for q in ids):
+        raise ApiError(400, "topic", "Sujets inconnus.")
+    db.ratings.update_many({"account": account["_id"], "topic": {"$in": ids[:NEWS]}, "wait": True},
+                           {"$unset": {"wait": ""}})
 
 
 def unrate(db, account: dict, qid: str) -> None:
@@ -368,6 +439,22 @@ def forget(db, account: dict) -> list:
 
 
 def migrate(db) -> None:
+    _mark_waiting(db)
+    _clean_journal(db)
+
+
+def _mark_waiting(db) -> None:
+    """Les notes données avant la marque « wait » (voir news) : on la pose sur celles dont le sujet n'a pas encore
+    de résultat. Une seule fois."""
+    if db.meta.find_one({"_id": "wait"}):
+        return
+    short = [t["_id"] for t in db.topics.find({"stats.n": {"$gt": 0, "$lt": MIN_NOTES}}, {"_id": 1})]
+    if short:
+        db.ratings.update_many({"topic": {"$in": short}, "value": {"$ne": None}}, {"$set": {"wait": True}})
+    db.meta.replace_one({"_id": "wait"}, {"_id": "wait", "version": 1}, upsert=True)
+
+
+def _clean_journal(db) -> None:
     """Le journal d'avant gardait aussi le compte et l'écart entre l'ancienne note et la nouvelle :
     on les retire, et on efface les lignes qui ne comptaient rien (une note changée). Une seule fois :
     c'est noté dans meta, pour ne pas relire tout le journal à chaque démarrage."""
@@ -383,6 +470,72 @@ def migrate(db) -> None:
     except OperationFailure:        # sans le droit de retirer un index : il reste, vide et sans effet
         pass
     db.meta.replace_one({"_id": "journal"}, done, upsert=True)
+
+
+# -------------------------------------------------------------- évolution
+# Le résultat d'un sujet sur un jour, une semaine, un mois ou une année : ce qu'on en pensait avant un événement, le
+# lendemain, un mois plus tard.
+
+SPANS = {"day": 1, "week": 7, "month": 31, "year": 366}         # les périodes de la courbe, en jours
+HOURS = datetime.timedelta(days=8)                              # combien de temps on garde le détail des heures
+
+
+def _remember(db, qid: str, stats: dict) -> None:
+    """Garde le résultat de l'heure et celui du jour ; le dernier de l'heure, et du jour, est celui qui reste.
+
+    Deux résultats qui se suivent se soustraient : si une seule personne a noté entre les deux, leur écart est sa
+    note. Un point ne s'ajoute donc que si au moins MIN_NOTES personnes ont donné ou changé leur note depuis le
+    point de l'heure d'avant (la même règle que _clear). Sinon rien n'est gardé, même en attente : ces notes
+    entreront dans le point suivant."""
+    if stats["n"] < MIN_NOTES:
+        return
+    moment = now()
+    hour = moment.replace(minute=0, second=0, microsecond=0)
+    last = db.history.find_one({"topic": qid, "at": {"$lt": hour}}, {"at": 1}, sort=[("at", DESCENDING)])
+    if last and db.ratings.count_documents({"topic": qid, "value": {"$ne": None}, "at": {"$gt": last["at"]}},
+                                           limit=MIN_NOTES) < MIN_NOTES:
+        return
+    point = {"topic": qid, "at": moment, "dist": stats["dist"]}
+    for name, more in ((hour.strftime("%Y-%m-%d"), {"span": "day"}),
+                       (hour.strftime("%Y-%m-%dT%H"), {"span": "hour", "expires_at": moment + HOURS})):
+        try:
+            db.history.replace_one({"_id": "%s|%s" % (qid, name)}, dict(point, **more), upsert=True)
+        except DuplicateKeyError:       # deux notes au même instant : l'autre vient d'écrire ce point
+            pass
+
+
+def history(db, topic: dict, period: str = "week") -> dict:
+    """L'évolution d'un sujet : le mot du jugement majoritaire et la part des notes positives et négatives, à chaque
+    point gardé. Les parts sont arrondies et le nombre de notes n'est pas donné. Un jour, une semaine : heure par heure.
+    Un mois, une année : jour par jour. Le premier point peut dater d'avant la période : c'est l'avis qu'on avait
+    quand elle a commencé. `first` : le tout premier point du sujet. Le résultat du moment est dans full_view.
+    `press` : ce qui s'est passé, dit par la presse et non par nous : pour chaque jour, l'article sur ce sujet partagé
+    ce jour-là, le plus poussé d'abord. L'écran le montre à côté de la courbe, sans dire que l'un explique l'autre."""
+    period = period if period in SPANS else "week"
+    since = now() - datetime.timedelta(days=SPANS[period])
+    out = {"period": period, "since": iso(since), "min_notes": MIN_NOTES, "points": [], "first": None,
+           "press": []}
+    if topic.get("closed") or topic["stats"]["n"] < MIN_NOTES:
+        return out
+    mine = {"topic": topic["_id"]}
+    first = db.history.find_one(mine, {"at": 1}, sort=[("at", 1)])
+    if not first:
+        return out
+    found = list(db.history.find(dict(mine, at={"$gte": since}, span="hour" if SPANS[period] <= 7 else "day"))
+                 .sort("at", 1))
+    before = db.history.find_one(dict(mine, at={"$lt": since}), sort=[("at", DESCENDING)])
+
+    def seen(doc):
+        dist = doc["dist"]
+        n = sum(dist)
+        return {"at": iso(doc["at"]), "median": summary(dist)["median"], "split": _split(dist),
+                "pos": round(100 * sum(dist[3:]) / n), "neg": round(100 * sum(dist[:2]) / n)}
+    press = {}
+    for item in db.links.find({"topic": topic["_id"], "hidden": False, "at": {"$gte": since}},
+                              {"title": 1, "source": 1, "at": 1}).sort([("score", DESCENDING), ("at", 1)]).limit(200):
+        press.setdefault(item["at"].date(), {"id": item["_id"], "title": item["title"], "source": item["source"], "at": iso(item["at"])})
+    return dict(out, first=iso(first["at"]), points=[seen(d) for d in ([before] if before else []) + found],
+                press=[press[day] for day in sorted(press)])
 
 
 # -------------------------------------------------------------- résultats
@@ -590,8 +743,8 @@ def row_view(topic: dict, lang: str, rated=False) -> dict:
     """Une ligne de liste."""
     pages = topic["pages"]
     page = pages[page_lang(topic, lang)]
-    s = shown(topic["stats"]["dist"])
-    return {"id": topic["_id"], "title": topic["titles"].get(lang) or page["title"],
+    s = shown([0] * len(VALUES) if topic.get("closed") else topic["stats"]["dist"])     # fermée : aucun chiffre
+    return {"id": topic["_id"], "closed": topic.get("closed"), "title": topic["titles"].get(lang) or page["title"],
             "desc": page["desc"] if pages.get(lang) else "", "image": page["image"],
             "section": topic["section"], "kind": kind_of(topic), "group": group_of(topic),
             "roles": roles.clean(topic.get("roles")),
@@ -603,19 +756,20 @@ def full_view(db, topic: dict, lang: str, account: dict) -> dict:
     """La page d'un sujet. Elle dit si la personne a donné son avis, jamais lequel."""
     shown_lang = page_lang(topic, lang)
     page = topic["pages"][shown_lang]
-    rated = db.ratings.count_documents({"account": account["_id"], "topic": topic["_id"]}, limit=1)
-    row, none = row_view(topic, lang, bool(rated)), topic["stats"].get("none", 0)
+    shut = bool(topic.get("closed"))
+    rated = not shut and db.ratings.count_documents({"account": account["_id"], "topic": topic["_id"]}, limit=1)
+    row, none = row_view(topic, lang, bool(rated)), 0 if shut else topic["stats"].get("none", 0)
     groups, cross = breakdown(db, topic["_id"]) if row["open"] else (None, None)
     return dict(row, desc=page["desc"], extract=page["extract"],
                 url=page["url"], file=page["file"], page_lang=shown_lang,
                 category=topic["category"], why=topic.get("why") or [], role_by=topic.get("role_by"),
-                quiet=bool(topic.get("quiet")),
+                countries=topic.get("countries") or [], where=topic.get("where") or "",
                 dist=topic["stats"]["dist"] if row["open"] else None,
                 none=none if row["open"] or none >= MIN_NOTES else 0,
                 groups=groups, cross=cross, min_group=MIN_GROUP,
-                comments=db.comments.count_documents(
+                comments=0 if shut else db.comments.count_documents(
                     {"kind": "topic", "target": topic["_id"], "deleted": False, "hidden": False}),
-                links=db.links.count_documents({"topic": topic["_id"], "hidden": False}))
+                links=0 if shut else db.links.count_documents({"topic": topic["_id"], "hidden": False}))
 
 
 def rated_ids(db, account: dict, ids) -> set:
@@ -636,20 +790,20 @@ def _moved(db) -> dict:
 LIVES = {"alive": {"died": None}, "dead": {"died": {"$ne": None}}}      # died vient de Wikidata (classify)
 
 
+def _finer(kind: str, group: str) -> list:
+    """Les rôles (personnalités) ou les rubriques (sujets) d'une catégorie."""
+    return roles.of_category(group) if kind == "people" else roles.of_categories(SECTIONS[group].split())
+
+
 def chips(db, kind: str, group: str) -> list:
     """Les classements plus fins proposés dans une catégorie : pour les personnalités, les rôles de cette
-    catégorie (server/roles.py) ; pour les sujets, les catégories de la rubrique (« Films », « Jeux »…).
+    catégorie ; pour les sujets, les rubriques de la catégorie (« Films », « Desserts »…). Voir server/roles.py.
     Un classement n'est proposé que s'il compte au moins roles.MIN_PAGES pages notées, et s'il y en a deux."""
-    listed = {"stats.n": {"$gt": 0}, "quiet": {"$ne": True}}
-    if kind == "people":
-        order = roles.of_category(group)
-        rows = db.topics.aggregate([{"$match": dict(listed, roles={"$in": order})}, {"$unwind": "$roles"},
-                                    {"$match": {"roles": {"$in": order}}},
-                                    {"$group": {"_id": "$roles", "n": {"$sum": 1}}}])
-    else:
-        order = [c for c in SECTIONS[group].split() if c not in PEOPLE]
-        rows = db.topics.aggregate([{"$match": dict(scope(kind, group), **{"stats.n": {"$gt": 0}})},
-                                    {"$group": {"_id": "$category", "n": {"$sum": 1}}}])
+    listed = {"stats.n": {"$gt": 0}, "closed": None}
+    order = _finer(kind, group)
+    rows = db.topics.aggregate([{"$match": dict(listed, roles={"$in": order})}, {"$unwind": "$roles"},
+                                {"$match": {"roles": {"$in": order}}},
+                                {"$group": {"_id": "$roles", "n": {"$sum": 1}}}])
     counts = {row["_id"]: row["n"] for row in rows}
     found = [{"id": r, "n": counts[r]} for r in order if counts.get(r, 0) >= roles.MIN_PAGES]
     return found if len(found) > 1 else []
@@ -674,10 +828,8 @@ def ranking(db, account: dict, lang: str, kind: str = "people", group: str = "",
     query = scope(kind, group)
     if group not in GROUPS[kind]:
         role = ""
-    elif kind == "people" and role in roles.of_category(group):
-        query = {"roles": role, "quiet": {"$ne": True}}
-    elif kind == "things" and role in SECTIONS[group].split() and role not in PEOPLE:
-        query["category"] = role
+    elif role in _finer(kind, group):
+        query = {"roles": role, "closed": None}
     else:
         role = ""
     life = life if kind == "people" and life in LIVES else ""

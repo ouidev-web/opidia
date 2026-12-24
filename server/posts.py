@@ -8,7 +8,7 @@ import unicodedata
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, press, standing, topics
+from . import accounts, ia, press, standing, topics
 from .db import ApiError, hit, iso, now, recount
 
 MAX_TEXT = 1000
@@ -19,6 +19,10 @@ PAGE = 30
 FRONT_DAYS = 7          # la une se fait avec les articles de la semaine
 
 MAX_POSTS_PER_HOUR = 60
+MAX_PAPERS = 40         # « Mes journaux » : autant qu'on en choisit raisonnablement
+PAPERS_SHOWN = 60       # journaux proposés : ceux dont on a partagé le plus d'articles
+SUMMARY_MIN = 6         # « En bref » : le résumé d'une discussion de plus de cinq commentaires
+MAX_SUMMARIES_PER_HOUR = 30
 
 
 def _text(value, maximum: int, code: str) -> str:
@@ -60,7 +64,7 @@ def comment(db, account: dict, kind, target, text, parent=None) -> dict:
     """Commente un sujet, un article ou un texte long, ou répond à un commentaire."""
     text = _text(text, MAX_TEXT, "text")
     if kind == "topic":
-        section = topics.get(db, target)["section"]
+        section = topics.opened(db, target)["section"]
     elif kind in ("link", "blog"):
         section = _visible(db, kind, target)["section"]
     else:
@@ -147,8 +151,42 @@ def delete_comment(db, account: dict, item_id: str) -> None:
 def _erase(db, item: dict) -> None:
     db.comments.update_one({"_id": item["_id"]},
                            {"$set": {"deleted": True, "text": "", "account": None}})
+    db.summaries.delete_many({"kind": item["kind"], "target": item["target"]})      # le résumé le citait peut-être
     _recount(db, item)
     standing.refresh(db, item["account"], item["section"])
+
+
+# ---------------------------------------------- « En bref » : le résumé d'un fil
+
+def summary(db, account: dict, kind, target, lang: str) -> dict:
+    """Le résumé des commentaires d'un article, d'un sujet ou d'un texte long, écrit par l'IA (server/ia.py) quand
+    quelqu'un le demande.
+
+    Seuls le titre et le texte des commentaires partent chez le fournisseur : pas les pseudonymes. Le résumé est
+    gardé tant que le fil ne change pas : une seule demande à l'IA par état du fil et par langue."""
+    if kind == "topic":
+        topic = topics.opened(db, target)
+        title = topic["titles"].get(lang) or next(iter(topic["titles"].values()), "")
+    elif kind in ("link", "blog"):
+        title = _visible(db, kind, target)["title"]
+    else:
+        raise ApiError(400, "item", "Élément inconnu.")
+    found = list(db.comments.find({"kind": kind, "target": target, "hidden": False, "deleted": False},
+                                  {"text": 1, "at": 1}).sort("at", 1).limit(300))
+    if len(found) < SUMMARY_MIN:
+        raise ApiError(409, "summary_few", "Pas encore assez de commentaires à résumer.")
+    state = {"n": len(found), "last": iso(found[-1]["at"])}
+    key = "%s|%s|%s" % (kind, target, lang)
+    kept = db.summaries.find_one({"_id": key})
+    if not kept or {"n": kept["n"], "last": kept["last"]} != state:
+        if not hit(db, "summary|" + account["_id"], MAX_SUMMARIES_PER_HOUR, 3600):
+            raise ApiError(429, "too_many", "Vous demandez beaucoup de résumés. Réessayez plus tard.")
+        text = ia.summarize(title, [c["text"] for c in found], lang) if topics._ai_turn(db) else None
+        if not text:
+            raise ApiError(503, "summary_off", "Le résumé n'est pas disponible pour le moment.")
+        kept = dict(state, _id=key, kind=kind, target=target, text=text, at=now())
+        db.summaries.replace_one({"_id": key}, kept, upsert=True)
+    return {"text": kept["text"], "n": kept["n"], "at": iso(kept["at"])}
 
 
 # -------------------------------------------------------- articles de presse
@@ -199,7 +237,7 @@ def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
             raise ApiError(409, "link_hidden", "Cet article a été retiré.")
         return known, False
     if topic:
-        section = topics.get(db, topic)["section"]
+        section = topics.opened(db, topic)["section"]
     elif section:
         standing.check_section(section)
     else:
@@ -235,16 +273,38 @@ def _topic_titles(db, ids, lang: str) -> dict:
     out = {}
     for topic in db.topics.find({"_id": {"$in": [i for i in set(ids) if i]}}):
         row = topics.row_view(topic, lang)
-        page_lang = topics.page_lang(topic, lang)       # l'image et son fichier : pour nommer l'auteur et la licence
-        out[topic["_id"]] = {"id": row["id"], "title": row["title"], "image": row["image"],
-                             "file": topic["pages"][page_lang]["file"], "page_lang": page_lang}
+        out[topic["_id"]] = {"id": row["id"], "title": row["title"], "image": row["image"]}
     return out
+
+
+def papers(db, account: dict) -> dict:
+    """« Mes journaux » : ceux que la personne a choisis pour sa une, et ceux qu'elle peut choisir (les journaux
+    dont quelqu'un a partagé un article, les plus partagés d'abord)."""
+    mine = list(account.get("papers") or [])
+    found = db.links.aggregate([{"$match": {"hidden": False}}, {"$group": {"_id": "$source", "n": {"$sum": 1}}},
+                                {"$sort": {"n": -1, "_id": 1}}, {"$limit": PAPERS_SHOWN}])
+    known = [{"id": p["_id"], "n": p["n"]} for p in found]
+    there = {p["id"] for p in known}
+    return {"mine": mine, "known": known + [{"id": p, "n": 0} for p in mine if p not in there]}
+
+
+def set_papers(db, account: dict, value) -> dict:
+    """Limite la une de la personne à ces journaux ; une liste vide : tous les journaux. Personne d'autre ne le voit."""
+    if not isinstance(value, list) or len(value) > MAX_PAPERS or any(
+            not isinstance(p, str) or not re.fullmatch(r"([a-z0-9-]+\.)+[a-z][a-z0-9-]+", p) for p in value):
+        raise ApiError(400, "papers", "Choisissez des journaux de la liste.")
+    mine = sorted(set(value))
+    db.accounts.update_one({"_id": account["_id"]}, {"$set": {"papers": mine}} if mine else {"$unset": {"papers": ""}})
+    return papers(db, dict(account, papers=mine))
 
 
 def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page: int = 0) -> dict:
     query = {"hidden": False}
+    mine = [] if topic else list(account.get("papers") or [])      # la une suit « Mes journaux » ; la page d'un sujet, non
     if topic:
         query["topic"] = topic
+    elif mine:
+        query["source"] = {"$in": mine}
     order = [("at", -1)] if sort == "recent" else [("score", -1), ("at", -1)]
     if sort == "recent" or topic:
         found = list(db.links.find(query).sort(order).skip(page * PAGE).limit(PAGE + 1))
@@ -257,7 +317,7 @@ def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page
         if len(found) <= PAGE:
             found += list(db.links.find(old).sort(order).skip(max(0, skip - first))
                           .limit(PAGE + 1 - len(found)))
-    return {"items": link_views(db, account, found[:PAGE], lang), "more": len(found) > PAGE}
+    return {"items": link_views(db, account, found[:PAGE], lang), "more": len(found) > PAGE, "papers": mine}
 
 
 def link(db, account: dict, item_id: str, lang: str) -> dict:
@@ -270,7 +330,7 @@ def set_topic(db, account: dict, item_id: str, topic) -> None:
     item = _visible(db, "link", item_id)
     if item["account"] != account["_id"]:
         raise ApiError(403, "not_yours", "Cet article n'est pas à vous.")
-    db.links.update_one({"_id": item["_id"], "topic": None}, {"$set": {"topic": topics.get(db, topic)["_id"]}})
+    db.links.update_one({"_id": item["_id"], "topic": None}, {"$set": {"topic": topics.opened(db, topic)["_id"]}})
 
 
 def delete_link(db, account: dict, item_id: str) -> None:
@@ -384,9 +444,9 @@ def _refresh_score(db, kind: str, item_id: str) -> int:
 
 
 def report(db, account: dict, kind, item_id) -> None:
-    """Un signalement est enregistré, une fois par personne et par élément. Il ne masque rien : le fondateur
-    l'a décidé le 22 décembre 2026 (« pas de masquage suite au signalement pour le moment, à définir
-    prochainement »). Le champ `hidden` reste dans les requêtes pour la règle qui viendra."""
+    """Un signalement est enregistré, une fois par personne et par élément. Il ne masque rien :
+    la règle qui dira quand masquer un élément reste à définir, et l'équipe lit les signalements en
+    attendant. Le champ `hidden` reste dans les requêtes pour la règle qui viendra."""
     item = _visible(db, kind, item_id)
     try:
         db.reports.insert_one({"account": account["_id"], "item": item["_id"], "kind": kind,
@@ -433,8 +493,8 @@ def _wanted(q) -> list:
 
 
 def search(db, account: dict, lang: str, q, only=None) -> dict:
-    """Une recherche classique dans les opinions, comme sur les autres réseaux sociaux (demande du fondateur,
-    le 21 décembre 2026) : les personnes (pseudonyme), les articles de presse (titre, journal), les posts
+    """Une recherche classique dans les opinions, comme sur les autres réseaux sociaux :
+    les personnes (pseudonyme), les articles de presse (titre, journal), les posts
     (texte) et les textes longs (titre, texte). Tous les mots demandés doivent s'y trouver. Un post ou un
     article répond aussi quand c'est le nom de son sujet qui est demandé. Les plus récents d'abord.
 
@@ -489,7 +549,11 @@ def feed(db, account: dict, lang: str, sort: str = "recent", page: int = 0) -> d
 
 
 def _mixed(db, account: dict, items, lang: str) -> list:
-    """Commentaires (ils ont un `kind`), articles de presse (une `url`) et textes longs."""
+    """Commentaires (ils ont un `kind`), articles de presse (une `url`) et textes longs.
+    Ce qui a été écrit sur une page avant qu'elle soit fermée (topics.opened) n'est plus montré."""
+    shut = set(db.topics.distinct("_id", {"_id": {"$in": [i["target"] for i in items if i.get("kind") == "topic"]},
+                                          "closed": {"$ne": None}}))
+    items = [i for i in items if i.get("kind") != "topic" or i["target"] not in shut]
     written = [i for i in items if "kind" in i]
     titles = _topic_titles(db, [i["target"] for i in written if i["kind"] == "topic"], lang)
     views = {v["id"]: v for v in _comment_views(db, account, written)}

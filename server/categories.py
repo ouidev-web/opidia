@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 
-VERSION = 2          # 2 : les jeux ont leur catégorie, à part des applis et des sites (23 décembre 2026)
+VERSION = 3          # 2 : les jeux ont leur catégorie, à part des applis et des sites ; 3 : les pages fermées (23 décembre 2026)
 
 # Nombre de niveaux remontés dans l'arbre des classes de Wikidata. Plus haut,
 # les classes deviennent si générales (« entité », « objet ») qu'elles trompent.
@@ -325,6 +325,64 @@ def _first_word(description, rules):
         if match and (best is None or (match.start(), order) < best[:2]):
             best = (match.start(), order, category)
     return best[2] if best else None
+
+
+# --------------------------------------------------------- les pages fermées
+#
+# Des pages qu'on trouve et qu'on lit, mais qu'on ne note pas, par respect des personnes et de ce qu'elles tiennent
+# pour sacré. Trois motifs, et la même règle pour toutes les traditions :
+#   foi      une religion, une Église, un livre saint, une divinité, un prophète, un apôtre, un pape, un dalaï-lama ;
+#   groupe   des personnes définies par leur origine, leur religion, leur orientation sexuelle, leur genre, un handicap ;
+#   royaute  les membres d'une famille régnante tenue pour sacrée dans son pays (liste ci-dessous). Les souverains
+#            d'autrefois (Louis XIV, Victoria) et les autres familles régnantes (Espagne, Monaco…) restent ouverts.
+# On lit ici les faits de Wikidata ; la liste à la main (roles.CLOSED_BY_HAND) passe avant, et l'IA ferme ce que
+# Wikidata n'a pas su dire (roles.CLOSED_RUBRICS).
+
+FAITH, GROUP, ROYALTY = "foi", "groupe", "royaute"
+CLOSED = (FAITH, GROUP, ROYALTY)
+_CLOSED_DEPTH = 2
+_CLOSED_CLASSES = dict(
+    # religion, grande religion, confession, dénomination, Église, texte sacré, divinité, figure biblique, figure religieuse
+    [(q, FAITH) for q in "Q9174 Q6957341 Q13414953 Q879146 Q34651 Q179461 Q178885 Q20643955 Q18563354".split()]
+    # groupe ethnique, peuple, nationalité, « race », groupe religieux, orientation sexuelle ou amoureuse, identité de
+    # genre, minorité sexuelle ou de genre, handicap
+    + [(q, GROUP) for q in "Q41710 Q2472587 Q231002 Q3254959 Q111252415 Q17888 Q4688879 Q48264 Q589656 Q11894636 Q12131".split()])
+# prophète, pape, dalaï-lama, apôtre, calife bien guidé, imam du chiisme duodécimain, gourou du sikhisme
+_SACRED_OFFICES = frozenset("Q42857 Q19546 Q37349 Q43412 Q180465 Q130427405 Q2719071".split())
+_ROYAL_FAMILIES = frozenset((
+    "Q81589", "Q645968",                # Royaume-Uni : Windsor
+    "Q909452",                          # Japon : maison impériale
+    "Q1129036",                         # Maroc : Alaouites
+    "Q1774915",                         # Jordanie : Hachémites
+    "Q31711",                           # Arabie saoudite : Saoud
+    "Q691928", "Q25539146",             # Thaïlande : Chakri, Mahidol
+    "Q15955153",                        # Cambodge : Norodom
+    "Q796782",                          # Bhoutan : Wangchuck
+    "Q11812682",                        # Brunei : Bolkiah
+    "Q2502270",                         # Qatar : Al Thani
+    "Q291639",                          # Koweït : Al Sabah
+    "Q1158126",                         # Bahreïn : Al Khalifa
+    "Q879855",                          # Oman : Al Bu Said
+    "Q2615540", "Q1963822", "Q2422081",  # Émirats arabes unis : Al Nahyane, Al Maktoum
+    "Q5914897",                         # Eswatini : Dlamini
+))
+
+
+def closed(qid: str, facts: dict, parents: dict):
+    """Le motif qui ferme cette page à la note (CLOSED), ou None. La page d'une famille est fermée comme celles de ses
+    membres, et la page « Pape » comme celles des papes."""
+    facts = facts or {}
+    if ({qid} | set(facts.get("family") or ())) & _ROYAL_FAMILIES:
+        return ROYALTY
+    if ({qid} | set(facts.get("positions") or ()) | set(facts.get("occupations") or ())) & _SACRED_OFFICES:
+        return FAITH
+    kinds = set(facts.get("instance_of") or ()) - {HUMAN}
+    if HUMAN in (facts.get("instance_of") or ()):       # d'une personne, sa nature seule : pas ce qu'est son métier
+        found = {q: 0 for q in kinds}
+    else:
+        found = _ancestors(kinds | set(facts.get("subclass_of") or ()) | {qid}, parents, _CLOSED_DEPTH)
+    reached = sorted((depth, CLOSED.index(_CLOSED_CLASSES[q])) for q, depth in found.items() if q in _CLOSED_CLASSES)
+    return CLOSED[reached[0][1]] if reached else None
 
 
 # ------------------------------------------------------------- le classement

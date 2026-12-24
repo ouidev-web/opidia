@@ -49,7 +49,7 @@ p{margin:0}a{color:inherit;font-weight:700}
 """
 
 CODE = ("server", "tests", "textes", "tools", "web", "run.py", "Lancer Opidia.command", "LISEZ-MOI.md",
-        "SITE-HANDOFF.md", "PROPOSITION-REGLES.md", "requirements.txt", ".gitignore",
+        "PROPOSITION-REGLES.md", "requirements.txt", ".gitignore",
         "publication/A-LIRE-EN-PREMIER.md")
 SKIP = ("__pycache__", ".DS_Store", ".pyc")
 

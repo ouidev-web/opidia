@@ -3,15 +3,18 @@
 Collections :
   accounts   un compte : ce qui permet d'y entrer (le code brouillé de la version de test, ou la clé
              publique de la clé d'accès), pseudo, nationalité, sexe, année de naissance ; et la ville avec son
-             code postal, si la personne les a donnés ; le réglage de ses cartes, si elle l'a changé
+             code postal, si la personne les a donnés ; le réglage de ses cartes et ses journaux, si elle les a
+             choisis ; et le fait qu'elle a vu l'accueil d'après l'inscription
   challenges les défis tirés pour les clés d'accès : cinq minutes, un seul usage
   sessions   une connexion ouverte (le jeton du cookie n'est gardé que sous forme d'empreinte) ; et celles de l'équipe au
              suivi (server/admin.py)
   topics     un sujet = une page Wikipédia, rangée sous son identifiant Wikidata (« Q90 »)
   ratings    la note d'une personne sur un sujet : une seule par personne et par sujet, avec le jour où elle
-             l'a donnée et le jour où elle l'a revue
+             l'a donnée ; `wait` : la personne attend encore de voir le résultat (topics.news)
   events     une note de plus ou de moins sur un sujet, et quand : de quoi compter les nouvelles notes
              de la semaine. Ni le compte, ni la note
+  history    l'évolution des avis : le résultat d'un sujet à la fin de chaque jour, et de chaque heure pendant huit
+             jours. Le nombre de notes de chaque valeur, rien d'autre : ni compte, ni pseudonyme (topics._remember)
   links      les articles de presse partagés (`typed` : le titre vient de la personne qui partage, pas du journal)
   blogs      les textes longs (le blogue) : un titre, un texte, une catégorie
   previews   le titre et la photo lus chez un journal, gardés un jour
@@ -24,6 +27,10 @@ Collections :
              big_voice), ses voix reçues, et ce qu'elle a publié cette semaine et en tout
   classes    ce que Wikidata dit de ses propres classes (mémoire du classement)
   feedback   les messages de « Votre avis sur Opidia » : le texte, son genre, sa date. Pas qui l'a écrit
+  interests  les réponses à « Qu'est-ce qui vous intéresse dans le projet ? », posée après l'inscription : les
+             raisons cochées, la langue, le jour. Pas qui a répondu
+  summaries  « En bref » : le résumé des commentaires d'un fil écrit par l'IA, gardé tant que le fil ne change
+             pas, effacé dès qu'un de ses commentaires est supprimé. Pas qui l'a demandé
   limits     compteurs contre les abus, effacés tout seuls
 
 Le champ `turn`, sur un sujet, un article, un commentaire, un texte long ou une ligne de standings : le numéro
@@ -34,7 +41,7 @@ from __future__ import annotations
 import datetime
 import os
 
-from pymongo import ASCENDING, DESCENDING, MongoClient, ReturnDocument
+from pymongo import ASCENDING, DESCENDING, IndexModel, MongoClient, ReturnDocument
 from pymongo.errors import DuplicateKeyError, OperationFailure
 
 DEFAULT_URI = "mongodb://127.0.0.1:27099"
@@ -88,6 +95,8 @@ def ensure_indexes(db) -> None:
     db.ratings.create_index("topic")
     db.ratings.create_index([("at", DESCENDING)])       # les points chauds : les notes d'une période
     db.events.create_index([("at", DESCENDING)])
+    db.history.create_indexes([IndexModel([("topic", ASCENDING), ("at", DESCENDING)]),
+                               IndexModel("expires_at", expireAfterSeconds=0)])      # les heures ; les jours, eux, n'ont pas de fin
     db.links.create_index("key", unique=True)
     db.links.create_index([("score", DESCENDING), ("at", DESCENDING)])
     db.links.create_index([("at", DESCENDING)])

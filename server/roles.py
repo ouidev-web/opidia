@@ -1,4 +1,7 @@
-"""Les rôles : ce pour quoi le public connaît une personnalité. C'est le niveau où l'on compare.
+"""Les rôles et les rubriques : le niveau où l'on compare.
+
+Un rôle dit ce pour quoi le public connaît une personnalité ; une rubrique dit ce qu'est un sujet (« Villes »,
+« Clubs », « Desserts »). Un sujet n'en a qu'une. Les deux listes suivent les mêmes règles, écrites ici.
 
 Une grande catégorie (« Art et culture ») sert à entrer ; un rôle (« Acteurs et actrices ») dit avec qui une
 personnalité est classée. Une personnalité a une seule fiche et une seule série de notes ; elle peut avoir deux
@@ -15,7 +18,7 @@ Changer cette liste ? Augmenter VERSION : les pages rangées par l'IA le seront 
 """
 from __future__ import annotations
 
-VERSION = 1
+VERSION = 3      # 2 : l'IA donne aussi le pays de la personne ; 3 : les sujets ont une rubrique (23 décembre 2026)
 
 # Un classement par rôle ne se propose que s'il y a au moins ce nombre de pages notées dedans.
 MIN_PAGES = 3
@@ -68,15 +71,86 @@ _ROLES = (
      "personnes connues par une affaire judiciaire ou un fait divers : auteurs, victimes, témoins"),
 )
 
+# Les rubriques des sujets : tout ce qui n'est pas une personne. Une seule par page. On range ce que la chose EST, pas ce
+# dont elle parle : un film sur le football va avec les films. La catégorie donne la grande rubrique (topics.SECTIONS).
+NO_RUBRIC = "autre_sujet"   # la réponse de l'IA quand rien ne convient : la page garde sa grande catégorie
+_RUBRICS = (
+    ("film", "movies", "films, séries de films"),
+    ("serie", "tv-shows", "séries télévisées, feuilletons"),
+    ("emission", "tv-shows", "émissions de télévision ou de radio, jeux télévisés, téléréalité"),
+    ("livre", "books", "romans, contes, récits, essais, sagas littéraires"),
+    ("bd", "books", "bandes dessinées et mangas, le genre comme les titres"),
+    ("univers", "culture-other", "personnages de fiction, et univers déclinés en films, jeux, livres ou séries à la fois"),
+    ("musique", "music", "genres musicaux, chansons, albums, danses, pratiques musicales"),
+    ("art", "arts", "œuvres d'art, formes d'art, mode vestimentaire, spectacle vivant, troupes et compagnies"),
+    ("evenement_culturel", "arts", "festivals, cérémonies, prix et concours culturels"),
+    ("jeu_video", "games", "jeux vidéo, séries de jeux vidéo"),
+    ("jeu", "games", "jeux de société, de cartes, de lettres, de hasard ou d'argent"),
+    ("reseau_social", "apps-games", "réseaux sociaux, plateformes de vidéos, toutes les messageries, applications de rencontre"),
+    ("assistant_ia", "apps-games", "assistants et modèles d'intelligence artificielle"),
+    ("appli", "apps-games", "autres logiciels, applications, sites, services en ligne, systèmes d'exploitation"),
+    ("plat", "food", "plats et recettes salés"),
+    ("dessert", "food", "desserts, pâtisseries, viennoiseries, confiseries"),
+    ("boisson", "food", "boissons, avec ou sans alcool"),
+    ("aliment", "food", "aliments et produits : fromages, fruits, viandes, volailles et fruits de mer, pain, condiments, pâtes à tartiner"),
+    ("cuisine", "food", "cuisines d'un pays, régimes et façons de se nourrir : végétarisme, véganisme, restauration rapide"),
+    ("discipline", "sport", "sports, disciplines et pratiques sportives ou physiques"),
+    ("club", "sport", "clubs et équipes de club"),
+    ("equipe", "sport", "équipes nationales"),
+    ("competition", "sport", "compétitions, championnats, tournois, récompenses sportives"),
+    ("ville", "travels", "villes et communes"),
+    ("pays", "travels", "pays et États"),
+    ("region", "travels", "régions, provinces, territoires, toutes les îles"),
+    ("monument", "travels", "monuments, musées, quartiers, sites construits et parcs à visiter"),
+    ("site_naturel", "travels", "une montagne, un désert, une forêt, une mer, un site naturel précis (pas une île)"),
+    ("voyage", "travels", "façons de voyager, de se loger ou de passer ses vacances"),
+    ("entreprise", "economy", "entreprises, marques, enseignes"),
+    ("argent", "economy", "monnaies, impôts, épargne, bourse, finance, notions d'économie comme la croissance"),
+    ("travail", "economy", "travail, salaires, retraites, organisation du travail"),
+    ("parti", "politics", "partis, mouvements politiques ou de protestation, associations militantes"),
+    ("institution", "politics", "institutions, assemblées, fonctions et organisations publiques, distinctions officielles"),
+    ("courant", "politics", "idéologies, doctrines, courants d'idées, grands principes"),
+    ("election", "politics", "élections, primaires et référendums précis, passés ou à venir"),
+    ("mesure", "politics", "lois, règles, droits, interdictions et mesures publiques pour ou contre lesquels on peut être"),
+    ("media", "media", "journaux, chaînes, radios, groupes audiovisuels, agences de presse"),
+    ("fete", "other", "fêtes, célébrations, jours fériés"),
+    ("ecole", "ideas", "école, études, examens, méthodes d'éducation"),
+    ("societe", "other", "phénomènes de société, générations, modes de vie, loisirs, traditions comme la chasse et la corrida, croyances populaires"),
+    ("histoire", "history", "événements historiques, guerres, catastrophes, naufrages, grandes affaires"),
+    ("religion", "ideas", "religions, Églises, divinités, livres sacrés, pratiques et fêtes propres à une religion"),
+    ("communaute", "other",
+     "peuples, communautés et groupes de personnes définis par l'origine, la religion, l'orientation sexuelle, l'identité de genre ou le handicap ; et ces orientations, ces identités et ces handicaps eux-mêmes : homosexualité, surdité, autisme, trisomie"),
+    ("animal", "nature", "animaux, espèces et races"),
+    ("nature", "nature", "météo, saisons, plantes, types de milieux naturels, phénomènes naturels"),
+    ("ecologie", "nature", "pratiques, objets et problèmes liés à l'environnement : climat, déchets, pollution, pesticides, agriculture"),
+    ("transport", "science", "véhicules et moyens de transport, électriques ou non, sauf les armes"),
+    ("technologie", "science", "technologies, objets, appareils, armes, inventions"),
+    ("energie", "science", "sources, production et transport d'énergie, fusion et fission comprises"),
+    ("espace", "science", "espace, astronomie, fusées et vaisseaux spatiaux, missions spatiales"),
+    ("savoir", "science", "sciences, disciplines, théories, notions savantes"),
+    ("sante", "health", "maladies, soins, médecines, thérapies, établissements de santé, corps, sommeil, jeûne"),
+    ("substance", "health", "tabac, drogues, alcool comme substance, médicaments, vapotage"),
+)
+RUBRICS = tuple(r for r, _, _ in _RUBRICS)
+FOR_AI_TOPICS = tuple((r, text) for r, _, text in _RUBRICS) + ((NO_RUBRIC, "aucune des rubriques ci-dessus"),)
+
+# Deux rubriques qui ferment la page : elle se lit, mais ne se note pas (voir « les pages fermées », server/categories.py).
+CLOSED_RUBRICS = {"religion": "foi", "communaute": "groupe"}
+
 ROLES = tuple({"id": r, "category": c} for r, c, _ in _ROLES)
 IDS = tuple(r for r, _, _ in _ROLES)
-CATEGORY = {r: c for r, c, _ in _ROLES}
+CATEGORY = {r: c for r, c, _ in _ROLES + _RUBRICS}
 FOR_AI = tuple((r, text) for r, _, text in _ROLES if text) + ((NONE, "aucun des rôles ci-dessus"),)
 
 
 def of_category(category: str) -> list:
     """Les rôles d'une grande catégorie, dans l'ordre d'affichage."""
     return [r for r in IDS if CATEGORY[r] == category]
+
+
+def of_categories(categories) -> list:
+    """Les rubriques de ces catégories (une grande rubrique de sujets), dans l'ordre d'affichage."""
+    return [r for r in RUBRICS if CATEGORY[r] in categories and r not in CLOSED_RUBRICS]
 
 
 def clean(found) -> list:
@@ -94,7 +168,7 @@ def clean(found) -> list:
 # Le nom est là pour se relire. La grande catégorie de la page devient celle du premier rôle.
 
 BY_HAND = {
-    "Q775989": ("commentateur", "intellectuel"),            # Raphaël Enthoven : demandé par le fondateur, 23 décembre 2026
+    "Q775989": ("commentateur", "intellectuel"),            # Raphaël Enthoven
     # Relecture du catalogue de départ, 23 décembre 2026 : ce que l'IA avait mal rangé
     "Q1835": ("footballeur", "entraineur"),        # Zinédine Zidane : connu d'abord comme joueur
     "Q3367569": ("animateur", "commentateur"),     # Pascal Praud
@@ -119,23 +193,154 @@ BY_HAND = {
     "Q2834400": (),                                # Alexia Laroche-Joubert : productrice de télévision
     "Q124138": (),                                 # Gianni Infantino : dirigeant du football
     "Q5052882": (),                                # Catherine Pollard : diplomate
+    # La liste des 1 000 personnalités (tools/pile_premiers.txt), relue le même jour
+    "Q353514": ("sport_combat",),  # Teddy Riner : judoka
+    "Q2673": ("acteur", "sport_combat"),  # Chuck Norris
+    "Q3258883": ("cyclisme", "commentateur"),  # Marion Rousse : championne de France, puis consultante
+    "Q3189071": ("cyclisme",),  # Julian Alaphilippe
+    "Q64503941": ("athletisme",),  # Blandine L'Hirondel : course de trail
+    "Q19867079": ("basket",),  # Gabby Williams
+    "Q110416306": ("danseur",),  # Elsa Bois
+    "Q75983293": ("createur_web", "autre_sportif"),  # Wass Freestyle
+    "Q45094361": ("celebrite", "dirigeant"),  # Fayza Lamari : connue comme mère et conseillère de Kylian Mbappé
+    "Q7172014": ("responsable_politique", "commentateur"),  # Pete Hegseth : ministre américain
+    "Q48923541": ("ecrivain",),  # Sophie Brocas : préfète, pas chef d'État
+    "Q20020731": ("chef_etat", "responsable_politique"),  # Élisabeth Borne
+    "Q6182718": ("dirigeant",),  # Jerome Powell : président de la banque centrale américaine
+    "Q380443": ("commentateur", "intellectuel"),  # Alain Finkielkraut : même logique que Raphaël Enthoven
+    "Q2617157": ("commentateur", "militant"),  # Alain Soral : polémiste d'extrême droite, pas un intellectuel parmi d'autres
+    "Q15811211": ("intellectuel",),  # Gabriel Zucman : les économistes vont ensemble
+    "Q376364": ("intellectuel",),  # Philippe Aghion : économiste
+    "Q3350998": ("intellectuel",),  # Olivier Duhamel : politologue
+    "Q2851241": ("intellectuel",),  # Anne Pingeot : historienne de l'art
+    "Q32341814": ("dirigeant",),  # Stéphane Sitbon : France Télévisions
+    "Q18735049": ("createur_web",),  # Mia Khalifa
+    # La liste des 1 000 sujets (tools/pile_sujets.txt), relue le même jour
+    "Q1129306": ("election",),  # Élection présidentielle française de 2002
+    "Q141779845": ("election",),  # Élections générales québécoises de 2026
+    "Q895188": ("histoire",),  # Maison de Bourbon-Siciles
+    "Q834364": ("histoire",),  # Clan Hōjō
+    "Q200686": ("institution",),  # Cinquième République (France)
+    "Q30503094": ("parti",),  # Groupe La France insoumise
+    "Q1281799": ("nature",),  # Éclipse solaire du 11 août 1999
+    "Q42937": ("univers",),  # Guerre de Troie
+    "Q50193": ("univers",),  # Cheval de Troie
+    "Q48961": ("univers",),  # Calypso
+    "Q136163131": ("societe",),  # Six-seven
+    "Q27970888": ("societe",),  # Théorie conspirationniste du Pizzagate
+    "Q926348": ("societe",),  # Nouvel ordre mondial (théorie du complot)
+    "Q1191221": ("societe",),  # Blue Monday (jour)
+    "Q260858": ("competition",),  # Championnat d'Europe de football
+    "Q1148179": ("competition",),  # Structure des championnats de football en France
+    "Q1420750": ("competition",),  # Étoile (football)
+    "Q129344299": ("film",),  # Marsupilami (film)
+    "Q65979945": ("film",),  # Trois Jours et une vie (film)
+    "Q141866576": ("film",),  # Box-office France 2026
+    "Q597286": ("evenement_culturel",),  # France au Concours Eurovision de la chanson
+    "Q8719053": ("art",),  # Salle de concert
+    "Q35657": ("region",),  # États des États-Unis
+    "Q184851": ("region",),  # Diego Garcia
+    "Q223": ("region",),  # Groenland
+    "Q1183": ("region",),  # Porto Rico
+    "Q405": ("espace",),  # Lune
+    "Q55129708": ("createur_web", "humoriste"),  # Mcfly et Carlito : un duo, avec les personnalités
+    # Ce dont on parle le plus sur X (tools/pile_premiers_x.txt et pile_sujets_x.txt), relu le même jour
+    "Q287607": ("realisateur", "acteur"),  # Rob Reiner
+    "Q156916": ("militaire", "responsable_politique"),  # François Darlan
+    "Q3021823": ("dirigeant",),  # Delphine Ernotte
+    "Q2833474": ("dirigeant",),  # Alexandre Bompard
+    "Q2904131": ("fait_divers",),  # Jeffrey Epstein
+    "Q5556756": ("fait_divers",),  # Ghislaine Maxwell
+    "Q74631975": ("fait_divers",),  # Jean-Luc Brunel
+    "Q2732465": ("entraineur", "footballeur"),  # Jean-Louis Gasset
+    "Q3289951": ("argent",),  # Marché immobilier français
+    "Q1341368": ("argent",),  # Prix de l'énergie
+    "Q7980959": ("argent",),  # Fraude sociale
+    "Q191731": ("institution",),  # Drapeau de la Palestine
+    "Q8463": ("histoire",),  # Esclavage
+    "Q2972114": ("travail",),  # Chômage en France
+    "Q42133786": ("societe",),  # Mouvement MeToo
+    "Q1172523": ("societe",),  # Démographie de la France
+    "Q93615909": ("societe",),  # Prostitution des mineurs en France
+    "Q85851607": ("ecole",),  # Parcoursup
+    "Q114258161": ("entreprise",),  # Temu (marché)
+    "Q25862": ("mesure",),  # Procréation médicalement assistée
+    "Q3702971": ("technologie",),  # Donnée personnelle
+    # Les sujets, relus un par un le même jour
+    "Q58805164": ("parti",),                # Mouvement des Gilets jaunes
+    "Q79817": ("substance",),               # Cannabis : Wikipédia décrit la plante
+    "Q3428239": ("travail",),               # Retraite en France
+    "Q20892": ("monument",),                # Le Mont-Saint-Michel : on y va pour l'abbaye, pas pour la commune
+    "Q1817834": ("nature",),                # Mangrove
+    "Q41630": ("sante",),                   # Psychanalyse
+    "Q2066172": ("transport",),             # Vélo à assistance électrique
+    "Q498439": ("ecologie",),               # Sac plastique
+    "Q2020": ("bd",),                       # Dragon Ball : avec Naruto et One Piece
+    "Q3149092": ("mesure",),                 # Immigration en France : un débat public, pas une habitude
+    "Q345321": ("mesure",),                  # Abstention : avec le vote obligatoire
+    "Q203324": ("sante",),                  # Sieste : avec le sommeil
 }
 
-# ------------------------------------------------- pages sans classement
+# ------------------------------------------------- le pays, corrigé à la main
 #
-# Les figures fondatrices des religions, et les pages qui nomment Dieu. On peut chercher ces pages, les noter et
-# lire leur résultat, comme toute page. Mais elles n'entrent dans aucun classement, ni dans les points chauds, ni
-# dans la pile de cartes : Opidia ne met pas ces figures en compétition, et ne les met pas sous les yeux de qui ne
-# les cherche pas. La même règle pour toutes les traditions. Liste tenue à la main ; décision du 23 décembre 2026.
+# Le pays d'une personnalité vient de sa fiche, lue par l'IA et vérifié (server/ia.py, check_country). Cette liste
+# passe avant : pour une page rangée à la main (l'IA ne la lit pas en ligne) ou pour corriger une erreur.
 
-QUIET = frozenset((
-    "Q51666",       # Jésus de Nazareth
-    "Q302",         # Jésus-Christ (Wikipédia en français a les deux pages)
-    "Q9458",        # Mahomet
-    "Q9441",        # Siddhartha Gautama (le Bouddha)
-    "Q9077",        # Moïse
-    "Q9181",        # Abraham
-    "Q190",         # Dieu
-    "Q234801",      # Allah
-    "Q105173",      # YHWH
-))
+COUNTRIES_BY_HAND = {
+    "Q775989": ("FR",),         # Raphaël Enthoven
+    "Q33729164": ("ES",),  # Georgina Rodríguez
+    "Q10283057": ("BR",),  # Flávio Bolsonaro
+    "Q463933": ("BA",),  # Vahid Halilhodžić
+    "Q164111": ("IR",),  # Farah Pahlavi
+    "Q7244714": ("IT",),  # Maria Carolina de Bourbon des Deux-Siciles
+    "Q1850305": ("IT",),  # Charles de Bourbon des Deux-Siciles
+}
+
+# ------------------------------------------------- pages fermées, à la main
+#
+# Ce que ces pages ont de particulier, et la règle, sont expliqués dans server/categories.py (« les pages fermées »).
+# Cette liste passe avant Wikidata et avant l'IA. Pour rouvrir une page fermée par erreur : son identifiant, et None.
+
+CLOSED_BY_HAND = {
+    "Q51666": "foi",        # Jésus de Nazareth
+    "Q302": "foi",          # Jésus-Christ (Wikipédia en français a les deux pages)
+    "Q9458": "foi",         # Mahomet
+    "Q9441": "foi",         # Siddhartha Gautama (le Bouddha)
+    "Q9077": "foi",         # Moïse
+    "Q9181": "foi",         # Abraham
+    "Q190": "foi",          # Dieu
+    "Q234801": "foi",       # Allah
+    "Q105173": "foi",       # YHWH
+    "Q4730963": "foi",      # Aïcha, épouse de Mahomet
+    "Q101054": "foi",       # Baháʼu'lláh
+    "Q41662": "foi",        # Ramadan
+    "Q132994": "foi",       # Yom Kippour
+    "Q12131": "groupe",     # Handicap
+    "Q12133": "groupe",     # Surdité
+    "Q10874": "groupe",     # Cécité
+    "Q1049655": "groupe",   # Paraplégie
+    "Q194101": "groupe",    # Nanisme
+    "Q132971": "groupe",    # Dyslexie
+    "Q1771029": "groupe",   # Transidentité
+    "Q467": "groupe",       # Femme
+    "Q8441": "groupe",      # Homme
+    "Q111050069": None,     # Sylvain Durif : « prophète » pour Wikidata, vidéaste pour tout le monde
+    # Les fêtes d'une religion, comme le Ramadan (Noël, Mardi gras ou la Chandeleur, fêtés par tous, restent ouverts)
+    "Q9585": "foi",  # Chiisme
+    "Q868160": "foi",  # Fraternité sacerdotale Saint-Pie-X
+    "Q21196": "foi",  # Pâques
+    "Q209663": "foi",  # Lundi de Pâques
+    "Q39864": "foi",  # Pentecôte
+    "Q132001": "foi",  # Épiphanie
+    "Q51638": "foi",  # Ascension (fête)
+    "Q123542": "foi",  # Mercredi des Cendres
+    "Q152395": "foi",  # Fête-Dieu
+    "Q514400": "foi",  # Aïd al-Adha
+    "Q464458": "foi",  # Aïd el-Fitr
+    "Q367660": "foi",  # Aïd Moubarak
+    # Un vêtement religieux : le noter, c'est noter celles qui le portent. Le débat se note sur « Affaires du voile
+    # islamique en France » et « Laïcité en France ».
+    "Q172317": "foi",  # Hidjab
+    "Q305718": "foi",  # Abaya
+    "Q936034": "foi",  # Burkini
+}

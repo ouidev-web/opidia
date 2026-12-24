@@ -12,7 +12,7 @@ Ce qui ne sert qu'à l'écran n'y est pas : le sommaire, les boutons, « Lire le
 comment déplier, « Retour au texte », le compteur des références.
 
 Ces fichiers sont des copies. Les modifier ne change pas le site : la page se réinstalle toujours avec
-tools/manifeste.py, à partir du document du fondateur.
+tools/manifeste.py, à partir du document d'origine.
 
 À la fin, l'outil relit ce qu'il vient d'écrire et le compare à la page, caractère par caractère. Il s'arrête
 s'il manque quelque chose ou s'il y a quelque chose en trop.

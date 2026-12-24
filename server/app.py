@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote
 
 from pymongo.errors import PyMongoError
 
-from . import accounts, admin, passkey, pile, posts, standing, topics, towns, wiki
+from . import accounts, admin, ia, passkey, pile, posts, standing, topics, towns, wiki
 from .version import CODE, VERSION
 from .countries import COUNTRIES
 from .db import ApiError, database, ensure_indexes
@@ -103,7 +103,9 @@ def me(r):
     return {"account": accounts.private_view(r.account) if r.account else None,
             "balance": standing.balance(r.db, r.account) if r.account else None,
             "countries": list(COUNTRIES), "min_age": accounts.MIN_AGE,
-            "phase": accounts.PHASE, "version": VERSION}
+            "phase": accounts.PHASE, "version": VERSION,
+            # « En bref » : à partir de combien de commentaires le bouton s'affiche ; 0 si l'IA n'est pas branchée
+            "ai": posts.SUMMARY_MIN if ia.available() else 0}
 
 
 def version(r):
@@ -198,18 +200,34 @@ def deck(r):
     return pile.deck(r.db, r.account, r.lang, r.param("kind", "people"), r.param("group"), skip)
 
 
+def news(r):
+    """Les résultats qui se sont ouverts sur des pages que la personne a notées ; en PUT, elle les a vus."""
+    if r.method == "PUT":
+        topics.seen(r.db, r.account, r.json().get("seen"))
+    return topics.news(r.db, r.account, r.lang)
+
+
 def pile_rules(r):
     """Le réglage de la pile : ses catégories, et les règles qui choisissent les cartes."""
-    return pile.choose(r.db, r.account, r.json()) if r.method == "PUT" else pile.view(r.account)
+    return pile.choose(r.db, r.account, r.json()) if r.method == "PUT" else pile.view(r.db, r.account)
 
 
-def review(r):
-    return pile.review(r.db, r.account, r.lang, r.param("start"))
+def papers(r):
+    """« Mes journaux » : limiter sa une à certains journaux."""
+    return posts.set_papers(r.db, r.account, r.json().get("papers")) if r.method == "PUT" else posts.papers(r.db, r.account)
 
 
-def keep(r, qid):
-    pile.keep(r.db, r.account, qid)
-    return {"ok": True}
+def summary(r):
+    """« En bref » : le résumé des commentaires d'un fil. La demande est dans le corps, pas dans l'adresse."""
+    data = r.json()
+    return posts.summary(r.db, r.account, data.get("kind"), data.get("target"), r.lang)
+
+
+def welcome(r):
+    """L'accueil d'après l'inscription est vu. Les raisons cochées sont comptées sans le compte ; en retour, ce que
+    les autres ont coché (des totaux)."""
+    admin.welcome(r.db, r.account, r.json().get("interests"), r.lang)
+    return {"account": accounts.private_view(dict(r.account, welcomed=True)), "others": admin.others(r.db)}
 
 
 def open_topic(r):
@@ -221,7 +239,10 @@ def open_topic(r):
 
 def topic(r, qid):
     found = topics.complete(r.db, topics.get(r.db, qid), r.lang)
-    return topics.full_view(r.db, found, r.lang, r.account)
+    view = topics.full_view(r.db, found, r.lang, r.account)
+    if view["rated"] and view["open"]:          # le résultat est sous ses yeux : plus besoin de l'annoncer
+        topics.seen(r.db, r.account, [qid])
+    return view
 
 
 def rate(r, qid):
@@ -235,7 +256,12 @@ def unrate(r, qid):
 
 
 def topic_comments(r, qid):
+    topics.opened(r.db, qid)
     return {"items": posts.thread(r.db, r.account, "topic", qid, r.param("sort", "top"))}
+
+
+def topic_history(r, qid):
+    return topics.history(r.db, topics.opened(r.db, qid), r.param("period", "week"))
 
 
 def link_comments(r, item_id):
@@ -382,15 +408,20 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("GET", r"/api/hot", 1, hot),
     ("GET", r"/api/deck", 1, deck),
     ("POST", r"/api/deck", 1, deck),
+    ("GET", r"/api/news", 1, news),
+    ("PUT", r"/api/news", 1, news),
     ("GET", r"/api/pile", 1, pile_rules),
     ("PUT", r"/api/pile", 1, pile_rules),
-    ("GET", r"/api/review", 1, review),
+    ("GET", r"/api/papers", 1, papers),
+    ("PUT", r"/api/papers", 1, papers),
+    ("POST", r"/api/summary", 1, summary),
+    ("POST", r"/api/welcome", 1, welcome),
     ("POST", r"/api/topics", 1, open_topic),
     ("GET", r"/api/topics/" + QID, 1, topic),
     ("PUT", r"/api/topics/" + QID + "/rating", 2, rate),
     ("DELETE", r"/api/topics/" + QID + "/rating", 2, unrate),
-    ("POST", r"/api/topics/" + QID + "/keep", 2, keep),
     ("GET", r"/api/topics/" + QID + "/comments", 1, topic_comments),
+    ("GET", r"/api/topics/" + QID + "/history", 1, topic_history),
     ("GET", r"/api/links", 1, links),
     ("POST", r"/api/links", 2, share),
     ("POST", r"/api/preview", 2, preview),

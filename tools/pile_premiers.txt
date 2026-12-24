@@ -1,0 +1,1004 @@
+# Les personnalités proposées en premier, dans cet ordre, avant tout le reste de la liste de départ (server/seed.json).
+# Liste établie le 23 décembre 2026 (« 1 000 personnalités, France / francophonie, 2026 ») : d'abord les
+# plus citées dans la presse en 2026, puis sur le web et les réseaux, puis les plus lues sur Wikipédia en français.
+# Retirée : « Détention de Cécile Kohler et Jacques Paris » (Q125613316), une page sur un événement, pas sur une personne.
+# Retirée : Gisèle Pelicot (Q130240908), connue comme victime. Voir NEVER, server/pile.py.
+# Une ligne : identifiant Wikidata | titre de la page sur Wikipédia en français. Lu par tools/pile_premiers.py.
+Q22686 | Donald Trump
+Q3052772 | Emmanuel Macron
+Q20089181 | Sébastien Lecornu
+Q12927 | Marine Le Pen
+Q5829 | Jean-Luc Mélenchon
+Q21621995 | Kylian Mbappé
+Q3579995 | Édouard Philippe
+Q40655898 | Jordan Bardella
+Q7747 | Vladimir Poutine
+Q508711 | Didier Deschamps
+Q30339350 | Gabriel Attal
+Q3874799 | Volodymyr Zelensky
+Q2926942 | Bruno Retailleau
+Q43723 | Benyamin Netanyahou
+Q1835 | Zinédine Zidane
+Q5105 | Céline Dion
+Q20851003 | Ousmane Dembélé
+Q556149 | Raphaël Glucksmann
+Q3123610 | Gérald Darmanin
+Q30729111 | Laurent Nuñez
+Q3018298 | David Lisnard
+Q222789 | Luis Enrique
+Q157 | François Hollande
+Q171530 | Patrick Bruel
+Q329 | Nicolas Sarkozy
+Q317521 | Elon Musk
+Q1844180 | Éric Ciotti
+Q26904312 | Tadej Pogačar
+Q125848633 | Paul Seixas
+Q3247864 | Stéphane Bern
+Q3351018 | Olivier Faure
+Q615 | Lionel Messi
+Q33138734 | Édouard Geffray
+Q26876 | Taylor Swift
+Q34424 | Shakira
+Q181484 | Sia (chanteuse)
+Q8298 | David Guetta
+Q27182 | Rachida Dati
+Q44709 | Jean-Jacques Goldman
+Q29917987 | Marine Tondelier
+Q64281962 | Emmanuel Grégoire
+Q30130489 | Roland Lescure
+Q1744 | Madonna
+Q18684181 | Louane
+Q324546 | Marco Rubio
+Q15031 | Xi Jinping
+Q58132 | Nicolás Maduro
+Q30339198 | Jean-Noël Barrot
+Q123370607 | Santa (chanteuse)
+Q3303251 | Gims
+Q112170256 | Désiré Doué
+Q185002 | Mylène Farmer
+Q2926833 | Bruno Genesio
+Q60772 | Ursula von der Leyen
+Q1429449 | Florent Pagny
+Q324981 | Francis Cabrel
+Q104032664 | Maud Bregeon
+Q27581861 | Charlotte Cardin
+Q2414678 | Annie Genevard
+Q11571 | Cristiano Ronaldo
+Q51023 | Vanessa Paradis
+Q1450 | Bruno Mars
+Q72941595 | Victor Wembanyama
+Q87399454 | Sophie Adenot
+Q1363146 | Laurent Voulzy
+Q1356701 | Julien Clerc
+Q19848 | Lady Gaga
+Q295610 | Unai Emery
+Q131577832 | Theodora (chanteuse)
+Q82637284 | Sarah Knafo
+Q30339281 | Stéphanie Rist
+Q13990552 | Alexander Zverev
+Q12963 | François Bayrou
+Q113704154 | Lamine Yamal
+Q20666534 | Antoine Dupont
+Q314643 | Habib Beye
+Q5812 | Novak Djokovic
+Q66818509 | Vitinha (football, 13-02-2000)
+Q63246909 | Léon Marchand
+Q116870344 | Raphaël Arnault
+Q137612820 | Bally Bagayoko
+Q47502155 | David Amiel
+Q305177 | Jensen Huang
+Q44297797 | Ferran Torres
+Q109938066 | Éric Perrot (biathlon)
+Q54436538 | Demi Vollering
+Q15841371 | Quentin Fillon Maillet
+Q438465 | Michel Barnier
+Q19207085 | Julia Simon
+Q7407093 | Sam Altman
+Q484605 | Christine Lagarde
+Q32055 | Bernard Arnault
+Q3171170 | Jean Castex
+Q5616031 | Guillaume Cizeron
+Q36215 | Mark Zuckerberg
+Q116871810 | Patrick Martin (chef d'entreprise)
+Q20020731 | Élisabeth Borne
+Q16211416 | Laurence Fournier Beaudry
+Q3308806 | Michel-Édouard Leclerc
+Q15811211 | Gabriel Zucman
+Q18342983 | Patrick Pouyanné
+Q312556 | Jeff Bezos
+Q3380121 | Philippe Lacheau
+Q5488263 | Frank McCourt (homme d'affaires)
+Q1450891 | Xavier Niel
+Q62077623 | Arnaud Rousseau
+Q103335665 | Dario Amodei
+Q2895874 | Thierry Marx
+Q6182718 | Jerome Powell
+Q3299928 | Matthieu Pigasse
+Q265852 | Tim Cook
+Q10287 | Manuel Valls
+Q186304 | Kim Kardashian
+Q787400 | Romain Bardet
+Q1165205 | Dany Brillant
+Q6755549 | Marc Fesneau
+Q20830808 | Gianluigi Donnarumma
+Q376364 | Philippe Aghion
+Q288477 | Éric Zemmour
+Q29575749 | Manuel Bompard
+Q30339422 | Yaël Braun-Pivet
+Q30388733 | Fabien Roussel
+Q12961 | Nicolas Dupont-Aignan
+Q29570183 | Aurore Bergé
+Q455023 | Valérie Pécresse
+Q292458 | Marion Maréchal
+Q21013136 | Sandrine Rousseau
+Q3085763 | François Ruffin
+Q20807844 | Marlène Schiappa
+Q993472 | Bruno Le Maire
+Q2851133 | Anne Hidalgo
+Q984375 | Laurent Wauquiez
+Q2631198 | Philippe Poutou
+Q203793 | Xavier Bertrand
+Q2942097 | Catherine Vautrin
+Q63655 | Thierry Mariani
+Q3332699 | Olivier Véran
+Q33104697 | Amélie Oudéa-Castéra
+Q3424934 | Renaud Muselier
+Q30351657 | Aurélien Pradié
+Q2020823 | Olivier Dussopt
+Q67192960 | Léa Elui
+Q31969862 | Tibo InShape
+Q20971386 | Squeezie
+Q3008879 | Cyprien Iov
+Q21523591 | EnjoyPhoenix
+Q10872855 | Nabilla Benattia
+Q93549102 | Léna Situations
+Q3343832 | Norman Thavaud
+Q108866061 | Juju Fitcats
+Q98755692 | Michou (vidéaste)
+Q108732480 | Inoxtag
+Q30728915 | Amixem
+Q299657 | Rémi Gaillard
+Q55597463 | Joyca
+Q112326207 | Mastu
+Q114053952 | FastGoodCuisine
+Q21294828 | Sarah Lezito
+Q23816443 | Mister V
+Q56311433 | Seb La Frite
+Q19750453 | Andy (vidéaste)
+Q27075227 | Caroline Receveur
+Q20089366 | Natoo
+Q65130631 | Hugo Travers
+Q88650182 | IbraTV
+Q61477790 | Dr Nozman
+Q96181193 | Just Riadh
+Q113030395 | LeBouseuh
+Q61812262 | Gotaga
+Q50826407 | Greg Guillotin
+Q96480480 | Le Grand JD
+Q29052775 | Pierre Croce
+Q131939363 | Poisson Fécond
+Q137734572 | Jérémy Nadeau
+Q1553911 | Guillaume Pley
+Q75983293 | Wass Freestyle
+Q115920771 | Valouzz
+Q23926426 | Sananas
+Q88979744 | Yvan Monka
+Q20961690 | Antoine Daniel
+Q123643777 | GMK (vidéaste)
+Q28495674 | Benjamin Brillaud
+Q113646069 | Denyzee
+Q23926151 | Jeremstar
+Q134542381 | Daniil le Russe
+Q30118079 | Fabien Olicard
+Q105873049 | Mohamed Henni
+Q66049484 | Jimmy Labeeu
+Q2363749 | Gaëlle Garcia Diaz
+Q110243708 | Romy (vidéaste)
+Q30728542 | Shera Kerienski
+Q56302265 | Lufy
+Q110939963 | Sulivan Gwed
+Q113001066 | Doigby
+Q110940001 | Clara Marz
+Q92729631 | Emy LTR
+Q3772 | Quentin Tarantino
+Q240885 | Sylvie Vartan
+Q6070218 | Pedro Sánchez
+Q705525 | Peter Thiel
+Q36301 | Anne Hathaway
+Q26973015 | Brahim Díaz
+Q431115 | Bernadette Chirac
+Q36268 | Brigitte Bardot
+Q40026 | Sylvester Stallone
+Q312661 | Jamel Debbouze
+Q462950 | Mazarine Pingeot
+Q391974 | Roschdy Zem
+Q105158 | Christophe Lambert
+Q234581 | Mélanie Laurent
+Q709973 | Jean-Paul Rappeneau
+Q19545117 | Nicolas Mathieu (écrivain)
+Q2956296 | Chantal Ladesou
+Q10283057 | Flávio Bolsonaro
+Q380443 | Alain Finkielkraut
+Q62050484 | Michael Olise
+Q1814139 | Bruno Salomone
+Q106573 | Nathalie Baye
+Q7244714 | Maria Carolina de Bourbon des Deux-Siciles
+Q449077 | Catherine Ringer
+Q28967995 | Erling Haaland
+Q3154982 | Isabelle Mergault
+Q441033 | Nadia Farès
+Q6109517 | Léon XIV
+Q19877770 | Timothée Chalamet
+Q171571 | Hayden Panettiere
+Q189489 | Zendaya
+Q131660 | Dominique de Villepin
+Q57336 | Ali Khamenei
+Q672239 | Mosimann
+Q28964087 | Sophia Chikirou
+Q3257592 | Loana
+Q379229 | Jack Lang
+Q2825427 | Adèle Exarchopoulos
+Q64736321 | Rayan Cherki
+Q455462 | Antoine Griezmann
+Q124138 | Gianni Infantino
+Q142794 | Neymar
+Q9671 | Michael Schumacher
+Q2673 | Chuck Norris
+Q58331177 | Ester Expósito
+Q133191418 | Moïse Kouamé
+Q162753 | Sophie Marceau
+Q3270032 | Léa Salamé
+Q3560737 | Virginie Efira
+Q969725 | Harry Kane
+Q2023710 | Tom Holland (acteur)
+Q123232131 | Rima Hassan
+Q721491 | Vincent Bolloré
+Q79983 | José Mourinho
+Q3073468 | Flavie Flament
+Q126539921 | Charles Alloncle
+Q123693068 | Jaafar Jackson
+Q1716 | Renaud
+Q49561909 | Sydney Sweeney
+Q21511883 | Brigitte Macron
+Q187099 | Lionel Jospin
+Q43203 | Clint Eastwood
+Q3490437 | Sonia Mabrouk
+Q552639 | Gilles Lellouche
+Q2680 | Bruce Willis
+Q44333953 | Bad Bunny
+Q189422 | Jean Dujardin
+Q1912 | Karim Benzema
+Q46138822 | Jean-Philippe Tanguy
+Q3379416 | Philippe Bouvard
+Q299421 | Eric Dane
+Q941949 | Natacha Polony
+Q85518537 | Carlos Alcaraz
+Q54812588 | Jannik Sinner
+Q45901 | Thierry Henry
+Q36767 | Robert Pattinson
+Q382393 | Louis Garrel
+Q28973866 | Vinícius Júnior
+Q3386444 | Pierre Niney
+Q39444 | Ronaldinho
+Q26932598 | Achraf Hakimi
+Q353514 | Teddy Riner
+Q35332 | Brad Pitt
+Q37876 | Natalie Portman
+Q133698867 | Yan Diomandé
+Q964873 | Niels Schneider
+Q180453 | Dolly Parton
+Q40504 | Jim Carrey
+Q72648 | Lucas Digne
+Q982784 | Kavinsky
+Q43697 | Jean Reno
+Q38111 | Leonardo DiCaprio
+Q313392 | James Van Der Beek
+Q100773105 | Raphaël Quenard
+Q2604465 | Rolland Courbis
+Q25191 | Christopher Nolan
+Q97178211 | Tayc
+Q704846 | Philippe de Villiers
+Q3088199 | Nagui
+Q8927 | Marion Cotillard
+Q99670930 | Bradley Barcola
+Q3193297 | Karine Le Marchand
+Q21914464 | Dua Lipa
+Q53909401 | Jacob Elordi
+Q317880 | Edgar Morin
+Q43274 | Charles III (roi du Royaume-Uni)
+Q1108449 | Tomer Sisley
+Q451791 | Giorgia Meloni
+Q66241169 | Jude Bellingham
+Q933434 | Michel Drucker
+Q106508 | Gérard Depardieu
+Q20994118 | Rodri (football, 1996)
+Q2863095 | Arnaud Denis
+Q61906331 | Charlie Dalin
+Q230846 | Adriana Karembeu
+Q958109 | Richard Berry
+Q432473 | Melania Trump
+Q37079 | Tom Cruise
+Q469734 | Véronique Sanson
+Q16535251 | Camille Cottin
+Q126633 | Marjane Satrapi
+Q1255329 | Simon Abkarian
+Q2956310 | Chantal Nobel
+Q3009012 | Cyril Hanouna
+Q1280549 | Delphine Wespiser
+Q43416 | Keanu Reeves
+Q60286976 | Maxence Lacroix
+Q30343128 | Mathilde Panot
+Q23448791 | Aryna Sabalenka
+Q271640 | Helena Noguerra
+Q21621180 | Issa Diop
+Q2671216 | Leïla Bekhti
+Q156491 | Bonnie Tyler
+Q108910786 | Maghnes Akliouche
+Q8877 | Steven Spielberg
+Q46896 | Zlatan Ibrahimović
+Q3258760 | Lola Dewaere
+Q234297 | Miou-Miou
+Q18735049 | Mia Khalifa
+Q981690 | Tahar Rahim
+Q3571952 | Yassine Bounou
+Q16665941 | N'Golo Kanté
+Q111050069 | Sylvain Durif
+Q170328 | Éric Cantona
+Q67498669 | Zion Suzuki
+Q529207 | Ronaldo
+Q23844 | George Clooney
+Q79058092 | Lucas Da Cunha
+Q3093872 | Gabriel Matzneff
+Q2976160 | Robert Ménard
+Q207578 | Laetitia Casta
+Q124357777 | Estéban Lepaul
+Q12959 | Édouard Balladur
+Q10132 | Rafael Nadal
+Q1393983 | Philippe Katerine
+Q3855340 | Aymeric Laporte
+Q3380215 | Philippe Lellouche
+Q193108 | Tony Parker
+Q117839031 | Paul de Saint Sernin
+Q22082505 | Marc Cucurella
+Q20973387 | Mohamed Ouahbi
+Q37793136 | Aya Nakamura
+Q462403 | Lio
+Q109969696 | Clémence Guetté
+Q20723878 | Dayot Upamecano
+Q169963 | Jason Statham
+Q209942 | Sadio Mané
+Q80046 | Charlize Theron
+Q2446503 | Laury Thilleman
+Q3035167 | Dominique Frot
+Q2617157 | Alain Soral
+Q22248002 | Benjamin Lavernhe
+Q164038 | Pep Guardiola
+Q466982 | Line Renaud
+Q9673 | Lewis Hamilton
+Q983159 | Kad Merad
+Q138588793 | Monroe (chanteuse)
+Q1911 | Olivier Giroud
+Q2093776 | Pierre Perret
+Q258451 | Nathalie Péchalat
+Q59601214 | Manon Aubry
+Q4344606 | Gabriella Papadakis
+Q61780902 | Khvicha Kvaratskhelia
+Q151269 | Robert Lewandowski
+Q2410614 | Éric Roy
+Q122971833 | Ayyoub Bouaddi
+Q464712 | Golshifteh Farahani
+Q25936414 | Millie Bobby Brown
+Q41163 | Al Pacino
+Q233365 | Catherine O'Hara
+Q853781 | Charlotte Casiraghi
+Q12287782 | Natalia Dontcheva
+Q265232 | Alice Taglioni
+Q26964668 | Jean-Philippe Mateta
+Q3384711 | Pierre Deny
+Q313316 | Romelu Lukaku
+Q112243712 | Barbara Butch
+Q19952334 | Luca Zidane
+Q114402278 | Mirra Andreeva
+Q193504 | Vincent Cassel
+Q3009009 | Cyril Féraud
+Q63766719 | Benoît Payan
+Q214309 | Sam Neill
+Q749029 | Christian Estrosi
+Q173399 | Elliot Page
+Q21782661 | Iris Mittenaere
+Q1354960 | Mohamed Salah
+Q106932301 | Inde Navarrette
+Q107207693 | Arthur Fils
+Q56305953 | Pierre-Édouard Stérin
+Q3473265 | Sara Giraudeau
+Q873 | Meryl Streep
+Q36844 | Rihanna
+Q231096 | Léa Seydoux
+Q110587306 | Louis Bielle-Biarrey
+Q36949 | Robert De Niro
+Q106383 | Isabelle Adjani
+Q98784065 | Ismael Saibari
+Q521312 | Marie-Paule Belle
+Q106881027 | Kim Higelin
+Q240157 | Julie Depardieu
+Q380799 | M. Pokora
+Q30379410 | Amélie de Montchalin
+Q2685 | Arnold Schwarzenegger
+Q541690 | Géraldine Nakache
+Q87116010 | Pierre Cazeneuve
+Q37175 | Johnny Depp
+Q42867730 | Artus (humoriste)
+Q4261 | Michel Platini
+Q923131 | Rudi Garcia
+Q64029237 | Manu Koné
+Q3572047 | Ycare
+Q437254 | Josiane Balasko
+Q175535 | Matt Damon
+Q2829541 | Alain Bauer
+Q3265246 | Lucie Bernardoni
+Q445675 | Guesch Patti
+Q193815 | Ryan Gosling
+Q27476 | Florian Thauvin
+Q3167397 | Jean-Marc Jancovici
+Q45659 | Laure Manaudou
+Q120073678 | Alice Cordier
+Q62567094 | Adèle Castillon
+Q56868118 | William Saliba
+Q317784 | Jermaine Jackson
+Q39230 | Marquinhos
+Q81923 | Ségolène Royal
+Q112073790 | Kimi Antonelli
+Q15992427 | Ophélie Meunier
+Q28935729 | J. D. Vance
+Q738880 | Grand Corps Malade
+Q106418 | Catherine Deneuve
+Q266779 | Amel Bent
+Q334871 | Reza Pahlavi (1960)
+Q2404213 | Tepr
+Q389141 | Claude Malhuret
+Q192655 | Lara Fabian
+Q80938 | John Travolta
+Q270249 | Elina Svitolina
+Q112640278 | Sébastien Delogu
+Q191644 | Eva Green
+Q16730480 | Jul (rappeur)
+Q34086 | Justin Bieber
+Q2118568 | RJ Mitte
+Q192648 | Raymond Domenech
+Q3176065 | Jeanne Herry
+Q358513 | Michel Sardou
+Q3084265 | François Civil
+Q1426 | Roger Federer
+Q34436 | Scarlett Johansson
+Q98251165 | Karim Bouamrane
+Q13909 | Angelina Jolie
+Q117774884 | Éli Junior Kroupi
+Q134895 | Javier Bardem
+Q18609733 | Camille Cerf (Miss France)
+Q201381 | Vincent Kompany
+Q465971 | Laura Smet
+Q18962 | Adrien Rabiot
+Q250901 | Álvaro Arbeloa
+Q134289516 | Miki (artiste)
+Q2722624 | Éric Chelle
+Q10068 | Lindsey Vonn
+Q548400 | Thierry Lhermitte
+Q2887704 | Bastien Bouillon
+Q456528 | Ophélie David
+Q3144816 | Hélène Mercier-Arnault
+Q114658103 | Sarah Saldmann
+Q106373647 | Maghla
+Q240896 | Marina Vlady
+Q64503941 | Blandine L'Hirondel
+Q106033279 | Alexandre Kominek
+Q123937 | Vladimir Petković
+Q3258883 | Marion Rousse
+Q3219319 | Laurent Lafitte
+Q106020252 | Prisca Thevenot
+Q23774055 | Pierre Lottin
+Q18924954 | Lucas Hernandez
+Q76 | Barack Obama
+Q113612412 | Benjamin Duhamel
+Q104767098 | Luke Thompson (acteur)
+Q27736107 | Édouard Mendy
+Q2864966 | Arthur (animateur)
+Q174614 | Carlo Ancelotti
+Q64347071 | Flavio Cobolli
+Q23926240 | Émilie Tran Nguyen
+Q108472218 | Constance Labbé
+Q50328133 | Tom Leeb
+Q484779 | Luc Besson
+Q259968 | Émilie Dequenne
+Q186429 | Gaël Monfils
+Q261294 | Surya Bonaly
+Q167889 | Zazie
+Q924134 | Pape Thiaw
+Q463158 | Hervé Renard
+Q66707703 | Ilia Malinin
+Q3588002 | Élodie Fontan
+Q457268 | Alexandra Lamy
+Q3078910 | Mathieu van der Poel
+Q57287 | Harald V
+Q124283398 | Jérémy Jacquet
+Q36159 | LeBron James
+Q28861547 | Raphinha
+Q111280241 | Warren Zaïre-Emery
+Q270335 | Jenifer
+Q107745867 | Neil El Aynaoui
+Q242432 | Shy'm
+Q17274709 | Mike Maignan
+Q81819 | Monica Bellucci
+Q114410527 | Christine Fréchette
+Q291392 | Michèle Laroque
+Q28672411 | Maja Chwalińska
+Q48321355 | Stéphane Séjourné
+Q2841048 | Amanda Sthers
+Q168040 | Amélie Nothomb
+Q359348 | Martin Fourcade
+Q2830145 | Alain Orsoni
+Q362616 | Jon Bernthal
+Q2861214 | Ariane de Rothschild
+Q61203781 | Eileen Gu
+Q318991 | Gad Elmaleh
+Q59381180 | Julián Alvarez
+Q352233 | Ian Ziering
+Q137575 | Florent Manaudou
+Q171736 | Robert Duvall
+Q2813374 | Orelsan
+Q1139064 | Pio Marmaï
+Q16296 | Patrick Stewart
+Q1850305 | Charles de Bourbon des Deux-Siciles
+Q491766 | Mathieu Kassovitz
+Q630170 | Leandro Paredes
+Q1909 | Adil Rami
+Q31353 | Adèle Haenel
+Q3840425 | Luis de la Fuente (football, 1961)
+Q202589 | Cillian Murphy
+Q193517 | Emily Blunt
+Q539703 | Benoît Magimel
+Q441676 | Léa Drucker
+Q2829769 | Alain Duhamel
+Q131324 | Janet Jackson
+Q315243 | Pierre Richard
+Q3067547 | Fauve Hautot
+Q11282528 | Eye Haïdara
+Q153330 | Andrew Mountbatten-Windsor
+Q314403 | Guillaume Canet
+Q467781 | Jean-Louis Borloo
+Q17541912 | Charles Leclerc (pilote automobile)
+Q37181 | Luiz Inácio Lula da Silva
+Q780292 | Guy Stéphan
+Q28034971 | Zohran Mamdani
+Q129088593 | Ibrahim Mbaye
+Q124488292 | Péter Magyar
+Q926963 | Alan Ritchson
+Q113515004 | Mika Godts
+Q3154952 | Isabelle Ithurburu
+Q25752879 | Abdul El-Sayed
+Q1918 | Franck Ribéry
+Q2977194 | Claude Chirac
+Q42613001 | Camille Lellouche
+Q434778 | Nicholas Brendon
+Q18613182 | Vianney
+Q357387 | Omar Sy
+Q96668522 | Ali Rabeh
+Q21195147 | Mikel Oyarzabal
+Q1770624 | Kylie Jenner
+Q42055714 | Elena Rybakina
+Q10520 | David Beckham
+Q1883 | Sabri Lamouchi
+Q7137312 | Paris Jackson
+Q16669934 | Pierre-Yves Bournazel
+Q3506431 | Swann Arlaud
+Q78752401 | Malo Gusto
+Q4245 | Jean-Michel Aulas
+Q124389 | Albert Dupontel
+Q56424307 | Karim Adeyemi
+Q470362 | Mette-Marit Tjessem Høiby
+Q44613341 | Constance Gay
+Q2919350 | Mojtaba Khamenei
+Q3369830 | Patrick Sabatier
+Q41351 | Jodie Foster
+Q3190925 | Jérôme Guedj
+Q3218747 | Laure Calamy
+Q3564259 | Véronika Loubry
+Q462779 | Medhi Benatia
+Q274761 | Élodie Frégé
+Q99164505 | Paul Mirabel
+Q116605365 | Guéla Doué
+Q3421713 | Rebecca Marder
+Q450675 | François (pape)
+Q3423028 | Reem Kherici
+Q137993647 | Caroline Lang
+Q23703372 | Théo Hernandez
+Q45192617 | Angèle (chanteuse)
+Q129027 | Paul Pogba
+Q511848 | Clémentine Célarié
+Q1496734 | Gaëtan Roussel
+Q55356854 | Alysa Liu
+Q18325379 | Presnel Kimpembe
+Q39666 | Penélope Cruz
+Q61987083 | Guillaume Labbé
+Q201810 | Marilou Berry
+Q3526284 | Thélyson Orélien
+Q2837069 | Aliocha Schneider
+Q3067221 | Fatima Ezzahra El Mansouri
+Q43151089 | Juliette Plumecocq-Mech
+Q52392 | Tim Curry
+Q3592768 | Évelyne Dhéliat
+Q3519305 | Tewfik Jallab
+Q2896024 | Benjamin Castaldi
+Q106365 | Isabelle Huppert
+Q20898522 | Ginger Romàn
+Q47091266 | Anne-Cécile Mailfert
+Q440453 | Lisa Azuelos
+Q3559331 | Vimala Pons
+Q454911 | Sofia Essaïdi
+Q3336670 | Nathalie Saint-Cricq
+Q1939 | Nicolas Anelka
+Q151892 | Ariana Grande
+Q18202579 | Françoise Gatel
+Q457089 | Audrey Fleurot
+Q23034454 | Louis Sarkozy
+Q61793881 | Lou Jeanmonnot
+Q111307763 | Loïk Le Priol
+Q63349014 | Guillaume Guérin (homme politique)
+Q17503525 | Elizabeth Holmes
+Q2403964 | Monique Barbut
+Q2315802 | Dakota Johnson
+Q44073 | Bixente Lizarazu
+Q50034 | Hugues Aufray
+Q539688 | Sophie Garel
+Q30082774 | Diane Parry
+Q19701671 | Camille Lou
+Q3018091 | Vozinha
+Q57553 | Mohammed VI
+Q317704 | Tchéky Karyo
+Q3167440 | Jean-Marc Morandini
+Q53453 | Alain Souchon
+Q55956050 | Oliver Tree
+Q45179405 | Anthony Gordon
+Q59248250 | Hunter Schafer
+Q10738 | Dwayne Johnson
+Q2832730 | Alessandra Sublet
+Q451776 | Catherine Frot
+Q3591196 | Éric Judor
+Q3350998 | Olivier Duhamel
+Q62829112 | Julia de Funès
+Q702233 | Thomas Tuchel
+Q3367569 | Pascal Praud
+Q78469279 | Victor Belmondo
+Q106349 | Fanny Ardant
+Q822558 | Bernard Lavilliers
+Q3189071 | Julian Alaphilippe
+Q3368925 | Patrice Duhamel
+Q40523 | Julia Roberts
+Q368441 | James Rodríguez
+Q311027 | Aimé Jacquet
+Q2848614 | André Santini
+Q7172014 | Pete Hegseth
+Q483118 | Ben Affleck
+Q131684542 | Femtogo
+Q50821956 | Remco Evenepoel
+Q3418669 | Ramzy Bedia
+Q83733 | Milo Ventimiglia
+Q28653600 | Thomas Cazenave
+Q79372882 | Ciryl Gane
+Q125106 | Salma Hayek
+Q16712948 | Xenia Fedorova
+Q611008 | Julia Vignali
+Q2525146 | Muriel Robin
+Q124745247 | Robin Risser
+Q1924847 | Margot Robbie
+Q115466263 | Pablo Pagis
+Q239917 | Tina Arena
+Q8338725 | Riyad Mahrez
+Q56226 | Kim Jong-un
+Q42493 | Katy Perry
+Q88485649 | Sofiane Pamart
+Q123966610 | Océane Michelon
+Q107365 | Manuel Neuer
+Q46951844 | Aurélien Tchouaméni
+Q135482672 | Dro Fernández
+Q4721366 | Alexia Putellas
+Q4547 | Daniel Craig
+Q22277803 | Florence Pugh
+Q6187642 | Jessie Buckley
+Q3592783 | Évelyne Leclercq
+Q189984 | Franco Baresi
+Q17466583 | Naomi Osaka
+Q1083732 | Christine Ockrent
+Q258115 | Diego Simeone
+Q1233700 | Doc Gynéco
+Q326837 | Élodie Yung
+Q1808093 | Laurent Gamelon
+Q19867079 | Gabby Williams
+Q74428 | Olivier Nakache
+Q518457 | André Dussollier
+Q30301454 | Ibrahima Konaté
+Q240089 | Karen Mulder
+Q437405 | Catherine Trautmann
+Q3314618 | Mimie Mathy
+Q47170176 | Jules Koundé
+Q967764 | Denis Ménochet
+Q193661 | Stanislas Wawrinka
+Q116855500 | João Fonseca
+Q1086377 | Christophe Maé
+Q3081533 | Francis Lalanne
+Q719106 | Claude Le Roy
+Q2142823 | Thierry Breton
+Q20752045 | Félix Auger-Aliassime
+Q112651457 | David Guiraud (homme politique)
+Q13308 | Samuel Umtiti
+Q762906 | JoeyStarr
+Q557272 | Vincent Lindon
+Q440691 | Frank Michael
+Q164111 | Farah Pahlavi
+Q73360 | Thibaut Courtois
+Q208026 | Tom Hardy
+Q2851241 | Anne Pingeot
+Q737676 | Michaël Youn
+Q239845 | Marie-Christine Barrault
+Q105351741 | Carmen Kassovitz
+Q11930 | Kevin Costner
+Q620118 | Fabrice Luchini
+Q23908113 | Unai Simón
+Q15521306 | Bernardo Silva
+Q85305187 | Grégory Doucet
+Q101035007 | Folarin Balogun
+Q232470 | Valeria Bruni Tedeschi
+Q531034 | Karen Cheryl
+Q3015129 | Danièle Gilbert
+Q1857676 | Florence Foresti
+Q133313 | Jake Gyllenhaal
+Q238465 | Hélène Ségara
+Q2778106 | Éric Toledano
+Q462147 | Hélène de Fougerolles
+Q34448 | Mahmoud Ahmadinejad
+Q3190745 | Jérémy Ferrari
+Q165241 | Haakon VIII
+Q936402 | Bryan Bergougnoux
+Q2965105 | Christian Bujeau
+Q2202755 | Kev Adams
+Q18162913 | Callum Turner
+Q3308007 | Michael B. Jordan
+Q229528 | Michelle Trachtenberg
+Q14752155 | Pedro Pascal
+Q20983703 | Hailey Baldwin
+Q1411001 | Nicola Sirkis
+Q27452406 | Sadie Sink
+Q113015802 | Caroline Yadan
+Q3155030 | Isabelle Saporta
+Q189490 | Jennifer Lawrence
+Q96072055 | Jamal Musiala
+Q3507241 | Sylviane Agacinski
+Q15044053 | Allan Saint-Maximin
+Q110616805 | Diego Moreira
+Q120111974 | Werenoi
+Q85516155 | Maureen Kearney
+Q123584452 | Pierre Sage
+Q56605988 | Adam Siao Him Fa
+Q1986254 | Sonia Rolland
+Q452175 | Luc Alphand
+Q191139 | Fabien Barthez
+Q600051 | François Cluzet
+Q4235 | Miley Cyrus
+Q45935395 | Pape Gueye
+Q451947 | Caroline Fourest
+Q15971720 | Antonin Baudry
+Q41102798 | Julien Odoul
+Q326477 | Enzo Zidane
+Q2334843 | Fabien Galthié
+Q689494 | Dieudonné
+Q3372147 | Paul St-Pierre Plamondon
+Q107183075 | Diana Shnaider
+Q276347 | Christine Angot
+Q219771 | Ludovic Giuly
+Q98198106 | Adrien Truffert
+Q17712353 | Nayib Bukele
+Q103979811 | Yasin Ayari
+Q1050982 | Catherine Hiegel
+Q28872582 | Théo Curin
+Q15712845 | Perrine Laffont
+Q10304982 | Jair Bolsonaro
+Q258693 | Lorie Pester
+Q975469 | Francis Huster
+Q16527003 | Angèle Herry
+Q180872 | Amélie Mauresmo
+Q7177 | Jean-Marie Le Pen
+Q3275904 | Emiliano Martínez
+Q2834400 | Alexia Laroche-Joubert
+Q21890311 | Juan Branco
+Q3385917 | Pierre Lemaitre
+Q234683 | Virginie Ledoyen
+Q12864079 | Eka Zgouladze
+Q58444 | Liam Neeson
+Q130619136 | Claire Romain
+Q448910 | Dorothée (animatrice)
+Q47576 | Arsène Wenger
+Q55955918 | Deniz Undav
+Q78302484 | Ella Beatty
+Q103114 | Michel Houellebecq
+Q33255633 | Olivier Nora
+Q112641192 | Jérémie Patrier-Leitus
+Q3588007 | Élodie Gossuin
+Q183967 | David Trezeguet
+Q121304449 | Freida McFadden
+Q568509 | Theo James
+Q315271 | Jason Momoa
+Q3385949 | Pierre Lescure
+Q310692 | Christian Clavier
+Q3189294 | Julie de Bona
+Q356294 | Charlie Hunnam
+Q138031415 | Daniel Siad
+Q2941850 | Catherine Ceylac
+Q3021804 | Delphine Arnault
+Q943295 | Samuel Le Bihan
+Q3052128 | Walid Regragui
+Q81328 | Harrison Ford
+Q311586 | Lionel Scaloni
+Q109933089 | Naïka
+Q163263 | Eva Longoria
+Q237774 | Daveigh Chase
+Q463933 | Vahid Halilhodžić
+Q126436400 | Gessime Yassine
+Q185572 | Mikel Arteta
+Q262822 | Sandrine Kiberlain
+Q3490809 | Sophia Aram
+Q269909 | Andy Burnham
+Q469310 | Anne Lauvergeon
+Q719307 | Pascal Obispo
+Q208104 | Xabi Alonso
+Q18439233 | Loïc Nottet
+Q105520386 | Jayden Adams
+Q3422822 | Reda Kateb
+Q125376751 | Johan Manzambi
+Q33192675 | Hugues Moutouh
+Q231058 | Shailene Woodley
+Q137157746 | Connor Storrie
+Q107406917 | Arthur Fery
+Q18711110 | Alison Wheeler
+Q2522116 | Vicky Krieps
+Q19376368 | Johannes Høsflot Klæbo
+Q3379815 | Philippe Etchebest
+Q27663808 | Mattéo Guendouzi
+Q41142 | Jane Fonda
+Q100602910 | Hugo Ekitiké
+Q269873 | Louise Bourgoin
+Q44977 | Pierre-Emerick Aubameyang
+Q221908 | Yannick Noah
+Q116058525 | Celeste Amarilla
+Q1940 | André-Pierre Gignac
+Q357984 | Kevin De Bruyne
+Q25132 | Paul Thomas Anderson
+Q1336865 | Liam Rosenior
+Q118118504 | Ibrahim Maza
+Q385437 | Dominique Strauss-Kahn
+Q721223 | Christophe Willem
+Q2832982 | Alex Lutz
+Q3018028 | David Habib
+Q2844973 | Ana Girardot
+Q124791336 | Kelly Massol
+Q112158431 | Elyaz Zidane
+Q740110 | Luc Ferry
+Q109408139 | Belmont Cameli
+Q130255645 | Rafael Jódar
+Q124175192 | Senny Mayulu
+Q136647486 | RnBoi
+Q15081116 | Delcy Rodríguez
+Q287336 | Guillaume de Tonquédec
+Q289040 | Mathilde Seigner
+Q215770 | Johan Djourou
+Q784021 | Gérard Larcher
+Q121946144 | Anis Hadj Moussa
+Q59306386 | Bukayo Saka
+Q3052795 | Emmanuel Maurel
+Q65137473 | Béatrice de La Boulaye
+Q23926364 | Hugo Clément
+Q217427 | La Toya Jackson
+Q110644260 | Endrick
+Q16645490 | Jean Imbert (cuisinier)
+Q188955 | Matthew McConaughey
+Q112654481 | Adil Boulbina
+Q894948 | Boualem Sansal
+Q434051 | Anaïs Demoustier
+Q2980738 | Clémentine Autain
+Q60480279 | Jimmy Gressier
+Q3351059 | Olivier Galzi
+Q295093 | Claude Lelouch
+Q313453 | Stromae
+Q3218716 | Laura Tenoudji
+Q2975084 | Claire Maurier
+Q728423 | Philippe Candeloro
+Q48923541 | Sophie Brocas
+Q229651 | Kaya Scodelario
+Q151853 | Mark van Bommel
+Q223117 | Stanley Tucci
+Q3559719 | Vincent Macaigne
+Q2836115 | Ali Baddou
+Q108532383 | Ben Shelton
+Q728158 | Gérard Jugnot
+Q267542 | Judith Godrèche
+Q28535267 | Marta Kostyuk
+Q96105248 | Enzo Fernández
+Q186329 | Mika (chanteur)
+Q39288620 | Benoît Bartherotte
+Q295498 | Henry Cavill
+Q107006 | Claudia Cardinale
+Q799556 | Cilia Flores
+Q27064031 | Joe Keery
+Q2942038 | Catherine Pégard
+Q185140 | Joaquin Phoenix
+Q56434717 | Greta Thunberg
+Q1677936 | Jacques Charrier
+Q29564107 | Billie Eilish
+Q719604 | Alf-Inge Håland
+Q189226 | Amanda Seyfried
+Q114834007 | IShowSpeed
+Q42101 | Denzel Washington
+Q55183440 | Brandon Sklenar
+Q12972 | François Asselineau
+Q485419 | Anamaria Vartolomei
+Q354496 | Stephen Stills
+Q453691 | Quentin Dupieux
+Q210695 | Mary Pierce
+Q36371294 | Matveï Safonov
+Q317282 | Enzo Maresca
+Q45094361 | Fayza Lamari
+Q454010 | Amanda Lear
+Q42869 | Nicolas Cage
+Q123135 | Pierre Arditi
+Q113156 | Robert Pirès
+Q2966650 | Christopher Stills
+Q142546 | Tippi Hedren
+Q3067474 | Faustine Bollaert
+Q32341814 | Stéphane Sitbon
+Q18586287 | Justine Braisaz-Bouchet
+Q113245 | Murat Yakın
+Q32608 | Alice Belaïdi
+Q98594309 | Natalie Harp
+Q3311566 | Michèle Barzach
+Q180491 | Mélanie Thierry
+Q23688633 | Eva Jospin
+Q57641 | Viktor Orbán
+Q1255625 | Samuel Eto'o
+Q33729164 | Georgina Rodríguez
+Q3052657 | Emmanuel Curtil
+Q375590 | Rami Malek
+Q484615 | Ethan Hawke
+Q40715 | Jennifer Lopez
+Q3085525 | François Patriat
+Q2090879 | Annick Dumont
+Q47486826 | Constance Debré
+Q357994 | Roberto Martínez (football)
+Q275066 | Macha Méril
+Q48337 | Morgan Freeman
+Q3082845 | Jean-Luc Moudenc
+Q41076 | Mariah Carey
+Q2071 | David Lynch
+Q732005 | Thierry Ardisson
+Q483837 | Luka Modrić
+Q30728283 | Aurélie Casse
+Q28659700 | Agathe Lambret
+Q736013 | François Baroin
+Q116305126 | Théo Attissogbe
+Q110416306 | Elsa Bois
+Q65159701 | Alejandro Tabilo
+Q14327453 | Youri Tielemans
+Q233466 | Elisabeth Moss
+Q182991 | Benjamin Biolay
+Q694343 | Arno Klarsfeld
+Q61951075 | Akim Omiri
+Q11459 | Serena Williams
+Q4636 | Barbra Streisand
+Q28493 | Ralph Fiennes
+Q545516 | Bertrand Cantat
+Q336363 | Ali Larijani
+Q28843759 | Rosalía
+Q586054 | Antoine Duléry
+Q33208412 | Philippe Diallo
+Q104414736 | Nico Williams
+Q130355 | Gilbert Montagné
+Q565692 | Anne Parillaud
+Q116992476 | Jesús de Miguel
+Q238869 | Elsa Lunghini

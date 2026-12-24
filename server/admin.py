@@ -15,7 +15,7 @@ import hmac
 import os
 import secrets
 
-from . import accounts
+from . import accounts, topics
 from .db import ApiError, count, hit, iso, now
 from .version import VERSION
 
@@ -65,6 +65,43 @@ def check(db, token) -> None:
 def leave(db, token) -> None:
     if token:
         db.sessions.delete_one({"_id": _print(token), "account": None})
+
+
+# ------------------------------------------------------- l'accueil d'un nouveau compte
+#
+# Après l'inscription, on remercie, on rassure sur la clé d'accès, puis on demande : « Qu'est-ce qui vous intéresse
+# dans le projet ? ». Les réponses
+# sont gardées sans le compte, comme les messages : on sait combien de fois chaque raison a été choisie, jamais par qui.
+# Le compte retient seulement que l'accueil a été vu, pour ne pas le montrer deux fois.
+
+INTERESTS = ("voice", "others", "anonymous", "no_bots", "front", "feed", "advice", "my_ai", "alternative", "curious")
+
+
+def welcome(db, account: dict, choices, lang: str) -> None:
+    choices = [c for c in INTERESTS if isinstance(choices, list) and c in choices]
+    first = db.accounts.update_one({"_id": account["_id"], "welcomed": {"$ne": True}}, {"$set": {"welcomed": True}})
+    if first.modified_count and choices:
+        db.interests.insert_one({"_id": secrets.token_hex(12), "choices": choices, "lang": lang,
+                                 "day": now().strftime("%Y-%m-%d")})
+
+
+def others(db) -> dict:
+    """« Et les autres, pourquoi sont-ils là ? » : ce que les inscrits ont coché, montré à celui qui vient de répondre
+   .
+
+    Des totaux seulement, et comme tout résultat d'Opidia, pas avant topics.MIN_NOTES réponses : avec deux ou trois
+    réponses, on devinerait ce qu'a coché la personne d'avant."""
+    found = _interests(db)
+    need = max(0, topics.MIN_NOTES - found["answers"])
+    return {"answers": found["answers"], "min": topics.MIN_NOTES, "need": need,
+            "choices": [] if need else found["choices"]}
+
+
+def _interests(db) -> dict:
+    counts = {c["_id"]: c["n"] for c in db.interests.aggregate(
+        [{"$unwind": "$choices"}, {"$group": {"_id": "$choices", "n": {"$sum": 1}}}])}
+    return {"answers": db.interests.count_documents({}),
+            "choices": [{"id": c, "n": counts.get(c, 0)} for c in INTERESTS]}
 
 
 # ------------------------------------------------------------- les messages
@@ -149,7 +186,7 @@ def stats(db, lang: str) -> dict:
         label = accounts.age_range(year) if year else None
         ages[label] = ages.get(label, 0) + n
     order = [label for _, label in accounts.AGES] + [None]
-    topics = db.topics.find({"stats.n": {"$gt": 0}}, {"titles": 1, "stats.n": 1}).sort([("stats.n", -1), ("_id", 1)]).limit(10)
+    topics = db.topics.find({"stats.n": {"$gt": 0}, "closed": None}, {"titles": 1, "stats.n": 1}).sort([("stats.n", -1), ("_id", 1)]).limit(10)
     return {
         "at": iso(moment), "phase": accounts.PHASE, "version": VERSION, "days_shown": DAYS,
         "accounts": {"total": db.accounts.count_documents({}),
@@ -166,4 +203,5 @@ def stats(db, lang: str) -> dict:
                     "title": t["titles"].get(lang) or t["titles"].get("fr") or next(iter(t["titles"].values()), t["_id"])}
                    for t in topics],
         "feedback": {"total": db.feedback.count_documents({}),
-                     "todo": db.feedback.count_documents({"done": False})}}
+                     "todo": db.feedback.count_documents({"done": False})},
+        "interests": _interests(db)}

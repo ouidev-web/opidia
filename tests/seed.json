@@ -46,7 +46,7 @@
    },
    "category": "games",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q28406836",
@@ -92,7 +92,7 @@
    },
    "category": "sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q5474907",
@@ -130,7 +130,7 @@
    },
    "category": "ideas",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q90",
@@ -177,7 +177,7 @@
    },
    "category": "travels",
    "section": "places",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q180046",
@@ -223,7 +223,7 @@
    },
    "category": "other",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q186228",
@@ -269,7 +269,7 @@
    },
    "category": "economy",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q288401",
@@ -314,7 +314,7 @@
    },
    "category": "nature",
    "section": "environment",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q46994",
@@ -358,7 +358,7 @@
    },
    "category": "health",
    "section": "health",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q678522",
@@ -405,7 +405,7 @@
    },
    "category": "politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q220499",
@@ -452,7 +452,7 @@
    },
    "category": "economy",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q14935989",
@@ -498,7 +498,7 @@
    },
    "category": "sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q1135326",
@@ -545,7 +545,7 @@
    },
    "category": "ideas",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q101625",
@@ -592,7 +592,7 @@
    },
    "category": "travels",
    "section": "places",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q394222",
@@ -637,7 +637,7 @@
    },
    "category": "food",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q370510",
@@ -677,7 +677,7 @@
    },
    "category": "other",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q43302",
@@ -724,7 +724,7 @@
    },
    "category": "science",
    "section": "environment",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q3516350",
@@ -763,7 +763,7 @@
    },
    "category": "other",
    "section": "health",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q13365595",
@@ -802,7 +802,7 @@
    },
    "category": "other",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q182415",
@@ -846,7 +846,7 @@
    },
    "category": "tv-shows",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q300920",
@@ -892,7 +892,7 @@
    },
    "category": "sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q36669",
@@ -939,7 +939,7 @@
    },
    "category": "other",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q641",
@@ -986,7 +986,7 @@
    },
    "category": "travels",
    "section": "places",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q51075",
@@ -1031,7 +1031,7 @@
    },
    "category": "other",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q200435",
@@ -1078,7 +1078,7 @@
    },
    "category": "ideas",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q165647",
@@ -1125,7 +1125,7 @@
    },
    "category": "economy",
    "section": "environment",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q849032",
@@ -1172,7 +1172,7 @@
    },
    "category": "health",
    "section": "health",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q573624",
@@ -1216,7 +1216,7 @@
    },
    "category": "other",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q186030",
@@ -1263,7 +1263,7 @@
    },
    "category": "science",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q1369344",
@@ -1299,7 +1299,7 @@
    },
    "category": "economy",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q83602",
@@ -1345,7 +1345,7 @@
    },
    "category": "other",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q612",
@@ -1392,7 +1392,7 @@
    },
    "category": "travels",
    "section": "places",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q12739",
@@ -1439,7 +1439,7 @@
    },
    "category": "science",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q693464",
@@ -1477,7 +1477,7 @@
    },
    "category": "other",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q1483757",
@@ -1508,7 +1508,7 @@
    },
    "category": "science",
    "section": "environment",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q192995",
@@ -1554,7 +1554,7 @@
    },
    "category": "health",
    "section": "health",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q967719",
@@ -1598,7 +1598,7 @@
    },
    "category": "economy",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q12418",
@@ -1645,7 +1645,7 @@
    },
    "category": "arts",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q5389",
@@ -1692,7 +1692,7 @@
    },
    "category": "sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q862633",
@@ -1739,7 +1739,7 @@
    },
    "category": "other",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q60",
@@ -1786,7 +1786,7 @@
    },
    "category": "travels",
    "section": "places",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q193692",
@@ -1833,7 +1833,7 @@
    },
    "category": "science",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q39804",
@@ -1880,7 +1880,7 @@
    },
    "category": "economy",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q3455943",
@@ -1911,7 +1911,7 @@
    },
    "category": "other",
    "section": "environment",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q108458",
@@ -1958,7 +1958,7 @@
    },
    "category": "ideas",
    "section": "health",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q458",
@@ -2005,7 +2005,7 @@
    },
    "category": "politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q462",
@@ -2052,7 +2052,7 @@
    },
    "category": "movies",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q33881",
@@ -2099,7 +2099,7 @@
    },
    "category": "sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q753877",
@@ -2146,7 +2146,7 @@
    },
    "category": "other",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q243",
@@ -2193,7 +2193,7 @@
    },
    "category": "travels",
    "section": "places",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q11660",
@@ -2240,7 +2240,7 @@
    },
    "category": "science",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q317521",
@@ -2287,7 +2287,7 @@
    },
    "category": "p-business",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q22686",
@@ -2334,7 +2334,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q1299",
@@ -2381,7 +2381,7 @@
    },
    "category": "p-music",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q1968",
@@ -2428,7 +2428,7 @@
    },
    "category": "sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q3244907",
@@ -2466,7 +2466,7 @@
    },
    "category": "other",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q13479982",
@@ -2513,7 +2513,7 @@
    },
    "category": "economy",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q36215",
@@ -2560,7 +2560,7 @@
    },
    "category": "p-business",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q7747",
@@ -2607,7 +2607,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q213665",
@@ -2654,7 +2654,7 @@
    },
    "category": "music",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q113704154",
@@ -2701,7 +2701,7 @@
    },
    "category": "p-sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q43501",
@@ -2748,7 +2748,7 @@
    },
    "category": "travels",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q186447",
@@ -2795,7 +2795,7 @@
    },
    "category": "other",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q32055",
@@ -2842,7 +2842,7 @@
    },
    "category": "p-business",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q15031",
@@ -2889,7 +2889,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q184940",
@@ -2935,7 +2935,7 @@
    },
    "category": "sport",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q969725",
@@ -2982,7 +2982,7 @@
    },
    "category": "p-sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q181138",
@@ -3029,7 +3029,7 @@
    },
    "category": "ideas",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q38344",
@@ -3075,7 +3075,7 @@
    },
    "category": "nature",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q721491",
@@ -3111,7 +3111,7 @@
    },
    "category": "p-business",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q43723",
@@ -3158,7 +3158,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q113244839",
@@ -3205,7 +3205,7 @@
    },
    "category": "movies",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q21621995",
@@ -3252,7 +3252,7 @@
    },
    "category": "p-sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q190218",
@@ -3299,7 +3299,7 @@
    },
    "category": "ideas",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q22645",
@@ -3346,7 +3346,7 @@
    },
    "category": "science",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q312556",
@@ -3393,7 +3393,7 @@
    },
    "category": "p-business",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q3874799",
@@ -3440,7 +3440,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q124714245",
@@ -3485,7 +3485,7 @@
    },
    "category": "movies",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q28967995",
@@ -3532,7 +3532,7 @@
    },
    "category": "p-sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q56434717",
@@ -3579,7 +3579,7 @@
    },
    "category": "p-politics",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q741490",
@@ -3626,7 +3626,7 @@
    },
    "category": "science",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q305177",
@@ -3673,7 +3673,7 @@
    },
    "category": "p-business",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q1058",
@@ -3720,7 +3720,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q113244935",
@@ -3766,7 +3766,7 @@
    },
    "category": "movies",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q85518537",
@@ -3813,7 +3813,7 @@
    },
    "category": "p-sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q6109517",
@@ -3860,7 +3860,7 @@
    },
    "category": "p-spiritual",
    "section": "society",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q202833",
@@ -3899,7 +3899,7 @@
    },
    "category": "apps-games",
    "section": "science",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q7407093",
@@ -3946,7 +3946,7 @@
    },
    "category": "p-business",
    "section": "economy",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q3052772",
@@ -3993,7 +3993,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q131547207",
@@ -4040,7 +4040,7 @@
    },
    "category": "movies",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q72941595",
@@ -4086,7 +4086,7 @@
    },
    "category": "p-sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q40655898",
@@ -4131,7 +4131,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q116677364",
@@ -4177,7 +4177,7 @@
    },
    "category": "movies",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q1835",
@@ -4224,7 +4224,7 @@
    },
    "category": "p-sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q451791",
@@ -4271,7 +4271,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q26876",
@@ -4318,7 +4318,7 @@
    },
    "category": "p-music",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q26932598",
@@ -4365,7 +4365,7 @@
    },
    "category": "p-sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q82637284",
@@ -4402,7 +4402,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q44333953",
@@ -4449,7 +4449,7 @@
    },
    "category": "p-music",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q4721366",
@@ -4495,7 +4495,7 @@
    },
    "category": "p-sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q3490437",
@@ -4526,7 +4526,7 @@
    },
    "category": "p-media",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q189489",
@@ -4573,7 +4573,7 @@
    },
    "category": "p-art",
    "section": "culture",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q20851003",
@@ -4620,7 +4620,7 @@
    },
    "category": "p-sport",
    "section": "sports",
-   "class_version": 2
+   "class_version": 3
   },
   {
    "_id": "Q3018298",
@@ -4662,7 +4662,7 @@
    },
    "category": "p-politics",
    "section": "politics",
-   "class_version": 2
+   "class_version": 3
   }
  ]
 }

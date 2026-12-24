@@ -1,0 +1,1004 @@
+# Les sujets proposés en premier, dans cet ordre, avant tous nos autres sujets (server/seed.json).
+# Liste établie le 23 décembre 2026 (« 1 000 sujets, France, 2026 ») : une cinquantaine vient de la presse,
+# des réseaux et de Google, le reste des pages les plus lues sur Wikipédia en français en 2026.
+# Une ligne : identifiant Wikidata | titre de la page sur Wikipédia en français. Lu par tools/pile_premiers.py.
+Q5020214 | Coupe du monde de football 2026
+Q4630399 | Jeux olympiques d'hiver de 2026
+Q127588360 | Élections municipales françaises de 2026
+Q138503695 | Guerre d'Iran de 2026
+Q55640701 | Finale de la Coupe du monde de football 2026
+Q1570656 | Élections de mi-mandat aux États-Unis
+Q85852609 | Affaire Epstein
+Q15860072 | Guerre russo-ukrainienne
+Q215864 | Canicule
+Q5421884 | Accueil périscolaire
+Q126721429 | Tour de France 2026
+Q111594692 | Élection présidentielle française de 2027
+Q43605 | Internationaux de France de tennis
+Q166177 | Ballon d'or
+Q19798734 | Stranger Things
+Q116677364 | Michael (film, 2026)
+Q23648408 | Grand Theft Auto VI
+Q130118681 | Marty Supreme
+Q138862091 | Off Campus
+Q76255 | Call of Duty 4: Modern Warfare
+Q131547207 | L'Odyssée (film, 2026)
+Q794 | Iran
+Q213911 | The Legend of Zelda: Ocarina of Time
+Q1436880 | Foudre (série télévisée)
+Q202975 | Les Hauts de Hurlevent
+Q130484454 | His & Hers
+Q124983920 | Resident Evil Requiem
+Q129344299 | Marsupilami (film)
+Q131630491 | La Femme de ménage (film)
+Q137917795 | Sterling Point
+Q107434304 | Feu de forêt
+Q142067619 | Campus Drivers
+Q126683577 | Disclosure Day
+Q2857578 | Orage
+Q138589086 | Assassin's Creed Black Flag Resynced
+Q136813219 | Heated Rivalry
+Q134611972 | Le diable s'habille en Prada 2
+Q85979990 | Crimson Desert
+Q130393881 | Hurlevent (film, 2026)
+Q63205679 | Disparition inquiétante (série télévisée)
+Q114771189 | Silent Hill: Townfall
+Q2464643 | Éclipse solaire du 12 août 2026
+Q113244935 | Spider-Man: Brand New Day
+Q122155720 | Pluribus
+Q138241917 | God of War: Sons of Sparta
+Q22266766 | Animal Kingdom (série télévisée)
+Q113641997 | Toy Story 5
+Q8068 | Inondation
+Q131436104 | Onimusha: Way of the Sword
+Q958 | Soudan du Sud
+Q142 | France
+Q866 | YouTube
+Q115564437 | ChatGPT
+Q18756 | Ligue des champions de l'UEFA
+Q19317 | Coupe du monde de football
+Q1363408 | 5G
+Q30 | États-Unis
+Q90 | Paris
+Q1009 | Cameroun
+Q159 | Russie
+Q25279 | Curaçao
+Q222 | Albanie
+Q47774 | Équipe de France de football
+Q43 | Turquie
+Q10693 | Tableau périodique des éléments
+Q483020 | Paris Saint-Germain Football Club
+Q1124861 | France Télévisions
+Q843 | Pakistan
+Q120640544 | La Bataille de Gaulle : L'Âge de fer
+Q83145 | Coupe d'Afrique des nations de football
+Q35160 | Odyssée
+Q355 | Facebook
+Q8682 | Real Madrid Club de Fútbol
+Q423 | Corée du Nord
+Q14935989 | Coupe du monde de football 2030
+Q124024430 | Ligue des champions de l'UEFA 2025-2026
+Q60515006 | Coupe d'Afrique des nations de football 2025
+Q7156 | FC Barcelone (football)
+Q95 | Google
+Q8073 | Arte
+Q6465 | Département français
+Q3232172 | Les Douze Coups de midi
+Q124423240 | Élections municipales de 2026 à Paris
+Q974 | République démocratique du Congo
+Q115288326 | Anna's Archive
+Q836128 | Bataille de Bir Hakeim
+Q131460448 | Ligue des champions de l'UEFA 2026-2027
+Q27978402 | La France insoumise
+Q16 | Canada
+Q2391627 | Tout le monde veut prendre sa place
+Q1028 | Maroc
+Q29 | Espagne
+Q23572 | Game of Thrones
+Q223 | Groenland
+Q39 | Suisse
+Q205150 | Rassemblement national
+Q1011 | Cap-Vert
+Q362 | Seconde Guerre mondiale
+Q85748936 | La Chronique des Bridgerton
+Q262 | Algérie
+Q30638578 | Élection présidentielle française de 2022
+Q1795024 | Signe du zodiaque
+Q361 | Première Guerre mondiale
+Q642878 | Univers cinématographique Marvel
+Q23731823 | Renaissance (parti)
+Q2656389 | Île Maurice
+Q145 | Royaume-Uni
+Q117085614 | Une bataille après l'autre
+Q183 | Allemagne
+Q1987589 | Génération Z
+Q41726 | Franc-maçonnerie
+Q801 | Israël
+Q132885 | Olympique de Marseille
+Q1541914 | La Servante écarlate
+Q1660463 | Danse avec les stars
+Q17 | Japon
+Q166180 | France 24
+Q42267 | Équipe d'Espagne de football
+Q125933843 | Concours Eurovision de la chanson 2026
+Q79883 | Détroit d'Ormuz
+Q101003153 | Collectif Némésis
+Q2085 | Twin Peaks (série télévisée)
+Q136812636 | Championnat des nations 2026
+Q125928 | Changement climatique
+Q243 | Tour Eiffel
+Q136509831 | Les Rayons et les Ombres (film)
+Q48435 | Sagrada Família
+Q7880 | Toulouse
+Q9202 | Statue de la Liberté
+Q632179 | Star Academy (France)
+Q456 | Lyon
+Q11885031 | Hunger Games (série de films)
+Q115942640 | Championnat du monde de Formule 1 2026
+Q17452 | Grand Theft Auto V
+Q15980635 | Ligue des nations de l'UEFA
+Q29389034 | Jeux olympiques d'hiver de 2030
+Q207337 | Équipe du Maroc de football
+Q136488880 | La Comtesse de Monte-Cristo
+Q136163067 | Obsession (film, 2025)
+Q486 | Catastrophe nucléaire de Tchernobyl
+Q105452341 | Coupe du monde de biathlon 2025-2026
+Q20666368 | Bigflo et Oli
+Q733 | Paraguay
+Q1707097 | Koh-Lanta
+Q258859 | Saints de glace
+Q190214 | Le Seigneur des anneaux (série de films)
+Q133253476 | L'Affaire Laura Stern
+Q47452423 | Yellowstone (série télévisée)
+Q717 | Venezuela
+Q120277524 | A Knight of the Seven Kingdoms
+Q16947045 | Artemis II
+Q14944179 | Peaky Blinders (série télévisée)
+Q116758847 | Anthropic
+Q101245788 | Maladie à corps de Lewy
+Q48796994 | The Boys (série télévisée)
+Q20012759 | Les Républicains
+Q1041 | Sénégal
+Q35657 | États des États-Unis
+Q85315079 | 98e cérémonie des Oscars
+Q123528596 | Nouvelle Énergie
+Q9617 | Arsenal Football Club
+Q134412018 | Sur tes traces
+Q849701 | À l'est d'Éden
+Q23482 | Marseille
+Q20 | Norvège
+Q56275505 | Euphoria (série télévisée)
+Q123414471 | Cat's Eyes (série télévisée)
+Q122147953 | Les Traîtres
+Q138509280 | Les Misérables (film, 2026)
+Q108456738 | Silo (série télévisée)
+Q82414 | Jeux olympiques d'hiver
+Q72930269 | House of the Dragon
+Q26722834 | France Info (offre globale)
+Q123347490 | Ligue des nations de l'UEFA 2026-2027
+Q56377818 | Qualifications de la Coupe du monde de football 2026
+Q16642 | Tournoi des Six Nations
+Q100251439 | Championnat d'Europe masculin de handball 2026
+Q18647897 | Chandeleur
+Q191838 | Le Comte de Monte-Cristo
+Q17070 | La Réunion
+Q112317318 | Coupe d'Afrique des nations de football 2027
+Q129677718 | Digger (film, 2026)
+Q37417257 | Championnat d'Europe de football 2028
+Q12191 | Nantes
+Q123468346 | Championnat des nations
+Q79800 | Équipe d'Argentine de football
+Q141601161 | Koh-Lanta All Stars
+Q43215379 | Coupe du monde de football 2034
+Q878 | Émirats arabes unis
+Q107072432 | From
+Q122741016 | Hamnet (film)
+Q138504368 | Juste une illusion (film)
+Q118567428 | L'Amour ouf
+Q6223 | Fascisme
+Q260858 | Championnat d'Europe de football
+Q790 | Haïti
+Q233 | Malte
+Q136490177 | 51e cérémonie des César
+Q104082429 | Lupin (série télévisée, 2021)
+Q133280708 | Ligue Europa 2026-2027
+Q1420750 | Étoile (football)
+Q1079 | Breaking Bad
+Q13394 | Championnat de France de football
+Q132735420 | Karma (film, 2026)
+Q130633026 | À l'est d'Éden (mini-série)
+Q115814626 | Jeune Garde antifasciste
+Q10862290 | MetLife Stadium
+Q41053 | Hezbollah
+Q136242929 | L'Affaire Bojarski
+Q137357617 | The Testaments
+Q438406 | Grey's Anatomy
+Q7939 | El Niño
+Q134457252 | Gourou (film)
+Q115632204 | Élection présidentielle brésilienne de 2026
+Q822 | Liban
+Q207441 | Équipe du Sénégal de football
+Q130250737 | Good American Family
+Q107105860 | Projet Dernière Chance (film)
+Q8719053 | Salle de concert
+Q163700 | Ordre national de la Légion d'honneur
+Q139078156 | Notre salut
+Q50602 | Manchester City Football Club
+Q458 | Union européenne
+Q131900904 | Heart of the Beast
+Q132730 | Grand Theft Auto
+Q8740 | Guerre du Vietnam
+Q204228 | Mentalist
+Q102113 | Grand Chelem (tennis)
+Q135197079 | Oradour (téléfilm)
+Q13417189 | Interstellar
+Q28667972 | One Piece
+Q8337 | Harry Potter
+Q253414 | Fédération internationale de football association
+Q115860329 | The Gentlemen (série télévisée)
+Q131431817 | The Pitt
+Q21196 | Pâques
+Q39864 | Pentecôte
+Q125473145 | Sinners (film)
+Q110556821 | Lanterns
+Q126009194 | Le Mage du Kremlin (film)
+Q207375 | Urgences (série télévisée)
+Q242596 | Malcolm (série télévisée)
+Q47762 | Équipe d'Angleterre de football
+Q131324617 | MobLand
+Q66552422 | L'Île de la tentation
+Q21008333 | Dix pour cent
+Q943091 | United States Immigration and Customs Enforcement
+Q676899 | Équipe d'Italie de football
+Q121304605 | La Femme de ménage
+Q109526557 | One Piece (série télévisée, 2023)
+Q133577001 | Le Diplôme
+Q172476 | Football Club des Girondins de Bordeaux
+Q117037697 | Anatomie d'une chute
+Q83459 | Équipe du Brésil de football
+Q47499 | Fête du Travail
+Q414 | Argentine
+Q58471241 | ZEvent
+Q688557 | Crans-Montana
+Q240765 | Vénus Beauté (Institut)
+Q108846587 | Horizons
+Q55620455 | Finale de la Coupe du monde de football 2022
+Q41180 | La Marseillaise
+Q25173 | Titanic
+Q130327536 | All Her Fault
+Q591045 | Accident nucléaire de Goiânia
+Q191843 | Racing Club de Lens
+Q1183 | Porto Rico
+Q80130 | Procès de Nuremberg
+Q134693359 | Tournoi des Six Nations 2026
+Q181903 | Équipe d'Algérie de football
+Q926348 | Nouvel ordre mondial (théorie du complot)
+Q653544 | Trophée des champions (football)
+Q82866 | Carême
+Q1576873 | Fast and Furious (série de films)
+Q113127312 | Fallout (série télévisée)
+Q180228 | Smallville
+Q132001 | Épiphanie
+Q1008 | Côte d'Ivoire
+Q180736 | Les Misérables
+Q43310 | Équipe d'Allemagne de football
+Q7020999 | Élection présidentielle française de 2017
+Q58805164 | Mouvement des Gilets jaunes
+Q47502 | Fête des Mères
+Q15789 | Bayern Munich
+Q131772 | Nouvel An chinois
+Q6651815 | Little Saint James
+Q3042087 | Houthis
+Q131575588 | Saint-Denis (Seine-Saint-Denis)
+Q564345 | Person of Interest
+Q223316 | Le diable s'habille en Prada (film)
+Q139825661 | Zodiaque (mini-série, 2026)
+Q15120374 | Champions Cup
+Q130318145 | L'Attachement
+Q334 | Singapour
+Q125627220 | Élections législatives hongroises de 2026
+Q125131076 | Backrooms
+Q45 | Portugal
+Q33881 | Tour de France
+Q267245 | Équipe du Portugal de football
+Q177166 | Galette des rois
+Q136458121 | Sœurs (mini-série)
+Q132672651 | Apex (film, 2026)
+Q133567109 | The Beauty
+Q572731 | Que la bête meure (film, 1969)
+Q132322742 | Citizen Vigilante
+Q3206531 | La Baule-les-Pins (film)
+Q15072906 | Outlander (série télévisée)
+Q1122583 | Indochine (groupe)
+Q116981507 | Cœurs noirs
+Q141223993 | Primaire présidentielle socialiste française de 2026
+Q122441486 | B.R.I. (série télévisée)
+Q187483 | Tapisserie de Bayeux
+Q124393313 | Nuremberg (film, 2025)
+Q51638 | Ascension (fête)
+Q138481168 | Festival de Cannes 2026
+Q13580495 | BTS (groupe)
+Q131523413 | Verity (film)
+Q1764511 | Groupe des sept (économie)
+Q1410411 | Grève des joueurs français lors de la Coupe du monde de football 2010
+Q37587 | Saint-Valentin
+Q182477 | Nvidia
+Q518116 | Équipe de France de rugby à XV
+Q155 | Brésil
+Q184387 | Équipe de Norvège de football
+Q55595776 | Benedetta (film)
+Q131189949 | The Rip
+Q110904767 | The Backrooms
+Q41662 | Ramadan
+Q125027720 | Un p'tit truc en plus
+Q619342 | Mediapart
+Q170972 | Parti socialiste (France)
+Q136851 | Curling
+Q134394238 | Recalé
+Q123956515 | Spider-Noir
+Q136565785 | Resident Evil (film, 2026)
+Q161258 | Île Clipperton
+Q1405901 | Le Petit Lieutenant
+Q23599 | Shameless (série télévisée, 2011)
+Q41567 | Hamlet
+Q117590 | Beverly Hills 90210
+Q865 | Taïwan
+Q232737 | The Walking Dead (série télévisée)
+Q9448 | Championnat d'Angleterre de football
+Q136163131 | Six-seven
+Q133341572 | Wild Horse Nine
+Q9616 | Chelsea Football Club
+Q408 | Australie
+Q3235769 | Les Tontons flingueurs
+Q47703 | Le Parrain (film)
+Q20456 | Danse avec les loups
+Q92096 | Fort Boyard (jeu télévisé)
+Q212412 | Coupe de France de football
+Q43267 | The Jackson Five
+Q21534241 | Mourir peut attendre
+Q25389507 | Mediawan
+Q206901 | Sclérose latérale amyotrophique
+Q8646 | Hong Kong
+Q136650058 | Scrooge (film, 2026)
+Q3884 | Amazon
+Q193074 | Jeux olympiques d'hiver de 2022
+Q124758309 | Scream 7
+Q225 | Bosnie-Herzégovine
+Q6743 | Mai 68
+Q457252 | Les Sept Cadrans
+Q320454 | Stade Azteca
+Q106752620 | Élection présidentielle portugaise de 2026
+Q181026 | Doctrine Monroe
+Q461357 | Dawson (série télévisée)
+Q18760 | Ligue Europa
+Q514400 | Aïd al-Adha
+Q130590402 | The Drama
+Q134962453 | Champions Cup 2025-2026
+Q860166 | Institut du monde arabe
+Q132731331 | Evil Dead Burn
+Q181817 | Fête de la Saint-Patrick
+Q12371988 | Maire de Paris
+Q216357 | Arche de la Défense
+Q172020 | Équipe du Paraguay de football
+Q38964 | Journée internationale des femmes
+Q75750634 | Mask Singer
+Q593767 | Compartiment tueurs
+Q48753514 | L'Art du crime
+Q178750 | Copa América
+Q135683519 | Ligue Conférence 2026-2027
+Q1400547 | LOL (film)
+Q127609533 | Les Sept cadrans d'Agatha Christie
+Q134823190 | Mitterrand confidentiel
+Q41158 | Cortina d'Ampezzo
+Q175038 | L'Armée des douze singes
+Q108297 | Spartacus (film, 1960)
+Q895188 | Maison de Bourbon-Siciles
+Q131461120 | The Madison
+Q125228968 | Coupe d'Afrique des nations de football 2028
+Q457638 | Le Caméléon
+Q8701 | Club Atlético de Madrid
+Q130225224 | Flashback (série télévisée)
+Q19520501 | SoFi Stadium
+Q426432 | Walker, Texas Ranger
+Q133870868 | Paolo (mini-série)
+Q462 | Star Wars
+Q109315387 | Face à face (série télévisée)
+Q3344952 | Nous Ç Nous
+Q594469 | La Femme infidèle
+Q133273688 | Primetime (film)
+Q64823101 | Jeux paralympiques d'hiver de 2026
+Q131441551 | La Belle et le Boulanger
+Q31043671 | Finale de la Coupe du monde de football 2018
+Q134430340 | Love Story (série télévisée, 2026)
+Q330039 | Équipe du Cap-Vert de football
+Q28089 | Équipe d'Égypte de football
+Q974876 | Un flic (film, 1972)
+Q756617 | Danemark
+Q126194054 | Young Sherlock
+Q18844750 | Le Maître du Haut Château (série télévisée)
+Q189 | Islande
+Q7184 | Organisation du traité de l'Atlantique nord
+Q136498700 | Widow's Bay
+Q271764 | Sa Majesté des mouches
+Q137596264 | Le Rêve américain (film)
+Q116909156 | The Night Agent
+Q913355 | Kharg
+Q612 | Dubaï (ville)
+Q276 | Concours Eurovision de la chanson
+Q229 | Chypre (pays)
+Q5831 | Melilla
+Q134548431 | La bola negra
+Q125855262 | WrestleMania 42
+Q166788 | Biathlon
+Q96057739 | Il était deux fois (roman)
+Q117429496 | Hope (film, 2026)
+Q140757884 | Jupiter (film, 2026)
+Q53922 | American Horror Story
+Q473923 | Fleurance
+Q118876146 | Super Bowl LX
+Q805 | Yémen
+Q133132 | Commune de Paris
+Q136215113 | Tour d'Italie 2026
+Q136402081 | Conseil de la paix
+Q21427022 | Cassandre (série télévisée)
+Q444172 | Bolloré
+Q643811 | Guerre et Paix (film, 1956)
+Q3549122 | Un village français
+Q132436445 | Élections municipales de 2026 à Lyon
+Q501995 | Les Nerfs à vif (film, 1991)
+Q139596561 | Unabomber (film)
+Q3148504 | Il faut tuer Birgitt Haas
+Q138687820 | Maison de retraite, la série
+Q255812 | Poulet au vinaigre
+Q130367820 | Un ours dans le Jura
+Q187462 | Stargate SG-1
+Q74190990 | Un homme en colère (film, 2021)
+Q30139493 | Le Sens de la fête
+Q5798 | Championnat de France de rugby à XV
+Q202326 | Le Parrain, 3e partie
+Q232020 | Les Biches (film)
+Q133502842 | Eldorado (mini-série)
+Q131460936 | Clayface (film)
+Q3064592 | Fais pas ci, fais pas ça
+Q34009 | Liège-Bastogne-Liège
+Q111737764 | Hockey sur glace aux Jeux olympiques de 2026
+Q265 | Ouzbékistan
+Q742512 | France aux Jeux olympiques
+Q123096769 | Tour de France 2025
+Q18517638 | Toy Story 4
+Q2578140 | Santé et apparence de Michael Jackson
+Q111737756 | Biathlon aux Jeux olympiques de 2026
+Q271110 | Corps des gardiens de la révolution islamique
+Q235344 | Siège de Fort Alamo
+Q134821363 | Internationaux de France de tennis 2026
+Q117471709 | Retour à Sullivan's Crossing
+Q739 | Colombie
+Q175036 | Guernica (Picasso)
+Q136680004 | Moulin (film)
+Q135224617 | LOL 2.0
+Q85852782 | BAC Nord
+Q109850709 | Berlin (série télévisée)
+Q131902632 | Monsieur (téléfilm)
+Q18175576 | Panenka
+Q41520 | Tournoi de Wimbledon
+Q183081 | No Country for Old Men
+Q4264 | Marché commun du Sud
+Q2282109 | Je vous trouve très beau
+Q9585 | Chiisme
+Q124806421 | Super Mario Galaxy, le film
+Q136524178 | Dutton Ranch
+Q2736 | Football
+Q19467 | Crystal Palace Football Club
+Q200790 | Guerre d'Algérie
+Q182252 | Apollo 13
+Q123186687 | Master Crimes
+Q82664 | Guerre Iran-Irak
+Q124100446 | Le Tableau volé
+Q16993664 | Happy Valley (série télévisée)
+Q106679014 | The White Lotus
+Q1191221 | Blue Monday (jour)
+Q139159596 | Jim Queen
+Q21427977 | La Septième Compagnie (série de films)
+Q510657 | Il était une fois la révolution
+Q139109834 | L'Abandon
+Q203385 | Les Frères Scott
+Q135489970 | Tout beau, tout neuf
+Q5389 | Jeux olympiques
+Q130325444 | Monstre (série télévisée)
+Q106536181 | La Défense Lincoln (série télévisée)
+Q136387857 | The Social Reckoning
+Q201924 | Aviator
+Q200686 | Cinquième République (France)
+Q983 | Guinée équatoriale
+Q282748 | Rasta Rockett
+Q131680402 | Élections municipales de 2026 à Marseille
+Q111737770 | Patinage artistique aux Jeux olympiques de 2026
+Q2981 | Cathédrale Notre-Dame de Paris
+Q73966879 | Avatar (série de films)
+Q138850159 | La Vénus électrique
+Q337078 | The Big Lebowski
+Q704 | Olympique lyonnais
+Q123542 | Mercredi des Cendres
+Q3224460 | Le Maître du Zodiaque
+Q184851 | Diego Garcia
+Q165271 | Lens (Pas-de-Calais)
+Q130375767 | War Machine (film, 2026)
+Q184402 | Ayatollah
+Q111721486 | France aux Jeux olympiques d'hiver de 2026
+Q1356213 | Mission impossible (série de films)
+Q24278982 | Indiana Jones et le Cadran de la destinée
+Q207698 | Kingdom of Heaven
+Q137794773 | The Body
+Q1196689 | Le Boucher
+Q125343239 | Scarpetta (série télévisée)
+Q117662601 | Harry Potter (série télévisée)
+Q134488655 | Élections municipales de 2026 à Toulouse
+Q46611 | Programme Apollo
+Q114581 | Hockey sur glace aux Jeux olympiques
+Q3117938 | Groupe union défense
+Q15270647 | Zootopie
+Q94912 | Rockstar Games
+Q126094369 | Saint-Pierre (série télévisée)
+Q129906152 | Aucun autre choix
+Q650043 | Talons aiguilles
+Q16039694 | Blanc de Meudon
+Q212965 | Hunger Games (film)
+Q47527016 | Piège de Thucydide
+Q730475 | Læstadianisme
+Q125121245 | Tournoi des Six Nations 2025
+Q135197744 | Bêtes de flic
+Q43653 | Apollo 11
+Q63819987 | Programme Artemis
+Q45165 | System of a Down
+Q738456 | Donnie Brasco
+Q125257867 | Brigade anonyme
+Q123153922 | Black Doves
+Q29535057 | Ôtez-moi d'un doute
+Q124364048 | Father Mother Sister Brother
+Q133456023 | Championnat de France de football 2025-2026
+Q3449768 | Octobre rose
+Q2860806 | Plenitude Arena
+Q123095075 | Enquête Parallèle
+Q842 | Oman
+Q181336 | Rallye Dakar
+Q49021 | Une bouteille à la mer (film, 1999)
+Q126394034 | Crime 101
+Q134847 | Fête des Pères
+Q868160 | Fraternité sacerdotale Saint-Pie-X
+Q117025319 | Bernadette (film, 2023)
+Q9680 | Jeux olympiques d'hiver de 2018
+Q1810310 | Le Bon Plaisir (film)
+Q115993222 | La Zone d'intérêt
+Q652724 | Everwood
+Q121665318 | The Amazing Digital Circus
+Q209663 | Lundi de Pâques
+Q82892 | Union des démocrates et indépendants
+Q7204 | Moyen-Orient
+Q15931555 | Fargo (série télévisée)
+Q136681819 | Championnats du monde de tennis de table par équipes 2026
+Q1347369 | Mass start
+Q125904722 | La Maman du bourreau
+Q124994972 | King and Conqueror
+Q137353810 | Les Enfants de la résistance (film)
+Q34497 | Sainte-Hélène (île)
+Q794564 | Coupe du monde de biathlon
+Q123407929 | Soudain seuls
+Q86750805 | Propositions d'acquisition du Groenland par les États-Unis
+Q127038760 | Union des droites pour la République
+Q134142841 | La Venue de l'avenir
+Q132531438 | L'Agent secret (film, 2025)
+Q477965 | Persepolis (film)
+Q796 | Irak
+Q49629 | Action française
+Q130979044 | Seconde présidence de Donald Trump
+Q398 | Bahreïn
+Q126415900 | Harry Hole (série télévisée)
+Q226 | Nuuk
+Q27970888 | Théorie conspirationniste du Pizzagate
+Q1129327 | Fête de la musique
+Q63375169 | Astrid et Raphaëlle
+Q36669 | Heure d'été
+Q585295 | Finale de la Coupe du monde de football 1998
+Q134184074 | Histoires parallèles
+Q851 | Arabie saoudite
+Q357086 | Adieu poulet
+Q7637501 | Canicule et sécheresse de 1976 en Europe
+Q16640 | Coupe du monde de rugby à XV
+Q1129306 | Élection présidentielle française de 2002
+Q175145 | Équipe de Côte d'Ivoire de football
+Q127602909 | Chien 51
+Q17632327 | La prochaine fois je viserai le cœur
+Q134713646 | Stade Prince Moulay Abdellah
+Q468484 | Le Jour le plus long
+Q3616 | Téhéran
+Q464458 | Aïd el-Fitr
+Q66669894 | Paris Police 1900
+Q3233096 | Les Grosses Têtes
+Q126065 | Révolution iranienne
+Q142227094 | J'ai deux passions, la fanfare, la révolution
+Q109569707 | Blanca (série télévisée)
+Q108919489 | As bestas
+Q131364 | Knicks de New York
+Q85626442 | Brigade de répression de l'action violente motorisée
+Q139038061 | Proposition de loi Yadan
+Q995653 | Jeux olympiques d'été de 2024
+Q17634503 | Léo Mattéï, Brigade des mineurs
+Q1217194 | Monsieur Hire
+Q65072493 | Élection présidentielle vénézuélienne de 2024
+Q24871 | Avatar (film, 2009)
+Q56876444 | The Mandalorian
+Q116764712 | Zootopie 2
+Q83311 | Empire perse
+Q124802119 | Pax Massilia
+Q77452795 | Illusions perdues (film, 2021)
+Q134916 | Équipe d'Uruguay de football
+Q597286 | France au Concours Eurovision de la chanson
+Q499192 | Flèche wallonne
+Q130175768 | Je ne me laisserai plus faire
+Q367660 | Aïd Moubarak
+Q179808 | Palme d'or
+Q834364 | Clan Hōjō
+Q241 | Cuba
+Q134604065 | Coupe de France de football 2025-2026
+Q94797 | Grand Theft Auto IV
+Q123943390 | Maison de retraite 2
+Q329178 | Justice (groupe)
+Q133696105 | Elle (série télévisée)
+Q161531 | Guerre et Paix
+Q1129778 | À l'est d'Éden (film)
+Q113834007 | Canicule en France
+Q236 | Monténégro
+Q1051013 | Paris Football Club
+Q1196439 | Le Coup du parapluie
+Q29647346 | La casa de papel
+Q756836 | Histoire du Groenland
+Q16943567 | Younger (série télévisée)
+Q1810133 | Le Roi Soleil
+Q899 | Canal de Suez
+Q118421125 | Concours Eurovision de la chanson 2025
+Q889872 | Coachella Festival
+Q37643 | Guerre du Golfe
+Q748389 | Ligue des champions féminine de l'UEFA
+Q21028127 | Artemis III
+Q63246632 | Sibyl (film)
+Q123527699 | Elsbeth
+Q131917667 | Open d'Australie 2026
+Q1427267 | Lanceur de balles de défense
+Q211727 | Orion (véhicule spatial)
+Q17862144 | Jurassic Park (série de films)
+Q137711764 | Banlieusards 3
+Q108671102 | Super Mario Bros., le film
+Q135224433 | Camarades (mini-série)
+Q3273526 | Ma femme s'appelle reviens (film)
+Q399224 | Bataille de Camerone
+Q23594 | Homeland (série télévisée)
+Q142089523 | Camembert (film)
+Q1401092 | Monument (cyclisme)
+Q220260 | Resident Evil
+Q115942630 | Championnat du monde de Formule 1 2025
+Q171048 | Toy Story
+Q11572 | Avatar, le dernier maître de l'air
+Q894987 | Bouclier de Brennus
+Q247500 | Hellfest
+Q134420908 | Championnat de France de football de deuxième division 2025-2026
+Q502328 | L5 (groupe)
+Q10398273 | Fête de la Saint-Jean
+Q1217355 | La Vérité (film, 1960)
+Q134697571 | Élections métropolitaines de 2026 dans la métropole de Lyon
+Q61782859 | The Great
+Q44320 | Thriller (album)
+Q42369 | Festival de Cannes
+Q208635 | Équipe du Canada de soccer
+Q751527 | Biathlon aux Jeux olympiques
+Q130883653 | Loups-garous (émission de télévision)
+Q939176 | L'Impasse
+Q3577106 | Ärsenik
+Q132644669 | Half Man
+Q84713105 | Ballerina (film, 2025)
+Q141336431 | Banijay
+Q136207045 | Un très mauvais pressentiment
+Q128798957 | Jumpers
+Q2186414 | Coup de tête de Zidane
+Q724950 | Astrologie chinoise
+Q140331952 | Forty Love
+Q202141 | Esprits criminels
+Q268567 | Finale de la Coupe du monde de football 2006
+Q60874 | Open d'Australie
+Q16470 | Débarquement de Normandie
+Q545449 | Guerre d'Irak
+Q177275 | Bobsleigh
+Q136736049 | Tour du Pays basque 2026
+Q476801 | Forteresse de Beaufort
+Q27971 | Équipe de Tunisie de football
+Q209481 | Eyes Wide Shut
+Q136591 | ZZ Top
+Q171262 | Les Enfoirés
+Q409632 | Pentobarbital
+Q3359477 | Profs
+Q3422496 | Records en équipe de France masculine de rugby à XV
+Q139078666 | Garance (film)
+Q1212650 | Incendies (film)
+Q124668902 | Furies (série télévisée)
+Q25396637 | Un amour impossible (film)
+Q219060 | Palestine (État)
+Q124447212 | Landman (série télévisée)
+Q2946099 | Centre universitaire de Vincennes
+Q111264314 | Revoir Paris
+Q366835 | Adrénochrome
+Q116921951 | Supergirl (film, 2026)
+Q48143 | Méningite
+Q270907 | Masters de tennis masculin
+Q12223 | Kurdes
+Q794306 | Tueurs de dames
+Q83071 | Downton Abbey
+Q83497 | Mont Rushmore
+Q261 | Linkin Park
+Q209170 | Mary Poppins (film)
+Q136783086 | Rallye Dakar 2026
+Q843591 | Classement IIHF
+Q137187241 | ATP Finals 2026
+Q3575680 | Zodiaque (mini-série, 2004)
+Q134466516 | Championnat de France de football de troisième division 2025-2026
+Q28443710 | Dark (série télévisée)
+Q22 | Écosse
+Q431412 | Stade toulousain
+Q303477 | Les Grands Espaces
+Q121118356 | Monsieur Aznavour
+Q175309 | Équipe du Cameroun de football
+Q1148179 | Structure des championnats de football en France
+Q57982486 | À couteaux tirés (film, 2019)
+Q3533204 | Tour Triangle
+Q42482 | Iron Maiden
+Q126487478 | Évanouis
+Q131450198 | Scary Movie (film, 2026)
+Q217406 | Marine nationale (France)
+Q227 | Azerbaïdjan
+Q1042 | Seychelles
+Q466101 | La Haine
+Q108730457 | Love and Death (mini-série)
+Q658041 | Thelma et Louise
+Q124261543 | Ligue Europa 2025-2026
+Q164134 | Équipe des États-Unis de soccer
+Q136231470 | Pokémon Pokopia
+Q117751447 | Bonnard, Pierre et Marthe
+Q73965 | Al-Hilal Football Club
+Q55602686 | Coupe du monde masculine de rugby à XV 2027
+Q2078515 | Appel du 18 Juin
+Q131360679 | Dossier 137
+Q132351 | Usual Suspects
+Q974505 | Tournoi de tennis d'Indian Wells
+Q756604 | Persepolis (bande dessinée)
+Q192071 | Football Club de Nantes
+Q109608844 | Avatar, le dernier maître de l'air (série télévisée)
+Q38189374 | Jusqu'à la garde
+Q135665087 | Relation entre Donald Trump et Jeffrey Epstein
+Q373355 | Gillette Stadium
+Q517239 | Le Grand Bleu
+Q56346242 | L'Atelier des sorciers
+Q13205 | Stade de France
+Q482764 | Al-Nassr Football Club
+Q27 | Irlande (pays)
+Q217374 | Championnat de France de football de deuxième division
+Q16059954 | Ministre de l'Éducation nationale (France)
+Q41470 | Kurdistan
+Q216930 | Harry Potter (série de films)
+Q138263933 | Les Enfants de plomb
+Q2047336 | Palantir Technologies
+Q470806 | Le Professionnel
+Q30503094 | Groupe La France insoumise
+Q12517 | Gers (département)
+Q152395 | Fête-Dieu
+Q124324244 | La Petite Vadrouille
+Q3407265 | Projet de loi Devaquet
+Q242 | Belize
+Q128303972 | Phase à élimination directe de la Coupe du monde de football 2026
+Q135334216 | Tournoi de Wimbledon 2026
+Q130271378 | Unchosen
+Q10727818 | À l'est d'Éden (téléfilm)
+Q63184502 | PlayStation 5
+Q123819340 | UCI World Tour 2026
+Q130729306 | Tour de France 2027
+Q133876041 | Enola Holmes 3
+Q190908 | Seven (film)
+Q55614601 | Invincible (série télévisée d'animation)
+Q107176616 | The Staircase
+Q405 | Lune
+Q48469 | Voyager 1
+Q138528766 | Sorcières Academy
+Q149106 | Grand Theft Auto III
+Q125469562 | Le Roman de Jim
+Q838013 | Les Visiteurs (film, 1993)
+Q8486 | Café
+Q13479982 | Cryptomonnaie
+Q945632 | Fnatic
+Q5823 | Ceuta
+Q31 | Belgique
+Q29999 | Pays-Bas
+Q1049511 | WhatsApp
+Q3577554 | Éclipse solaire du 2 août 2027
+Q11660 | Intelligence artificielle
+Q38 | Italie
+Q2307877 | Spider-Man (série de films)
+Q140 | Lion
+Q148 | Chine
+Q138000685 | Les Disparus des Argonnes
+Q290 | Sexe
+Q485997 | Supercoupe d'Espagne de football
+Q137652478 | Fjord (film)
+Q115632366 | Élections législatives israéliennes de 2026
+Q134726007 | Ballon d'or 2026
+Q192649 | Le Rouge et le Noir
+Q9648 | Îles Malouines
+Q42937 | Guerre de Troie
+Q141119763 | La Cible (mini-série, 2026)
+Q133868511 | GIGN (mini-série)
+Q584735 | Les Rita Mitsouko
+Q136547741 | Le Mystère de la chambre jaune (mini-série)
+Q60 | New York
+Q205966 | Hypothèse de Riemann
+Q235 | Monaco
+Q48961 | Calypso
+Q128176 | Agamemnon
+Q8275 | Iliade
+Q65979945 | Trois Jours et une vie (film)
+Q1281799 | Éclipse solaire du 11 août 1999
+Q240625 | 501c
+Q17012 | Guadeloupe
+Q9334 | Gmail
+Q176 | Québec
+Q206388 | Il était une fois en Amérique
+Q138112351 | Angine de Poitrine (groupe)
+Q188575 | IMAX
+Q29570 | Chevrolet
+Q667541 | Mirapolis
+Q164061 | Hélène (mythologie)
+Q1479 | Bordeaux
+Q22647 | Troie
+Q3887 | Éclipse solaire
+Q131758 | Desperate Housewives
+Q743931 | Lestrygons
+Q48249 | Guerre des Malouines
+Q134452656 | La Mère et l'Assassin
+Q141615137 | Mouvement lycéen et étudiant de 2026 en France
+Q166776 | Équipe de Belgique de football
+Q251868 | Halloween
+Q41746 | Achille
+Q326724 | Fête nationale française
+Q2563691 | Le Mystère de la chambre jaune
+Q484427 | The Cure
+Q150 | Français
+Q109901438 | Reacher
+Q833088 | Route du Rhum
+Q19546 | Pape
+Q58366009 | Place publique (parti politique)
+Q34617 | Saint-Pierre-et-Miquelon
+Q3146156 | Hôtel de ville de Limoges
+Q171 | Wiki
+Q670378 | Les Moissons du ciel
+Q165392 | Gosford Park
+Q139961792 | Canicules de 2026 en Europe
+Q108839994 | Oppenheimer (film)
+Q2292155 | Skiathlon
+Q278128 | ACAB
+Q120973028 | Élections générales espagnoles de 2026
+Q133454211 | La Terre et le Sang (mini-série)
+Q140570538 | Below (mini-série)
+Q186587 | Troie (film)
+Q115790093 | À l'instinct
+Q135901253 | Le Rouge et le Noir (mini-série)
+Q131445499 | Coupe d'Afrique des nations féminine de football 2026
+Q112584985 | La Nuit du 12
+Q139585969 | Le Canon français
+Q18711 | Aston Villa Football Club
+Q3961748 | Symphonie pour un massacre
+Q40464 | Agence France-Presse
+Q80557 | Cadavres exquis
+Q111316771 | Accident du carnaval de Strépy-Bracquegnies
+Q988029 | Le Journal d'une femme de chambre (film, 1964)
+Q3257839 | Loft Story (M6)
+Q141168534 | Naza (film)
+Q2387864 | Bon Voyage (film, 2003)
+Q110043 | Les Oiseaux (film)
+Q113360807 | La Syndicaliste
+Q106311043 | Là où chantent les écrevisses
+Q484048 | Le Fabuleux Destin d'Amélie Poulain
+Q483941 | La Liste de Schindler
+Q96407897 | Ted Lasso
+Q115484 | Garde à vue (film)
+Q141866576 | Box-office France 2026
+Q839869 | La Petite Maison dans la prairie
+Q10714 | Arobase
+Q132767622 | Élections américaines de la Chambre des représentants de 2026
+Q141779845 | Élections générales québécoises de 2026
+Q124804916 | La Fin d'Oak Street
+Q6721203 | Alternative pour l'Allemagne
+Q258 | Afrique du Sud
+Q39069592 | Stade Ferenc-Puskás
+Q109932430 | Reconquête (parti politique)
+Q45656 | Limoges
+Q821692 | La Firme (film)
+Q165141 | Équipe de Suisse de football
+Q2935511 | Camping Paradis
+Q324867 | Championnat d'Espagne de football
+Q113553536 | Championnats d'Europe d'athlétisme 2026
+Q192482 | Télémaque
+Q333618 | Snapchat
+Q135933411 | Impossible (téléfilm)
+Q133852597 | The Whisper Man
+Q65063529 | Là où chantent les écrevisses (livre)
+Q652599 | Twilight (série de films)
+Q1120838 | Como 1907
+Q140079697 | Dix pour cent, le film
+Q136702993 | Les Évaporés
+Q1592060 | Un singe en hiver (film)
+Q126092795 | VisionQuest
+Q1206 | Saxe-Anhalt
+Q11235 | World Trade Center
+Q35105 | Mardi gras
+Q138748970 | De la Comédie-Française
+Q28 | Hongrie
+Q116196473 | Vulve humaine
+Q131449957 | Intraçables
+Q210364 | Shutter Island (film)
+Q112040381 | Les Maîtres de l'univers (film, 2026)
+Q729640 | Équipe de Curaçao de football
+Q3202325 | L'Arme à gauche (film)
+Q138306809 | 41e cérémonie des Victoires de la musique
+Q115857612 | Élections de 2026 aux États-Unis
+Q192821 | Parti communiste français
+Q588586 | Ultra-Trail du Mont-Blanc
+Q3098682 | Gas-oil (film)
+Q171839 | Ménélas
+Q188718 | Le Pont de la rivière Kwaï (film)
+Q253224 | Armistice du 11 novembre 1918
+Q15918411 | Alex Hugo
+Q2562640 | Indiana Jones (franchise)
+Q690153 | Black bloc
+Q116248133 | L'Enlèvement (film, 2023)
+Q33992 | Paris-Roubaix
+Q137946980 | Soudain
+Q90589104 | Adieu monsieur Haffmann
+Q85000980 | Le Dernier Duel
+Q1293678 | Forêt de Fontainebleau
+Q162691 | Assomption
+Q31400965 | Génération.s
+Q2134387 | Razzia sur la chnouf
+Q130573166 | Culte (série télévisée)
+Q139374374 | La Gradiva
+Q83726435 | Désigné coupable
+Q135581251 | Élections sénatoriales françaises de 2026
+Q136916292 | 83e cérémonie des Golden Globes
+Q184768 | Le Parrain, 2e partie
+Q65148680 | Tropiques criminels
+Q109424008 | Championnats du monde de cyclisme sur route 2026
+Q44235 | Éclipse lunaire
+Q187471 | Ithaque
+Q50193 | Cheval de Troie
+Q1528525 | Le Bossu (film, 1959)
+Q135224 | Nausicaa
+Q13419757 | Secret Story
+Q3550392 | Union nationale inter-universitaire
+Q126044615 | Finale de la Ligue des champions de l'UEFA 2025-2026
+Q8676 | Guerre de Sécession
+Q117008008 | Ligue des champions de l'UEFA 2024-2025
+Q912 | Mali
+Q1542952 | Tour de France Femmes
+Q1065 | Organisation des Nations unies
+Q104880809 | Slow Horses
+Q190643 | Platoon
+Q918367 | Mississippi Burning
+Q20892 | Le Mont-Saint-Michel
+Q490566 | Rendez-vous avec la mort (film, 1988)
+Q1211737 | La mariée était en noir (film)
+Q126282380 | Championnats d'Europe de natation 2026
+Q55129708 | Mcfly et Carlito
+Q173708 | Perséides
+Q135166893 | Crystal Lake (série télévisée)
+Q1166180 | Julia (film, 1977)
+Q332497 | Les Pleins Pouvoirs
+Q79 | Égypte
+Q2577588 | Naufrage du Titanic
+Q97439162 | Stellantis
+Q121143346 | Championnat d'Europe masculin de volley-ball 2026
+Q12418 | La Joconde
+Q971 | République du Congo

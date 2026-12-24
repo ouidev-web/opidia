@@ -101,7 +101,7 @@ compte. On ne peut pas pousser ▲ ce qu'on a publié soi-même.
 | Oui | Pas encore |
 |---|---|
 | Compte par code à 6 chiffres (version de test) ou par clé d'accès (pilote) | Vérification d'identité |
-| Noter de −10 à +10 toute page Wikipédia, en 21 langues | IA personnelle et recommandations (aperçu seulement) |
+| Noter de −10 à +10 presque toute page Wikipédia, en 21 langues (voir « Les pages fermées ») | IA personnelle et recommandations (aperçu seulement) |
 | Résultats : l'avis général en un mot (la médiane), le détail des notes, score pop, moyenne, par sexe, âge et nationalité | Réglages (aperçu seulement) |
 | Commentaires, réponses, ▲ et ▼, signalements | Suivre quelqu'un |
 | Solde de commentaires, d'articles et de textes longs, « Donner ma voix », statuts Membre, Voice et Big Voice | Les autres règles de `PROPOSITION-REGLES.md` |
@@ -133,11 +133,17 @@ Les règles appliquées :
   résultats, et ne change ni l'avis général (la médiane), ni le score pop, ni la moyenne. Le
   sujet ne revient plus dans les cartes à noter ;
 - les cartes à noter (`server/pile.py`) : chacun choisit ses catégories et une à trois règles. Sur 10 cartes, avec
-  les trois : 6 parmi les pages les plus lues de Wikipédia, 3 à qui il manque quelques notes pour un premier
+  les trois : 6 parmi les plus connues, 3 à qui il manque quelques notes pour un premier
   résultat, 1 au hasard. L'ordre est tiré au hasard et ne dépend d'aucune donnée de la personne. Une règle qui n'a
-  plus de cartes laisse la place aux autres : la pile ne s'arrête que quand tout est noté ;
-- « Revoir mes notes » repasse les sujets déjà notés, ceux qu'on n'a pas revus depuis le plus longtemps d'abord. On
-  garde sa note ou on la change ; l'ancienne n'est pas montrée ;
+  plus de cartes laisse la place aux autres : la pile ne s'arrête que quand tout est noté. « Les plus connues » :
+  d'abord les personnalités de `tools/pile_premiers.txt` et les sujets de `tools/pile_sujets.txt`, dans l'ordre de ces
+  deux listes (du 23 décembre 2026 : presse, web et réseaux, puis lectures de Wikipédia en
+  2026), mêlées une page sur deux à leurs jumelles `pile_premiers_x.txt` et `pile_sujets_x.txt` (ce dont on parlait le
+  plus sur X en français cette semaine-là), puis les autres pages les plus lues de Wikipédia. Quelques pages ne sont jamais proposées (`NEVER`) : des
+  personnes connues comme victimes ; leur page se trouve par la recherche. Cet ordre sert à choisir les cartes ; il n'est jamais montré comme un classement ;
+- chez les personnalités, on peut aussi ne garder que celles qui sont en vie, ou disparues (un fait de Wikidata), et
+  celles d'un pays (lu par l'IA sur la page Wikipédia, mots à l'appui). Une page sans pays connu ne sort pas quand
+  on en choisit un. « Revoir mes notes » a été retiré le 23 décembre 2026 ;
 - personnalités et sujets ne sont jamais mélangés. Wikidata dit si une page parle d'une personne
   et donne son métier : les personnalités sont rangées par métier (sport, politique, musique…),
   les sujets par rubrique ;
@@ -145,7 +151,7 @@ Les règles appliquées :
 - une note n'est jamais montrée, même à son auteur : seulement « Noté » ;
 - le résultat d'un groupe apparaît à partir de 5 notes, la moyenne d'un profil à partir de 20 ;
 - un signalement est enregistré (une fois par personne), mais ne masque rien pour le moment : la règle est à
-  définir (décision du fondateur, 22 décembre 2026) ;
+  définir ;
 - un texte long a son propre solde (1 par semaine et par catégorie, comme l'article de presse :
   2 pour un Voice, 5 pour un Big Voice). Il est entré dans `PROPOSITION-REGLES.md` le 19 décembre 2026
   (règle 4 et tableau des statuts) : une proposition, à discuter comme le reste.
@@ -172,10 +178,24 @@ Les règles appliquées :
   (404 ou 410), le partage est refusé (`link_missing`) : inventer une adresse chez un vrai journal
   ne suffit pas à lui prêter un titre ;
 - quand on partage un article, on peut choisir son sujet sur Wikipédia (facultatif). L'article
-  apparaît alors aussi sur la page du sujet et prend sa catégorie. Si le journal ne donne pas de
-  photo, on montre l'image du sujet, toujours avec la mention « Image : Wikipédia » et un lien
-  vers son auteur et sa licence. Pour un article déjà partagé sans sujet, la personne qui l'a
-  partagé peut l'ajouter depuis la page de l'article, une seule fois.
+  apparaît alors aussi sur la page du sujet et prend sa catégorie. La photo d'un article est
+  celle du journal, et rien d'autre : si le journal n'en donne pas (Le Monde refuse les robots),
+  l'article s'affiche sans image. L'image du sujet sur Wikipédia ne la remplace plus : on la
+  prenait pour celle de l'article. Pour un article
+  déjà partagé sans sujet, la personne qui l'a partagé peut l'ajouter depuis la page de
+  l'article, une seule fois ;
+- « Mes journaux » (Réglages) : chacun peut limiter sa une à certains journaux. Personne d'autre
+  ne le voit, et l'ordre de la une reste le même pour tous ;
+- « En bref » : au-dessus des commentaires d'un article, d'un sujet ou d'un texte long, un bouton
+  demande à l'IA un résumé court. Il ne paraît que si l'IA est branchée et si la discussion compte plus de
+  cinq commentaires (`SUMMARY_MIN`). Seuls le titre et le texte des commentaires partent, sans les pseudonymes. Le
+  résumé est gardé tant que le fil ne change pas (`server/posts.py`, `summary`) ;
+- l'accueil d'après l'inscription : un merci, la clé d'accès en trois phrases, puis « Qu'est-ce
+  qui vous intéresse dans le projet ? » (dix réponses, plusieurs choix). Les réponses sont gardées
+  sans le compte ; leurs totaux sont dans le suivi (`server/admin.py`, `welcome`). Juste après sa
+  réponse, la personne voit « Et les autres, pourquoi sont-ils là ? » : une barre par raison, les
+  siennes en vert. Des totaux seulement, et pas avant 5 réponses au pilote (`admin.others`, le même
+  seuil que tout résultat) : avant, un message dit qu'elle est parmi les premiers.
 
 ## Mettre en ligne
 
@@ -214,20 +234,21 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
 | `server/admin.py` | Le suivi de l'équipe (`/admin.html`) : la clé, les totaux, les messages de « Votre avis sur Opidia » |
 | `server/press.py` | Titre et photo d'un article, lus chez le journal (`og:title`, `og:image`), sans jamais ouvrir une machine du réseau privé |
-| `server/db.py` | Connexion MongoDB, index ; la liste des collections est en tête du fichier |
+| `server/db.py` | Connexion MongoDB, index ; la liste des collections est en tête du fichier (`history` : le résultat de chaque jour, sans compte) |
 | `server/towns.py` | La ville, à partir du code postal : `POST /api/towns`, lu chez l'IGN (`data.geopf.fr`, sans clé), gardé un mois dans `towns` |
 | `server/wiki.py` | Wikipédia et Wikidata. Un sujet = un identifiant Wikidata, commun à toutes les langues |
-| `server/categories.py` | La grande catégorie d'un sujet, d'après Wikidata (personnalité ou sujet, et laquelle) |
-| `server/roles.py` | Les 38 rôles des personnalités (acteur, chef d'État, footballeur…), la liste rangée à la main (`BY_HAND`), les pages qui se notent sans entrer dans un classement (`QUIET`) |
-| `server/ia.py` | L'IA qui lit la fiche Wikipédia d'une personnalité pour lui donner un ou deux rôles. On ne lui envoie que le titre, la description et le début de la page ; chaque rôle doit s'appuyer sur des mots de la fiche, et le programme vérifie qu'ils y sont. Sans clé ou sans réponse, la page garde sa grande catégorie et se note quand même |
+| `server/categories.py` | La grande catégorie d'un sujet, d'après Wikidata (personnalité ou sujet, et laquelle), et les pages fermées (`closed`) |
+| `server/roles.py` | Les 38 rôles des personnalités (acteur, chef d'État, footballeur…), les 54 rubriques des sujets (films, desserts, villes, clubs…), la liste rangée à la main (`BY_HAND`), les pages fermées à la main (`CLOSED_BY_HAND`) et les deux rubriques qui ferment une page (`CLOSED_RUBRICS` : religions, groupes de personnes) |
+| `server/ia.py` | L'IA qui lit la fiche Wikipédia d'une page : un ou deux rôles pour une personnalité, une rubrique pour un sujet. On ne lui envoie que le titre, la description et le début de la page ; chaque réponse doit s'appuyer sur des mots de la fiche, et le programme vérifie qu'ils y sont. Sans clé ou sans réponse, la page garde sa grande catégorie et se note quand même |
 | `server/local.py`, `server/aws.py` | Les deux façons de lancer l'API : sur un Mac, et sur Lambda |
 | `server/seed.json` | Les pages proposées dans la pile, sans aucune note, de la plus lue à la moins lue. Fait par `tools/pile_topics.py` |
+| `tools/pile_premiers.py` | Met les personnalités de `pile_premiers.txt`, puis les sujets de `pile_sujets.txt`, chacun mêlé à sa liste venue de X (`…_x.txt`), en tête de cette liste : `lire DOSSIER`, puis `ecrire DOSSIER`. À relancer après `pile_topics.py`, puis `roles_topics.py` |
 | `tools/pile_topics.py` | Refait cette liste, à relancer tous les quelques mois : `lire DOSSIER` (une vingtaine de minutes), puis `ecrire DOSSIER`. Trois listes relues à la main, à côté : `pile_ajouts.txt` (sujets du quotidien), `pile_exclus.txt` (pages qu'on ne propose pas, mais qu'on peut chercher et noter), `pile_rangement.txt` (catégories corrigées) |
-| `tools/roles_topics.py` | Donne leurs rôles aux pages de `server/seed.json`, à relancer après `pile_topics.py` : `lire DOSSIER` (les faits de Wikidata, puis l'IA, une réponse gardée par page), puis `ecrire DOSSIER`. La clé de l'IA se lit dans `OPIDIA_AI_KEY` ou dans `data/cle-openai.txt`, jamais dans le code |
-| `tools/seed_topics.py` | Refait les 103 sujets du simulateur, la « base » de cette liste |
-| `web/index.html` | Le site et l'inscription, en un seul fichier. Voir `SITE-HANDOFF.md` |
-| `web/manifeste.html` | Le manifeste, une page à part (version du 22 décembre 2026 : trois lectures, 6, 15 et 45 minutes). Ne pas la corriger à la main : `python3 tools/manifeste.py <le document du fondateur>` la réinstalle après l'avoir contrôlée |
-| `web/cgu.html`, `web/confidentialite.html` | Les conditions générales d'utilisation et la politique de confidentialité du fondateur, en projet pour relecture. Leurs sources sont dans `textes/` (corrigées à sa demande le 22 décembre 2026). Ne pas corriger les pages à la main : modifier `textes/`, puis `python3 tools/conditions.py textes/Opidia_CGU.html textes/Opidia_Confidentialite.html` |
+| `tools/roles_topics.py` | Donne leurs rôles et leurs rubriques aux pages de `server/seed.json`, à relancer après `pile_topics.py` : `lire DOSSIER` (les faits de Wikidata, puis l'IA, une réponse gardée par page), puis `ecrire DOSSIER`. La clé de l'IA se lit dans `OPIDIA_AI_KEY` ou dans `data/cle-openai.txt`, jamais dans le code |
+| `tools/seed_topics.py` | Refait les 106 sujets du simulateur, la « base » de cette liste |
+| `web/index.html` | Le site et l'inscription, en un seul fichier. Les commentaires du fichier disent comment chaque partie marche |
+| `web/manifeste.html` | Le manifeste, une page à part (version du 22 décembre 2026 : trois lectures, 6, 15 et 45 minutes). Ne pas la corriger à la main : `python3 tools/manifeste.py <le document d'origine>` la réinstalle après l'avoir contrôlée |
+| `web/cgu.html`, `web/confidentialite.html` | Les conditions générales d'utilisation et la politique de confidentialité, en projet pour relecture. Leurs sources sont dans `textes/`. Ne pas corriger les pages à la main : modifier `textes/`, puis `python3 tools/conditions.py textes/Opidia_CGU.html textes/Opidia_Confidentialite.html` |
 | `tools/manifeste_ppt.py`, `tools/manifeste_word.py` | Sortent le manifeste installé en fichiers modifiables, dans `manifeste-modifiable/` : PowerPoint (texte court, puis texte long), Word et texte brut. Des copies : les modifier ne change pas le site. Ils lisent la forme de la version du 20 décembre (20 passages) : à adapter pour les trois lectures |
 | `web/preuves.html` | « Architecture et preuves » : où en est Opidia, engagement par engagement. Une page simple, en français, écrite à la main pour être lue par tous, IA comprises. À tenir à jour à chaque étape, avec la date sous le titre |
 | `web/admin.html` | Le portail de suivi. Aucun lien n'y mène : on tape l'adresse. Sans la clé, il est vide |
@@ -266,7 +287,32 @@ Les ex æquo du classement sont départagés comme l'explique la page « Méthod
 (`topics.compare`) : on retire à chaque série une note égale à sa médiane, et on compare de nouveau.
 Le manifeste du 22 décembre 2026 résume cette règle autrement (les parts d'avis au-dessus et au-dessous
 de la mention) et renvoie à la méthode : les deux façons de faire ne donnent pas toujours le même ordre
-entre deux sujets qui n'ont pas le même nombre de notes. C'est au fondateur de dire laquelle garder.
+entre deux sujets qui n'ont pas le même nombre de notes. Le choix reste à faire.
+
+La version 2026.12.26 (faite le 23 décembre 2026 au soir) : l'en-tête
+sur une ligne (le logo ne ramène plus au site), les réglages en cadres avec un « i », « Mes journaux », le tri
+des cartes par pays et « en vie ou disparues », la photo d'un article qui n'est plus jamais celle de Wikipédia,
+la nouvelle page d'un article, « En bref », l'accueil d'après l'inscription, le retrait de « Revoir mes notes »,
+et sur le site le bouton « Voir les vraies statistiques ». Deux collections de plus (`interests`, `summaries`),
+aucune variable de plus ; avec `OPIDIA_AI_KEY`, le texte des commentaires part aussi chez OpenAI quand
+quelqu'un demande un résumé (jamais les pseudonymes) ; le catalogue de départ est en version 6 (un pays par
+personnalité), il se complète tout seul au premier démarrage. C'est une mise à jour du pilote déjà ouvert : la
+base ne se vide plus.
+
+La version 2026.12.27 reprend tout ce que contient la 2026.12.26, et ajoute : le catalogue en version 16 (2 944 pages,
+personnalités et sujets rangés), les pages fermées à la note, l'évolution des avis (collection `history`), le manifeste,
+les conditions et la confidentialité à jour, et les résultats qui s'annoncent.
+
+Les résultats qui s'annoncent (`topics.news`, `GET` et `PUT /api/news`). Une note donnée quand le sujet n'a pas encore
+assez de notes porte la marque `wait`, dans `ratings`. Quand le résultat s'ouvre, l'écran « Noter » le dit à cette
+personne, et à elle seule, sur une ligne au-dessus des cartes. La marque part quand la liste ou la page du sujet est
+ouverte. La réponse ne dit jamais quelle note elle avait donnée. « Aucun intérêt » n'attend rien. Si c'est la note de la
+personne qui ouvre le résultat, la carte le lui dit tout de suite. Au premier démarrage, la marque est posée une fois
+sur les notes déjà données (`topics._mark_waiting`).
+
+Le pays d'une personnalité (`countries`, un ou deux codes, et `where`, les mots de sa page qui le prouvent)
+est lu par l'IA en même temps que le rôle (`roles.VERSION` 2), et refusé si ses mots ne sont pas dans la
+page ; `roles.COUNTRIES_BY_HAND` passe avant. Il sert à trier les cartes à noter (`server/pile.py`).
 
 Le rangement par rôle (version 2026.12.25). Une personnalité a un ou deux rôles ; le premier donne sa grande
 catégorie. Dans l'ordre : la liste à la main (`roles.BY_HAND`), une règle (un groupe de musique, d'après
@@ -276,12 +322,19 @@ classements (`GET /api/rank?group=…&role=…`), et le choix « en vie ou non �
 sur l'écran d'une catégorie de personnalités. Pour les sujets, `role` est une catégorie de la rubrique
 (« Films », « Jeux »…). Un choix ne s'affiche que s'il compte au moins 3 pages notées (`roles.MIN_PAGES`).
 La page d'un sujet dit « Pourquoi ici ? » : les mots de Wikipédia retenus, ou « rangée à la main ».
-Les pages de `roles.QUIET` (fondateurs de religions, noms de Dieu) se notent et se cherchent, mais
-n'entrent ni dans les classements, ni dans les points chauds, ni dans la pile.
+
+Les pages fermées : ni note ni commentaire, par respect des autres, et un message en dit la raison. On les trouve et on les lit, mais le serveur refuse la
+note, le commentaire et l'article rattaché (`topics.opened`, erreur 403 `closed`), et elles ne sont dans aucun classement,
+aucune carte, aucun fil. Le champ `closed` du sujet dit pourquoi : `foi` (religions, livres saints, divinités, prophètes,
+papes, fêtes propres à une religion comme Pâques ou l'Aïd ; Noël et Mardi gras restent ouverts…), `groupe` (origine, religion, orientation sexuelle, genre, handicap), `royaute` (les familles régnantes de la
+liste `_ROYAL_FAMILIES`, `server/categories.py`). Qui décide, dans l'ordre : la liste à la main
+(`roles.CLOSED_BY_HAND`, où `None` rouvre une page fermée par erreur), Wikidata (`categories.closed`), puis l'IA quand
+elle lit « religion » ou « communauté ». Les notes données avant la fermeture restent en base, sans être montrées ni
+comptées. Quand la règle change, monter `categories.VERSION` : les pages déjà en base sont relues.
 
 | Variable | Rôle |
 |---|---|
-| `OPIDIA_AI_KEY` | Facultatif. La clé de l'IA (OpenAI). Sans elle, rien n'est envoyé : les pages du catalogue de départ sont déjà rangées (`server/seed.json`), les nouvelles gardent leur grande catégorie. Sur ce Mac : le fichier `data/cle-openai.txt` |
+| `OPIDIA_AI_KEY` | Facultatif. La clé de l'IA (OpenAI), pour ranger les nouvelles pages (personnalités et sujets) et pour « En bref ». Sans elle, rien n'est envoyé et le bouton « En bref » ne paraît pas : les pages du catalogue de départ sont déjà rangées (`server/seed.json`), les nouvelles gardent leur grande catégorie. Sur ce Mac : le fichier `data/cle-openai.txt` |
 | `OPIDIA_AI_MODEL` | Facultatif. Le modèle : `gpt-4.1` sans réglage |
 | `OPIDIA_AI_PER_DAY` | Facultatif. Le nombre de pages que l'IA lit en un jour, au plus : `2000` sans réglage. Au-delà, les nouvelles pages sont rangées sans elle jusqu'au lendemain |
 

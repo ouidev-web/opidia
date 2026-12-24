@@ -1,5 +1,6 @@
 # Les pages qu'Opidia ne propose pas dans la pile de cartes. Une page par ligne ; relu à la main le 21 décembre 2026.
 # Elles existent toujours sur Opidia : on peut les chercher et les noter. On ne les met simplement pas sous les yeux des gens.
+# La liste tools/pile_premiers.txt passe avant celle-ci : une page des deux listes est proposée.
 # Les pays, et les personnes de moins de 18 ans, sont écartés par le programme (tools/pile_topics.py).
 
 # Pages pratiques, doublons, listes : il n'y a rien à noter
@@ -49,7 +50,7 @@ Rapport sexuel
 Sexe
 Vulve humaine
 
-# Crimes, affaires judiciaires, victimes
+# Pages sensibles : justice
 Jeffrey Epstein
 Ghislaine Maxwell
 Lizzie Borden
@@ -67,6 +68,7 @@ Federico Martín Aramburú
 Oussama ben Laden
 Houthis
 Bertrand Cantat
+Gisèle Pelicot
 Elizabeth Holmes
 Sean Combs
 Gabriel Matzneff
@@ -76,7 +78,7 @@ Ceslaw Bojarski
 Alain Soral
 Dieudonné
 
-# Guerres, dictatures, crimes de masse
+# Pages sensibles : histoire et conflits
 Adolf Hitler
 Hermann Göring
 Klaus Barbie

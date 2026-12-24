@@ -159,5 +159,37 @@ class RealTopics(unittest.TestCase):
         self.assertGreaterEqual(same, len(SAMPLE) - 4)
 
 
+class Closed(unittest.TestCase):
+    """Les pages qui se lisent mais ne se notent pas, d'après Wikidata seul (categories.closed)."""
+
+    def closed(self, qid="Q1", family=(), parents=None, **given):
+        return categories.closed(qid, dict(facts(**given), family=list(family)), parents or {})
+
+    def test_faith(self):
+        self.assertEqual(self.closed(instance_of=["Q5"], positions=["Q19546"]), "foi")            # un pape
+        self.assertEqual(self.closed(instance_of=["Q5"], occupations=["Q42857"]), "foi")          # un prophète
+        self.assertEqual(self.closed(instance_of=["Q9174"]), "foi")                               # une religion
+        self.assertEqual(self.closed(instance_of=["Q900001"], parents={"Q900001": ["Q9174"]}), "foi")
+
+    def test_groups(self):
+        self.assertEqual(self.closed("Q12131"), "groupe")                                         # le handicap
+        self.assertEqual(self.closed(subclass_of=["Q12131"]), "groupe")
+        self.assertEqual(self.closed(instance_of=["Q17888"]), "groupe")
+        self.assertEqual(self.closed(instance_of=["Q41710"]), "groupe")
+
+    def test_royal_families(self):
+        for family in ("Q81589", "Q909452", "Q1129036", "Q1774915"):      # Royaume-Uni, Japon, Maroc, Jordanie
+            self.assertEqual(self.closed(instance_of=["Q5"], family=[family]), "royaute")
+            self.assertEqual(self.closed(family), "royaute")              # la page de la famille elle-même
+        self.assertIsNone(self.closed(instance_of=["Q5"], family=["Q668182"]))                    # Monaco
+
+    def test_everything_else_stays_open(self):
+        self.assertIsNone(self.closed(instance_of=["Q11424"]))
+        self.assertIsNone(self.closed(instance_of=["Q5"], occupations=["Q82955"]))
+        self.assertIsNone(self.closed(instance_of=["Q12136"]))                                    # une maladie
+        far = {"Q900001": ["Q900002"], "Q900002": ["Q900003"], "Q900003": ["Q9174"]}
+        self.assertIsNone(self.closed(instance_of=["Q900001"], parents=far))                      # trop loin
+
+
 if __name__ == "__main__":
     unittest.main()

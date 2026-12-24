@@ -345,7 +345,7 @@ FIGURES = [
      'Schéma : des pages Wikipédia autour d\'un globe posé sur un socle.'),
 ]
 
-CSS = """/* SCHEMA:START  Line drawing at the top of each pillar page. Written by a script: see SITE-HANDOFF.md, "Diagrams". */
+CSS = """/* SCHEMA:START  Line drawing at the top of each pillar page. Written by a script: tools/site_schemas.py. */
 .schema{margin:0 0 30px;padding:4px 0 26px;border-bottom:1px solid var(--rule)}
 .schema svg{display:block;width:100%;height:auto;color:var(--ink);fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}
 .schema .d{stroke-dasharray:4 6}

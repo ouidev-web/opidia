@@ -1,6 +1,6 @@
 """Met en place le manifeste du site :  python3 tools/manifeste.py chemin/vers/Manifeste.html
 
-Le manifeste est un document complet, fourni tel quel par le fondateur : un seul fichier HTML, avec
+Le manifeste est un document complet, fourni tel quel : un seul fichier HTML, avec
 son sommaire, ses longueurs de lecture, ses références et son script. Il devient web/manifeste.html.
 Son texte, sa mise en page et son script ne sont pas touchés.
 
@@ -11,7 +11,9 @@ Trois raccords seulement avec le site (fonction raccords, reprise par tools/cond
 Et une réparation : un lien de référence mort est remplacé par l'adresse de la même source qui répond
 (table REPAIRS). Le texte de la référence, lui, ne change pas.
 Et, si le document ne les a pas encore, son nom sous le dernier mot puis sa dédicace (AUTHOR, DEDICATION).
-Et ce que le fondateur a demandé de retirer (table REMOVED) : le paragraphe part, rien d'autre ne bouge.
+Et ce qui est retiré (table REMOVED) : le paragraphe part, rien d'autre ne bouge.
+Et ce qui est changé (table CHANGED) : le passage exact est remplacé, rien d'autre ne bouge.
+Et ce qui est ajouté (ADDED) : des passages, chacun une fois par lecture, juste avant un repère du document.
 Et les numéros des lignes du code que le manifeste cite : ceux du code d'aujourd'hui (CITED, CITED_CODE).
 
 Avant d'écrire, le fichier est contrôlé. L'outil s'arrête, sans rien écrire, si le document charge
@@ -36,17 +38,51 @@ REPAIRS = {
     "https://stvp.stanford.edu/wp-content/uploads/sites/3/2024/09/the-birth-of-twitter-transcript.pdf":
         "https://stvp.stanford.edu/av/birth-twitter",
 }
-# Retiré à la demande du fondateur, le 22 décembre 2026 (« se prononcer avant de voir la répartition des avis :
-# faut plutôt enlever la promesse »). La web app montre la répartition à qui ouvre un sujet, même avant sa note :
+# Retiré le 22 décembre 2026. La web app montre la répartition à qui ouvre un sujet, même avant sa note :
 # la promesse n'était pas tenue. Le paragraphe entier part, dans la lecture de 45 minutes, la seule qui l'a.
 # Le document d'origine n'est pas modifié : le retrait est refait à chaque mise en place. Quand une nouvelle
 # version du document n'a plus ce paragraphe, l'outil le dit, et la ligne peut partir d'ici.
 REMOVED = (
     "<p>Voilà pourquoi nous voulons que chacun puisse se prononcer avant de voir la répartition des avis.</p>",
 )
+# Changé le 24 décembre 2026, dans les trois lectures. Le passage d'origine, puis le nouveau, du plus
+# long au plus court. Le document d'origine n'est pas modifié. Quand une nouvelle version n'a plus un passage, l'outil le dit.
+_TIKTOK = "<p>Bien sûr, j’aimerais qu’un jour on associe Opidia à la France comme on associe TikTok à la Chine ou Telegram à la Russie.</p>\n"
+_CINEMA = "i nous avions un milliard d’utilisateurs et qu’un cinéma pouvait acheter le conseil que vous donne MyIA, j’aurais échoué."
+_BET = " Car notre pari, c’est aussi\u00a0: autant de mondes que de personnes. Des mondes qui peuvent s’unir comme se séparer, selon les sujets.</p>"
+_DOOR = "Votre avis lui a ouvert la porte du mien."
+CHANGED = (
+    (_TIKTOK + "<p>Mais s" + _CINEMA + "</p>", "<p>S" + _CINEMA + _BET),                                   # 15 minutes
+    (_TIKTOK + "<p>Mais je sais aussi à quoi ressemblerait un échec.", "<p>Je sais aussi à quoi ressemblerait un échec."),   # 45 minutes
+    (_TIKTOK, "<p>S" + _CINEMA + _BET + "\n"),                                                             # 6 minutes
+    (_DOOR + "</p>", _DOOR + " Ces mondes peuvent s’unir comme se séparer, selon les sujets.</p>"),          # 45 minutes, « Huit mondes, une chanson »
+)
+# Ajoutés le 24 décembre 2026. Pour chacun : un mot du passage (s'il est déjà dans le document, on n'ajoute rien), ce dont il parle,
+# le passage, puis les trois repères. Le premier est au futur : l'évolution des avis est dans server/topics.py (history). Le second
+# cite un post public, traduit de l'anglais, avec sa date en France et son adresse.
+ADDED = ((
+    "Will Smith", "l'évolution des avis",
+    "<p>En mars 2022, Will Smith gifle Chris Rock en pleine cérémonie des Oscars. Que pensaient les gens des deux, avant et après\u00a0? "
+    "Le lendemain\u00a0? Et un mois plus tard\u00a0? Sur Opidia, vous pourrez retrouver l’avis des participants à un instant T et suivre son "
+    "évolution sur un jour, une semaine, un mois ou une année.</p>\n"
+    "<p>Pas besoin d’un commentateur pour se faire un avis. <strong>Il faut se fier à son jugement, sans refuser de le questionner.</strong></p>\n",
+    ("<p>Ensemble, vous choisirez les articles de presse qui méritent la Une. C’est ainsi",      # 6 minutes, « L'avis que je viens d'effacer »
+     '<h3 id="v15-compter-2">Le dernier bus</h3>',                                 # 15 minutes, « Du jugement individuel au jugement majoritaire »
+     '<h3 id="v45-voix-6">La phrase qu’on a coupée</h3>'),                         # 45 minutes, après « Une opinion peut évoluer »
+), (
+    "Brian Chesky", "l'IA et le jugement",
+    "<p>Le 23 décembre 2026, Brian Chesky, cofondateur d’Airbnb, s’est demandé "
+    '<a href="https://x.com/bchesky/status/2135588348307853579" target="_blank" rel="noopener noreferrer">sur X</a> '
+    "ce qui se passerait si l’IA devenait «\u00a0meilleure que les humains, pas seulement pour exécuter, mais aussi pour juger\u00a0». "
+    "Il ne sait pas, écrit-il, si cela arrivera, ni quand.</p>\n"
+    "<p>Nous pensons que l’IA dépassera un jour l’humain en jugement. <strong>L’humain, lui, doit garder la souveraineté du sien.</strong> "
+    "Une IA pourra juger mieux que moi. Cela ne lui donnera pas le droit de juger à ma place.</p>\n",
+    ('<h3 id="v5-faire">', '<h3 id="v15-faire">',                                   # 6 et 15 minutes, avant « Que faire ? »
+     "<p>Vous avez été 28 à aimer cette publication. Merci. Ce chiffre ne me dit pas"),   # 45 minutes, après « pourquoi j'en ai changé »
+))
 # Les lignes du code que le manifeste cite, dans la note « La délégation et les budgets de publication… ». Le document
-# du fondateur donne les numéros du code qu'une autre IA a lu le 22 décembre 2026 ; or le code bouge à chaque version.
-# À sa demande (22 décembre 2026 : « Oui, corrige »), l'outil remet à chaque mise en place les numéros du code
+# donne les numéros d'une version passée ; or le code bouge à chaque version.
+# L'outil remet à chaque mise en place les numéros du code
 # d'aujourd'hui. Seuls les chiffres changent, pas un mot de la note. Chaque passage du code est retrouvé par le début
 # de sa première et de sa dernière ligne ; s'il manque, l'outil s'arrête. Un test (Delivery, dans tests/test_api.py)
 # vérifie que la page installée cite les bonnes lignes : s'il échoue, le code a bougé, relancer l'outil.
@@ -58,19 +94,18 @@ CITED_CODE = (      # le fichier, le début de la première ligne du passage, le
     ("server/standing.py", "line = lines.get(section) or {}", '"blogs": _left('),  # le solde de la semaine (balance)
     ("server/posts.py", "def _refresh_score(", "return recount("),                 # le score d'un article : les ▲ moins les ▼
 )
-# Sur Opidia on « note », on ne « vote » pas (demande du fondateur, 20 décembre 2026). La version du 22 décembre
+# Sur Opidia on « note », on ne « vote » pas. La version du 22 décembre
 # (« La souveraineté du jugement », trois lectures) le fait déjà : la table de corrections n'a plus servi.
 # L'outil affiche à la place chaque emploi de « vote » et « voter », pour qu'on les relise : « voter » reste juste
 # pour une élection, une étude faite ailleurs, le « vote stratégique » et « La vérité, elle, ne se vote pas ».
 VOTE = re.compile(r"\b[Vv]ot(?:e|es|er|é|ée|és|ées|ant|ants|ent|ons|ez|ait|aient)\b")
-# Demandés par le fondateur le 21 décembre 2026 : son nom sous le dernier mot, puis sa dédicace (seule
-# l'orthographe de « neveux » corrigée). Ajoutés seulement si le document ne les a pas déjà ; le nom va
+# Le nom de l'auteur sous le dernier mot, puis sa dédicace. Ajoutés seulement si le document ne les a pas déjà ; le nom va
 # aussi dans l'en-tête de la page (<meta name="author">), là où les moteurs de recherche et les IA le cherchent.
 AUTHOR = "Badr EL MOUJTAHID"
 DEDICATION = "À l’enfant que j’étais, à mes neveux et à tous les enfants du monde."
 UNSIGNED = '<p class="author">Le fondateur d’Opidia</p>'
 SIGNED = '<p class="author">%s, fondateur d’Opidia</p><p class="dedicace">%s</p>' % (AUTHOR, DEDICATION)
-DEDICATION_CSS = ("\n/* La dédicace, ajoutée à la demande du fondateur : sous la signature, dans le caractère du texte */\n"
+DEDICATION_CSS = ("\n/* La dédicace : sous la signature, dans le caractère du texte */\n"
                   ".finale p.dedicace,.more .finale p.dedicace{font:italic 400 1.14rem/1.5 var(--book);"
                   "color:var(--body);margin:1.9em 0 0;text-wrap:balance}\n")
 LOGO = '<a href="#haut" class="brand" aria-label="Opidia, début du manifeste">'
@@ -180,7 +215,7 @@ def variables(block):
 
 
 def raccords(source, name, kind, logo, extra_css="", author=True):
-    """Les raccords avec le site, communs aux documents du fondateur : logo, onglet, partage, mode clair ou sombre."""
+    """Les raccords avec le site, communs aux documents : logo, onglet, partage, mode clair ou sombre."""
     title = re.search(r"<title>(.*?)</title>", source, re.S)
     if not title:
         stop("le document n'a pas de titre (<title>).")
@@ -227,7 +262,7 @@ def raccords(source, name, kind, logo, extra_css="", author=True):
 
 
 def stamp(out, origin, tool):
-    note = ("<!-- Document fourni par le fondateur (%s), mis en place par %s.\n"
+    note = ("<!-- Document d'origine : %s, mis en place par %s.\n"
             "     Ne pas le corriger ici : modifier le document d'origine, puis relancer l'outil. -->\n")
     doctype = re.match(r"<!doctype html>", out, re.I)
     if not doctype:
@@ -267,7 +302,7 @@ def cite(source):
 
 
 def build(source, origin):
-    # Ce que le fondateur a demandé de retirer : le paragraphe exact, une seule fois dans le document
+    # Ce qui est retiré : le paragraphe exact, une seule fois dans le document
     for passage in REMOVED:
         words = re.sub(r"<[^>]+>", "", passage)
         if source.count(passage) > 1:
@@ -275,9 +310,32 @@ def build(source, origin):
                  % (source.count(passage), words))
         if passage in source:
             source = source.replace(passage + "\n", "") if passage + "\n" in source else source.replace(passage, "")
-            print("  retiré, à la demande du fondateur : « %s »" % words)
+            print("  retiré : « %s »" % words)
         else:
             print("  (retrait devenu inutile, à enlever de REMOVED : « %s »)" % words)
+
+    # Ce qui est changé : le passage exact, une seule fois lui aussi
+    for before, after in CHANGED:
+        words = " ".join(re.sub(r"<[^>]+>", " ", before).split())
+        if source.count(before) > 1:
+            stop("le passage à changer est %d fois dans le document : « %s ». Revoir CHANGED." % (source.count(before), words))
+        if before in source:
+            source = source.replace(before, after)
+            print("  changé : « %s »" % words)
+        else:
+            print("  (changement devenu inutile, à enlever de CHANGED : « %s »)" % words)
+
+    # Ce qui est ajouté : devant chaque repère, qui doit être une seule fois dans le document
+    for sign, about, passage, marks in ADDED:
+        if sign in source:
+            print("  (le document parle déjà de %s : ce passage d'ADDED peut partir, si c'est bien le même)" % sign)
+            continue
+        for mark in marks:
+            words = re.sub(r"<[^>]+>", "", mark)
+            if source.count(mark) != 1:
+                stop("le repère « %s » est %d fois dans le document. Revoir ADDED." % (words, source.count(mark)))
+            source = source.replace(mark, passage + mark)
+            print("  ajouté, avant « %s » : %s" % (words or mark, about))
 
     # 0. Les liens morts connus
     for dead, alive in REPAIRS.items():
@@ -307,13 +365,13 @@ def build(source, origin):
     for found in dict.fromkeys(text[max(0, m.start() - 50):m.end() + 30].strip() for m in VOTE.finditer(text)):
         print("  à relire, « vote » : …%s…" % found)
 
-    # 0 ter. Le nom du fondateur sous le dernier mot, puis sa dédicace, s'ils manquent
+    # 0 ter. Le nom de l'auteur sous le dernier mot, puis sa dédicace, s'ils manquent
     extra_css = ""
     if source.count(UNSIGNED) == 1:
         source, extra_css = source.replace(UNSIGNED, SIGNED), DEDICATION_CSS
         print("  signé : %s. Dédicace : %s" % (AUTHOR, DEDICATION))
     elif AUTHOR in source and DEDICATION in source:
-        print("  (le document porte déjà le nom du fondateur et sa dédicace)")
+        print("  (le document porte déjà le nom de l'auteur et sa dédicace)")
     else:
         stop("la signature a changé dans le document : ni « Le fondateur d’Opidia » à signer, ni le nom et la "
              "dédicace déjà là. Revoir AUTHOR et DEDICATION.")

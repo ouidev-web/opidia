@@ -1,94 +1,65 @@
-# Mettre en ligne Opidia : version 2026.12.25, celle qui ouvre le pilote
+# Mettre à jour Opidia : version 2026.12.27
 
-**Version 2026.12.25.** Elle remplace la version 2026.12.23, en ligne depuis le 23 décembre 2026 (version de test).
+**Version 2026.12.27.** Elle remplace la version 2026.12.25, en ligne depuis le 23 décembre 2026. La version 2026.12.26, remise le 23 au soir, n'a pas été installée : **ne plus l'installer**, celle-ci contient tout ce qu'elle apportait.
 
-**Elle remplace aussi le zip 2026.12.24**, remis le 23 décembre et pas encore installé : ne pas l'installer, prendre celui-ci. Il contient tout ce que contenait le 2026.12.24, plus le rangement des personnalités par rôle (voir « Ce qu'il y a de nouveau »).
+**Le pilote est déjà ouvert : ne pas vider la base, ne pas lancer `tools/ouvrir_pilote.py`.** Les comptes, les notes et les commentaires restent. C'est une mise à jour simple : le code, les pages, GitHub.
 
-**Cette version ouvre le pilote dès qu'elle est installée.** Il n'y a plus de réglage à poser pour y être : sans la variable `OPIDIA_PHASE`, le serveur est au pilote. On entre avec une clé d'accès, le code à 6 chiffres ne sert plus.
-
-Badr veut l'essayer seul avant d'annoncer l'ouverture (prévue le 25 décembre 2026). Donc : installer, lui dire que c'est fait, et ne rien annoncer.
+Installer directement sur opidia.org. Rien n'est encore annoncé.
 
 | Dans ce zip | À quoi ça sert |
 |---|---|
 | `site/` | Les pages, à pousser dans le dépôt qu'Amplify publie |
 | `opidia-api.zip` | L'API, à envoyer **tel quel** à Lambda (ne pas le décompresser) |
-| `code/` | Le code complet, avec les tests et l'outil qui vide la base. C'est lui qui va sur GitHub |
+| `code/` | Le code complet, avec les tests. C'est lui qui va sur GitHub |
 
-## Ouvrir le pilote : quoi faire, dans l'ordre
-
-**La base d'abord, le code ensuite.** Dans l'autre ordre, les comptes de test resteraient dans le pilote ; et dès qu'une personne a créé un compte avec sa clé d'accès, l'outil refuse de vider la base.
-
-### Directement sur opidia.org
-
-Décision de Badr, le 23 décembre 2026 : installer tout de suite sur opidia.org, sans passer par test.opidia.org. Il est le seul à essayer et rien n'est annoncé : un souci à ce stade ne gêne personne.
-
-Personne n'a encore essayé une vraie clé d'accès sur un vrai téléphone (les essais imitent l'appareil). C'est Badr qui le fera, sur opidia.org, à l'étape 7.
-
-Seul, Badr ne verra aucun résultat : au pilote, un résultat ne s'ouvre qu'à partir de 5 notes. S'il demande à en voir pendant son essai : poser `OPIDIA_MIN_NOTES=1` sur la Lambda, et **la retirer avant l'annonce**.
-
-Pour mettre aussi test.opidia.org à jour (facultatif, quand vous voulez) : les mêmes étapes 2 à 5, avec `OPIDIA_SITE=https://test.opidia.org` sur la Lambda `opidia-api-test` et la base `opidia_test`.
-
-### Sur opidia.org
+## Quoi faire, dans l'ordre
 
 1. **Une copie de la base** `opidia` (`mongodump`).
-2. **Les variables de la Lambda `opidia-api`.** Ajouter `OPIDIA_SITE=https://opidia.org`. Si `OPIDIA_PHASE` existe, la supprimer. Facultatif : `OPIDIA_AI_KEY`, la clé de l'IA qui range les nouvelles pages (voir « L'IA qui range les personnalités ») ; sans elle, tout marche. Ne rien changer d'autre : `OPIDIA_ORIGIN` est déjà en place, et `OPIDIA_SECRET` ne doit jamais changer. Tant que le code n'est pas remplacé, le site reste la version de test.
-3. **Vider la base des données de test**, depuis un ordinateur qui peut joindre Atlas : dans `code/`, `pip install -r requirements.txt`, puis `MONGODB_URI="…" OPIDIA_DB_NAME="opidia" python3 tools/ouvrir_pilote.py` (mêmes valeurs que sur la Lambda). Sans option, l'outil montre ce qu'il effacerait ; avec `--effacer`, il efface après avoir demandé de taper le nom de la base. Les sujets restent, à zéro note. Les messages reçus par « Votre avis sur Opidia » restent aussi.
-4. **Lambda, le code**, tout de suite après : remplacer le code de la fonction par `opidia-api.zip`, envoyé tel quel. Le gestionnaire, la mémoire (512 Mo) et le délai (30 secondes) ne changent pas. Vérifier : `https://opidia.org/api/version` répond `"version": "2026.12.25"` et `"phase": "pilote"`. Au premier appel, les 1 404 sujets de départ reçoivent leurs rôles dans la base (quelques secondes, une seule fois).
-   - S'il répond `"phase": "test"` : `OPIDIA_PHASE` vaut encore `test`, la supprimer.
-   - S'il répond `{"error": "setup", …}` : `OPIDIA_ORIGIN` manque. Au pilote, l'API ne s'ouvre pas sans son verrou.
-5. **Les pages** : pousser tout le contenu de `site/` dans le dépôt qu'Amplify publie, avec le dossier `app/`. Cinq fichiers changent depuis la version en ligne : `index.html`, `preuves.html`, `code.txt`, `app/app.js` et `app/app.css`. Rien à changer dans `customHttp.yml` : les en-têtes sont les mêmes que pour la version 2026.12.23 (la valeur de `Content-Security-Policy` est rappelée plus bas).
-6. **GitHub** : remplacer le contenu du dépôt `ouidev-web/opidia` par le dossier `code/` de ce zip, **en gardant le fichier `LICENSE`** (il n'est pas dans `code/`), puis poser l'étiquette `2026.12.25`.
-7. Faire les vérifications de la partie « Vérifier », puis prévenir Badr : il crée son compte avec son téléphone.
+2. **Lambda, le code** : remplacer le code de la fonction `opidia-api` par `opidia-api.zip`, envoyé tel quel. Aucune variable à ajouter, à changer ou à retirer. Le gestionnaire, la mémoire (512 Mo) et le délai (30 secondes) ne changent pas. Vérifier : `https://opidia.org/api/version` répond `"version": "2026.12.27"` et `"phase": "pilote"`. Au premier appel, les sujets de départ passent de 1 404 à 2 944 dans la base (une seule fois ; moins d'une seconde sur un Mac, un peu plus vers Atlas).
+3. **Les pages**, tout de suite après : pousser tout le contenu de `site/` dans le dépôt qu'Amplify publie, avec le dossier `app/`. Onze fichiers changent, aucun n'est nouveau : `index.html`, `app.html`, `admin.html`, `preuves.html`, `manifeste.html`, `cgu.html`, `confidentialite.html`, `code.txt`, `app/app.js`, `app/app.css` et `app/apercu.js`. Rien à changer dans `customHttp.yml`.
+4. **GitHub** : remplacer le contenu du dépôt `ouidev-web/opidia` par le dossier `code/` de ce zip, **en gardant le fichier `LICENSE`** (il n'est pas dans `code/`), puis poser l'étiquette `2026.12.27`. Le fichier `SITE-HANDOFF.md` n'est plus dans `code/` : **le supprimer du dépôt** (c'est un carnet de travail interne). Remplacer veut dire effacer l'ancien contenu, puis copier le nouveau.
+5. Faire les vérifications de la partie « Vérifier », puis prévenir l'équipe.
 
-Entre l'étape 3 et l'étape 4, la version de test accepte encore une inscription par code. Si quelqu'un s'inscrit dans l'intervalle, relancer l'outil avant l'étape 4 : sans option, il montre ce qui reste.
+L'API avant les pages : les nouvelles pages appellent des adresses que l'ancienne API ne connaît pas.
 
-**Dès l'étape 4, n'importe quel visiteur d'opidia.org peut créer un compte**, même si rien n'est annoncé.
+Pour mettre aussi test.opidia.org à jour (facultatif, quand vous voulez) : les mêmes étapes, sur la Lambda `opidia-api-test`, avec `OPIDIA_SITE=https://test.opidia.org`.
 
 ### Ce qu'il y a de nouveau
 
-- **Les personnalités sont rangées par rôle** (nouveau dans ce zip). Jusqu'ici, Wikidata donnait une grande catégorie (« Art et culture », « Politique »…), et tout y était mélangé. Maintenant, une personnalité a un ou deux rôles parmi 38 (acteur, chef d'État, footballeur, commentateur…). Les classements se resserrent par rôle, avec un choix « en vie ou non » ; les sujets se resserrent par catégorie (« Films », « Jeux »…). La page d'un sujet dit « Pourquoi ici ? ». Les 1 404 sujets de départ sont déjà rangés dans le paquet : rien à lancer, et rien à régler pour que cela marche.
-- **Une IA lit les nouvelles pages, si on lui donne une clé** (`OPIDIA_AI_KEY`, facultatif). Détail plus bas, « L'IA qui range les personnalités ».
-- **Les jeux ont leur catégorie** (« Jeux »), à part de « Applis et sites ».
-- **Le pilote sans réglage.** `OPIDIA_PHASE` n'est plus nécessaire : sans elle, le serveur est au pilote. `OPIDIA_PHASE=test` rend la version de test, pour un serveur d'essai. Au pilote, deux variables sont obligatoires : `OPIDIA_ORIGIN` (déjà posée) et `OPIDIA_SITE` (à ajouter, étape 2). Un résultat s'ouvre à partir de 5 notes.
-- **Les pages montrent le pilote tout de suite.** Avant, elles affichaient les textes de la version de test en attendant la réponse du serveur. Maintenant, elles affichent ceux du pilote, et ne passent aux textes de test que si le serveur dit `"phase": "test"`.
-- **La limite par adresse ne se contourne plus** (première remarque du 23 décembre, voir ci-dessous).
-- La base ne change pas de forme : les sujets reçoivent des champs en plus (`roles`, `why`, `role_by`, `human`, `died`, `quiet`), et la collection `meta` un compteur (`ia`). Les textes, le manifeste et les en-têtes ne changent pas.
+- **Les résultats s'annoncent.** Une personne note une page qui n'a pas encore assez de notes : le jour où le résultat s'ouvre, l'écran « Noter » le lui dit. Si c'est sa note qui l'ouvre, la carte le dit tout de suite.
+- **L'évolution des avis**, sur la page d'un sujet : un jour, une semaine, un mois, une année, avec l'article partagé ce jour-là.
+- **Des pages fermées à la note** : religions, prophètes, papes, groupes de personnes, familles royales. On les lit, on ne les note pas et on ne les commente pas. Un message en dit la raison.
+- **Le catalogue de départ** : 2 944 pages, personnalités et sujets rangés.
+- **Un accueil après l'inscription** : merci, la clé d'accès en trois phrases, « Qu'est-ce qui vous intéresse dans le projet ? », puis « Et les autres, pourquoi sont-ils là ? ». Les comptes déjà créés le voient une fois. Les réponses sont gardées sans le compte ; leurs totaux sont dans le portail de l'équipe (`admin.html`).
+- **L'en-tête sur une ligne**, et des **réglages** en cadres avec un « i » : « Mes journaux », les cartes par pays et « En vie / Disparues ». « Revoir mes notes » est retiré.
+- **La une** : la photo d'un article est celle du journal, ou rien. La page d'un article est refaite, avec « En bref », le résumé des commentaires écrit par l'IA.
+- **Le manifeste**, les sept piliers, les conditions et la confidentialité sont à jour, avec les trois phases du lancement. Sur le site : le simulateur suit l'app, et une page d'exemple a un bouton « Voir les vraies statistiques ».
+- **La base** : trois collections de plus, créées toutes seules. `interests` (les réponses de l'accueil, sans le compte), `summaries` (les résumés) et `history` (le résultat d'un sujet jour après jour, sans aucun compte). Les notes reçoivent une marque, `wait`, tant que la personne n'a pas vu le résultat.
 
-### L'IA qui range les personnalités
+### Ce qui part chez OpenAI, si `OPIDIA_AI_KEY` est posée
 
-- **Quand.** Quand une personne ouvre pour la première fois la page Wikipédia d'une personnalité qui n'est pas dans la liste de départ. Une fois par page : la réponse est gardée dans la base.
-- **Ce qui part.** Le titre, la description et le début de la page Wikipédia (500 caractères), vers `api.openai.com`. Rien d'autre : ni compte, ni note, ni recherche, ni adresse. C'est la Lambda qui appelle, pas le navigateur : la `Content-Security-Policy` ne change pas.
-- **Ce qui revient.** Un ou deux rôles, chacun avec les mots de la page qui le justifient. Le programme vérifie que ces mots sont bien dans la page ; sinon il refuse la réponse. Ce qui est un fait (est-ce une personne, l'année du décès) vient de Wikidata, jamais de l'IA.
-- **Sans clé, ou si OpenAI ne répond pas en 5 secondes** : la page garde sa grande catégorie, elle se note quand même, et le serveur redemandera à la prochaine ouverture, une heure plus tard au plus tôt.
-- **La clé.** À créer par vous sur le compte OpenAI d'Opidia, pour ce serveur seulement, avec un plafond de dépense, puis à poser dans les variables de la Lambda comme `OPIDIA_SECRET`. Elle ne doit jamais être dans le code ni sur GitHub. Ne pas reprendre une clé qui a circulé par messagerie.
-- **Le coût.** Environ 0,6 centime de dollar par page lue avec `gpt-4.1`. Le serveur s'arrête à 2 000 pages par jour (`OPIDIA_AI_PER_DAY`), soit une douzaine de dollars au pire.
-- **La Lambda doit pouvoir joindre `api.openai.com`**, comme elle joint déjà Wikipédia.
+La clé reste facultative : sans elle, tout marche, et le bouton « En bref » n'apparaît pas.
 
-### Les deux remarques du 23 décembre
-
-**1. La limite par adresse se contournait : corrigé.** La remarque était juste. `_visitor_ip` écartait de `X-Forwarded-For` l'adresse de la connexion, en la prenant pour celle de CloudFront. Or derrière CloudFront, `requestContext.http.sourceIp` est déjà l'adresse du visiteur : le code écartait donc la vraie, et gardait celle d'avant, que le visiteur écrit comme il veut. Maintenant (`server/aws.py`) : quand l'appel est passé par CloudFront (le verrou le prouve), l'adresse du visiteur est **la dernière** de `X-Forwarded-For`, toujours ; sans le verrou, c'est l'adresse de la connexion. Ce que le visiteur écrit devant ne compte plus. Un test rejoue l'essai fait en ligne : dix erreurs, chacune avec un `X-Forwarded-For` inventé, et la onzième est refusée. À refaire en ligne après l'installation : le résultat attendu est `{"error": "too_many", …}` à la onzième. La même correction protège la clé du portail de l'équipe et la limite de 30 comptes créés par heure et par adresse.
-
-**2. L'âge décalé d'une tranche : c'est voulu.** Le compte ne garde que l'année de naissance (décision du fondateur, 21 décembre 2026). Sans le jour ni le mois, l'âge est celui que la personne atteint dans l'année : née en 2001, elle a « 25 ans » dès le 1er janvier 2026, donc la tranche « 25-34 ». Tout le monde change de tranche le 1er janvier. Le minimum de 18 ans se compte de la même façon. Rien n'est changé.
+- **La page d'une personnalité ou d'un sujet** : quand quelqu'un ouvre pour la première fois une page hors de la liste de départ, le titre, la description et le début de sa page Wikipédia (500 caractères). L'IA la range et, pour une personne, donne son pays, avec les mots de la page qui le prouvent. Le programme refuse la réponse si ces mots n'y sont pas. Les sujets sont nouveaux : la version en ligne n'envoie que les personnalités.
+- **« En bref »** : quand quelqu'un demande un résumé (à partir de 6 commentaires), le titre de la page et **le texte des commentaires, sans les pseudonymes**. Rien ne part tant que personne ne le demande. Le résumé est gardé tant que le fil ne change pas ; il est effacé si un de ses commentaires est supprimé.
+- Jamais un compte, une note, une recherche ou une adresse. C'est la Lambda qui appelle, pas le navigateur : la `Content-Security-Policy` ne change pas. Elle doit pouvoir joindre `api.openai.com`.
+- **La clé** se crée sur le compte OpenAI d'Opidia, pour ce serveur seulement, avec un plafond de dépense. Elle ne doit jamais être dans le code ni sur GitHub. Ne pas reprendre une clé qui a circulé par messagerie.
+- **Le coût** : environ 0,6 centime de dollar par page lue avec `gpt-4.1`. Pages et résumés comptent dans le même plafond : 2 000 appels par jour (`OPIDIA_AI_PER_DAY`).
 
 ### Ce qui a été contrôlé
 
-Sur un Mac, le 23 décembre 2026.
+Sur un Mac, le 24 décembre 2026.
 
-- **Le code** : ses 163 tests automatiques passent (`python3 -m unittest discover tests`, dans `code/`). Dix-sept sont nouveaux, sur le rangement par rôle : ce qui part vers l'IA et rien d'autre, la preuve refusée si ses mots ne sont pas dans la page, la panne et l'absence de clé qui ne bloquent rien, le plafond du jour, la liste à la main, les classements par rôle, « en vie ou non », les pages sans classement, et les 1 404 sujets de départ relus un par un.
-- **Le rangement des 1 404 sujets de départ** : fait le 23 décembre 2026 avec `gpt-4.1` (820 personnalités lues), puis relu nom par nom. 23 pages corrigées à la main (`server/roles.py`, `BY_HAND`). Sur une liste de contrôle de 109 personnalités connues, le premier rôle est le bon 109 fois.
-- **L'appel en ligne à l'IA** : essayé sur un Mac avec une vraie clé, sur une page hors de la liste (un astronaute : rangé avec les scientifiques, mots de sa page à l'appui). Un groupe de musique, un jeu vidéo et une page sans classement ont été ouverts aussi : rien n'est parti vers l'IA, comme prévu.
-- **L'ouverture du pilote**, répétée de bout en bout : le code en ligne (2026.12.23) remplit une base de test ; `tools/ouvrir_pilote.py` la vide ; cette version prend la place, sans `OPIDIA_PHASE`, derrière le verrou, par l'entrée AWS ; deux clés d'accès (un téléphone, un ordinateur) créent un compte, lisent, notent, commentent, reviennent. 21 contrôles, tous bons.
-- **Le paquet de l'API**, tel qu'il est dans ce zip : déballé, puis appelé comme le fera Lambda, avec son propre pymongo et rien d'autre. Sans réglage de l'étape, il dit « pilote », refuse les appels directs, crée un compte avec une clé d'accès et la contrôle. 18 contrôles, tous bons.
-- **Un serveur gardé en version de test** (`OPIDIA_PHASE=test`) : une base remplie par le code en ligne, puis ouverte par cette version, qui relit tout et agit dessus. 21 contrôles, tous bons.
-- **Les pages** : l'accueil, l'inscription et la page des preuves au pilote ; les classements par rôle, « en vie ou non » et « Pourquoi ici ? » dans la web app ; à la taille d'un téléphone et à celle d'un ordinateur.
-- **Pas essayé** : votre compte AWS, la base en ligne, l'appel à OpenAI depuis la Lambda, et une vraie clé d'accès sur un vrai téléphone. Badr l'essaie lui-même sur opidia.org, avant toute annonce.
+- **Le code** : ses 192 tests automatiques passent (`python3 -m unittest discover tests`, dans `code/`).
+- **Cette mise à jour, répétée sur une base d'essai** : le code en ligne (2026.12.25) au pilote, derrière le verrou, avec six comptes à clé d'accès, des notes, des commentaires et un article ; puis cette version sur la même base. Les personnes restent connectées, reviennent avec la même clé et retrouvent leurs notes ; les nouveautés répondent. 25 contrôles, tous bons.
+- **Le retour en arrière**, à la suite : la version 2026.12.25 reprend la base laissée par celle-ci. 7 contrôles, tous bons.
+- **Le même passage en version de test** (`OPIDIA_PHASE=test`) : 21 contrôles, tous bons.
+- **Le paquet de l'API**, tel qu'il est dans ce zip : déballé, puis appelé comme le fera Lambda, avec son propre pymongo et rien d'autre. 18 contrôles, tous bons.
+- **Pas essayé** : votre compte AWS, la base en ligne, l'appel à OpenAI depuis la Lambda, une vraie clé d'accès sur un vrai téléphone, et la lecture des journaux depuis AWS (certains refusent les robots : l'article s'affiche alors sans photo).
 
 ### Pour revenir en arrière
 
-- **Tant qu'aucun compte n'a été créé au pilote** : remettre `OPIDIA_PHASE=test` sur la Lambda (cette version redevient la version de test), ou remettre l'ancien paquet et les anciennes pages. Pour retrouver les comptes de test, restaurer la copie de l'étape 1.
-- **Dès qu'un compte existe au pilote** : ne plus restaurer la copie, elle effacerait ces comptes. Corriger en avant.
-
-Ce retour n'a pas été essayé.
+Remettre le paquet et les pages de la version 2026.12.25. **Ne pas restaurer la copie de la base** : elle effacerait ce que les comptes ont fait depuis. Une chose à savoir : l'ancienne version ne connaît pas les pages fermées, elles se noteraient de nouveau.
 
 ## Rendre le code vérifiable
 
@@ -158,13 +129,13 @@ Pour changer la valeur du verrou : la mettre d'abord dans CloudFront, attendre q
 | `OPIDIA_SITE` | **Obligatoire au pilote.** L'adresse du site : `https://opidia.org`, ou `https://test.opidia.org` sur l'environnement de test. Une clé d'accès est liée à ce nom |
 | `OPIDIA_ORIGIN` | **Obligatoire au pilote.** La même valeur que l'en-tête `x-opidia-origin` ajouté par CloudFront : l'API ne répond qu'à CloudFront |
 | `OPIDIA_CONTACT` | `https://opidia.org` (demandé par Wikimedia pour reconnaître le service) |
-| `OPIDIA_ADMIN` | Au moins 24 caractères au hasard : la clé du portail de l'équipe, pour Badr seulement |
+| `OPIDIA_ADMIN` | Au moins 24 caractères au hasard : la clé du portail de l'équipe, à une seule personne |
 | `OPIDIA_CODE` | L'adresse du code publié : `https://github.com/ouidev-web/opidia` |
 | `OPIDIA_PHASE` | Facultatif. Sans réglage : le pilote. `test` : la version de test, avec le code à 6 chiffres |
 | `OPIDIA_MIN_NOTES` | Facultatif. Nombre de notes à partir duquel un résultat est publié. Sans réglage : `5` au pilote, `2` en version de test |
-| `OPIDIA_AI_KEY` | Facultatif. La clé OpenAI de ce serveur, pour ranger par rôle les nouvelles pages de personnalités. Sans elle : rien n'est envoyé, tout marche |
+| `OPIDIA_AI_KEY` | Facultatif. La clé OpenAI de ce serveur : rangement des nouvelles pages (personnalités et sujets), et « En bref ». Sans elle : rien n'est envoyé, tout marche |
 | `OPIDIA_AI_MODEL` | Facultatif. Le modèle. Sans réglage : `gpt-4.1` |
-| `OPIDIA_AI_PER_DAY` | Facultatif. Pages lues par l'IA en un jour, au plus. Sans réglage : `2000` |
+| `OPIDIA_AI_PER_DAY` | Facultatif. Appels à l'IA en un jour, au plus (pages et résumés). Sans réglage : `2000` |
 
 ### La base : MongoDB Atlas
 
@@ -176,38 +147,33 @@ Ne pas toucher au domaine, aux enregistrements MX et TXT ni aux serveurs DNS : l
 
 ## Vérifier
 
-Au pilote, un résultat ne s'ouvre qu'à partir de 5 notes : avec un ou deux comptes, la page d'un sujet dit qu'il en manque. C'est normal.
+Au pilote, un résultat ne s'ouvre qu'à partir de 5 notes : avec un ou deux comptes, la page d'un sujet dit qu'il en manque. C'est normal. Pour en voir pendant un essai : `OPIDIA_MIN_NOTES=1` sur la Lambda, **à retirer avant l'annonce**.
 
-- [ ] En bas de l'accueil, « Version 2026.12.25 ». `https://opidia.org/api/version` annonce le même numéro avec `"phase": "pilote"`, et `https://opidia.org/code.txt` aussi, en haut.
+- [ ] En bas de l'accueil, « Version 2026.12.27 ». `https://opidia.org/api/version` annonce le même numéro avec `"phase": "pilote"`, et `https://opidia.org/code.txt` aussi, en haut.
 - [ ] L'URL de fonction appelée directement répond `{"error": "origin", …}`.
-- [ ] « S'inscrire », « Créer un compte », **sur un vrai téléphone** : la page propose une clé d'accès, pas de code à 6 chiffres. Le téléphone demande l'empreinte, le visage ou son code, et le compte est créé. Rien d'autre n'est demandé.
-- [ ] Avec ce compte, tout se lit : Popularité, La une, Chercher, Opinion.
-- [ ] Noter un sujet pour la première fois : la web app demande alors nationalité, sexe (« Femme » ou « Homme ») et année de naissance, puis la note est prise.
-- [ ] Se déconnecter (« Autre »), puis revenir avec le même téléphone : c'est le même compte, avec sa note.
-- [ ] Sur un ordinateur, créer un deuxième compte avec une clé d'accès.
-- [ ] Sur opidia.org, les questions de l'accueil disent « Le pilote est ouvert » ; les conditions portent « Pilote » sous leur titre.
-- [ ] Sur opidia.org, taper « Marie Curie » dans la recherche : la liste propose des pages de Wikipédia. En ouvrir une : la photo, la mention « chiffres tirés au hasard », et trois filtres (sexe, âge, pays).
+- [ ] Un compte déjà créé entre toujours avec sa clé d'accès, et retrouve ses notes.
+- [ ] À sa première visite, l'accueil s'affiche : « Merci ! », la clé d'accès, la question, puis « Et les autres, pourquoi sont-ils là ? » (ou « vous êtes parmi les premiers », avant 5 réponses). Il ne revient pas ensuite.
+- [ ] Sur un téléphone, l'en-tête tient sur une ligne. Toucher le « O » ramène à « Noter », pas au site. Toucher l'initiale ouvre « Autre ».
+- [ ] « Autre », « Réglages » : un « i » par réglage. Choisir « Maroc » et « En vie » : dans « Noter », une ligne le rappelle et les cartes suivent.
+- [ ] Chercher « Pape François » : la page s'ouvre, avec un message à la place de la note.
+- [ ] Sur la page d'un sujet qui a un résultat : « L'évolution des avis », avec Jour, Semaine, Mois et Année.
+- [ ] Noter une page qui n'a pas encore de résultat, puis la faire noter jusqu'à 5 : l'écran « Noter » de la première personne annonce que le résultat s'est ouvert.
+- [ ] Le dépôt GitHub ne contient plus `SITE-HANDOFF.md`.
+- [ ] La une : partager un article de France 24 ou du Guardian. Le titre arrive quand on colle le lien, et la photo est celle du journal. S'il n'y a pas de photo, l'article s'affiche en texte : le journal a refusé le robot.
+- [ ] Si `OPIDIA_AI_KEY` est posée : sur un article qui a 6 commentaires, « En bref » donne un résumé. Sans la clé, le bouton n'est pas là.
+- [ ] `https://opidia.org/admin.html`, avec la clé `OPIDIA_ADMIN` : le bloc « Ce qui les intéresse » est là.
+- [ ] Sur l'accueil du site, ouvrir « La corrida » : le bouton vert « Voir les vraies statistiques », en haut à droite, mène à l'inscription.
 - [ ] `https://opidia.org/manifeste.html`, `https://opidia.org/cgu.html`, `https://opidia.org/confidentialite.html` et `https://opidia.org/preuves.html` s'ouvrent.
-- [ ] La web app a cinq onglets en bas (Popularité, La une, Chercher, Opinion, MyIA) et une icône « Autre » en haut. Au bas de « Autre » : « Un jour sur Opidia ».
-- [ ] Chercher « Pont du Gard », l'ouvrir, le noter, écrire un commentaire.
-- [ ] Chercher « Zinédine Zidane », l'ouvrir : sous son nom, « Football · Entraîneurs », et plus bas « Pourquoi ici ? ».
-- [ ] Si `OPIDIA_AI_KEY` est posée : chercher une personnalité peu connue (un maire, un sportif régional), l'ouvrir : sous son nom, un rôle, et « Pourquoi ici ? » cite des mots de sa page Wikipédia. Sans la clé : la page s'ouvre et se note, sans rôle.
-- [ ] Popularité, « Classement », ouvrir une catégorie de personnalités : le choix « En vie ou non » est là. Les boutons par rôle n'apparaissent que lorsqu'au moins deux rôles comptent 3 pages avec un résultat (au pilote, 5 notes par page) : au début, il n'y en a pas, c'est normal.
-- [ ] La une : partager un article (le titre arrive quand on colle le lien).
-- [ ] Opinion : écrire un post. Avec le deuxième compte, pousser ▲ et commenter.
-- [ ] « Autre », « Votre avis sur Opidia » : envoyer un message. Puis `https://opidia.org/admin.html`, entrer la clé `OPIDIA_ADMIN` : la page dit « Pilote », les chiffres s'affichent, et le message est dans la liste.
-- [ ] Refaire l'essai du 23 décembre : dix entrées ratées avec un `X-Forwarded-For` inventé à chaque fois. La onzième répond `{"error": "too_many", …}`.
 - [ ] La console du navigateur ne montre pas d'erreur « Content Security Policy ».
-- [ ] `curl -s -D - -o /dev/null https://opidia.org/ | grep -i strict` et `curl -s -D - -o /dev/null https://opidia.org/api/version | grep -i strict` montrent tous deux `strict-transport-security: max-age=31536000`.
 
 ## Ce qu'il faut savoir
 
-- **Le pilote est ouvert à tous.** Une clé d'accès suffit pour créer un compte. Les comptes ne sont pas vérifiés, et chaque résultat le dit. La vérification d'identité vient ensuite, de mars à mai 2027 : elle n'est pas encore construite.
+- **Le pilote est ouvert à tous.** Une clé d'accès suffit pour créer un compte. Les comptes ne sont pas vérifiés, et chaque résultat le dit. La suite n'est pas encore construite : le téléphone (mars et avril 2027), puis la pièce d'identité (de mai à août 2027).
 - **Une clé d'accès ne se devine pas.** Après 10 entrées ratées en 10 minutes, une adresse est bloquée ; les autres entrent toujours. Une adresse crée au plus 30 comptes par heure.
 - **Des données personnelles sont enregistrées** : nationalité, sexe, année de naissance, commune si la personne la donne, et des avis qui peuvent être politiques. Le RGPD les protège plus fortement que les autres. Les conditions générales et la politique de confidentialité sont des projets, à faire relire par un juriste avant d'inviter au-delà d'un petit groupe.
 - **Mentions légales** : les conditions donnent la société (NFGO SAS), le directeur de la publication et l'hébergeur. Restent à renseigner : une adresse électronique et un numéro de téléphone de contact (les conditions le disent), et le pays des serveurs (la politique de confidentialité le dit).
 - **Le site montre des chiffres inventés sur de vraies personnes**, dans le simulateur et sur les pages de sujet ; la recherche ouvre n'importe quelle page de Wikipédia avec des chiffres tirés au hasard. Chaque page le dit (« À titre indicatif »). La web app, elle, ne montre que de vraies notes.
 - **Titre et photo des articles** : la fonction Lambda ouvre la page du journal et lit les balises prévues pour les réseaux sociaux. La photo n'est pas copiée, elle reste chez le journal. Certains journaux refusent les robots : la personne écrit alors le titre, et l'article dit que ce titre vient d'elle, pas du journal.
-- **Le manifeste, les conditions et la confidentialité** sont les textes du fondateur, mis en place par `tools/manifeste.py` et `tools/conditions.py` (dans `code/`, les sources des deux derniers dans `code/textes/`). Ne pas les corriger à la main dans `site/` : une nouvelle version se réinstalle avec ces outils.
+- **Le manifeste, les conditions et la confidentialité** sont mis en place par `tools/manifeste.py` et `tools/conditions.py` (dans `code/`, les sources des deux derniers dans `code/textes/`). Ne pas les corriger à la main dans `site/` : une nouvelle version se réinstalle avec ces outils.
 - **Modération** : un signalement ne masque rien pour le moment ; les signalements sont gardés dans la collection `reports`. La règle viendra plus tard. Il n'y a pas encore d'écran pour modérer.
 - **Copies de sécurité** : le plus petit cluster Atlas n'en fait pas. Prévoir un `mongodump` régulier dès que le pilote est ouvert.

@@ -24,7 +24,7 @@ from .topics import SECTIONS
 # statut : (commentaires, articles de presse, textes longs) par semaine et par catégorie
 LEVELS = {"member": (3, 1, 1), "voice": (10, 2, 2), "big_voice": (25, 5, 5)}
 # Voix reçues dans une catégorie. Pour devenir Voice, la règle proposée dit 500 : c'est 5 pendant
-# le test, à la demande du fondateur. Pour revenir à 500, changer aussi `v_3` dans web/app/app.js.
+# le test. Pour revenir à 500, changer aussi `v_3` dans web/app/app.js.
 VOICE, BIG_VOICE = 5, 50000
 VOICE_COST = 1                      # commentaires par semaine, pour qui donne sa voix
 REPLIES = 10                        # réponses par jour, toutes catégories réunies

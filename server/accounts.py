@@ -7,8 +7,8 @@ le pilote (depuis la version 2026.12.24, celle qui l'ouvre) ; OPIDIA_PHASE=test 
            on lit tout ; nationalité, sexe et année de naissance ne sont demandés qu'au moment de noter
            ou d'écrire. Les comptes ne sont pas vérifiés, et chaque résultat le dit.
 
-La suite (de mars à mai 2027, la vérification d'identité, puis l'effacement des données des comptes non vérifiés) est décrite
-dans PROMESSE-ET-PRODUIT.md. Elle n'est pas encore construite.
+La suite : le téléphone (mars et avril 2027), puis la pièce d'identité (de mai à août 2027),
+avec l'effacement des données des comptes non vérifiés au bout de chacune. Elle n'est pas encore construite.
 """
 from __future__ import annotations
 
@@ -30,9 +30,9 @@ PHASE = os.environ.get("OPIDIA_PHASE") or "pilote"
 if PHASE not in PHASES:
     raise RuntimeError("OPIDIA_PHASE vaut « test » ou « pilote ».")
 
-# Ce que l'inscription propose : deux sexes, à la demande du fondateur (19 décembre 2026).
+# Ce que l'inscription propose : deux sexes.
 SEXES = ("F", "M")
-# Avant cette date l'inscription proposait aussi « Autre » ("X"). Les comptes de test créés alors le gardent :
+# Avant le 19 décembre 2026 l'inscription proposait aussi « Autre » ("X"). Les comptes de test créés alors le gardent :
 # leurs notes restent comptées, et leur groupe reste dans les résultats par sexe (masqué s'il est trop petit).
 SEXES_KNOWN = SEXES + ("X",)
 AGES = ((18, "18-24"), (25, "25-34"), (35, "35-49"), (50, "50-64"), (65, "65+"))
@@ -162,7 +162,7 @@ def from_token(db, token):
 
 # ----------------------------------------------------------------- profil
 
-# De la naissance, le compte ne garde que l'année (décision du fondateur, 21 décembre 2026). Elle sert à
+# De la naissance, le compte ne garde que l'année. Elle sert à
 # faire passer la personne d'une tranche d'âge à la suivante. Ni le jour ni le mois ne sont demandés ni gardés.
 
 def age_in(year: int, today=None) -> int:
@@ -250,7 +250,9 @@ def private_view(account: dict) -> dict:
     return {"pseudo": account["pseudo"], "complete": is_complete(account),
             "country": account.get("country"), "sex": account.get("sex"),
             "age": age_range(account["birth_year"]) if account.get("birth_year") else None,
-            "town": account.get("town")}
+            "town": account.get("town"),
+            "welcomed": bool(account.get("welcomed")),       # l'accueil d'après l'inscription a été vu (server/admin.py)
+            "papers": list(account.get("papers") or [])}     # « Mes journaux » : ceux de sa une (server/posts.py)
 
 
 def author_view(account) -> dict:

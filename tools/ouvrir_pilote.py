@@ -23,7 +23,7 @@ sys.path.insert(1, os.path.join(ROOT, "outils", "python"))
 
 # Tout ce que les personnes ont fait ou laissé. Les sujets (topics) et les réglages (meta, classes) restent.
 EMPTIED = ("accounts", "sessions", "challenges", "ratings", "events", "comments", "links", "blogs",
-           "pushes", "reports", "voices", "standings", "limits")      # les avis reçus sur Opidia (feedback) restent aussi
+           "pushes", "reports", "voices", "standings", "limits", "summaries", "interests")      # les avis reçus sur Opidia (feedback) restent aussi
 
 
 def counts(db) -> dict:

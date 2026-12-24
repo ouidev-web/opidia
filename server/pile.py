@@ -2,6 +2,8 @@
 
 C'est le premier réglage que chacun fait lui-même (« Autre », puis « Réglages »). On choisit :
   - ses catégories (aucune choisie : toutes) ;
+  - pour les personnalités : en vie, disparues ou les deux, et un pays si l'on veut.
+    L'année du décès vient de Wikidata ; le pays, de la fiche Wikipédia (server/ia.py) ;
   - une, deux ou trois règles : les plus connues, presque un résultat, au hasard.
 
 La même règle vaut pour tout le monde. L'ordre ne dépend ni des notes déjà données, ni de l'âge, ni du
@@ -9,18 +11,22 @@ sexe, ni de la nationalité, ni de la ville. Et chaque carte dit quelle règle l
 """
 from __future__ import annotations
 
-import datetime
 import random
 import re
 
 from . import topics
-from .db import ApiError, iso, now
+from .countries import COUNTRIES
+from .db import ApiError
 
 DECK = 20               # cartes envoyées en une fois
 REACH = 60              # « les plus connues » : on tire au hasard parmi les 60 plus connues qui restent
+# Jamais proposées, même au hasard et même si quelqu'un a ouvert leur page : des personnes connues comme victimes, qu'on ne
+# met pas sous les yeux des gens pour les noter. Leur page se trouve toujours par la recherche.
+NEVER = ("Q130240908",)     # Gisèle Pelicot
 SKIP_MAX = 500          # cartes passées qu'on accepte d'écarter en une demande
 
-# known : les pages les plus lues de Wikipédia (leur rang est dans seed.json).
+# known : ce qui a fait parler en 2026 (presse, web, Wikipédia), puis les autres pages les plus lues de Wikipédia. Leur
+#         rang est dans seed.json (tools/pile_premiers.txt et tools/pile_sujets.txt, puis tools/pile_topics.py).
 # near  : les pages à qui il manque quelques notes pour montrer un premier résultat.
 # any   : n'importe quelle page, même peu connue.
 RULES = ("known", "near", "any")
@@ -42,26 +48,53 @@ def _of(account: dict) -> tuple:
     return kept.get("groups") or [], tuple(kept.get("rules") or RULES)
 
 
-def view(account: dict) -> dict:
+def _who(account: dict) -> tuple:
+    """(en vie ou disparues, pays) : quelles personnalités la personne veut voir. Sans réglage : toutes."""
+    kept = account.get("pile") or {}
+    life, country = kept.get("life"), kept.get("country")
+    return life if life in topics.LIVES else "", country if country in COUNTRIES else ""
+
+
+def _people(life: str, country: str) -> dict:
+    """Le tri des personnalités, ajouté à la demande. Une page sans pays connu ne sort pas quand on en choisit un."""
+    query = dict(topics.LIVES.get(life) or {})
+    if country:
+        query["countries"] = country
+    return query
+
+
+def countries_there(db) -> list:
+    """Les pays qu'on peut choisir : ceux d'au moins une personnalité, les plus fournis d'abord."""
+    found = db.topics.aggregate([{"$match": {"countries": {"$exists": True, "$ne": []}, "closed": None}},
+                                 {"$unwind": "$countries"}, {"$group": {"_id": "$countries", "n": {"$sum": 1}}}])
+    return [{"id": c["_id"], "n": c["n"]} for c in sorted(found, key=lambda c: (-c["n"], c["_id"]))
+            if c["_id"] in COUNTRIES]
+
+
+def view(db, account: dict) -> dict:
     groups, rules = _of(account)
+    life, country = _who(account)
     return {"groups": groups, "rules": list(rules), "shares": dict(zip(rules, SHARES[rules])),
+            "life": life, "country": country, "countries": countries_there(db),
             "known": {kind: list(ids) for kind, ids in topics.GROUPS.items()}, "all_rules": list(RULES)}
 
 
 def choose(db, account: dict, value: dict) -> dict:
     groups, rules = value.get("groups"), value.get("rules")
+    life, country = value.get("life") or "", value.get("country") or ""
     every = [g for ids in topics.GROUPS.values() for g in ids]
     if not isinstance(groups, list) or not isinstance(rules, list) or not rules \
-            or any(g not in every for g in groups) or any(r not in RULES for r in rules):
+            or any(g not in every for g in groups) or any(r not in RULES for r in rules) \
+            or life not in ("",) + tuple(topics.LIVES) or country not in ("",) + COUNTRIES:
         raise ApiError(400, "pile", "Choisissez des catégories de la liste, et au moins une règle.")
     kept = []
     for ids in topics.GROUPS.values():          # toutes les catégories d'une famille : c'est comme aucune
         mine = [g for g in ids if g in groups]
         kept += mine if len(mine) < len(ids) else []
-    pile = {"groups": kept, "rules": [r for r in RULES if r in rules]}
-    default = pile == {"groups": [], "rules": list(RULES)}
+    pile = {"groups": kept, "rules": [r for r in RULES if r in rules], "life": life, "country": country}
+    default = pile == {"groups": [], "rules": list(RULES), "life": "", "country": ""}
     db.accounts.update_one({"_id": account["_id"]}, {"$unset": {"pile": ""}} if default else {"$set": {"pile": pile}})
-    return view({} if default else {"pile": pile})
+    return view(db, {} if default else {"pile": pile})
 
 
 # ------------------------------------------------------------------ la pile
@@ -117,33 +150,11 @@ def deck(db, account: dict, lang: str, kind: str = "people", group: str = "", sk
     skip = [q for q in (skip if isinstance(skip, list) else [])
             if isinstance(q, str) and re.fullmatch(r"Q[1-9][0-9]{0,11}", q)][:SKIP_MAX]
     rated = [r["topic"] for r in db.ratings.find({"account": account["_id"]}, {"topic": 1})]
-    scope = topics.scope(kind, group or mine)
-    query = dict(scope, _id={"$nin": rated + skip})
+    life, country = _who(account) if kind == "people" else ("", "")
+    scope = dict(topics.scope(kind, group or mine), **_people(life, country))
+    query = dict(scope, _id={"$nin": rated + skip + list(NEVER)})
     passed = db.topics.count_documents(dict(scope, _id={"$in": skip, "$nin": rated})) if skip else 0
     return {"kind": kind, "group": group, "skipped": passed, "mine": mine, "rated": len(rated),
+            "life": life, "country": country,
             "known": topics.groups_there(db, kind), "left": db.topics.count_documents(query),
             "cards": [dict(topics.row_view(t, lang), why=rule) for t, rule in _mix(db, query, rules)]}
-
-
-# ---------------------------------------------------------- revoir ses notes
-
-def review(db, account: dict, lang: str, start: str = "") -> dict:
-    """Les sujets que la personne a déjà notés, ceux qu'elle n'a pas revus depuis le plus longtemps d'abord.
-
-    Chaque carte dit quand la note a été donnée, jamais laquelle : une note ne se montre plus à personne,
-    même pas à qui l'a donnée. start : le début de la visite (donné par la première réponse) ; ce qui a été
-    revu depuis ne revient pas, donc on arrive au bout."""
-    moment = now()
-    if re.fullmatch(r"[0-9]{13}", start or ""):
-        moment = min(moment, datetime.datetime.fromtimestamp(int(start) / 1000, datetime.timezone.utc))
-    query = {"account": account["_id"], "$or": [{"seen": {"$exists": False}}, {"seen": {"$lt": moment}}]}
-    rows = list(db.ratings.find(query, {"topic": 1, "at": 1}).sort([("seen", 1), ("at", 1)]).limit(DECK))
-    pages = {t["_id"]: t for t in db.topics.find({"_id": {"$in": [r["topic"] for r in rows]}})}
-    return {"start": str(int(moment.timestamp() * 1000)), "left": db.ratings.count_documents(query), "skipped": 0,
-            "cards": [dict(topics.row_view(pages[r["topic"]], lang, True), given=iso(r["at"]))
-                      for r in rows if r["topic"] in pages]}
-
-
-def keep(db, account: dict, qid: str) -> None:
-    """« Je garde ma note » : elle ne change pas, on retient seulement qu'elle a été revue, et quand."""
-    db.ratings.update_one({"account": account["_id"], "topic": qid}, {"$set": {"seen": now()}})

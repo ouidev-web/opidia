@@ -22,15 +22,16 @@ button{cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mut{color:var(--muted)} .small{font-size:.84rem}
 
-.top{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
-.logo{display:inline-flex;align-items:baseline;font:700 1.6rem/1 var(--logo);text-decoration:none} .logo svg{width:.75em;height:.75em;margin-right:.025em}
+/* L'en-tête tient sur une ligne : le logo, l'étape, les écrans de l'onglet quand il en a plusieurs (.sub-nav), puis ma pastille, qui ouvre « Autre ».
+   Sur un téléphone, avec ces écrans, le logo se réduit à son « O » et la pastille à mon initiale. */
+.top{display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 0}
+.logo{display:inline-flex;flex:none;align-items:baseline;font:700 1.6rem/1 var(--logo);text-decoration:none} .logo svg{width:.75em;height:.75em;margin-right:.025em}
 .tag{padding:2px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--muted);font-size:.72rem;font-weight:600;white-space:nowrap}
 .tag .narrow{display:none}
-/* Mon solde, toujours visible : ma pastille et le nombre de commentaires qu'il me reste */
-.bal{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:3px 11px 3px 3px;border:1px solid var(--rule);border-radius:999px;font-size:.88rem;font-weight:700;font-variant-numeric:tabular-nums;text-decoration:none} .bal:hover{border-color:var(--muted)} .bal .ico{width:16px;height:16px} .bal .ico{margin-left:2px}
-/* « Autre » : l'icône en haut, puis la liste */
-.more-go{display:grid;place-items:center;width:38px;height:38px;margin:0 -4px 0 auto;border-radius:50%;color:var(--ink)} .bal:not([hidden])+.more-go{margin-left:0} .more-go:hover,.more-go[aria-current]{background:var(--panel)}
-.m-list svg,.more-go svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Ma pastille, toujours visible : mon initiale et le nombre de commentaires qu'il me reste. Elle ouvre « Autre ». */
+.bal{display:inline-flex;flex:none;align-items:center;gap:5px;margin-left:auto;padding:3px 11px 3px 3px;border:1px solid var(--rule);border-radius:999px;font-size:.88rem;font-weight:700;font-variant-numeric:tabular-nums;text-decoration:none} .bal:hover,.bal[aria-current]{border-color:var(--muted)} .bal[aria-current]{background:var(--panel)} .bal:not(:has(b)){padding:3px} .bal .ico{width:16px;height:16px} .bal .ico{margin-left:2px}
+/* « Autre » : une ligne par écran */
+.m-list svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .m-list li{border-bottom:1px solid var(--rule)} .m-list a{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:70px;padding:10px 0;text-decoration:none} .m-list a>svg,.m-list a>.av{justify-self:center}
 .m-list b{font-weight:700} .m-list small{display:block;margin-top:2px;color:var(--muted);font-size:.84rem;line-height:1.35;overflow-wrap:anywhere} .m-list a>i{color:var(--muted);font-style:normal} .m-list a:hover b{text-decoration:underline;text-underline-offset:.18em}
 .m-lang{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:70px} .m-lang>svg{justify-self:center}
@@ -128,13 +129,26 @@ button{cursor:pointer}
 .who{display:flex;align-items:baseline;gap:5px;min-width:0;color:var(--muted);font-size:.84rem;line-height:1.3} .who>:first-child{overflow:hidden;color:var(--ink);font-size:.95rem;font-weight:700;text-decoration:none;text-overflow:ellipsis;white-space:nowrap} .who a:hover,.by a:hover{text-decoration:underline} .who span:last-child{flex:none}
 .ident{color:var(--muted);font-size:.78rem;line-height:1.35}
 .txt{margin:6px 0 0;font-size:1rem;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line} .gone{padding-top:7px;color:var(--muted);font-style:italic}
+.on small{color:var(--muted);font-size:.9em;font-weight:600} .on small::after{content:" ·"}
 .on{display:inline-block;max-width:100%;margin:9px 0 0;padding:4px 12px;overflow:hidden;border-radius:999px;background:var(--panel);font-size:.8rem;font-weight:600;text-decoration:none;text-overflow:ellipsis;white-space:nowrap;vertical-align:top} .on:hover{background:var(--rule)}
 .press{display:block;margin:8px 0 0;font-size:1.06rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere;text-decoration:none} .press:hover span{text-decoration:underline}
 .body>.src{margin:3px 0 0}
 .shot{display:block;width:100%;aspect-ratio:1.91;margin:2px 0 10px;border-radius:14px;background:var(--panel);object-fit:cover;object-position:50% 25%}
 .look:empty{display:none} .sheet{overflow:hidden;border:1px solid var(--rule);border-radius:14px} .sheet .shot{margin:0;border-radius:0} .sheet p{padding:10px 14px 0;line-height:1.3} .sheet p:last-child{padding:2px 14px 11px} .look label+p{margin-top:7px} .look label{display:block} .look>*+label{margin-top:14px}
-/* La page d'un article */
-.lead{padding-bottom:18px;border-bottom:1px solid var(--rule)} .lead .press{margin:0;font-size:1.5rem;font-weight:800;line-height:1.18;letter-spacing:-.02em} .lead .press small{display:block;margin:0 0 6px;color:var(--muted);font-size:.84rem;font-weight:600;letter-spacing:0} .lead .shot{margin-bottom:14px;border-radius:18px}
+/* La page d'un article : la photo du journal s'il en donne une, le journal, le titre, le bouton pour aller lire, qui l'a partagé, puis le sujet relié */
+.lead{padding-bottom:18px;border-bottom:1px solid var(--rule)} .lead .slot{margin-top:12px}
+.art .shot{margin:0 0 14px;border-radius:18px} .art-src{margin:0 0 6px;color:var(--muted);font:700 .92rem/1.2 var(--logo)}
+.art-t{margin:0;font-size:1.3rem;font-weight:800;line-height:1.22;letter-spacing:-.015em;overflow-wrap:anywhere} .art .typed{margin-top:8px}
+.art-go{margin:16px 0 0} .art-go .btn{display:block;padding:.7em 1.2em;text-align:center}
+.art-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:14px} .art-meta .by,.art-meta .acts{margin:0} .art-meta .dots{margin-left:0}
+.about-l{display:flex;align-items:center;gap:12px;margin-top:14px;padding:9px 12px;border:1px solid var(--rule);border-radius:14px;text-decoration:none} .about-l:hover{border-color:var(--muted)} .about-l .thumb{width:40px;height:40px;border-radius:10px}
+.about-l>span:not(.thumb){min-width:0} .about-l small{display:block;color:var(--muted);font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase} .about-l b{display:block;overflow:hidden;font-weight:700;text-overflow:ellipsis;white-space:nowrap} .about-l>i{margin-left:auto;color:var(--muted);font-style:normal}
+@media (min-width:621px){.art-go .btn{display:inline-block}}
+/* Au-dessus des commentaires : leur nombre et « En bref », le résumé écrit par l'IA quand on le demande */
+.th-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 8px} .th-h .h{margin:0} .th-h.solo{justify-content:flex-end;margin:0 0 10px} .th-h.solo:has([hidden]){display:none}
+.tldr .ico{width:16px;height:16px} .tldr[disabled]{opacity:.5}
+.tldr-box{margin:0 0 14px;padding:13px 15px 12px;border-radius:14px;background:var(--panel)} .tldr-box:focus{outline:none} .tldr-box h3{display:flex;align-items:center;gap:6px;margin:0 0 6px;color:var(--muted);font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase} .tldr-box h3 .ico{width:15px;height:15px}
+.tldr-box p{line-height:1.5;overflow-wrap:anywhere} .tldr-box p+p{margin-top:8px;font-size:.78rem;line-height:1.4} #tldr>p{margin:0 0 12px}
 .by{display:flex;align-items:center;gap:8px;margin:13px 0 0;color:var(--muted);font-size:.86rem} .by a{color:var(--ink);font-weight:700;text-decoration:none}
 /* Pousser, répondre, ⋯ : des pastilles, comme dans le simulateur */
 .acts{display:flex;align-items:center;gap:8px;margin-top:11px}
@@ -161,12 +175,22 @@ button{cursor:pointer}
 .form select{display:block;width:100%;height:46px;margin-top:5px;padding:0 10px;border:1.5px solid var(--muted);border-radius:12px;background:var(--paper);font-weight:400}
 .more{display:block;margin:18px auto 0}
 
-/* Les deux écrans d'un pilier (Noter | Classement, La une | Fil), et la ligne de choix juste dessous */
-.sub-nav{display:flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:15px;background:var(--panel)}
-.sub-nav a{flex:1 1 auto;min-width:0;padding:9px 8px;border-radius:11px;color:var(--muted);font-size:.95rem;font-weight:700;text-align:center;text-decoration:none;white-space:nowrap} .sub-nav a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 1px 5px rgb(0 0 0/.14)}
-@media (max-width:380px){.sub-nav a{padding:9px 4px;font-size:.88rem}}
+/* Les écrans d'un même onglet (Noter | Classement | Points chauds, Posts | Blogue), dans l'en-tête ; et la ligne de choix sous l'en-tête */
+.sub-nav{display:flex;flex:0 1 auto;gap:3px;min-width:0;margin:0 auto;padding:4px;border-radius:15px;background:var(--panel)} .sub-nav[hidden]{display:none}
+.sub-nav a{flex:1 1 auto;min-width:0;padding:8px 14px;overflow:hidden;border-radius:11px;color:var(--muted);font-size:.92rem;font-weight:700;text-align:center;text-decoration:none;text-overflow:ellipsis;white-space:nowrap} .sub-nav a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 1px 5px rgb(0 0 0/.14)}
+.has-sub .bal{margin-left:0}
+@media (max-width:620px){
+  .top{min-height:56px;padding:8px 0} .has-sub.top{gap:8px}
+  .has-sub .logo span,.has-sub .tag,.has-sub .bal b,.has-sub .bal .ico{display:none} .has-sub .logo svg{width:27px;height:27px;margin:0} .has-sub .bal{padding:3px}
+  .sub-nav{flex:1 1 auto;margin:0} .sub-nav a{padding:8px 6px;font-size:.86rem}
+}
+@media (max-width:380px){.sub-nav a{padding:8px 3px;font-size:.8rem}} @media (max-width:340px){.sub-nav{gap:0;padding:3px} .sub-nav a{padding:8px 2px;font-size:.74rem;letter-spacing:-.01em}}
 .bar{display:flex;align-items:center;gap:8px;margin:0 0 12px} .bar .seg{flex:none}
-.tune{flex:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--rule);border-radius:12px;color:var(--ink)} .tune svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round} .tune:hover{background:var(--panel)}
+/* Un rappel sous la ligne de choix : le réglage qui trie ce qu'on voit, et le lien pour le changer */
+.note-l{margin:-4px 0 12px;color:var(--muted);font-size:.84rem;line-height:1.4} .note-l a{margin-left:4px;color:var(--ink);font-weight:700;text-underline-offset:.18em}
+/* « Des résultats viennent de s'ouvrir » : une ligne au-dessus des cartes, puis la liste dans une fenêtre */
+.nw{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:9px 13px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:.86rem;line-height:1.35;text-align:left;cursor:pointer} .nw>span{flex:1} .nw>i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--up)} .nw>.nw-go{width:auto;height:auto;background:none;color:var(--muted);font-size:1.1rem;font-style:normal;line-height:1}
+.nw-l{margin:10px 0 0;padding:0;list-style:none} .nw-l li{border-bottom:1px solid var(--rule)} .nw-l li:last-child{border:0} .nw-l a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:62px;padding:8px 0;color:inherit;text-decoration:none} .nw-l b{font-weight:700;line-height:1.3;overflow-wrap:anywhere} .nw-l a:hover b{text-decoration:underline;text-underline-offset:.18em} .nw-l a>span:last-child{text-align:right} .nw-l small{display:block;margin-top:3px;color:var(--muted);font-size:.78rem}
 .pick{min-width:0;max-width:100%;height:40px;margin-left:auto;padding:0 10px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);font-size:.86rem;font-weight:600;text-overflow:ellipsis}
 .lead-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px 14px;margin:0 0 12px;padding:13px 15px;border-radius:16px;background:var(--panel);font-size:.9rem;line-height:1.4} .lead-in p{flex:1 1 15rem;color:var(--muted)} .lead-in b{display:block;color:var(--ink);font-size:1rem} .lead-in .btn{flex:none;background:var(--ink);color:var(--paper)}
 .opts>.btn{margin-left:auto} #share-slot:not(:empty){margin:0 0 14px}
@@ -226,7 +250,9 @@ button{cursor:pointer}
 /* Classement : une catégorie après l'autre */
 .grp-sec .h{margin:22px 0 2px} .grp-sec:first-of-type .h{margin-top:6px} .grp-sec .h a{display:flex;align-items:baseline;justify-content:space-between;gap:10px;text-decoration:none} .grp-sec .h small{color:var(--muted);font-size:.8rem;font-weight:600;white-space:nowrap} .grp-sec .h a:hover small{color:var(--ink)}
 .roles{margin-top:6px;font-size:.84rem;font-weight:700} .cover .roles{color:var(--ink)} .roles a{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px} .roles a:hover{text-decoration-color:currentColor}
+.shut{display:flex;gap:14px;margin-top:4px;padding:18px 16px;background:var(--panel)} .shut svg{flex:none;width:24px;height:24px;margin-top:1px;color:var(--muted)} .shut h2{margin:0 0 6px} .shut p+p{margin-top:8px} .shut .shut-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px} .shut span a{color:inherit}
 .why{margin:-10px 0 16px} .why a{color:inherit}
+.bar:has(#role){flex-wrap:wrap} .bar #role{flex:1 1 8.5rem;max-width:22rem;margin-left:0} .bar #role ~ #so{margin-left:auto}
 .pick ~ .pick{margin-left:0}      /* deux choix dans la barre : côte à côte, à droite */
 .kind{display:inline-block;margin:0 0 4px;color:var(--muted);font-size:.78rem;font-weight:700;text-decoration:none} .kind:hover{color:var(--ink);text-decoration:underline}
 
@@ -238,6 +264,18 @@ button{cursor:pointer}
 .res-v{display:inline-block;margin:10px 0 6px;padding:6px 20px 7px;border-radius:999px;background:var(--z);color:var(--on);font-size:1.55rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
 .poll{display:grid;gap:8px} .poll li{display:grid;grid-template-columns:6.6rem minmax(0,1fr) 3.1rem 1.7rem;gap:8px;align-items:center;font-size:.86rem;font-variant-numeric:tabular-nums}
 .poll span{font-weight:600;line-height:1.15} .poll .mid span{font-weight:800} .poll i{height:20px;border-radius:7px;background:linear-gradient(var(--z) 0 0) 0/calc(var(--w)*100%) 100% no-repeat var(--panel)} .poll b{text-align:right} .poll small{color:var(--muted);text-align:right}
+/* L'évolution des avis : l'avis au début et à l'instant choisi, puis la courbe. Le curseur (.evo-box input) couvre la courbe, invisible : on glisse dessus, ou au clavier */
+.evo-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px} .card .evo-h h2{margin:0} .evo-h .seg button{padding-inline:11px} .evo-wait{height:234px}
+.evo-say{display:flex;align-items:flex-end;gap:12px;margin:14px 0 0} .evo-say small{display:block;margin:0 0 4px;color:var(--muted);font-size:.78rem;font-weight:600;line-height:1.3} .evo-say .vd{font-size:.9rem} .evo-say>span{padding:0 0 3px;color:var(--muted)}
+.evo-sh{margin:10px 0 0;font-size:.86rem;font-variant-numeric:tabular-nums}
+.evo-box{position:relative;margin:10px 0 0;border-radius:4px;background:linear-gradient(var(--rule) 0 0) 0 0/100% 1px no-repeat,linear-gradient(var(--rule) 0 0) 0 55px/100% 1px no-repeat} .evo-box:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:4px}
+.evo-box svg{display:block;width:100%;height:110px;overflow:visible} .evo-box path{fill:none;stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke} .evo-box .pos{stroke:var(--up)} .evo-box .neg{stroke:var(--down)}
+.evo-band{position:relative;height:10px;margin:8px 0 0;overflow:hidden;border-radius:5px;background:var(--panel)} .evo-band u{margin-right:-1px;position:absolute;top:0;bottom:0;background:var(--z)} .evo-band [data-lv="split"]{background:linear-gradient(105deg,var(--z-2) 0 50%,var(--z2) 50% 100%)}
+.evo-box input{position:absolute;inset:-6px 0;width:100%;height:calc(100% + 12px);margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none} .evo-box input::-webkit-slider-thumb{width:1px;height:100%;-webkit-appearance:none} .evo-box input::-moz-range-thumb{width:1px;height:100%;border:0}
+.evo-box s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);pointer-events:none} .evo-box s::after{position:absolute;bottom:-5px;left:-5px;width:12px;height:12px;border-radius:50%;background:var(--ink);content:""}
+.evo-pin{position:absolute;top:-4px;width:9px;height:9px;margin-left:-4.5px;border:2px solid var(--paper);border-radius:50%;background:var(--ink)}
+.evo-that{display:block;margin:12px 0 0;padding:11px 14px;border-radius:14px;background:var(--panel);color:var(--ink);line-height:1.35;text-decoration:none} .evo-that small,.evo-that span{display:block;color:var(--muted);font-size:.78rem;font-weight:600} .evo-that b{display:block;margin:2px 0 4px;font-size:.92rem} .evo-that:hover b{text-decoration:underline}
+.evo-ax{display:flex;justify-content:space-between;margin:10px 0 0;color:var(--muted);font-size:.74rem;font-weight:600}
 /* Le filtre des résultats (sexe, âge, nationalité) : un bouton sur la carte ; filtrée, un trait garde sur chaque barre l'avis de tout le monde */
 .fil{display:flex;align-items:center;gap:6px;margin:9px 0 0}
 .fil-b{display:inline-flex;align-items:center;gap:7px;min-width:0;min-height:34px;padding:4px 14px 4px 11px;border:1px solid var(--rule);border-radius:999px;background:none;color:var(--ink);font-size:.86rem;font-weight:600}
@@ -250,24 +288,21 @@ button{cursor:pointer}
 .res-how{margin:16px 0 0;padding:10px 13px;border-radius:12px;background:var(--panel);color:var(--muted);font-size:.84rem;line-height:1.45}
 .res-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0} .res-nums dt{color:var(--muted);font-size:.76rem} .res-nums dd{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em} .res-nums small{display:block;color:var(--muted);font-size:.74rem;line-height:1.3}
 
-/* La une : le premier article en grand, les suivants numérotés. Sans photo, le nom du journal sur une couleur. */
-.cv{position:relative;display:grid;place-items:center;overflow:hidden;background:hsl(var(--h) 26% 32%);color:#fff} .cv .shot{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0;aspect-ratio:auto}
-/* L'image du sujet, quand le journal n'en donne pas : toujours signée « Wikipédia » */
-.shot.whole{background:#fff;object-fit:contain;object-position:50% 50%} .cv-by{position:absolute;right:0;bottom:0;padding:2px 7px 3px;border-radius:9px 0 0 0;background:rgb(0 0 0/.66);color:#fff;font:600 .62rem/1.3 var(--sans)} .hero .cv-by{top:12px;right:12px;bottom:auto;z-index:1;padding:4px 10px;border-radius:999px;font-size:.7rem}
-.hero .press:has(.whole)::after{background:linear-gradient(to top,rgb(0 0 0/.92),rgb(0 0 0/.62) 60%,rgb(0 0 0/.34))}
-.cv-from{margin:0 0 8px} .lead .slot{margin-top:12px} .lead .sheet .shot{margin:0;border-radius:0}
+/* La une : le premier article en grand, les suivants numérotés. La photo est celle du journal ; sans photo, l'article s'affiche en texte seul. */
+.cv{position:relative;display:grid;place-items:center;overflow:hidden;background:hsl(var(--h,30) 14% 30%);color:#fff} .cv .shot{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0;aspect-ratio:auto}
+.lead .sheet .shot{margin:0;border-radius:0}
 .look .about{margin-top:14px} .about .lab{margin:0 0 6px;font-size:.88rem;font-weight:700} .about label+p{margin-top:7px} .about-list ol{margin-top:4px} .about .lnk{margin-top:4px}
-.cv-np{padding:6px;font:700 .86rem/1.15 var(--logo);text-align:center;overflow-wrap:anywhere}
 .hero{margin:0 0 4px;overflow:hidden;border:1px solid var(--rule);border-radius:22px}
 .hero .press{position:relative;margin:0;color:#fff} .hero .cv{display:block;width:100%;aspect-ratio:1.5;max-height:360px} .hero .press::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgb(0 0 0/.88),rgb(0 0 0/.08) 62%,rgb(0 0 0/.28))}
 .hero-badge{position:absolute;top:12px;left:12px;z-index:1;padding:4px 12px;border-radius:999px;background:var(--paper);color:var(--ink);font-size:.72rem;font-weight:800}
 .hero-txt{position:absolute;left:16px;right:16px;bottom:14px;z-index:1} .hero-txt small{display:block;margin:0 0 5px;font:700 .92rem/1.2 var(--logo)} .hero-txt b{display:block;font:700 1.5rem/1.14 var(--logo);overflow-wrap:anywhere} .hero .press:hover b{text-decoration:underline}
 .hero-foot{padding:10px 14px 14px} .hero-foot .on{margin:2px 0 0}
+.hero.noimg .cv,.hero.noimg .press::after{display:none} .hero.noimg .press{display:block;padding:14px 16px 2px;color:var(--ink)} .hero.noimg .hero-badge{position:static;display:inline-block;margin:0 0 10px;background:var(--ink);color:var(--paper)} .hero.noimg .hero-txt{position:static} .hero.noimg .hero-txt small{color:var(--muted)}
 .ncard{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)} .ncard.numbered{grid-template-columns:24px minmax(0,1fr) 88px;gap:10px}
 .n-rank{color:var(--muted);font:700 1.5rem/1.1 var(--logo);text-align:center}
 .ncard .press{margin:0;font-size:1.04rem;line-height:1.28} .ncard .press small{display:block;margin:0 0 3px;color:var(--muted);font:700 .84rem/1.2 var(--logo)} .ncard .press b{font-weight:700} .ncard .press:hover b{text-decoration:underline}
 .n-by{margin:6px 0 0;color:var(--muted);font-size:.78rem;line-height:1.4} .n-by a{color:inherit;font-weight:700;text-decoration:none} .n-by a:hover{text-decoration:underline} .n-by .lvl{margin-left:5px}
-.n-pic .cv{width:88px;height:88px;border-radius:14px}
+.n-pic .cv{width:88px;height:88px;border-radius:14px} .ncard.nopic{grid-template-columns:minmax(0,1fr)} .ncard.nopic.numbered{grid-template-columns:24px minmax(0,1fr)}
 .nlist>.ncard:last-child{border:0}
 
 /* Le fil : des cartes. De quoi on parle, ce qui est dit, qui le dit. */
@@ -297,6 +332,19 @@ button{cursor:pointer}
 .pop .pop-q{margin:10px 0 8px;font-weight:700} .pop .pop-n{margin:12px 0 0;padding:10px 13px;border-radius:12px;background:var(--panel);font-size:.9rem} .pop .err{margin-top:8px}
 .pop-go{position:sticky;bottom:-20px;display:flex;flex-wrap:wrap;gap:10px;margin:6px -20px -20px;padding:12px 20px 20px;background:var(--paper)} .pop-go .btn{flex:1 1 auto}
 .chips.wrap{flex-wrap:wrap;margin:0 0 4px;padding:0;overflow:visible}
+/* L'accueil d'après l'inscription : le « O » d'Opidia arrive en tournant, une coche se trace, et cinq points aux couleurs des cinq notes s'envolent.
+   Puis une question à cases. Sans animation (réglage du téléphone), le dessin est simplement là. */
+.wl{text-align:center} .wl-art{display:block;width:132px;height:132px;margin:0 auto 12px;overflow:visible;color:var(--ink)}
+.wl-o{transform-box:fill-box;transform-origin:center;animation:wl-o .75s cubic-bezier(.2,.8,.3,1) both} .wl-ck{fill:none;stroke:var(--up);stroke-width:11;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:76;stroke-dashoffset:76;animation:wl-ck .4s .6s ease-out forwards}
+.wl-art circle{transform:translate(var(--x),var(--y));animation:wl-dot .7s calc(.8s + var(--d)) cubic-bezier(.2,.8,.3,1) both}
+@keyframes wl-o{from{transform:rotate(-220deg) scale(.25);opacity:0}} @keyframes wl-ck{to{stroke-dashoffset:0}} @keyframes wl-dot{from{transform:translate(0,0) scale(.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wl-ck{stroke-dashoffset:0}}
+/* « Et les autres, pourquoi sont-ils là ? » : une barre par raison, les miennes en vert */
+.wl-like{margin:10px 0 2px;padding:10px 13px;border-radius:12px;background:var(--panel);font-size:.92rem;line-height:1.4}
+.wl-bars{margin:10px 0 12px} .wl-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:7px 0;font-size:.88rem;line-height:1.3} .wl-bars b{font-variant-numeric:tabular-nums} .wl-bars li:not(.me) b{color:var(--muted);font-weight:600}
+.wl-bars i{grid-column:1/-1;height:7px;border-radius:999px;background:linear-gradient(var(--muted),var(--muted)) 0/var(--v) 100% no-repeat var(--panel);animation:wl-grow .7s var(--d) cubic-bezier(.2,.8,.3,1) both} .wl-bars .me i{background-image:linear-gradient(var(--up),var(--up))} .wl-bars .me span{font-weight:700}
+.wl-bars small{margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--up);color:var(--paper);font-size:.68rem;font-weight:700;vertical-align:1px} @keyframes wl-grow{from{background-size:0 100%}}
+.wl-list{display:grid;gap:6px;margin:12px 0 10px} .wl-list label{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;font-size:.92rem;line-height:1.3;cursor:pointer} .wl-list input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--ink)} .wl-list label:has(:checked){border-color:var(--ink);background:var(--panel)}
 /* La fenêtre du filtre : au milieu sur un ordinateur, elle monte du bas sur un téléphone. Chaque choix annonce ce qu'il donne. */
 .pop.low{width:min(470px,calc(100vw - 32px))} .pop.low>.mut{margin:0 0 2px;font-size:.9rem} .pop.low h3{margin:16px 0 8px;color:var(--muted);font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .pop.low .chips{gap:7px} .pop.low .chips button{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:38px} .pop.low .chips button>span:not(.sr){overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pop.low .chips small{color:var(--muted);font-size:.76rem;font-weight:600;font-variant-numeric:tabular-nums}
@@ -326,26 +374,29 @@ button{cursor:pointer}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0;counter-reset:none} .steps li{padding:12px 10px;border-radius:14px;background:var(--panel);font-size:.82rem;font-weight:600;line-height:1.3} .steps i{display:grid;place-items:center;width:24px;height:24px;margin:0 0 8px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.78rem;font-style:normal;font-weight:800}
 .qs{display:grid;gap:12px;margin:14px 0 0} .qs li{padding:14px 16px 16px;border:1px solid var(--rule);border-radius:16px} .qs small{display:block;color:var(--muted);font-size:.82rem;line-height:1.35} .qs small b{color:var(--ink)} .qs h2{margin:6px 0 12px;font-size:1.08rem;font-weight:800;line-height:1.25} .qs .chips{margin:0} .qs .chips button{min-height:42px;padding:5px 16px;font-size:.92rem}
 .card.town{margin:16px 0 20px} .town>p{margin:0 0 6px} .town .go{display:flex;align-items:center;gap:14px;margin-top:10px} .form.town input{max-width:8.5rem;font-variant-numeric:tabular-nums} .town-out:empty{display:none} .town-out p{margin:0}
-.back+.h{margin-top:4px} #pile{margin:12px 0 26px} #pile h3{margin:18px 0 6px;font-size:.95rem;font-weight:800} #pile .chips.wrap{margin:6px 0 12px} #pile .go{display:flex;align-items:center;gap:12px;margin-top:14px}
+/* Les réglages : un cadre par réglage, son titre, et un « i » qui dit à quoi il sert */
+.back+.h{margin-top:4px} .card.set{margin:12px 0 16px;padding:16px 16px 18px} .set-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px} .card .set-h h2{margin:0;font-size:1.08rem}
+.info{display:grid;flex:none;place-items:center;width:28px;height:28px;border:1.5px solid var(--rule);border-radius:50%;background:none;color:var(--muted);font:italic 700 .95rem/1 Georgia,'Times New Roman',serif} .info:hover{border-color:var(--ink);color:var(--ink)}
+.set h3{margin:18px 0 6px;font-size:.95rem;font-weight:800} .set .chips.wrap{margin:6px 0 12px} .set .chips small{margin-left:3px;color:var(--muted);font-size:.76rem;font-weight:600;font-variant-numeric:tabular-nums} .set .chips [aria-pressed="true"] small{color:inherit;opacity:.7} .set .go{display:flex;align-items:center;gap:12px;margin-top:14px}
+.set-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 8px} .set-row .seg{flex:none} .set-row .pick{flex:1 1 10rem;margin-left:0}
+.pv-h+.sub+.set{margin-top:14px} .set.soon{margin-bottom:12px} .set.soon .sub{margin-top:12px} .set.soon .set-h+.sub{margin-top:8px} .set.soon .chips.wrap{margin-bottom:0}
 .rules li+li{border-top:1px solid var(--rule)} .rules button{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:62px;padding:10px 0;border:0;background:none;text-align:left}
 .rules i{position:relative;width:42px;height:25px;border-radius:999px;background:var(--rule);transition:background .15s} .rules i::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .15s} .rules [aria-checked="true"] i{background:var(--ink)} .rules [aria-checked="true"] i::after{transform:translateX(17px)}
 .rules b{display:block;font-weight:700} .rules small{display:block;margin-top:1px;color:var(--muted);font-size:.82rem;line-height:1.35} .rules em{font-size:.86rem;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap} .rules+p{margin:10px 0 0}
-.skip.keep{color:var(--ink)} .rw-h{display:flex;align-items:baseline;gap:14px;margin:0 0 6px} .rw-h .back{flex:none;margin:0;padding:4px 0} .rw-h .h{margin:0}
-@media (max-width:400px){main:has(#deck) .bar{gap:6px} main:has(#deck) .pick{padding:0 2px 0 8px} main:has(#deck) .tune{width:36px}}
-@media (max-width:350px){main:has(#deck) .tune{display:none} .rw-h .h{font-size:1.02rem}}
+@media (max-width:400px){main:has(#deck) .bar{gap:6px} main:has(#deck) .pick{padding:0 2px 0 8px}}
 .pv-foot{margin:22px 0 10px;text-align:center;font-weight:600} .credits{color:var(--muted);font-size:.78rem;text-align:center} .credits summary{font-size:.78rem;font-weight:500} .credits ul{margin-top:8px;line-height:1.6}
 
 .toast{position:fixed;left:50%;bottom:26px;z-index:30;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--paper);box-shadow:0 6px 24px rgb(0 0 0/.25);font-size:.9rem;font-weight:600;transform:translateX(-50%);animation:done .2s ease} .toast button{flex:none;padding:2px 0;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.18em}
 @media (max-width:620px){.toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;border-radius:18px}}
 @media (max-width:345px){.nums{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:620px){.card-rate{height:clamp(240px,calc(100dvh - 418px),520px)}}
-@media (max-width:360px){.rate5 [data-lv]{--d:48px} .none{gap:7px;padding-right:12px;font-size:.82rem} .none i{width:28px;height:28px} .deck-row{gap:6px} .skip{padding:0 0 0 4px;font-size:.82rem} .poll li{grid-template-columns:5.6rem minmax(0,1fr) 2.9rem 1.4rem;gap:6px;font-size:.8rem} .ncard,.ncard.numbered{gap:8px} .ncard{grid-template-columns:minmax(0,1fr) 70px} .ncard.numbered{grid-template-columns:20px minmax(0,1fr) 70px} .n-pic .cv{width:70px;height:70px} .bar .seg button{padding:5px 10px}}
+@media (max-width:360px){.rate5 [data-lv]{--d:48px} .none{gap:7px;padding-right:12px;font-size:.82rem} .none i{width:28px;height:28px} .deck-row{gap:6px} .skip{padding:0 0 0 4px;font-size:.82rem} .poll li{grid-template-columns:5.6rem minmax(0,1fr) 2.9rem 1.4rem;gap:6px;font-size:.8rem} .ncard,.ncard.numbered{gap:8px} .ncard{grid-template-columns:minmax(0,1fr) 70px} .ncard.numbered{grid-template-columns:20px minmax(0,1fr) 70px} .n-pic .cv{width:70px;height:70px} .ncard.nopic{grid-template-columns:minmax(0,1fr)} .ncard.nopic.numbered{grid-template-columns:20px minmax(0,1fr)} .bar .seg button{padding:5px 10px}}
 @media (max-width:400px){.nums dd{font-size:1.15rem} .cover .thumb{width:74px;height:74px} .cover h1{font-size:1.4rem} .tag{padding:2px 7px;font-size:.66rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:480px){.tag .wide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .tag .narrow{display:inline}}
-@media (max-width:360px){.top{gap:7px} .bal{padding-left:8px} .bal .av{display:none} #me-bal td:first-child{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto} .grp td+td,.grp th+th{padding-left:7px} .grp th{font-size:.66rem}}
+@media (max-width:360px){.top{gap:7px} #me-bal td:first-child{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto} .grp td+td,.grp th+th{padding-left:7px} .grp th{font-size:.66rem}}
 @media (max-width:620px) and (max-height:720px){
-  main:has(#deck) .sub-nav{margin-bottom:8px} main:has(#deck) .sub-nav a{padding:7px 8px} main:has(#deck) .bar{margin-bottom:8px} main:has(#deck) .pick,main:has(#deck) .tune{height:36px}
+  main:has(#deck) .bar{margin-bottom:8px} main:has(#deck) .pick{height:36px}
   .card-rate{margin-bottom:10px} #deck .rate5 [data-lv]{--d:48px} .deck-hint{display:none}
 }
 @media (max-width:620px){.lead-in{gap:8px 12px;padding:10px 13px} .lead-in .btn{padding:.5em 1.1em;font-size:.88rem} .hero .cv{aspect-ratio:1.85}}          /* la une : le premier titre, sa source et sa date plus tôt à l'écran */

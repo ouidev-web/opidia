@@ -2,15 +2,10 @@
 
     python3 tools/conditions.py textes/Opidia_CGU.html textes/Opidia_Confidentialite.html
 
-Ce sont deux documents du fondateur (22 décembre 2026 : « l'objectif est que les engagements du manifeste
-deviennent de véritables droits pour les utilisateurs »), en projet pour relecture. Ils deviennent
+Ces deux documents font des engagements du manifeste des droits pour les utilisateurs. Ils sont en projet, pour relecture. Ils deviennent
 web/cgu.html et web/confidentialite.html. L'outil ne touche pas à leur texte.
 
-Leurs sources sont dans textes/ : ses fichiers, écrits avec une autre IA, puis corrigés le même jour à sa
-demande pour dire ce qui a été décidé ici (« cette IA n'a pas l'historique qu'on a ici ») : l'année de naissance
-seule, la clé d'accès et les deux phases, pas de masquage après un signalement pour le moment, le code postal,
-NFGO SAS. C'est là qu'on les modifie, puis on relance l'outil. Ses fichiers d'origine, dans ses
-téléchargements, ne sont pas modifiés.
+Leurs sources sont dans textes/. C'est là qu'on les modifie, puis on relance l'outil.
 
 Les raccords avec le site sont ceux du manifeste (tools/manifeste.py) : le logo ramène à l'accueil, l'onglet
 et l'aperçu de partage, le mode clair ou sombre du site. Et leurs liens entre eux prennent les noms du site :

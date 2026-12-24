@@ -53,9 +53,10 @@
       {"t": ["Patagonie", "Patagonia"], "s": ["Voyage nature", "Nature trip"], "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Torres_del_Paine_y_cuernos_del_Paine%2C_montaje.jpg/500px-Torres_del_Paine_y_cuernos_del_Paine%2C_montaje.jpg", "by": "Karen Chan 16 y Miguel.v ( local | logs | global ) (originales), y Jo…, CC BY 4.0", "file": "Torres del Paine y cuernos del Paine, montaje.jpg"}
     ]
   };
-  var PAPERS = ['Le Monde', 'Le Figaro', 'Libération', 'Les Échos', 'France 24', 'Télérama', 'The Economist', 'The Guardian', "L'Équipe", 'Courrier international', 'Le Parisien', 'Ouest-France'];
   var SCREENS = [['Télé', 'TV'], 'Netflix', 'Canal+', 'Disney+', 'Prime Video', 'Max', 'Apple TV+'];
-  var BUDGETS = [['Sans limite', 'No limit'], ["Jusqu'à 20 €", 'Up to €20'], ["Jusqu'à 40 €", 'Up to €40'], ["Jusqu'à 80 €", 'Up to €80']];
+  var BUDGETS = [['Par sortie : 40 €', 'Per outing: €40'], ['Par semaine : 100 €', 'Per week: €100'], ['Par mois : 200 €', 'Per month: €200']];   /* des exemples */
+  var CROWD = [['Peu importe', 'No matter'], ['Des gens qui pensent comme moi', 'People who think like me'], ['Un mélange, gauche et droite ensemble', 'A mix, left and right together']];
+  var GO = [['Entre amis', 'Among friends'], ['Ambiance calme', 'Quiet'], ["Jusqu'à 30 km", 'Up to 30 km']];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function ico(name) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICO[name] + '"/></svg>'; }
@@ -123,14 +124,19 @@
       return '<li><small><b>' + L(x[0]) + '</b> · ' + L(x[1]) + '</small><h2>' + L(x[2]) + '</h2>' + m.chips(x[3], []) + '</li>';
     }).join('') + '</ul><p class="pv-foot">' + L(['Votre réponse reste secrète. Seul le résultat de tous est partagé.', 'Your answer stays secret. Only the overall result is shared.']) + '</p>';
   }
-  function settings(lang, town) {          /* sous le vrai réglage des cartes (app.js) : ce qui viendra ensuite */
+  /* Sous les vrais réglages (app.js : les cartes à noter, les journaux) : ce qui viendra ensuite. Chaque réglage a son cadre, son titre et son « i »
+     (info : le bouton que dessine app.js). */
+  function settings(lang, town, info) {
     var m = maker(lang === 'fr' ? 0 : 1, 'settings'), L = m.L;
+    function card(key, title, body) { return '<section class="card set soon"><div class="set-h"><h2>' + L(title) + '</h2>' + info(key) + '</div>' + body + '</section>'; }
     return '<div class="pv-h"><h2 class="h">' + L(['Bientôt', 'Coming soon']) + '</h2><span class="tag">' + L(['Aperçu', 'Preview']) + '</span></div><p class="sub">' + L(['Voici ce que vous pourrez régler ensuite. Ici, rien ne change encore.', 'This is what you will be able to set next. Nothing changes here yet.']) + '</p>' +
-      m.h(['Mes journaux', 'My newspapers']) + m.chips(PAPERS, [0, 1, 7]) +
-      m.h(['Mon fil', 'My feed']) + m.slide(['Opinions opposées aux miennes', 'Opinions opposite to mine'], 20) + m.slide(['Publications hors de mes catégories', 'Posts outside my categories'], 10) +
-      m.h(['Mes recommandations', 'My recommendations']) + '<p class="sub">' + L(['Ma ville', 'My city']) + '</p>' + m.chips(town ? [town] : ['Paris', 'Lyon', 'Marseille'], [0]) +
-      '<p class="sub">' + L(['Où je regarde films et séries', 'Where I watch films and series']) + '</p>' + m.chips(SCREENS, [0, 1]) +
-      '<p class="sub">' + L(['Mon budget par sortie', 'My budget per outing']) + '</p>' + m.chips(BUDGETS, [2]) + m.slide(['Différent de mes goûts habituels', 'Different from my usual tastes'], 15);
+      card('feed', ['Mon fil', 'My feed'], m.slide(['Opinions opposées aux miennes', 'Opinions opposite to mine'], 20) + m.slide(['Publications hors de mes catégories', 'Posts outside my categories'], 10)) +
+      card('reco', ['Mes recommandations', 'My recommendations'], '<p class="sub">' + L(['Ma ville', 'My city']) + '</p>' + m.chips(town ? [town] : ['Paris', 'Lyon', 'Marseille'], [0]) +
+        '<p class="sub">' + L(['Où je regarde films et séries', 'Where I watch films and series']) + '</p>' + m.chips(SCREENS, [0, 1]) +
+        '<p class="sub">' + L(['Mon budget', 'My budget']) + '</p>' + m.chips(BUDGETS, [0, 1, 2]) +
+        '<p class="sub">' + L(["Qui j'aimerais croiser", 'The people I would like to meet']) + '</p>' + m.chips(CROWD, [0]) +
+        '<p class="sub">' + L(['Votre IA se sert de vos opinions pour cela seulement si vous le demandez. Personne ne voit qui pense quoi.', 'Your AI uses your opinions for this only if you ask it to. Nobody sees who thinks what.']) + '</p>' +
+        '<p class="sub">' + L(['Mes sorties', 'My outings']) + '</p>' + m.chips(GO, [0, 1, 2]) + m.slide(['Différent de mes goûts habituels', 'Different from my usual tastes'], 15));
   }
   window.OpidiaPreview = { reco: reco, asks: asks, settings: settings };
 })();
