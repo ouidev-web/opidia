@@ -6,15 +6,15 @@
 « lire » demande à Wikidata, pour chaque page, si c'est une personne et l'année de son décès ; puis, pour chaque
 personne, fait lire sa fiche Wikipédia à l'IA (server/ia.py : la même demande que le serveur en ligne), une fois
 pour son rôle (DOSSIER/roles), une fois pour son pays (DOSSIER/pays : les rôles, déjà relus, ne sont pas
-redemandés). Tout ce qui n'est pas une personne est lu une fois pour sa rubrique (DOSSIER/sujets). Tout est gardé dans DOSSIER au fur et à mesure : on peut arrêter et reprendre. La clé du fournisseur se lit dans la variable
-OPIDIA_AI_KEY ou, sur ce Mac, dans data/cle-openai.txt ; elle n'est jamais affichée ni écrite ailleurs.
+redemandés). Tout ce qui n'est pas une personne est lu une fois pour sa rubrique (DOSSIER/sujets). Tout est gardé
+dans DOSSIER au fur et à mesure : on peut arrêter et reprendre. La clé du fournisseur se lit dans la variable
+OPIDIA_AI_KEY ou, sur l'ordinateur de travail, dans data/cle-openai.txt ; elle n'est jamais affichée ni écrite ailleurs.
 
 « ecrire » ne garde un rôle ou un pays que si ses mots sont dans la fiche (ia.check, ia.check_country), applique
 les listes à la main (roles.BY_HAND, roles.COUNTRIES_BY_HAND), donne le rôle « groupe » aux groupes de musique,
-puis fixe la grande catégorie : pour un sujet, celle de
-sa rubrique ; pour une personnalité, celle écrite à la main dans tools/pile_rangement.txt si la page y est, sinon
-celle du premier rôle. Les notes ne sont pas touchées :
-ce fichier ne contient aucune note.
+puis fixe la grande catégorie : pour un sujet, celle de sa rubrique ; pour une personnalité, celle écrite à la main
+dans tools/pile_rangement.txt si la page y est, sinon celle du premier rôle. Les notes ne sont pas touchées :
+ce fichier n'en contient aucune.
 
 Après « tools/pile_topics.py ecrire », qui refait la liste des pages, relancer « lire » puis « ecrire » ici.
 """

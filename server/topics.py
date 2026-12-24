@@ -1,4 +1,8 @@
-"""Les sujets (pages Wikipédia), les notes, les résultats et les tendances."""
+"""Les sujets (pages Wikipédia), les notes, les résultats et les tendances.
+
+Piliers : « Votre note pèse autant que celle d'un influenceur. » Voir rate.
+Manifeste : « Celle du milieu, la médiane, donne la mention majoritaire. » Voir summary, puis compare pour les ex æquo.
+"""
 from __future__ import annotations
 
 import datetime
@@ -17,12 +21,15 @@ VALUES = (-10, -3, 0, 3, 10)
 
 # En dessous de ce nombre de notes, le détail d'un groupe (sexe, âge, nationalité)
 # n'est pas montré : il permettrait de deviner la note de quelqu'un.
+# Transparence : « Le résultat public ne signe pas votre note. »
 MIN_GROUP = 5
 # Avant MIN_NOTES notes, on dit combien il y en a, jamais ce qu'elles disent : une seule note n'est pas
 # un « avis général », et la publier reviendrait à montrer la note de quelqu'un. C'est 2 dans la version de
 # test, entre quelques testeurs, et 5 dès le pilote, comme pour un groupe.
-# OPIDIA_MIN_NOTES permet de régler autrement.
+# Transparence : « Par défaut, le pilote affiche le résultat à partir de cinq avis. » OPIDIA_MIN_NOTES permet de régler autrement.
 MIN_NOTES = max(1, int(os.environ.get("OPIDIA_MIN_NOTES") or (2 if accounts.PHASE == "test" else 5)))
+# Transparence : « Le seuil de 40 % est un choix d'affichage d'Opidia. » Dès 40 % de notes négatives et 40 % de positives, l'écran
+# écrit « Avis divisés » à la place du mot de la note du milieu. Cette note reste calculée : la page du sujet la dit juste en dessous.
 SPLIT = 0.4             # « avis divisés » : au moins 4 notes sur 10 négatives et au moins 4 sur 10 positives
 
 WEEK = 7                # jours : ce qu'on appelle « tendance »
@@ -47,6 +54,7 @@ SECTIONS = {
 }
 _SECTION_OF = {c: name for name, ids in SECTIONS.items() for c in ids.split()}
 
+# Transparence : « S'abstenir n'ajoute aucune note. »
 NO_INTEREST = "none"    # « Aucun intérêt » : un avis à part, qui n'est pas une note (en base : value = None)
 EMPTY = {"n": 0, "sum": 0, "dist": [0, 0, 0, 0, 0], "none": 0}
 
@@ -347,7 +355,7 @@ def load_seed(db) -> int:
 def _refresh(db, qid: str) -> dict:
     """Recompte les notes d'un sujet à partir de la collection ratings, et rend le nouveau compte.
     « Aucun intérêt » est compté à part : il ne change ni la médiane ni le score.
-    Deux notes au même instant : le compte le plus récent reste (recount, dans db.py)."""
+    Deux notes au même instant : le décompte le plus récent est retenu (recount, dans db.py)."""
     def stats() -> dict:
         dist, none = [0, 0, 0, 0, 0], 0
         for row in db.ratings.aggregate([{"$match": {"topic": qid}},
@@ -364,8 +372,16 @@ def _refresh(db, qid: str) -> dict:
 
 
 def rate(db, account: dict, qid: str, value) -> None:
-    """Une personne, un avis par sujet : le nouveau remplace l'ancien.
-    L'avis est une note, ou « Aucun intérêt » (NO_INTEREST), qui n'en est pas une."""
+    """Un compte, un avis par sujet : le nouveau remplace l'ancien.
+    L'avis est une note, ou « Aucun intérêt » (NO_INTEREST), qui n'en est pas une.
+
+    Charte : « Vous pourrez changer d'avis sans compter deux fois. » L'index unique (compte, sujet)
+    de la collection ratings (db.py) le garantit, même pour deux envois au même instant.
+    Le statut de la personne n'entre pas dans le calcul : une note de Big Voice compte pour une.
+    Ici « une personne » veut dire « un compte ». Tant que les comptes ne sont pas vérifiés (accounts.py), rien n'empêche
+    quelqu'un d'en ouvrir plusieurs.
+    La note est rangée avec le compte qui l'a donnée. Aucune adresse de l'API ne la rend, à personne ; ceux qui gèrent la
+    base, eux, pourraient la lire."""
     if value == NO_INTEREST and isinstance(value, str):
         value = None
     elif isinstance(value, bool) or not isinstance(value, int) or value not in VALUES:
@@ -428,7 +444,10 @@ def _note(db, qid: str, new: int, moment=None) -> None:
 
 def forget(db, account: dict) -> list:
     """Efface toutes les notes d'un compte. Le journal le compte comme autant de notes retirées,
-    pour que les nouvelles notes de la semaine restent justes. Rend les sujets à recompter."""
+    pour que les nouvelles notes de la semaine restent justes. Rend les sujets à recompter.
+
+    Les résultats du moment sont recomptés sans elles. Les points passés de la courbe (history) restent : des totaux, sans aucun
+    compte. Transparence : « Les historiques de résultats agrégés ne désignent pas les comptes. »"""
     mine = list(db.ratings.find({"account": account["_id"]}, {"topic": 1, "value": 1}))
     db.ratings.delete_many({"account": account["_id"]})
     moment = now()
@@ -475,6 +494,7 @@ def _clean_journal(db) -> None:
 # -------------------------------------------------------------- évolution
 # Le résultat d'un sujet sur un jour, une semaine, un mois ou une année : ce qu'on en pensait avant un événement, le
 # lendemain, un mois plus tard.
+# La courbe commence le jour où le serveur a gardé son premier point, pas avant.
 
 SPANS = {"day": 1, "week": 7, "month": 31, "year": 366}         # les périodes de la courbe, en jours
 HOURS = datetime.timedelta(days=8)                              # combien de temps on garde le détail des heures
@@ -528,7 +548,7 @@ def history(db, topic: dict, period: str = "week") -> dict:
     def seen(doc):
         dist = doc["dist"]
         n = sum(dist)
-        return {"at": iso(doc["at"]), "median": summary(dist)["median"], "split": _split(dist),
+        return {"at": iso(doc["at"]), "median": summary(dist)["median"], "split": _split(dist), "half": _half(dist),
                 "pos": round(100 * sum(dist[3:]) / n), "neg": round(100 * sum(dist[:2]) / n)}
     press = {}
     for item in db.links.find({"topic": topic["_id"], "hidden": False, "at": {"$gte": since}},
@@ -541,7 +561,9 @@ def history(db, topic: dict, period: str = "week") -> dict:
 # -------------------------------------------------------------- résultats
 
 def summary(dist) -> dict:
-    """Médiane (jugement majoritaire), moyenne et score pop d'une répartition."""
+    """Médiane (jugement majoritaire), moyenne et score pop d'une répartition.
+
+    Transparence : « Pour un nombre pair de notes, nous prenons la plus basse des deux notes centrales. »"""
     n = sum(dist)
     if not n:
         return {"n": 0, "dist": list(dist), "score": 0, "avg": None, "median": None}
@@ -560,8 +582,8 @@ def shown(dist) -> dict:
     s = summary(dist)
     if s["n"] < MIN_NOTES:
         return {"n": s["n"], "open": False, "need": MIN_NOTES - s["n"], "dist": None,
-                "score": None if s["n"] else 0, "avg": None, "median": None, "split": False}
-    return dict(s, open=True, need=0, split=_split(dist))
+                "score": None if s["n"] else 0, "avg": None, "median": None, "split": False, "half": False}
+    return dict(s, open=True, need=0, split=_split(dist), half=_half(dist))
 
 
 def majority_runs(dist):
@@ -589,7 +611,10 @@ def compare(a, b) -> int:
     """Classe deux séries de notes selon le jugement majoritaire, comme l'explique la méthode du site : la médiane
     la plus haute passe devant ; à égalité, on retire de chaque série une note égale à sa médiane et on
     compare de nouveau, autant de fois qu'il le faut. Rend 1 si a passe devant, -1 si c'est b, 0 si
-    elles restent ex æquo (deux séries identiques, ou l'une épuisée avant d'avoir été séparée de l'autre)."""
+    elles restent ex æquo (deux séries identiques, ou l'une épuisée avant d'avoir été séparée de l'autre).
+
+    La règle est écrite en clair dans la méthode de calcul du site. Si l'une des séries s'épuise avant d'être séparée de l'autre, le classement privilégie
+    le sujet qui a reçu le plus de notes (best, dans rank)."""
     if list(a) == list(b):
         return 0
     runs_a, runs_b = majority_runs(a), majority_runs(b)
@@ -617,8 +642,15 @@ def _split(dist) -> bool:
     return bool(n) and sum(dist[:2]) / n >= SPLIT and sum(dist[3:]) / n >= SPLIT
 
 
+def _half(dist) -> bool:
+    """La moitié exacte des notes est négative, l'autre moitié positive : des avis divisés (_split) où les deux notes du
+    milieu ne sont pas du même côté. L'écran le dit en une phrase, et donne la plus basse des deux dans « Voir le calcul »."""
+    n = sum(dist)
+    return bool(n) and 2 * sum(dist[:2]) == n == 2 * sum(dist[3:])
+
+
 def _view(dist) -> dict:
-    return dict(summary(dist), split=_split(dist))
+    return dict(summary(dist), split=_split(dist), half=_half(dist))
 
 
 def _atoms(db, qid: str) -> dict:
@@ -749,11 +781,13 @@ def row_view(topic: dict, lang: str, rated=False) -> dict:
             "section": topic["section"], "kind": kind_of(topic), "group": group_of(topic),
             "roles": roles.clean(topic.get("roles")),
             "n": s["n"], "score": s["score"], "avg": s["avg"], "median": s["median"],
-            "open": s["open"], "need": s["need"], "split": s["split"], "rated": rated}
+            "open": s["open"], "need": s["need"], "split": s["split"], "half": s["half"], "rated": rated}
 
 
 def full_view(db, topic: dict, lang: str, account: dict) -> dict:
-    """La page d'un sujet. Elle dit si la personne a donné son avis, jamais lequel."""
+    """La page d'un sujet. Elle dit si la personne a donné son avis, jamais lequel, même à elle.
+
+    Les notes de tous (dist) sont des effectifs. `open` : faux tant qu'il manque des notes (MIN_NOTES)."""
     shown_lang = page_lang(topic, lang)
     page = topic["pages"][shown_lang]
     shut = bool(topic.get("closed"))

@@ -7,6 +7,8 @@ lecture sur un Mac (server/local.py) et à chaque publication (tools/publier.py)
 Il ne souffle aucune réponse à l'IA qui le lit : il dit ce qu'il contient, où chercher, ce qu'il ne contient pas et
 ce qu'il ne prouve pas. Un fichier du serveur oublié dans FILES fait échouer la fabrication : rien ne peut manquer
 sans qu'on le dise.
+
+Transparence : « Le code d'Opidia est ouvert. La version en service doit être auditable à tout moment. »
 """
 import os
 
@@ -20,6 +22,7 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("topics.py", "les sujets, les notes, le calcul des résultats et les tendances"),
     ("pile.py", "les cartes à noter : lesquelles, dans quel ordre, et le réglage de chacun"),
     ("posts.py", "les articles, les commentaires, les textes longs, et l'ordre de la une"),
+    ("fabrique.py", "la Fabrique : les questions par thème, les propositions, leurs notes, et les réponses de l'équipe"),
     ("standing.py", "le nombre de messages permis à chacun, les voix reçues, les statuts"),
     ("app.py", "toutes les demandes que le serveur accepte (la liste est à la fin)"),
     ("passkey.py", "la clé d'accès"),
@@ -62,7 +65,28 @@ OÙ CHERCHER
 - Comment un résultat se calcule : summary et compare dans topics.py.
 - Ce qui fait l'ordre de la une : links, push et _refresh_score dans posts.py.
 - Le nombre de messages permis à chacun : LEVELS dans standing.py.
+- Ce que change le badge de pionnier, et comment une place passe au suivant : _pioneer et pass_on dans accounts.py, write et note dans fabrique.py.
 - Ce qu'efface la suppression d'un compte : delete_account dans posts.py.
+
+LES SEPT PILIERS, ET OÙ LES LIRE
+1. Le droit de compter : rate et opened dans topics.py. Les pages fermées à la note : CLOSED_BY_HAND dans roles.py, et la fin
+   de categories.py.
+2. Le jugement majoritaire : summary, _split, _half et compare dans topics.py. Le mot affiché est choisi par la page
+   (/app/app.js, wordOf).
+3. Une personne, une voix : rate dans topics.py et ensure_indexes dans db.py : une note par compte et par sujet. Rien ici ne
+   vérifie encore qu'un compte est une personne distincte.
+4. Le droit à l'anonymat : accounts.py et passkey.py. Le contrôle d'identité et sa séparation des avis ne sont pas construits.
+5. La souveraineté cognitive : links et _refresh_score dans posts.py, LEVELS dans standing.py. Le fil que chacun règle
+   n'est pas construit.
+6. Une intelligence à soi : MyIA n'est pas construite. L'IA appelée par ia.py range les pages et résume des commentaires.
+7. Le droit de vérifier : ce fichier, version.py, et version dans app.py.
+
+LE LIEN AVEC LES TEXTES FONDATEURS
+Quatre pages : le manifeste (/manifeste.html), les sept piliers (/piliers.html), la charte fondatrice (/charte.html) et
+« Transparence et vérification » (/transparence.html). Un commentaire « Manifeste : », « Piliers : », « Charte : » ou
+« Transparence : » recopie, mot pour mot, une phrase de la page nommée à l'endroit où le code est censé l'appliquer, et dit où
+le code s'arrête. Il ne prouve rien : c'est au code qui le suit de le montrer. Une promesse
+que rien ne cite ici n'est pas forcément tenue ailleurs.
 
 CE QUE CE FICHIER NE PROUVE PAS
 Que ce code est bien celui qui tourne en ligne. Seul un contrôle mené par un tiers pourra le montrer.

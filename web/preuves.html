@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Architecture et preuves — Opidia</title>
-<meta name="description" content="Ce qu'Opidia promet, ce qui existe aujourd'hui et ce qui reste à prouver : l'état du projet, engagement par engagement.">
+<meta name="description" content="Ce qu'Opidia promet, ce qui existe aujourd'hui et ce qui reste à prouver : l'état du projet, pilier par pilier.">
 <link rel="canonical" href="https://opidia.org/preuves.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <!--
-  Architecture et preuves : où en est Opidia, engagement par engagement.
+  Architecture et preuves : où en est Opidia, pilier par pilier.
   Une page simple, écrite à la main : tout son texte est dans ce fichier, pour que chacun puisse le lire,
   y compris les moteurs de recherche et les IA. Le seul programme, en bas de page, demande au serveur
   l'étape du lancement et l'adresse du code (/api/version), et montre les passages qui vont avec :
@@ -113,7 +113,7 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
 <main class="page">
   <header class="head">
     <h1>Architecture et preuves</h1>
-    <p>Mise à jour le 22&nbsp;décembre&nbsp;2026</p>
+    <p>Mise à jour le 24&nbsp;décembre&nbsp;2026</p>
   </header>
 
   <div class="text">
@@ -125,11 +125,12 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
       <li data-only="pilote">Le pilote est ouvert, du 25 décembre 2026 à fin février 2027. Une clé d'accès suffit pour lire, noter et écrire.</li>
       <li data-only="test">La version de test ne demande ni nom, ni adresse e-mail, ni numéro de téléphone, ni pièce d'identité.</li>
       <li data-only="pilote">Opidia ne demande ni nom, ni adresse e-mail, ni numéro de téléphone, ni pièce d'identité.</li>
-      <li>Le code de notre serveur est public&nbsp;: <a href="code.txt">lire le code</a>. Il reste à choisir sa licence open source, et à prouver que c'est bien lui qui tourne en ligne.</li>
+      <li>Le code de notre serveur est public&nbsp;: <a href="code.txt">lire le code</a>.<span data-if="code"> Il est aussi <a data-code-link href="code.txt" rel="noopener">publié avec ses essais</a>, sous la licence libre AGPL-3.0.</span> Il reste à prouver que c'est bien lui qui tourne en ligne.</li>
       <li>Nous prévoyons une confirmation du numéro de téléphone, puis un contrôle d’identité séparé du compte. <a href="#verification">Voir le protocole et les tests prévus</a>.</li>
       <li data-only="test">Le pilote a lieu du 25 décembre 2026 à fin février 2027&nbsp;: une clé d'accès suffira pour essayer Opidia. Le numéro de téléphone sera demandé ensuite, en mars et avril 2027, puis la pièce d'identité, de mai à août 2027.</li>
       <li data-only="pilote">Les notes viennent de comptes qui ne sont pas encore vérifiés, et chaque résultat le dit. Fin avril 2027, les données des comptes sans numéro de téléphone confirmé seront supprimées. Fin août 2027, celles des comptes sans identité vérifiée.</li>
       <li>Vous pouvez contrôler vous-même une partie de ce qui est écrit ici&nbsp;: <a href="#verifier">voir comment</a>.</li>
+      <li>Pour refaire le calcul sur cinq notes et lire, point par point, les fonctions du code&nbsp;: <a href="transparence.html">Transparence et vérification</a>.</li>
     </ul>
 
     <h2 id="aujourd-hui">Ce qu'il y a sur ce site aujourd'hui</h2>
@@ -147,11 +148,15 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
       <li>votre code à 6&nbsp;chiffres, sous une forme brouillée&nbsp;;</li>
       <li>votre nationalité, votre sexe et votre année de naissance. Ni le jour ni le mois ne sont demandés&nbsp;;</li>
       <li>votre ville et votre code postal, si vous les donnez. C'est facultatif, et nous ne les vérifions pas. Pour trouver la ville, notre serveur envoie le code postal, et rien d'autre, à l'annuaire public de l'IGN. Vous pouvez les changer ou les effacer à tout moment, dans «&nbsp;Autre&nbsp;», puis «&nbsp;Ma commune&nbsp;»&nbsp;;</li>
-      <li>un pseudonyme&nbsp;;</li>
-      <li>ce que vous faites, et quand&nbsp;: notes, commentaires, articles, textes longs, ▲ et ▼, et à qui vous donnez votre voix&nbsp;;</li>
+      <li>un pseudonyme, et le jour où le compte a été créé&nbsp;;</li>
+      <li>ce que vous faites, et quand&nbsp;: notes, commentaires, articles, textes longs, ▲ et ▼, signalements, et à qui vous donnez votre voix&nbsp;;</li>
+      <li>ce que vous écrivez, notez et vérifiez dans la Fabrique d'Opidia&nbsp;;</li>
+      <li>si vous êtes pionnier ou l'avez été&nbsp;: votre place (de 1 à 100), le jour où vous l'avez eue ou perdue, et si vous cachez votre badge&nbsp;;</li>
       <li>les pages que vous avez notées et dont vous n'avez pas encore vu le résultat, pour vous prévenir quand il s'ouvre. La marque part dès que vous l'avez vu. Personne d'autre ne la voit&nbsp;;</li>
       <li>le réglage de vos cartes à noter, si vous le changez&nbsp;: vos catégories, et ce que vous avez choisi de vous faire proposer. Personne d'autre ne le voit&nbsp;;</li>
-      <li>les messages que vous envoyez depuis «&nbsp;Votre avis sur Opidia&nbsp;», sans votre compte&nbsp;: rien ne dit qui les a écrits, donc ils restent si vous supprimez votre compte&nbsp;;</li>
+      <li>vos journaux, si vous en choisissez dans «&nbsp;Mes journaux&nbsp;». Personne d'autre ne les voit&nbsp;;</li>
+      <li>deux repères, pour ne pas vous remontrer ce que vous avez déjà vu&nbsp;: que l'accueil d'après l'inscription est passé, et le jour de votre dernière visite à la Fabrique&nbsp;;</li>
+      <li>les messages que vous envoyez depuis «&nbsp;Votre avis sur Opidia&nbsp;», et les raisons que vous cochez à l'accueil («&nbsp;Qu'est-ce qui vous intéresse dans le projet&nbsp;?&nbsp;»), sans votre compte&nbsp;: rien ne dit de qui ils viennent, donc ils restent si vous supprimez votre compte&nbsp;;</li>
       <li>un journal qui compte les nouvelles notes de chaque sujet, jour après jour, pour les tendances. Il ne dit ni qui a noté, ni quelle note&nbsp;;</li>
       <li>le résultat de chaque sujet, jour après jour, pour montrer l'évolution des avis. Il ne contient aucun compte. Un résultat de plus n'est gardé que si au moins deux personnes ont noté depuis le précédent, pour qu'on ne devine la note de personne. Il reste si vous supprimez votre compte&nbsp;;</li>
       <li>un cookie, qui garde votre connexion ouverte pendant 90&nbsp;jours&nbsp;;</li>
@@ -159,9 +164,9 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
     </ul>
     <p><b>Ce que nous ne demandons pas à ce stade&nbsp;:</b> votre nom, une adresse e-mail, un numéro de téléphone, une pièce d'identité, une photo.</p>
     <p>L'année de naissance sert à vous faire passer d'une tranche d'âge à la suivante. Les résultats, eux, n'utilisent que la tranche d'âge. Ils n'utilisent pas la ville.</p>
-    <p>Les autres voient votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge et ce que vous publiez. Ils ne voient jamais vos notes&nbsp;: seulement leur moyenne, à partir de 20&nbsp;notes. Ils ne voient pas non plus votre ville.</p>
+    <p>Les autres voient votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge, ce que vous publiez et, si vous l'avez et ne le cachez pas, le badge Pionnier. Ils ne voient jamais vos notes&nbsp;: seulement leur moyenne, à partir de 20&nbsp;notes. Ils ne voient pas non plus votre ville.</p>
     <p>Dans la base, chaque note est rangée avec le compte qui l'a donnée, pour ne la compter qu'une fois et, plus tard, pour vous conseiller. Les personnes qui gèrent le serveur pourraient donc la lire. Elles n'y trouveraient pas votre nom.</p>
-    <p>L'équipe a une page de suivi. Elle montre des totaux (comptes, nationalités, tranches d'âge, sexe, notes par jour, sujets les plus notés) et les messages reçus. Elle ne montre ni la liste des comptes, ni les notes d'une personne. Son code est dans <a href="code.txt">la page du code</a>, au fichier admin.py.</p>
+    <p>L'équipe a une page de suivi. Elle montre des totaux (comptes, nationalités, tranches d'âge, sexe, notes par jour, sujets les plus notés) et les messages reçus. Elle ne montre ni la liste des comptes, ni les notes d'une personne. L'équipe y tient aussi la Fabrique&nbsp;: elle y lit ce que tous les inscrits peuvent lire, et y publie ses réponses. Son code est dans <a href="code.txt">la page du code</a>, au fichier admin.py.</p>
     <p>Vous pouvez supprimer votre compte dans votre profil, à tout moment. Tout est effacé aussitôt. Les articles que vous avez partagés restent, sans votre nom.</p>
     <p><b>Une limite à connaître&nbsp;:</b> un code à 6&nbsp;chiffres peut se deviner. N'écrivez rien de privé dans la version de test.</p>
     </div>
@@ -171,13 +176,17 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
     <p>Pour créer un compte, votre téléphone ou votre ordinateur crée une clé d'accès. Voici tout ce qui est gardé&nbsp;:</p>
     <ul>
       <li>la moitié publique de votre clé d'accès, qui sert à vous reconnaître. La moitié secrète ne quitte jamais votre appareil&nbsp;;</li>
-      <li>un pseudonyme&nbsp;;</li>
+      <li>un pseudonyme, et le jour où le compte a été créé&nbsp;;</li>
       <li>votre nationalité, votre sexe et votre année de naissance, demandés la première fois que vous notez ou écrivez. Ni le jour ni le mois ne sont demandés&nbsp;;</li>
       <li>votre ville et votre code postal, si vous les donnez. C'est facultatif, et nous ne les vérifions pas. Pour trouver la ville, notre serveur envoie le code postal, et rien d'autre, à l'annuaire public de l'IGN. Vous pouvez les changer ou les effacer à tout moment, dans «&nbsp;Autre&nbsp;», puis «&nbsp;Ma commune&nbsp;»&nbsp;;</li>
-      <li>ce que vous faites, et quand&nbsp;: notes, commentaires, articles, textes longs, ▲ et ▼, et à qui vous donnez votre voix&nbsp;;</li>
+      <li>ce que vous faites, et quand&nbsp;: notes, commentaires, articles, textes longs, ▲ et ▼, signalements, et à qui vous donnez votre voix&nbsp;;</li>
+      <li>ce que vous écrivez, notez et vérifiez dans la Fabrique d'Opidia&nbsp;;</li>
+      <li>si vous êtes pionnier ou l'avez été&nbsp;: votre place (de 1 à 100), le jour où vous l'avez eue ou perdue, et si vous cachez votre badge&nbsp;;</li>
       <li>les pages que vous avez notées et dont vous n'avez pas encore vu le résultat, pour vous prévenir quand il s'ouvre. La marque part dès que vous l'avez vu. Personne d'autre ne la voit&nbsp;;</li>
       <li>le réglage de vos cartes à noter, si vous le changez&nbsp;: vos catégories, et ce que vous avez choisi de vous faire proposer. Personne d'autre ne le voit&nbsp;;</li>
-      <li>les messages que vous envoyez depuis «&nbsp;Votre avis sur Opidia&nbsp;», sans votre compte&nbsp;: rien ne dit qui les a écrits, donc ils restent si vous supprimez votre compte&nbsp;;</li>
+      <li>vos journaux, si vous en choisissez dans «&nbsp;Mes journaux&nbsp;». Personne d'autre ne les voit&nbsp;;</li>
+      <li>deux repères, pour ne pas vous remontrer ce que vous avez déjà vu&nbsp;: que l'accueil d'après l'inscription est passé, et le jour de votre dernière visite à la Fabrique&nbsp;;</li>
+      <li>les messages que vous envoyez depuis «&nbsp;Votre avis sur Opidia&nbsp;», et les raisons que vous cochez à l'accueil («&nbsp;Qu'est-ce qui vous intéresse dans le projet&nbsp;?&nbsp;»), sans votre compte&nbsp;: rien ne dit de qui ils viennent, donc ils restent si vous supprimez votre compte&nbsp;;</li>
       <li>un journal qui compte les nouvelles notes de chaque sujet, jour après jour, pour les tendances. Il ne dit ni qui a noté, ni quelle note&nbsp;;</li>
       <li>le résultat de chaque sujet, jour après jour, pour montrer l'évolution des avis. Il ne contient aucun compte. Un résultat de plus n'est gardé que si au moins cinq personnes ont noté depuis le précédent, pour qu'on ne devine la note de personne. Il reste si vous supprimez votre compte&nbsp;;</li>
       <li>un cookie, qui garde votre connexion ouverte pendant 90&nbsp;jours&nbsp;;</li>
@@ -185,9 +194,9 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
     </ul>
     <p><b>Ce que nous ne demandons pas à ce stade&nbsp;:</b> votre nom, une adresse e-mail, un numéro de téléphone, une pièce d'identité, une photo.</p>
     <p>L'année de naissance sert à vous faire passer d'une tranche d'âge à la suivante. Les résultats, eux, n'utilisent que la tranche d'âge. Ils n'utilisent pas la ville.</p>
-    <p>Les autres voient votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge et ce que vous publiez. Ils ne voient jamais vos notes&nbsp;: seulement leur moyenne, à partir de 20&nbsp;notes. Ils ne voient pas non plus votre ville.</p>
+    <p>Les autres voient votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge, ce que vous publiez et, si vous l'avez et ne le cachez pas, le badge Pionnier. Ils ne voient jamais vos notes&nbsp;: seulement leur moyenne, à partir de 20&nbsp;notes. Ils ne voient pas non plus votre ville.</p>
     <p>Dans la base, chaque note est rangée avec le compte qui l'a donnée, pour ne la compter qu'une fois et, plus tard, pour vous conseiller. Les personnes qui gèrent le serveur pourraient donc la lire. Elles n'y trouveraient pas votre nom.</p>
-    <p>L'équipe a une page de suivi. Elle montre des totaux (comptes, nationalités, tranches d'âge, sexe, notes par jour, sujets les plus notés) et les messages reçus. Elle ne montre ni la liste des comptes, ni les notes d'une personne. Son code est dans <a href="code.txt">la page du code</a>, au fichier admin.py.</p>
+    <p>L'équipe a une page de suivi. Elle montre des totaux (comptes, nationalités, tranches d'âge, sexe, notes par jour, sujets les plus notés) et les messages reçus. Elle ne montre ni la liste des comptes, ni les notes d'une personne. L'équipe y tient aussi la Fabrique&nbsp;: elle y lit ce que tous les inscrits peuvent lire, et y publie ses réponses. Son code est dans <a href="code.txt">la page du code</a>, au fichier admin.py.</p>
     <p>Vous pouvez supprimer votre compte dans votre profil, à tout moment. Tout est effacé aussitôt. Les articles que vous avez partagés restent, sans votre nom.</p>
     <p><b>Une limite à connaître&nbsp;:</b> sans adresse e-mail, Opidia ne peut pas vous rendre un compte perdu. Si vous perdez l'appareil qui garde votre clé d'accès et qu'elle n'est pas sauvegardée, il faudra créer un nouveau compte.</p>
     </div>
@@ -205,34 +214,34 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
     <p>Pendant ces premiers mois, les notes viendront de comptes qui ne sont pas encore vérifiés, et chaque résultat le dira. À la fin, il ne restera que les notes et les commentaires des personnes vérifiées&nbsp;: c'est ainsi que la règle «&nbsp;une personne vérifiée, une voix&nbsp;» sera tenue.</p>
     <p>Une clé d'accès, que les téléphones appellent aussi <span lang="en">passkey</span>, permet d'entrer avec son empreinte, son visage ou le code de son appareil. Il n'y a pas de mot de passe.</p>
 
-    <h2 id="engagements">Les sept engagements, un par un</h2>
-    <p>Le manifeste pose la question&nbsp;: <q>Sur les sept piliers d'Opidia, combien devrons-nous vous demander de croire sur parole&nbsp;?</q> Et il répond&nbsp;: <q>Aucun, si nous faisons notre travail.</q></p>
-    <p>Voici, pour chacun, l'engagement, le moyen de le vérifier, et où nous en sommes.</p>
+    <h2 id="engagements">Les sept piliers, un par un</h2>
+    <p>La page «&nbsp;Transparence et vérification&nbsp;» commence ainsi&nbsp;: <q>Ne nous croyez pas sur parole.</q></p>
+    <p>Voici, pour chacun, ce que dit <a href="piliers.html">le pilier</a>, le moyen de le vérifier, et où nous en sommes. Les huit engagements d'Opidia sont écrits dans <a href="charte.html">la charte fondatrice</a>.</p>
   </div>
 
   <section class="pillar" id="wikipedia">
     <h3><a href="./#wikipedia">1. Le droit de compter</a></h3>
     <dl class="rows">
-      <div><dt>L’engagement</dt><dd>Pouvoir donner son avis sans publier ni avoir d’abonnés. Chaque sujet est identifié par sa page Wikipédia.</dd></div>
-      <div><dt>Comment le vérifier</dt><dd>Noter un livre sans publier de commentaire. Vérifier que la note reste distincte de celle de son adaptation.</dd></div>
-      <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> Les sujets sont distingués par leur identifiant Wikidata. La recherche fonctionne en français et en anglais. Le signalement d’un sujet manquant reste à ajouter.</dd></div>
+      <div><dt>Le pilier</dt><dd>Paris, Parcoursup, la semaine de quatre jours… Notez un sujet issu de Wikipédia, même si vous ne publiez jamais une ligne.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Noter un livre sans publier de commentaire. Vérifier que la note reste distincte de celle de son adaptation. <a href="transparence.html#sujets">Qui décide de ce que l’on peut noter&nbsp;?</a></dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> Les sujets sont distingués par leur identifiant Wikidata. La recherche fonctionne en français et en anglais. Quelques pages se lisent sans se noter ni se commenter, par respect&nbsp;: les religions et leurs prophètes, ce qu’une personne est, et les familles royales tenues pour sacrées dans leur pays. Le signalement d’un sujet manquant reste à ajouter.</dd></div>
     </dl>
   </section>
 
   <section class="pillar" id="donnees">
     <h3><a href="./#structured-data">2. Le jugement majoritaire</a></h3>
     <dl class="rows">
-      <div><dt>L’engagement</dt><dd>Afficher la mention majoritaire et la répartition des notes. Distinguer les réponses reçues de toute estimation.</dd></div>
-      <div><dt>Comment le vérifier</dt><dd>Retrouver la mention à partir des effectifs et refaire le départage de deux ex æquo.</dd></div>
-      <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> Le pilote affiche la mention médiane et la répartition à partir de cinq notes. En dessous, seul l’effectif apparaît. Les chiffres du simulateur sont fictifs. Une estimation de population exigera une méthode publiée et une mesure de l’incertitude. <a href="./#method">Refaire le calcul</a>.</dd></div>
+      <div><dt>Le pilier</dt><dd>Un mot résume les avis. Le graphique vous montre si les participants s’accordent ou se divisent.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Retrouver la mention à partir des effectifs et refaire le départage de deux ex æquo. <a href="transparence.html#calcul">Refaire le calcul sur cinq notes</a></dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> Le pilote affiche la mention médiane, ou «&nbsp;Avis divisés&nbsp;», et la répartition à partir de cinq notes. En dessous, seul l’effectif apparaît. Les chiffres du simulateur sont fictifs. Une estimation de population exigera une méthode publiée et une mesure de l’incertitude. <a href="./#method">Refaire le calcul</a>.</dd></div>
     </dl>
   </section>
 
   <section class="pillar" id="une-voix">
     <h3><a href="./#no-bots">3. Une personne, une voix</a></h3>
     <dl class="rows">
-      <div><dt>L’engagement</dt><dd>Une personne, une note par sujet, quelle que soit son audience. Ni un porte-parole ni une IA ne peut noter à votre place.</dd></div>
-      <div><dt>Comment le vérifier</dt><dd>Modifier une note sans augmenter le nombre de participants. Examiner les doublons acceptés et les refus injustifiés.</dd></div>
+      <div><dt>Le pilier</dt><dd>Votre note pèse autant que celle d’un influenceur. La vérification visera à écarter les bots et les comptes multiples.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Modifier une note sans augmenter le nombre de participants. Examiner les doublons acceptés et les refus injustifiés. <a href="transparence.html#unicite">Que se passe-t-il si je change d’avis&nbsp;?</a></dd></div>
       <div><dt>Où nous en sommes</dt><dd><span class="state">Pas encore.</span> Le pilote limite chaque compte à une note par sujet. Les comptes ne sont pas encore vérifiés. Notre objectif est que plus de 99 % des comptes vérifiés correspondent chacun à une personne réelle et distincte. Les résultats des essais sur de faux dossiers et les observations en conditions réelles seront présentés séparément. <a href="#verification">Voir le protocole prévu</a>.</dd></div>
     </dl>
   </section>
@@ -240,8 +249,8 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
   <section class="pillar" id="anonymat">
     <h3><a href="./#anonymous">4. Le droit à l’anonymat</a></h3>
     <dl class="rows">
-      <div><dt>L’engagement</dt><dd>Séparer la vérification d’identité du décompte des avis. Détruire la copie de la pièce et la vidéo dès la fin du contrôle. Garder l’empreinte séparée du compte.</dd></div>
-      <div><dt>Comment le vérifier</dt><dd>Faire contrôler l’effacement des fichiers et tester si les horaires, journaux ou sauvegardes permettent de relier un avis à une identité.</dd></div>
+      <div><dt>Le pilier</dt><dd>Aujourd’hui, vous participez sous pseudonyme. Demain, la vérification devra laisser vos avis sans lien avec votre identité.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Faire contrôler l’effacement des fichiers et tester si les horaires, journaux ou sauvegardes permettent de relier un avis à une identité. <a href="transparence.html#identite">Qui peut savoir quelle note j’ai donnée&nbsp;?</a></dd></div>
       <div><dt>Où nous en sommes</dt><dd><span class="state">Pas encore.</span> Le pilote utilise une clé d’accès et un pseudonyme. Les notes sont rattachées au compte. Elles ne sont pas publiques. Les contrôles par téléphone puis par pièce et vidéo sont prévus. La séparation entre vérification et opinions devra être auditée. <a href="#verification">Lire le détail des contrôles</a>.</dd></div>
     </dl>
   </section>
@@ -249,26 +258,26 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
   <section class="pillar" id="fil">
     <h3><a href="./#custom-feed">5. La souveraineté cognitive</a></h3>
     <dl class="rows">
-      <div><dt>L’engagement</dt><dd>Les lecteurs font la Une. Chacun choisit ses sources et la place des avis contraires dans son fil. La délégation ne change jamais le poids d’une note.</dd></div>
-      <div><dt>Comment le vérifier</dt><dd>Modifier la place des avis contraires dans son fil et vérifier que la Une commune reste la même.</dd></div>
-      <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> Le pilote classe les articles selon les soutiens des lecteurs. Un soutien vaut un point. Si vous confiez votre voix à un porte-parole, vous disposez d’un commentaire de moins par semaine dans cette rubrique. Les seuils de délégation permettent au porte-parole de publier davantage. Le curseur des avis contraires est une démonstration. <a href="./#rules">Lire les règles de délégation</a>.</dd></div>
+      <div><dt>Le pilier</dt><dd>Vous choisissez déjà vos journaux. Vous pourrez aussi décider quelle place accorder aux idées qui vous contredisent.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Modifier la place des avis contraires dans son fil et vérifier que la Une commune reste la même. <a href="transparence.html#la-une">Qu’est-ce qui fait monter un article à la Une&nbsp;?</a></dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> Le pilote classe les articles selon les soutiens des lecteurs. Un soutien vaut un point. La Une est la même pour tous ; « Mes journaux » est une liste à part. Un article partagé ne suit pas encore les corrections de son journal. Si vous confiez votre voix à un porte-parole, vous disposez d’un commentaire de moins par semaine dans cette rubrique. Les seuils de délégation permettent au porte-parole de publier davantage. Le curseur des avis contraires est une démonstration. <a href="./#rules">Lire les règles de délégation</a>.</dd></div>
     </dl>
   </section>
 
   <section class="pillar" id="ia">
     <h3><a href="./#personal-ai">6. Une intelligence à soi</a></h3>
     <dl class="rows">
-      <div><dt>L’engagement</dt><dd>Choisir le modèle open source, les règles et les avis qui guident MyIA. Aucune entreprise ne peut acheter une recommandation.</dd></div>
-      <div><dt>Comment le vérifier</dt><dd>Changer de modèle en gardant ses préférences. Contrôler qu’une annonce payante ne change ni les suggestions ni leur ordre.</dd></div>
-      <div><dt>Où nous en sommes</dt><dd><span class="state">Pas encore.</span> Les suggestions du simulateur sont des exemples. MyIA reste à construire. Les avis autorisés pourront guider ses conseils. Ses déductions ne seront jamais comptées comme des avis. Les clients des études ne pourront acheter aucune place dans les recommandations. <a href="./#simulator">Voir la démonstration</a>.</dd></div>
+      <div><dt>Le pilier</dt><dd>Vos avis pourront guider MyIA. Vous choisirez le modèle et ses paramètres. Personne ne pourra acheter ses recommandations.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Modifier une priorité, comparer les suggestions, puis exporter ses préférences et ses réglages. Contrôler qu’une annonce payante ne change ni les suggestions ni leur ordre. <a href="transparence.html#myia">Qui choisira les réglages de mon IA&nbsp;?</a></dd></div>
+      <div><dt>Où nous en sommes</dt><dd><span class="state">Pas encore.</span> Les suggestions du simulateur sont des exemples. MyIA reste à construire. L’IA qui aide aujourd’hui à ranger les pages et à résumer les commentaires est un modèle d’OpenAI, choisi par Opidia : elle ne lit ni vos notes ni votre profil. Les avis autorisés pourront guider ses conseils. Ses déductions ne seront jamais comptées comme des avis. Les clients des études ne pourront acheter aucune place dans les recommandations. <a href="./#simulator">Voir la démonstration</a>.</dd></div>
     </dl>
   </section>
 
   <section class="pillar" id="code">
     <h3><a href="./#open-source">7. Le droit de vérifier</a></h3>
     <dl class="rows">
-      <div><dt>L’engagement</dt><dd>Publier le code du décompte et des classements, puis celui du fil et de MyIA.</dd></div>
-      <div><dt>Comment le vérifier</dt><dd>Reproduire un résultat, comparer les versions et faire contrôler le code réellement déployé par des experts indépendants.</dd></div>
+      <div><dt>Le pilier</dt><dd>Lisez le code, refaites le calcul ou demandez à votre IA d’examiner nos engagements.</dd></div>
+      <div><dt>Comment le vérifier</dt><dd>Reproduire un résultat, comparer les versions et faire contrôler le code réellement déployé par des experts indépendants. <a href="transparence.html#code-public">Le code en ligne est-il celui que je lis&nbsp;?</a></dd></div>
       <div><dt>Où nous en sommes</dt><dd><span class="state">En partie.</span> Le code du serveur est consultable. Le numéro de version affiché par le serveur permet une première comparaison. Un audit indépendant devra vérifier le contenu réellement déployé. Le futur code du fil et de MyIA sera publié à mesure de leur développement. <a href="code.txt">Lire le code</a> · <a href="/api/version">Version annoncée</a> · <a href="./#ask">Demander à votre IA</a>.</dd></div>
     </dl>
   </section>
@@ -279,12 +288,12 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
     <ol>
       <li><b>Ce qu'on vous demande.</b> Créez un compte et comptez les questions. <span data-only="test">Un code à 6&nbsp;chiffres, puis votre nationalité, votre sexe et votre année de naissance.</span><span data-only="pilote">Une clé d'accès pour entrer. Puis, la première fois que vous notez ou écrivez, votre nationalité, votre sexe et votre année de naissance.</span> Votre code postal est facultatif. Rien d'autre&nbsp;: ni nom, ni adresse e-mail, ni numéro de téléphone.</li>
       <li><b>Votre note compte une seule fois.</b> Ouvrez un sujet et regardez son nombre de notes. Donnez-lui une note&nbsp;: le nombre monte de&nbsp;1. Changez votre note&nbsp;: il ne bouge pas. Retirez-la&nbsp;: il redescend de&nbsp;1.</li>
-      <li><b>Le résultat se recalcule à la main.</b> Sous chaque résultat, vous lisez combien il y a de notes de chaque sorte. Rangez-les de la plus basse à la plus haute&nbsp;: celle du milieu donne le mot affiché. S'il y en a deux au milieu, c'est la plus basse. Quand les avis sont très divisés, Opidia l'écrit à la place du mot.</li>
-      <li><b>Personne ne voit votre note.</b> Demandez à un proche d'ouvrir votre profil depuis son compte. Il voit votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge et ce que vous publiez. Jamais vos notes.</li>
+      <li><b>Le résultat se recalcule à la main.</b> Sous chaque résultat, vous lisez combien il y a de notes de chaque sorte. Rangez-les de la plus basse à la plus haute&nbsp;: celle du milieu donne le mot affiché. S'il y en a deux au milieu, c'est la plus basse. Une exception&nbsp;: quand au moins 4 notes sur 10 sont négatives et au moins 4 sur 10 positives, Opidia écrit «&nbsp;Avis divisés&nbsp;» à la place du mot, et dit la note du milieu juste en dessous.</li>
+      <li><b>Aucun autre membre ne voit votre note.</b> Demandez à un proche d'ouvrir votre profil depuis son compte. Il voit votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge et ce que vous publiez. Jamais vos notes.</li>
       <li><b>Vous décidez des cartes.</b> Dans «&nbsp;Autre&nbsp;», puis «&nbsp;Réglages&nbsp;», gardez une seule catégorie de personnalités. Revenez aux cartes&nbsp;: elles viennent toutes de cette catégorie, et chacune dit pourquoi elle est là.</li>
       <li><b>Supprimer, c'est supprimer.</b> Dans votre profil, supprimez votre compte. Le nombre de notes des sujets que vous aviez notés redescend, et <span data-only="test">votre code</span><span data-only="pilote">votre clé d'accès</span> n'ouvre plus aucun compte.</li>
       <li><b>Un seul cookie.</b> Dans les réglages de votre navigateur, regardez les cookies de ce site. Avant de vous connecter, il n'y en a aucun. Après, il y en a un seul&nbsp;: celui qui garde votre connexion ouverte.</li>
-      <li><b>La version du code.</b> Le numéro de cette version est <b id="version">2026.12.27</b>. Il est aussi en bas du site. Ouvrez <a href="/api/version">l'adresse où le serveur dit sa version</a>&nbsp;: il doit annoncer le même numéro. Vous le retrouvez aussi en haut de <a href="code.txt">la page du code</a>.<span data-if="code"> Et c'est l'étiquette du <a data-code-link href="code.txt" rel="noopener">code publié avec ses essais</a>.</span></li>
+      <li><b>La version du code.</b> Le numéro de cette version est <b id="version">2026.12.28</b>. Il est aussi en bas du site. Ouvrez <a href="/api/version">l'adresse où le serveur dit sa version</a>&nbsp;: il doit annoncer le même numéro. Vous le retrouvez aussi en haut de <a href="code.txt">la page du code</a>.<span data-if="code"> Et c'est l'étiquette du <a data-code-link href="code.txt" rel="noopener">code publié avec ses essais</a>.</span></li>
       <li><b>Faire lire le code.</b> Vous ne lisez pas le code&nbsp;? <a href="./#ask">Demandez à votre IA</a>&nbsp;: un bouton l'ouvre avec les questions déjà écrites. Vous pouvez aussi donner <a href="code.txt">la page du code</a> à une personne du métier.</li>
     </ol>
     <p><b>Ce que ces contrôles ne prouvent pas.</b> Le numéro de version, c'est Opidia qui l'annonce&nbsp;: il ne prouve pas à lui seul que le code en ligne est bien le code publié. Et vous ne pouvez pas voir vous-même ce que la base garde. Pour cela, il faudra des contrôles menés par des tiers indépendants. Ils n'ont pas encore eu lieu.</p>
@@ -302,8 +311,8 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
     <p><b>Ce que des experts indépendants devront contrôler.</b> La pièce et la vidéo ont-elles bien été effacées ? Peut-on remonter d’une note à un nom en croisant les horaires, les journaux de connexion ou les sauvegardes ? Qui reste exclu du dispositif ? Nous publierons les conclusions.</p>
 
     <h2 id="essais">Les essais</h2>
-    <p>Le manifeste s'y engage&nbsp;: <q>Nous publierons les critères de nos essais avant d'en connaître les résultats. Chacun pourra ensuite comparer ce que nous avons promis à ce que nous avons obtenu.</q></p>
-    <p>Aucun essai n'a encore commencé. Le manifeste en décrit trois, et dit ce qui nous ferait changer d'avis. Par exemple&nbsp;: <q>Si seuls les habitués s'expriment davantage, nous aurons échoué.</q> <a href="manifeste.html#v45-verifier-7">Lire ce passage du manifeste</a>.</p>
+    <p>Nous publierons les critères de nos essais avant d'en connaître les résultats. Chacun pourra ensuite comparer ce que nous avons promis à ce que nous avons obtenu. Un exemple&nbsp;: si seuls les habitués s'expriment davantage, nous aurons échoué.</p>
+    <p>Aucun essai n'a encore commencé. Pour le contrôle d'identité, la page «&nbsp;Transparence et vérification&nbsp;» fixe la règle&nbsp;: <q>Les essais sur les doublons et les faux dossiers devront indiquer les erreurs dans les deux sens, y compris les refus injustifiés.</q> <a href="transparence.html#v5-anonymat">Lire ce passage</a>.</p>
 
     <h2 id="qui">Qui porte le projet</h2>
     <p>Opidia est un projet indépendant. Son fondateur, Badr EL MOUJTAHID, signe <a href="manifeste.html">le manifeste</a>. Le projet est porté par la société NFGO SAS, en attendant la création, début 2027, d'une entité à part avec de nouveaux associés. L'équipe est en cours de formation.</p>
@@ -312,6 +321,8 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
     <nav class="after" aria-label="À lire aussi">
       <ul>
         <li><a href="manifeste.html">Le manifeste</a></li>
+        <li><a href="charte.html">La charte fondatrice</a></li>
+        <li><a href="transparence.html">Transparence et vérification</a></li>
         <li><a href="./#faq">Questions et réponses</a></li>
         <li><a href="./#pillars">Les sept piliers</a></li>
         <li><a href="./#method">La méthode de calcul</a></li>
@@ -322,7 +333,7 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
   </div>
 </main>
 
-<footer class="foot">Projet indépendant, sans lien avec Wikipédia ni la Fondation Wikimedia.<br><a href="#verifier">Version 2026.12.27</a></footer>
+<footer class="foot">Projet indépendant, sans lien avec Wikipédia ni la Fondation Wikimedia.<br><a href="#verifier">Version 2026.12.28</a></footer>
 
 <script>
 /* L'étape du lancement et l'adresse du code, dites par le serveur. Tout le texte est déjà dans la page :

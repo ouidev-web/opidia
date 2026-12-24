@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote
 
 from pymongo.errors import PyMongoError
 
-from . import accounts, admin, ia, passkey, pile, posts, standing, topics, towns, wiki
+from . import accounts, admin, fabrique, ia, passkey, pile, posts, standing, topics, towns, wiki
 from .version import CODE, VERSION
 from .countries import COUNTRIES
 from .db import ApiError, database, ensure_indexes
@@ -100,12 +100,20 @@ class Request:
 # ---------------------------------------------------------------- adresses
 
 def me(r):
+    if r.account and accounts.pass_on(r.db):          # une place de pionnier a pu changer de main, peut-être la sienne
+        r.account = r.db.accounts.find_one({"_id": r.account["_id"]})
     return {"account": accounts.private_view(r.account) if r.account else None,
             "balance": standing.balance(r.db, r.account) if r.account else None,
             "countries": list(COUNTRIES), "min_age": accounts.MIN_AGE,
             "phase": accounts.PHASE, "version": VERSION,
+            "fabrique": fabrique.news(r.db, r.account) if r.account else 0,      # ce qui a bougé dans la Fabrique
             # « En bref » : à partir de combien de commentaires le bouton s'affiche ; 0 si l'IA n'est pas branchée
             "ai": posts.SUMMARY_MIN if ia.available() else 0}
+
+
+def pioneers(r):
+    """Pour la page d'accueil, sans compte : combien de places de pionnier il reste."""
+    return {"places": accounts.PIONEERS, "left": accounts.places(r.db)}
 
 
 def version(r):
@@ -155,6 +163,8 @@ def update_me(r):
     data = r.json()
     if "pseudo" in data:
         account = accounts.set_pseudo(r.db, r.account, data["pseudo"])
+    elif "badge" in data:
+        account = accounts.show_badge(r.db, r.account, data["badge"])
     elif "country" not in data and "town" in data:
         account = accounts.set_town(r.db, r.account, towns.choose(r.db, data["town"]))
     else:
@@ -213,7 +223,7 @@ def pile_rules(r):
 
 
 def papers(r):
-    """« Mes journaux » : limiter sa une à certains journaux."""
+    """« Mes journaux » : choisir ceux dont on veut une liste à part."""
     return posts.set_papers(r.db, r.account, r.json().get("papers")) if r.method == "PUT" else posts.papers(r.db, r.account)
 
 
@@ -362,6 +372,41 @@ def feedback(r):
     return {}
 
 
+def workshop(r):
+    return fabrique.page(r.db, r.account, r.lang)
+
+
+def workshop_item(r, item_id):
+    return fabrique.one(r.db, r.account, item_id, r.lang)
+
+
+def workshop_write(r):
+    data = r.json()
+    if data.get("theme"):
+        return {"id": fabrique.start(r.db, r.account, data["theme"], data.get("title"), data.get("text"))["_id"]}
+    return {"id": fabrique.write(r.db, r.account, data.get("text"), data.get("of"), data.get("idea"), data.get("after"))["_id"]}
+
+
+def workshop_note(r, item_id):
+    fabrique.note(r.db, r.account, item_id, r.json().get("value"))
+    return fabrique.one(r.db, r.account, item_id, r.lang)
+
+
+def workshop_check(r, item_id):
+    fabrique.check(r.db, r.account, item_id, r.json().get("ok"))
+    return fabrique.one(r.db, r.account, item_id, r.lang)
+
+
+def workshop_report(r, item_id):
+    fabrique.report(r.db, r.account, item_id)
+    return {}
+
+
+def workshop_erase(r, item_id):
+    fabrique.erase(r.db, r.account, item_id)
+    return {}
+
+
 def admin_in(r):
     r.set_admin_token(admin.enter(r.db, r.json().get("key"), r.ip))
     return {}
@@ -386,15 +431,45 @@ def admin_mark(r, item_id):
     return {}
 
 
+def admin_workshop(r):
+    return fabrique.board(r.db)
+
+
+def admin_publish(r):
+    data = r.json()
+    return {"id": fabrique.publish(r.db, data.get("kind"), data.get("text"), data.get("en"), data.get("of"),
+                                   data.get("theme"))["_id"]}
+
+
+def admin_decide(r, item_id):
+    """Une question : la mettre en avant, ou s'engager à suivre son résultat. Une proposition : lui répondre."""
+    data = r.json()
+    if data.get("front") is True:
+        fabrique.lead(r.db, item_id)
+    elif "binding" in data:
+        fabrique.bind(r.db, item_id, data["binding"])
+    else:
+        fabrique.decide(r.db, item_id, data.get("state"), data.get("why"), data.get("en"), data.get("due"))
+    return {}
+
+
+def admin_remove(r, item_id):
+    fabrique.remove(r.db, item_id)
+    return {}
+
+
 # Qui peut appeler : tout le monde (0), une personne connectée (1), ou une personne qui a aussi indiqué
 # nationalité, sexe et année de naissance (2). Lire demande seulement d'être connecté : c'est le mode lecteur
 # (« Pour lire, une clé d'accès suffit »). Noter, écrire, pousser, signaler ou donner sa voix demande le niveau 2.
 # TEAM : l'équipe, avec sa propre clé. Un compte, quel qu'il soit, n'y donne pas accès.
+# Charte : « MyIA ne donnera jamais une note à votre place. » Une note n'entre que par PUT /api/topics/…/rating, avec la
+# connexion d'une personne. Aucune ligne de ce serveur n'en donne une à sa place.
 TEAM = "team"
 QID, ID = r"(Q[0-9]{1,12})", r"([0-9a-f]{24})"
 ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("GET", r"/api/me", 0, me),
     ("GET", r"/api/version", 0, version),
+    ("GET", r"/api/pioneers", 0, pioneers),
     ("POST", r"/api/passkey/(new|in)", 0, passkey_start),
     ("POST", r"/api/account", 0, sign_up),
     ("POST", r"/api/session", 0, log_in),
@@ -442,11 +517,22 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("GET", r"/api/search", 1, search),
     ("GET", r"/api/people/([^/]{3,200})", 1, profile),
     ("POST", r"/api/feedback", 1, feedback),
+    ("GET", r"/api/fabrique", 1, workshop),
+    ("POST", r"/api/fabrique", 2, workshop_write),
+    ("GET", r"/api/fabrique/" + ID, 1, workshop_item),
+    ("DELETE", r"/api/fabrique/" + ID, 2, workshop_erase),
+    ("PUT", r"/api/fabrique/" + ID + "/note", 2, workshop_note),
+    ("PUT", r"/api/fabrique/" + ID + "/check", 2, workshop_check),
+    ("POST", r"/api/fabrique/" + ID + "/report", 2, workshop_report),
     ("POST", r"/api/admin/session", 0, admin_in),
     ("DELETE", r"/api/admin/session", 0, admin_out),
     ("GET", r"/api/admin/stats", TEAM, admin_stats),
     ("GET", r"/api/admin/feedback", TEAM, admin_messages),
     ("PUT", r"/api/admin/feedback/" + ID, TEAM, admin_mark),
+    ("GET", r"/api/admin/fabrique", TEAM, admin_workshop),
+    ("POST", r"/api/admin/fabrique", TEAM, admin_publish),
+    ("PUT", r"/api/admin/fabrique/" + ID, TEAM, admin_decide),
+    ("DELETE", r"/api/admin/fabrique/" + ID, TEAM, admin_remove),
 )]
 
 _ready = set()
@@ -461,6 +547,7 @@ def prepare(db) -> None:
         posts.migrate(db)
         topics.load_seed(db)
         standing.migrate(db)
+        fabrique.migrate(db)
         _ready.add(db.name)
 
 

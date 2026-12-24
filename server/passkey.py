@@ -5,6 +5,8 @@ la protège par l'empreinte, le visage ou son code. Opidia ne reçoit que la cl�
 compte. Pour entrer, le serveur tire un défi au hasard, l'appareil le signe, et le serveur contrôle la
 signature avec la clé publique. Aucun mot de passe, aucun e-mail : la base
 ne contient rien qui permette d'entrer dans un compte.
+Transparence : « La clé d'accès vous permet de revenir sans donner de nom, d'e-mail ou de numéro de téléphone. »
+La clé reconnaît un compte, pas une personne : elle ne prouve pas une identité.
 
 Tout est écrit ici, sans bibliothèque : lire le message de l'appareil (format CBOR), puis contrôler la
 signature (ES256, sur la courbe P-256 ; ou RS256, pour les ordinateurs qui ne connaissent que RSA).

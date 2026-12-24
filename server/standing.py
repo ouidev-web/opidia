@@ -3,9 +3,12 @@
 Règles 4, 5 et 18 à 22 de PROPOSITION-REGLES.md. Les nombres sont tous ici : pour les
 changer, il suffit de modifier les lignes qui suivent.
 
-Ce qui est simplifié pour la version de test : le statut est recalculé tout de suite (pas
+Ce qui est simplifié pendant le pilote : le statut est recalculé tout de suite (pas
 le 1er du mois), une voix donnée n'expire pas au bout de 6 mois, et la limite de 2 réponses
 par discussion n'est pas appliquée.
+
+Charte : « Un million d'abonnés, un abonnement payant ou une part du capital ne donneront aucun poids supplémentaire à une note. »
+Donner sa voix change ce que l'autre peut publier (LEVELS), et rien d'autre : ce fichier ne lit et n'écrit aucune note.
 
 Le texte long (le blogue) a son propre solde, avec les nombres de l'article de presse. Il est
 entré dans la proposition de règles le 19 décembre 2026 (règle 4 et tableau des statuts).
@@ -21,10 +24,12 @@ from . import accounts, press
 from .db import ApiError, iso, now, recount
 from .topics import SECTIONS
 
+# Transparence : « Les soutiens reçus peuvent faire évoluer le statut de la personne choisie et augmenter ce qu'elle peut publier. » (LEVELS)
+# Transparence : « Dans une rubrique, déléguer sa voix réduit d'un commentaire votre droit de parole hebdomadaire. » (VOICE_COST)
 # statut : (commentaires, articles de presse, textes longs) par semaine et par catégorie
 LEVELS = {"member": (3, 1, 1), "voice": (10, 2, 2), "big_voice": (25, 5, 5)}
 # Voix reçues dans une catégorie. Pour devenir Voice, la règle proposée dit 500 : c'est 5 pendant
-# le test. Pour revenir à 500, changer aussi `v_3` dans web/app/app.js.
+# le pilote. Le nombre écrit à l'écran (`v_3_p`, web/app/app.js) vient d'ici.
 VOICE, BIG_VOICE = 5, 50000
 VOICE_COST = 1                      # commentaires par semaine, pour qui donne sa voix
 REPLIES = 10                        # réponses par jour, toutes catégories réunies

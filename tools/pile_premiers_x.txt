@@ -1,6 +1,6 @@
-# Les personnalités dont on parle le plus sur X (en français, semaine du 17 au 23 décembre 2026), les plus cités d'abord.
-# Liste établie le 23 décembre 2026. Elle se mêle à pile_premiers.txt : une page de l'une, une page de l'autre
-# (tools/pile_premiers.py). Même format. Laissés de côté : deux personnes connues comme victimes, Gisèle Pelicot (Q130240908) et Federico Martín Aramburú (Q2313220).
+# Les personnalités dont on parle le plus sur X (posts en français sur sept jours, comptés les 23 et 24 décembre 2026), les plus citées d'abord.
+# Liste établie le 24 décembre 2026. Elle se mêle à pile_premiers.txt : une page de l'une, une page de l'autre
+# (tools/pile_premiers.py). Même format. Laissées de côté : des personnes connues d'abord comme victimes (NEVER, server/pile.py).
 Q3018298 | David Lisnard
 Q12927 | Marine Le Pen
 Q82637284 | Sarah Knafo
@@ -51,6 +51,7 @@ Q535 | Victor Hugo
 Q3009012 | Cyril Hanouna
 Q379229 | Jack Lang
 Q615 | Lionel Messi
+Q348890 | Serge Moati
 Q3299928 | Matthieu Pigasse
 Q124138 | Gianni Infantino
 Q131660 | Dominique de Villepin
@@ -69,11 +70,14 @@ Q41102798 | Julien Odoul
 Q36767 | Robert Pattinson
 Q66241169 | Jude Bellingham
 Q46138822 | Jean-Philippe Tanguy
+Q1509297 | Pierre Palmade
 Q2617157 | Alain Soral
 Q59601214 | Manon Aubry
 Q112170256 | Désiré Doué
 Q1844180 | Éric Ciotti
+Q2874956 | Aymeric Caron
 Q3058898 | Estelle Denis
+Q458260 | Alain Minc
 Q35332 | Brad Pitt
 Q81923 | Ségolène Royal
 Q109969696 | Clémence Guetté
@@ -103,7 +107,9 @@ Q26973015 | Brahim Díaz
 Q126539921 | Charles Alloncle
 Q72941595 | Victor Wembanyama
 Q975469 | Francis Huster
+Q139555832 | Sam Zirah
 Q45901 | Thierry Henry
+Q3369352 | Patrick Cohen
 Q171530 | Patrick Bruel
 Q2980738 | Clémentine Autain
 Q451791 | Giorgia Meloni
@@ -117,26 +123,33 @@ Q28973866 | Vinícius Júnior
 Q3052128 | Walid Regragui
 Q7186 | Marie Curie
 Q1912 | Karim Benzema
+Q3298657 | Mathieu Bock-Côté
 Q491766 | Mathieu Kassovitz
 Q26932598 | Achraf Hakimi
+Q3193481 | Karl Zéro
 Q37079 | Tom Cruise
 Q8877 | Steven Spielberg
 Q3123610 | Gérald Darmanin
 Q380443 | Alain Finkielkraut
 Q125848633 | Paul Seixas
 Q1835 | Zinédine Zidane
+Q3501807 | Stéphane Guy
 Q21914464 | Dua Lipa
 Q72648 | Lucas Digne
 Q508711 | Didier Deschamps
 Q43274 | Charles III (roi du Royaume-Uni)
 Q2737 | Louis de Funès
+Q126687508 | Gauthier Le Bret
 Q2673 | Chuck Norris
+Q3106539 | Gilles Verdez
 Q212015 | Johnny Hallyday
+Q2405595 | David Pujadas
 Q64736321 | Rayan Cherki
 Q63766719 | Benoît Payan
 Q3490437 | Sonia Mabrouk
 Q51023 | Vanessa Paradis
 Q58132 | Nicolás Maduro
+Q1590383 | Étienne Blanc
 Q26904312 | Tadej Pogačar
 Q27182 | Rachida Dati
 Q1450891 | Xavier Niel
@@ -159,6 +172,7 @@ Q3471283 | Samuel Étienne
 Q3193433 | Karl Olive
 Q23034454 | Louis Sarkozy
 Q451947 | Caroline Fourest
+Q28477665 | Raquel Garrido
 Q33138734 | Édouard Geffray
 Q120073678 | Alice Cordier
 Q3190925 | Jérôme Guedj
@@ -168,7 +182,10 @@ Q106529 | Alain Delon
 Q775989 | Raphaël Enthoven
 Q18398335 | Thomas Guénolé
 Q2671216 | Leïla Bekhti
+Q3014605 | Daniel Riolo
 Q231096 | Léa Seydoux
+Q41099326 | Fabien Gay
+Q106405647 | Anasse Kazib
 Q187099 | Lionel Jospin
 Q2630616 | Yann Barthès
 Q3286702 | Manu Payet
@@ -180,8 +197,11 @@ Q10132 | Rafael Nadal
 Q3021823 | Delphine Ernotte
 Q85518537 | Carlos Alcaraz
 Q16027770 | Charles Consigny
+Q436260 | Véronique Genest
+Q3048 | Charles Maurras
 Q23831214 | Eugénie Bastié
 Q2942016 | Catherine Nay
+Q3189441 | Julien Courbet
 Q8927 | Marion Cotillard
 Q1553911 | Guillaume Pley
 Q1785 | Charles Aznavour
@@ -191,9 +211,11 @@ Q3009009 | Cyril Féraud
 Q106418 | Catherine Deneuve
 Q106020252 | Prisca Thevenot
 Q3439879 | Rokhaya Diallo
+Q8322448 | Christine Bravo
 Q3193297 | Karine Le Marchand
 Q3016182 | Darius Rochebin
 Q208258 | France Gall
+Q3453614 | Ruth Elkrief
 Q20666534 | Antoine Dupont
 Q113612412 | Benjamin Duhamel
 Q318991 | Gad Elmaleh
@@ -203,10 +225,13 @@ Q189422 | Jean Dujardin
 Q21621180 | Issa Diop
 Q122971833 | Ayyoub Bouaddi
 Q8298 | David Guetta
+Q3134586 | Hervé Marseille
 Q20723878 | Dayot Upamecano
 Q2861214 | Ariane de Rothschild
 Q3063963 | Fabrice Éboué
 Q3587957 | Élise Lucet
+Q1237718 | Franz-Olivier Giesbert
+Q3124179 | Gérard Miller
 Q162753 | Sophie Marceau
 Q1233700 | Doc Gynéco
 Q721223 | Christophe Willem
@@ -214,10 +239,15 @@ Q3386444 | Pierre Niney
 Q36949 | Robert De Niro
 Q1698 | Serge Gainsbourg
 Q467781 | Jean-Louis Borloo
+Q3219500 | Laurent Ruquier
+Q3089988 | Frédéric Lopez
+Q291731 | Anne Sinclair
 Q1909 | Adil Rami
 Q134895 | Javier Bardem
 Q116605365 | Guéla Doué
 Q2680 | Bruce Willis
+Q3591291 | Éric Naulleau
+Q3106048 | Gilles-William Goldnadel
 Q44709 | Jean-Jacques Goldman
 Q3085763 | François Ruffin
 Q2124 | Valéry Giscard d'Estaing
@@ -226,17 +256,24 @@ Q87399454 | Sophie Adenot
 Q23926364 | Hugo Clément
 Q112641192 | Jérémie Patrier-Leitus
 Q2905980 | Blanche Gardin
+Q21511921 | Guillaume Meurice
 Q2417122 | Jean Luchaire
 Q466982 | Line Renaud
 Q107207693 | Arthur Fils
 Q337260 | Lino Ventura
 Q27476 | Florian Thauvin
 Q694343 | Arno Klarsfeld
+Q88772206 | Magali Berdah
+Q3163903 | Jean-Baptiste Boursier
 Q16665941 | N'Golo Kanté
 Q106255 | Jean-Paul Belmondo
 Q259940 | Valérie Lemercier
+Q3367558 | Pascal Perri
 Q74631975 | Jean-Luc Brunel
 Q27736107 | Édouard Mendy
+Q3085156 | François Lenglet
+Q1345910 | Albert Londres
+Q3063637 | Fabien Namias
 Q1280549 | Delphine Wespiser
 Q112243712 | Barbara Butch
 Q2829541 | Alain Bauer
@@ -245,12 +282,18 @@ Q3386401 | Pierre Ménès
 Q239807 | Marie Laforêt
 Q49561909 | Sydney Sweeney
 Q156491 | Bonnie Tyler
+Q54868237 | Mohamed Bouhafsi
 Q312661 | Jamel Debbouze
+Q110934545 | Caroline Parmentier
 Q193504 | Vincent Cassel
 Q3351059 | Olivier Galzi
 Q3086450 | Françoise Degois
+Q3573983 | Yves Thréard
 Q983159 | Kad Merad
 Q512510 | Laurence Boccolini
+Q3525336 | Thomas Legrand
+Q353866 | Jean d'Ormesson
+Q3591014 | Éric Brunet
 Q2825427 | Adèle Exarchopoulos
 Q30379410 | Amélie de Montchalin
 Q3219358 | Laurent Luyat
@@ -259,6 +302,7 @@ Q389141 | Claude Malhuret
 Q3167440 | Jean-Marc Morandini
 Q274656 | Élie Semoun
 Q16855348 | Salhia Brakhlia
+Q2830087 | Alain Marschall
 Q99670930 | Bradley Barcola
 Q5616031 | Guillaume Cizeron
 Q3093872 | Gabriel Matzneff
@@ -276,29 +320,42 @@ Q436173 | Roselyne Bachelot
 Q93549102 | Léna Situations
 Q380799 | M. Pokora
 Q3490899 | Sophie Davant
+Q3362697 | Pap Ndiaye
 Q60286976 | Maxence Lacroix
 Q3067474 | Faustine Bollaert
 Q37876 | Natalie Portman
 Q12937 | Georges Fenech
+Q2833411 | Alexandre Astier
+Q3282056 | Malik Bentalha
+Q3166192 | Jean-Jacques Bourdin
+Q2966089 | Christophe Barbier
 Q13990552 | Alexander Zverev
 Q959600 | Anne Nivat
+Q1654394 | Patrick Buisson
 Q64029237 | Manu Koné
 Q484779 | Luc Besson
 Q48321355 | Stéphane Séjourné
 Q76837 | Daniel Cohn-Bendit
+Q3190858 | Jérôme Commandeur
 Q23844 | George Clooney
 Q1393983 | Philippe Katerine
 Q738880 | Grand Corps Malade
 Q3155030 | Isabelle Saporta
 Q180453 | Dolly Parton
 Q46896 | Zlatan Ibrahimović
+Q3567240 | Wendy Bouchard
+Q465989 | Valérie Boyer
 Q455462 | Antoine Griezmann
 Q2956296 | Chantal Ladesou
 Q106383 | Isabelle Adjani
+Q3309360 | Michel Cymes
+Q3340136 | Nicolas Bouzou
 Q12959 | Édouard Balladur
 Q17274709 | Mike Maignan
 Q53909401 | Jacob Elordi
 Q3167575 | Jean-Marie Bigard
+Q2966097 | Christophe Beaugrand
+Q3219047 | Laurent Bon
 Q3073468 | Flavie Flament
 Q431115 | Bernadette Chirac
 Q21782661 | Iris Mittenaere
@@ -310,8 +367,12 @@ Q56868118 | William Saliba
 Q3258883 | Marion Rousse
 Q36301 | Anne Hathaway
 Q3350998 | Olivier Duhamel
+Q3002878 | Cristina Córdula
+Q3288254 | Marc Menant
+Q3591332 | Éric Revel
 Q3054513 | Énora Malagré
 Q982005 | Nicolas Hulot
+Q3219012 | Laurent Baffie
 Q441033 | Nadia Farès
 Q517 | Napoléon Ier
 Q43697 | Jean Reno
@@ -321,9 +382,16 @@ Q16211416 | Laurence Fournier Beaudry
 Q3571952 | Yassine Bounou
 Q3219247 | Laurent Gerra
 Q32671450 | Charlotte d'Ornellas
+Q3287706 | Marc-Olivier Fogiel
+Q3219299 | Laurent Joffrin
+Q230539 | Valérie Trierweiler
 Q170328 | Éric Cantona
 Q457089 | Audrey Fleurot
 Q117774884 | Éli Junior Kroupi
+Q3158462 | Jacques Cardoze
+Q3380821 | Philippe Val
+Q24456729 | Bruno Jeudy
+Q3587902 | Élisabeth Lévy
 Q749029 | Christian Estrosi
 Q4261 | Michel Platini
 Q2829769 | Alain Duhamel
@@ -332,6 +400,7 @@ Q64503941 | Blandine L'Hirondel
 Q57336 | Ali Khamenei
 Q3190745 | Jérémy Ferrari
 Q2870869 | Audrey Pulvar
+Q3156177 | Ivan Rioufol
 Q26964668 | Jean-Philippe Mateta
 Q437254 | Josiane Balasko
 Q25936414 | Millie Bobby Brown
@@ -339,6 +408,8 @@ Q230846 | Adriana Karembeu
 Q2926989 | Bruno Solo
 Q2863227 | Arnaud Tsamere
 Q55128479 | Clara Luciani
+Q965109 | Noël Mamère
+Q3189342 | Julien Arnaud
 Q3379416 | Philippe Bouvard
 Q19952334 | Luca Zidane
 Q3855340 | Aymeric Laporte
@@ -347,22 +418,40 @@ Q454911 | Sofia Essaïdi
 Q107745867 | Neil El Aynaoui
 Q67498669 | Zion Suzuki
 Q2833474 | Alexandre Bompard
+Q3167188 | Jean-Luc Lemoine
+Q3119826 | Guillaume Durand
+Q3219367 | Laurent Mariotte
+Q2926480 | Bruce Toussaint
+Q3106112 | Gilles Bouleau
+Q8315992 | Philippe Bilger
+Q22245108 | Geoffroy Lejeune
 Q106573 | Nathalie Baye
 Q449077 | Catherine Ringer
 Q2844973 | Ana Girardot
 Q1857676 | Florence Foresti
 Q583635 | Laurent Delahousse
 Q30011693 | Panayotis Pascot
+Q964901 | Pierre Bellemare
+Q16663894 | Maxime Switek
 Q552639 | Gilles Lellouche
 Q96668522 | Ali Rabeh
 Q3169294 | Jean-Pierre Foucault
 Q1083732 | Christine Ockrent
 Q314643 | Habib Beye
 Q3063811 | Fabrice Arfi
+Q29919321 | Agathe Auproux
+Q29591607 | Juliette Armanet
+Q110507860 | Salomé Saqué
+Q3502013 | Stéphane Plaza
+Q3189566 | Julien Lepers
+Q270094 | Marisol Touraine
 Q104032664 | Maud Bregeon
 Q16535251 | Camille Cottin
 Q1939 | Nicolas Anelka
 Q452106 | Claire Chazal
+Q3340270 | Nicolas Doze
+Q3548140 | Ulysse Gosset
+Q71815238 | Gérard Fauré
 Q7244714 | Maria Carolina de Bourbon des Deux-Siciles
 Q382393 | Louis Garrel
 Q2410614 | Éric Roy
@@ -370,6 +459,8 @@ Q362349 | André Glucksmann
 Q3588007 | Élodie Gossuin
 Q2942038 | Catherine Pégard
 Q18413745 | Vincent Dedienne
+Q82330557 | Nathan Devers
+Q111146504 | Pierre Gentillet
 Q981690 | Tahar Rahim
 Q18609733 | Camille Cerf (Miss France)
 Q3380121 | Philippe Lacheau
@@ -381,12 +472,31 @@ Q261294 | Surya Bonaly
 Q42613001 | Camille Lellouche
 Q19847396 | Jean-Baptiste Marteau
 Q3350959 | Olivier Dartigolles
+Q56299759 | Virginie Sainsily
+Q33104697 | Amélie Oudéa-Castéra
+Q47118715 | Clément Viktorovitch
+Q2850938 | Anne-Sophie Lapix
+Q2883665 | Baptiste Lecaplain
+Q3035427 | Dominique Rizet
+Q146749 | Daniel Schneidermann
+Q3218932 | Laurence Rossignol
+Q725337 | Mohamed Sifaoui
 Q156916 | François Darlan
 Q126633 | Marjane Satrapi
 Q463158 | Hervé Renard
 Q3154952 | Isabelle Ithurburu
 Q3336670 | Nathalie Saint-Cricq
 Q23448791 | Aryna Sabalenka
+Q30729084 | Yoann Riou
+Q130278004 | Paul Larrouturou
+Q3328929 | Mustapha El Atrassi
+Q2898261 | Bernard Mabille (humoriste)
+Q3501805 | Stéphane Guillon
+Q131317440 | Margot Haddad
+Q3185288 | Joseph Macé-Scaron
+Q28495707 | Vincent Trémolet de Villers
+Q3189413 | Julien Cazarre
+Q2830367 | Alain Weill
 Q958109 | Richard Berry
 Q3369830 | Patrick Sabatier
 Q153330 | Andrew Mountbatten-Windsor
@@ -394,6 +504,14 @@ Q287607 | Rob Reiner
 Q535203 | Olivier de Kersauson
 Q284731 | Arielle Dombasle
 Q2934891 | Camille Combal
+Q2851275 | Anne Roumanoff
+Q772508 | Arlette Chabot
+Q3559667 | Vincent Hervouët
+Q106709 | Patrice Leconte
+Q46956339 | Yaël Goosz
+Q3325897 | Mouloud Achour (journaliste)
+Q3120159 | Guillaume Roquette
+Q3105623 | Gilbert Brisbois
 Q1814139 | Bruno Salomone
 Q32439 | Stéphane Audran
 Q15992427 | Ophélie Meunier
@@ -406,6 +524,15 @@ Q114669707 | Philippe Caverivière
 Q118512594 | Jimmy Mohamed
 Q2940048 | Caroline Roux
 Q106379578 | David Castello-Lopes
+Q3336773 | Nathanaël de Rincquesen
+Q63341352 | Amélie Carrouër
+Q3298810 | Mathieu Madénian
+Q3419486 | Raphaël Mezrahi
+Q3573536 | Yves Calvi
+Q3369820 | Patrick Roger (journaliste)
+Q929393 | Pascal Canfin
+Q3074013 | Florence Parly
+Q18844221 | Zineb El Rhazoui
 Q3154982 | Isabelle Mergault
 Q100773105 | Raphaël Quenard
 Q117839031 | Paul de Saint Sernin
@@ -415,6 +542,27 @@ Q2722624 | Éric Chelle
 Q240896 | Marina Vlady
 Q1896838 | Marianne James
 Q314972 | Frédéric Beigbeder
+Q3499698 | Stomy Bugsy
+Q27997862 | Melha Bedia
+Q15543166 | Hapsatou Sy
+Q2966293 | Christophe Hondelatte
+Q1894524 | Pierre Tchernia
+Q3380829 | Philippe Vandel
+Q16648075 | Karim Rissouli
+Q2976907 | Claude Askolovitch
+Q3554239 | Valérie Bénaïm
+Q3439582 | Roger Zabel
+Q3525620 | Thomas VDB
+Q3174428 | Jean Roucas
+Q3554296 | Valérie Nataf
+Q3308660 | Michaël Darmon
+Q3027180 | Didier Roustan
+Q2898818 | Bernard de La Villardière
+Q2542770 | Younous Omarjee
+Q3168448 | Jean-Paul Delevoye
+Q3282095 | Malika Sorel
+Q109315017 | Kauli Vaast
+Q2847257 | André Bercoff
 Q964873 | Niels Schneider
 Q1255329 | Simon Abkarian
 Q258451 | Nathalie Péchalat
@@ -425,6 +573,26 @@ Q313392 | James Van Der Beek
 Q3385949 | Pierre Lescure
 Q3167934 | Jean-Michel Aphatie
 Q3082132 | Franck Ferrand
+Q3309450 | Michel Denisot
+Q3569176 | Willy Rovelli
+Q72987172 | Louis de Raguenel
+Q3367718 | Pascale de La Tour du Pin
+Q30754883 | Nora Hamadi
+Q3568792 | William Leymergie
+Q364338 | Thierry Gilardi
+Q3022579 | Denis Brogniart
+Q1238159 | Dominique Baudis
+Q21552763 | Dominique Seux
+Q603 | Frédéric Taddeï
+Q106635078 | Philippe Ballard
+Q109773247 | Agnès Vahramian
+Q3123630 | Gérald Kierzek
+Q3291324 | Marianne Sergent
+Q33104846 | Emmanuel Lechypre
+Q12969 | Jacques Cheminade
+Q268660 | Fleur Pellerin
+Q60604481 | Virginie Joron
+Q510080 | Constance Le Grip
 Q2604465 | Rolland Courbis
 Q19207085 | Julia Simon
 Q265232 | Alice Taglioni
@@ -442,6 +610,35 @@ Q2850948 | Anne-Élisabeth Lemoine
 Q788830 | Philippe Besson
 Q298338 | Vikash Dhorasoo
 Q28026552 | Guillaume Erner
+Q3293141 | Marina Carrère d'Encausse
+Q2898005 | Bernard Guetta
+Q292646 | Tristane Banon
+Q3331519 | Myriam Encaoua
+Q3340267 | Nicolas Domenach
+Q105434508 | Nesrine Slaoui
+Q3124098 | Gérard Leclerc (journaliste)
+Q26255294 | Sébastien Thoen
+Q3169266 | Jean-Pierre Elkabbach
+Q3158494 | Jacques Chancel
+Q3132561 | Henry-Jean Servat
+Q15862049 | Charline Vanhoenacker
+Q767547 | Yann Moix
+Q3369758 | Patrick Pelloux
+Q3103020 | Georges Lang
+Q19951888 | Anne-Laure Bonnet
+Q2391031 | Renaud Dély
+Q3302229 | Max Meynier
+Q3190813 | Jérôme Bertin
+Q20127372 | Jean-Sébastien Ferjou
+Q3169209 | Jean-Pierre Descombes
+Q2939988 | Caroline Dublanche
+Q71175355 | Anne Souyris
+Q517765 | André Chassaigne
+Q30433890 | Paul Christophe (homme politique)
+Q63537174 | Mounir Satouri
+Q63347906 | Marie Toussaint
+Q13478 | Alexandre Ruiz
+Q1471620 | Frédéric Rouvillois
 Q312391 | Philippe Leclerc de Hauteclocque
 Q207578 | Laetitia Casta
 Q87116010 | Pierre Cazeneuve
@@ -456,6 +653,40 @@ Q99761756 | Lilia Hassaine
 Q104148672 | Mélanie Taravant
 Q741655 | Nicolas Bedos
 Q3525580 | Thomas Sotto
+Q3292501 | Marie Drucker
+Q3490422 | Sonia Devillers
+Q3015018 | Danielle Moreau
+Q3193283 | Karine Ferri
+Q3012842 | Damien Thévenot
+Q3170105 | Jean-Yves Camus
+Q108219945 | Olivia Leray
+Q27755003 | Capucine Anav
+Q3302906 | Maya Lauqué
+Q3155677 | Issa Doumbia
+Q2832954 | Alex Goude
+Q3165420 | Jean-François Achilli
+Q2380904 | Thomas Snégaroff
+Q1927411 | Michel Field
+Q3154862 | Isabelle Alonso
+Q14902295 | Élizabeth Martichoux
+Q3384248 | Pierre Bénichou
+Q46997673 | Virginie Girod
+Q3587913 | Élisabeth Quin
+Q472598 | Manu Katché
+Q26214463 | Jean-Christophe Buisson
+Q3168071 | Jean-Michel Maire
+Q2965360 | Christian Jeanpierre
+Q3479350 | Serge Halimi
+Q3379599 | Philippe Cohen
+Q3367663 | Pascale Clark
+Q3288004 | Marc Fauvelle
+Q3017351 | David Abiker
+Q47005707 | Christophe Conte
+Q960643 | Vincent Peillon
+Q2966078 | Christophe Alévêque
+Q3379308 | Philippe Bas (homme politique)
+Q3328127 | Muriel Pénicaud
+Q3369516 | Patrick Hetzel
 Q2294413 | Corinne Luchaire
 Q22248002 | Benjamin Lavernhe
 Q541690 | Géraldine Nakache
@@ -471,6 +702,54 @@ Q350600 | André Manoukian
 Q3380636 | Philippe Risoli
 Q2825437 | Adèle Van Reeth
 Q18692704 | Bérénice Levet
+Q3014904 | Daniela Lumbroso
+Q3035143 | Dominique Farrugia
+Q3580168 | Églantine Éméyé
+Q2406524 | Arnaud Viviant
+Q3127901 | Harry Roselmack
+Q3154991 | Isabelle Morini-Bosc
+Q256562 | Inès de La Fressange
+Q323112 | Jacques Weber
+Q2966187 | Christophe Dechavanne
+Q27758713 | Amandine Bégot
+Q3309262 | Michel Chevalet
+Q2845698 | Anaïs Bouton
+Q3340173 | Nicolas Canteloup
+Q3085730 | François Rollin
+Q107449933 | Estelle Youssouffa
+Q3305989 | Menie Grégoire
+Q3502248 | Stéphanie de Muru
+Q105672134 | Lorrain Sénéchal
+Q3435986 | Robert Namias
+Q105742076 | Ève Szeftel
+Q3331548 | Myriam Seurat
+Q39010293 | Alice Darfeuille
+Q3416142 | Rachid Arhab
+Q3336662 | Nathalie Renoux
+Q16663105 | Marion Ruggieri
+Q3187980 | Judith Bernard
+Q33112205 | Frédéric Valletoux
+Q3063853 | Fabrice Drouelle
+Q23926132 | Fabienne Sintes
+Q3056598 | Erika Moulet
+Q2978271 | Claude Weill
+Q2938958 | Carl Meeus
+Q2850934 | Anne-Sophie Mercier
+Q117402 | Barbara Pompili
+Q64463 | Franck Riester
+Q464029 | Marie-George Buffet
+Q524546 | Chantal Jouanno
+Q983563 | Victorin Lurel
+Q554785 | Alain Roche
+Q794087 | Azouz Begag
+Q2926861 | Bruno Le Roux
+Q3089967 | Frédéric Lefebvre
+Q3490886 | Sophie Cluzel
+Q3502105 | Stéphane Travert
+Q11984595 | Nicole Belloubet
+Q63615187 | Nathalie Colin-Oesterlé
+Q126373079 | Mélissa Camara
+Q2342037 | Marc Lièvremont
 Q435208 | Florence Arthaud
 Q3380215 | Philippe Lellouche
 Q1677936 | Jacques Charrier
@@ -487,6 +766,78 @@ Q510042 | Charlotte de Turckheim
 Q2826466 | Agathe Lecaron
 Q3167491 | Jean-Marc Sylvestre
 Q3219489 | Laurent Romejko
+Q3559786 | Vincent Perrot
+Q2379324 | Sébastien Cauet
+Q3189081 | Julian Bugier
+Q16267333 | Michèle Marchand
+Q16628758 | Didier François
+Q17621266 | Anaïs Baydemir
+Q3343433 | Nora Hamzawi
+Q3190764 | Jérémy Michalak
+Q3218743 | Laure Adler
+Q3336609 | Nathalie Iannetta
+Q468365 | Denise Fabre
+Q3263736 | Louise Ekland
+Q22970527 | Gaël Tchakaloff
+Q24668780 | Abnousse Shalmani
+Q117336414 | Ambre Chalumeau
+Q3554549 | Vanessa Schneider
+Q3159804 | Jacques Pradel
+Q3074193 | Florian Gazan
+Q3164933 | Jean-Claude Dassier
+Q3121624 | Guy Carlier
+Q738100 | Clara Dupont-Monod
+Q3421710 | Rebecca Manzoni
+Q3592797 | Évelyne Thomas
+Q3086530 | Françoise Laborde (journaliste)
+Q3166377 | Jean-Jacques Peroni
+Q1685364 | Jean Benguigui
+Q3387014 | Pierre Sled
+Q3340099 | Nicolas Beytout
+Q3124061 | Gérard Klein (acteur)
+Q3380767 | Philippe Tesson
+Q2978126 | Claude Sarraute
+Q3121564 | Guy Birenbaum
+Q116301009 | Camille Diao
+Q113089373 | Amine Elbahi
+Q1059511 | Roger Karoutchi
+Q2898503 | Bernard Rapp
+Q27999556 | Julien Bellver
+Q3170784 | Jean Birnbaum
+Q2851679 | Annie Lemoine
+Q1235630 | Pierre Lazareff
+Q2929894 | Bénédicte Le Chatelier
+Q3384079 | Pierre Bonte (journaliste)
+Q3559777 | Vincent Parizot
+Q3525613 | Thomas Thouroude
+Q3524233 | Thierry Dugeon
+Q3386912 | Pierre Sabbagh
+Q140291792 | Natacha Triou
+Q3299881 | Matthieu Croissandeau
+Q67408572 | Laélia Véron
+Q3219409 | Laurent Neumann
+Q3168113 | Jean-Michel Quatrepoint
+Q3167229 | Jean-Luc Petitrenaud
+Q27881738 | Isabelle Roberts
+Q3134496 | Hervé Gattegno
+Q20904484 | Guillaume Zeller
+Q3086104 | François d'Orcival
+Q3027163 | Didier Porte
+Q2966406 | Christophe Moulin (journaliste)
+Q2966185 | Christophe Delay
+Q2941952 | Catherine Jentile
+Q2939989 | Caroline Diament
+Q56527634 | Camille Langlade
+Q20932587 | Bérengère Bonte
+Q30526465 | Bruno Fuchs
+Q20723901 | Alba Ventura
+Q273396 | Catherine Colonna
+Q966529 | Damien Abad
+Q2896372 | Benoist Apparu
+Q2020823 | Olivier Dussopt
+Q3100615 | Geneviève Darrieussecq
+Q28549362 | Leïla Chaibi
+Q331485 | Jean-Marie Messier
 Q2235863 | Fernand Bonnier de La Chapelle
 Q1108449 | Tomer Sisley
 Q61906331 | Charlie Dalin
@@ -508,3 +859,96 @@ Q234627 | Mélissa Theuriau
 Q3189144 | Julie Andrieu
 Q2836115 | Ali Baddou
 Q2861205 | Ariane Massenet
+Q22081525 | Elsa Boublil
+Q2941852 | Catherine Chabaud
+Q3411894 | Péri Cochin
+Q3308674 | Michaël Gregorio
+Q2975036 | Claire Fournier
+Q2861185 | Ariane Brodier
+Q3336628 | Nathalie Levy
+Q3015176 | Danièle Évenou
+Q3102118 | Georges-Marc Benamou
+Q3189055 | Julia Martin
+Q16666409 | Neïla Latrous
+Q3123815 | Gérard Carreyrou
+Q76958216 | Sandrine Sarroche
+Q20671471 | Pierre Servent
+Q1345210 | Luis Rego
+Q286761 | Émilie Mazoyer
+Q50376445 | Pablo Mira
+Q3303386 | Maïa Mazaurette
+Q117464068 | Paul Gogo
+Q2423448 | Christophe Carrière
+Q2940040 | Caroline Mécary
+Q2966418 | Christophe Ono-dit-Biot
+Q47622020 | Françoise Fressoz
+Q3573485 | Yves Bigot
+Q3165588 | Jean-François Dérec
+Q3525217 | Thomas Hugues
+Q1684837 | Jean-François Kahn
+Q46956587 | Jérôme Chapuis
+Q3311604 | Michèle Cotta
+Q3292448 | Marie Colmant
+Q3501597 | Stéphane Blakowski
+Q3156138 | Ivan Levaï
+Q3419553 | Raphaëlle Bacqué
+Q3164405 | Jean-Baptiste Rivoire
+Q2830768 | Alban Mikoczy
+Q107313812 | Pierre-Antoine Damecour
+Q20666529 | Benoît Dubois
+Q3380300 | Philippe Manière
+Q3560738 | Virginie Guilhaume
+Q3524437 | Thierry Moreau (journaliste)
+Q65945855 | Régis Genté
+Q3421692 | Rebecca Fitoussi
+Q99232255 | Rachid M'Barki
+Q2409677 | Pierre Rimbert (journaliste)
+Q3384724 | Pierre Desgraupes
+Q3384164 | Pierre Bouteiller
+Q3369450 | Patrick Font
+Q3351454 | Olivier de Lagarde
+Q3351209 | Olivier Mazerolle
+Q3350727 | Olivia de Lamberterie
+Q3309829 | Michel Grossiord
+Q25091087 | Mathieu Saïkaly
+Q3292307 | Marie-Ève Malouines
+Q97368767 | Margaux de Frouville
+Q3219091 | Laurent Cabrol
+Q85085765 | Jérôme Béglé
+Q3188013 | Judith Waintraub
+Q21504140 | Juan Gomez
+Q3167989 | Jean-Michel Cohen
+Q30503261 | Jean-François Portarrieu
+Q59535447 | Jacline Mouraud
+Q3127616 | Harold Kay
+Q3123686 | Géraldine Muhlmann
+Q3106348 | Gilles Leclerc (journaliste)
+Q33266903 | Geneviève Goëtzinger
+Q16637397 | Frédéric de Lanouvelle
+Q3090269 | Frédéric Vion
+Q17462038 | François-Xavier Ménage
+Q63167750 | Flore Maréchal
+Q3022933 | Denis Sieffert
+Q3014445 | Daniel Mermet
+Q2978254 | Claude Villers
+Q2966303 | Christophe Jakubyszyn
+Q21156576 | Christophe Grudler
+Q2960393 | Charles Villeneuve
+Q2898449 | Bernard Poirette
+Q2834466 | Alexis Brézet
+Q110613214 | Adrien Borne
+Q504511 | Patrick Rambaud
+Q707984 | Christian Jacob
+Q822730 | Bernard Thibault
+Q594858 | Alexandre Varaut
+Q2851582 | Annick Girardin
+Q3124212 | Gérard Noiriel
+Q3371854 | Paul Molac
+Q23058507 | David Cormand
+Q28105164 | Mounir Mahjoubi
+Q28950190 | Frédérique Vidal
+Q30337171 | Ludovic Pajot
+Q930400 | Denis Jeambar
+Q2413788 | Christine Pirès-Beaune
+Q1648986 | Laurent Seksik
+Q2877831 | Babette de Rozières

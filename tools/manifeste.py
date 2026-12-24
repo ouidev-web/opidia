@@ -1,26 +1,27 @@
-"""Met en place le manifeste du site :  python3 tools/manifeste.py chemin/vers/Manifeste.html
+"""Met en place les quatre textes fondateurs du site :  python3 tools/manifeste.py textes/fondateurs
 
-Le manifeste est un document complet, fourni tel quel : un seul fichier HTML, avec
-son sommaire, ses longueurs de lecture, ses références et son script. Il devient web/manifeste.html.
-Son texte, sa mise en page et son script ne sont pas touchés.
+Le dossier contient quatre documents complets, fournis tels quels, qui mènent l'un à l'autre :
+manifeste.html (le manifeste), piliers.html (les sept piliers), charte.html (la charte fondatrice) et
+transparence.html (transparence et vérification). Ils deviennent web/manifeste.html, web/piliers.html,
+web/charte.html et web/transparence.html. Leur texte, leur mise en page et leur script ne sont pas touchés.
 
 Trois raccords seulement avec le site (fonction raccords, reprise par tools/conditions.py) :
-  - le logo de l'en-tête ramène à l'accueil du site (il remontait en haut du document) ;
+  - le logo de l'en-tête ramène à l'accueil du site ;
   - l'icône de l'onglet, l'adresse de référence et l'aperçu du lien partagé (titre, description, image) ;
   - le mode clair ou sombre choisi avec le bouton du site est repris (sinon : le réglage de l'appareil).
-Et une réparation : un lien de référence mort est remplacé par l'adresse de la même source qui répond
-(table REPAIRS). Le texte de la référence, lui, ne change pas.
-Et, si le document ne les a pas encore, son nom sous le dernier mot puis sa dédicace (AUTHOR, DEDICATION).
-Et ce qui est retiré (table REMOVED) : le paragraphe part, rien d'autre ne bouge.
-Et ce qui est changé (table CHANGED) : le passage exact est remplacé, rien d'autre ne bouge.
-Et ce qui est ajouté (ADDED) : des passages, chacun une fois par lecture, juste avant un repère du document.
-Et les numéros des lignes du code que le manifeste cite : ceux du code d'aujourd'hui (CITED, CITED_CODE).
+Le manifeste porte le nom de son auteur sous le dernier mot, puis sa dédicace (AUTHOR, DEDICATION) : ajoutés s'ils manquent.
+Quatre tables, vides tant que les documents se suffisent : un lien mort réparé (REPAIRS), ce qui est retiré
+(REMOVED, le paragraphe part), ce qui est changé (CHANGED, le passage exact est remplacé) et ce qui est ajouté
+(ADDED, juste avant un repère du document).
 
-Avant d'écrire, le fichier est contrôlé. L'outil s'arrête, sans rien écrire, si le document charge
+Un document repris d'une page déjà mise en place porte encore les raccords du site. Ils sont d'abord retirés
+(fonction bare) : le contrôle voit le document seul, et les raccords sont reposés, à jour.
+
+Avant d'écrire, les quatre fichiers sont contrôlés. L'outil s'arrête, sans rien écrire, si un document charge
 quelque chose depuis un autre site, si son script fait autre chose qu'animer la page, si un élément
-que le script cherche n'existe pas ou si un lien interne ne mène nulle part.
+que le script cherche n'existe pas, ou si un lien, dans la page ou vers l'une des trois autres, ne mène nulle part.
 
-À relancer à chaque nouvelle version du manifeste. Le site y mène par des liens vers manifeste.html.
+À relancer à chaque nouvelle version d'un des quatre textes. Le site y mène par des liens vers ces quatre pages.
 """
 import os
 import re
@@ -28,76 +29,26 @@ import sys
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGET = os.path.join(ROOT, "web", "manifeste.html")
+WEB = os.path.join(ROOT, "web")
+# Les quatre textes fondateurs : le nom du fichier fourni est celui de la page du site. Le manifeste est le seul signé.
+PAGES = ("manifeste.html", "piliers.html", "charte.html", "transparence.html")
+SIGNED_PAGE = "manifeste.html"
 SITE = "https://opidia.org"
 
-# Liens morts trouvés dans le document fourni (contrôle du 20 décembre 2026) -> l'adresse de la même source qui répond.
+# Les liens morts connus du document fourni -> l'adresse de la même source qui répond. Le texte de la référence ne change pas.
 # À retirer quand le document d'origine est corrigé : l'outil dit alors que la réparation ne sert plus.
-REPAIRS = {
-    # note 15 : Jack Dorsey, « The Birth of Twitter », Stanford (Entrepreneurial Thought Leaders), 9 février 2011
-    "https://stvp.stanford.edu/wp-content/uploads/sites/3/2024/09/the-birth-of-twitter-transcript.pdf":
-        "https://stvp.stanford.edu/av/birth-twitter",
-}
-# Retiré le 22 décembre 2026. La web app montre la répartition à qui ouvre un sujet, même avant sa note :
-# la promesse n'était pas tenue. Le paragraphe entier part, dans la lecture de 45 minutes, la seule qui l'a.
-# Le document d'origine n'est pas modifié : le retrait est refait à chaque mise en place. Quand une nouvelle
-# version du document n'a plus ce paragraphe, l'outil le dit, et la ligne peut partir d'ici.
-REMOVED = (
-    "<p>Voilà pourquoi nous voulons que chacun puisse se prononcer avant de voir la répartition des avis.</p>",
-)
-# Changé le 24 décembre 2026, dans les trois lectures. Le passage d'origine, puis le nouveau, du plus
-# long au plus court. Le document d'origine n'est pas modifié. Quand une nouvelle version n'a plus un passage, l'outil le dit.
-_TIKTOK = "<p>Bien sûr, j’aimerais qu’un jour on associe Opidia à la France comme on associe TikTok à la Chine ou Telegram à la Russie.</p>\n"
-_CINEMA = "i nous avions un milliard d’utilisateurs et qu’un cinéma pouvait acheter le conseil que vous donne MyIA, j’aurais échoué."
-_BET = " Car notre pari, c’est aussi\u00a0: autant de mondes que de personnes. Des mondes qui peuvent s’unir comme se séparer, selon les sujets.</p>"
-_DOOR = "Votre avis lui a ouvert la porte du mien."
-CHANGED = (
-    (_TIKTOK + "<p>Mais s" + _CINEMA + "</p>", "<p>S" + _CINEMA + _BET),                                   # 15 minutes
-    (_TIKTOK + "<p>Mais je sais aussi à quoi ressemblerait un échec.", "<p>Je sais aussi à quoi ressemblerait un échec."),   # 45 minutes
-    (_TIKTOK, "<p>S" + _CINEMA + _BET + "\n"),                                                             # 6 minutes
-    (_DOOR + "</p>", _DOOR + " Ces mondes peuvent s’unir comme se séparer, selon les sujets.</p>"),          # 45 minutes, « Huit mondes, une chanson »
-)
-# Ajoutés le 24 décembre 2026. Pour chacun : un mot du passage (s'il est déjà dans le document, on n'ajoute rien), ce dont il parle,
-# le passage, puis les trois repères. Le premier est au futur : l'évolution des avis est dans server/topics.py (history). Le second
-# cite un post public, traduit de l'anglais, avec sa date en France et son adresse.
-ADDED = ((
-    "Will Smith", "l'évolution des avis",
-    "<p>En mars 2022, Will Smith gifle Chris Rock en pleine cérémonie des Oscars. Que pensaient les gens des deux, avant et après\u00a0? "
-    "Le lendemain\u00a0? Et un mois plus tard\u00a0? Sur Opidia, vous pourrez retrouver l’avis des participants à un instant T et suivre son "
-    "évolution sur un jour, une semaine, un mois ou une année.</p>\n"
-    "<p>Pas besoin d’un commentateur pour se faire un avis. <strong>Il faut se fier à son jugement, sans refuser de le questionner.</strong></p>\n",
-    ("<p>Ensemble, vous choisirez les articles de presse qui méritent la Une. C’est ainsi",      # 6 minutes, « L'avis que je viens d'effacer »
-     '<h3 id="v15-compter-2">Le dernier bus</h3>',                                 # 15 minutes, « Du jugement individuel au jugement majoritaire »
-     '<h3 id="v45-voix-6">La phrase qu’on a coupée</h3>'),                         # 45 minutes, après « Une opinion peut évoluer »
-), (
-    "Brian Chesky", "l'IA et le jugement",
-    "<p>Le 23 décembre 2026, Brian Chesky, cofondateur d’Airbnb, s’est demandé "
-    '<a href="https://x.com/bchesky/status/2135588348307853579" target="_blank" rel="noopener noreferrer">sur X</a> '
-    "ce qui se passerait si l’IA devenait «\u00a0meilleure que les humains, pas seulement pour exécuter, mais aussi pour juger\u00a0». "
-    "Il ne sait pas, écrit-il, si cela arrivera, ni quand.</p>\n"
-    "<p>Nous pensons que l’IA dépassera un jour l’humain en jugement. <strong>L’humain, lui, doit garder la souveraineté du sien.</strong> "
-    "Une IA pourra juger mieux que moi. Cela ne lui donnera pas le droit de juger à ma place.</p>\n",
-    ('<h3 id="v5-faire">', '<h3 id="v15-faire">',                                   # 6 et 15 minutes, avant « Que faire ? »
-     "<p>Vous avez été 28 à aimer cette publication. Merci. Ce chiffre ne me dit pas"),   # 45 minutes, après « pourquoi j'en ai changé »
-))
-# Les lignes du code que le manifeste cite, dans la note « La délégation et les budgets de publication… ». Le document
-# donne les numéros d'une version passée ; or le code bouge à chaque version.
-# L'outil remet à chaque mise en place les numéros du code
-# d'aujourd'hui. Seuls les chiffres changent, pas un mot de la note. Chaque passage du code est retrouvé par le début
-# de sa première et de sa dernière ligne ; s'il manque, l'outil s'arrête. Un test (Delivery, dans tests/test_api.py)
-# vérifie que la page installée cite les bonnes lignes : s'il échoue, le code a bougé, relancer l'outil.
-SPACE = "[ \u00a0\u202f]"
-CITED = re.compile((r"\(server/standing\.py, lignes (\d+) à (\d+) et (\d+) à (\d+)\)\. "
-                    r"Le calcul du score figure dans server/posts\.py, lignes (\d+) à (\d+)\.").replace(" ", SPACE))
-CITED_CODE = (      # le fichier, le début de la première ligne du passage, le début de la dernière
-    ("server/standing.py", "# statut :", "REPLIES ="),                              # ce que chaque statut peut écrire, ce que coûte une voix donnée
-    ("server/standing.py", "line = lines.get(section) or {}", '"blogs": _left('),  # le solde de la semaine (balance)
-    ("server/posts.py", "def _refresh_score(", "return recount("),                 # le score d'un article : les ▲ moins les ▼
-)
-# Sur Opidia on « note », on ne « vote » pas. La version du 22 décembre
-# (« La souveraineté du jugement », trois lectures) le fait déjà : la table de corrections n'a plus servi.
-# L'outil affiche à la place chaque emploi de « vote » et « voter », pour qu'on les relise : « voter » reste juste
-# pour une élection, une étude faite ailleurs, le « vote stratégique » et « La vérité, elle, ne se vote pas ».
+REPAIRS = {}
+# Ce qui est retiré du document à chaque mise en place : des paragraphes entiers, chacun une seule fois dans le document.
+# Le document d'origine n'est pas modifié. Quand une nouvelle version n'a plus un paragraphe, l'outil le dit.
+REMOVED = ()
+# Ce qui est changé : (le passage d'origine, le nouveau) ou (le passage, le nouveau, le nombre de fois attendu).
+CHANGED = ()
+# Ce qui est ajouté : (un mot du passage : s'il est déjà dans le document, on n'ajoute rien ; ce dont il parle ;
+# le passage ; les repères devant lesquels le mettre, chacun une seule fois dans le document).
+ADDED = ()
+# Sur Opidia on « note », on ne « vote » pas. Le document le fait déjà : aucune table de corrections.
+# L'outil affiche chaque emploi de « vote » et « voter », pour qu'on les relise : « voter » reste juste
+# pour une élection ou une étude faite ailleurs.
 VOTE = re.compile(r"\b[Vv]ot(?:e|es|er|é|ée|és|ées|ant|ants|ent|ons|ez|ait|aient)\b")
 # Le nom de l'auteur sous le dernier mot, puis sa dédicace. Ajoutés seulement si le document ne les a pas déjà ; le nom va
 # aussi dans l'en-tête de la page (<meta name="author">), là où les moteurs de recherche et les IA le cherchent.
@@ -109,6 +60,18 @@ DEDICATION_CSS = ("\n/* La dédicace : sous la signature, dans le caractère du 
                   ".finale p.dedicace,.more .finale p.dedicace{font:italic 400 1.14rem/1.5 var(--book);"
                   "color:var(--body);margin:1.9em 0 0;text-wrap:balance}\n")
 LOGO = '<a href="#haut" class="brand" aria-label="Opidia, début du manifeste">'
+# Ce que raccords() pose dans un document. bare() s'en sert pour le retirer d'un document qui le porte déjà.
+THEME_JS = ("<script>/* Le mode clair ou sombre choisi avec le bouton du site ; sinon, le réglage de l'appareil */"
+            "(function(){var t=null;try{t=localStorage.getItem('opidia-theme')}catch(e){}"
+            "if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();</script>")
+THEME_CSS = ("\n/* Raccord avec le site : le mode choisi avec son bouton passe avant le réglage de l'appareil */\n"
+             "@media screen{%s\n%s}\n")
+THEME_RULE = ':root[data-theme="%s"]{color-scheme:%s;%s}'
+POSED = re.compile(r'<link rel="canonical" href="[^"]*">|<link rel="(?:icon|apple-touch-icon)" href="[^"]*"[^>]*>'
+                   r'|<meta property="og:[\w:]+" content="[^"]*">|<meta name="twitter:card" content="[^"]*">')
+POSED_CSS = re.compile(re.escape(THEME_CSS) % ((re.escape(THEME_RULE) % (r"\w+", r"\w+", r"[^}]*"),) * 2))
+POSED_LOGO = re.compile(r'<a href="(?:\./|%s/?)" class="brand" aria-label="Opidia, accueil du site">' % re.escape(SITE))
+STAMP = "<!-- Document d'origine : %s, mis en place par %s.\n     Ne pas le corriger ici : modifier le document d'origine, puis relancer l'outil. -->\n"
 # Ce qu'un script qui ne fait qu'animer la page n'utilise pas
 FORBIDDEN_JS = ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "eval(",
                 "new Function", "import(", "document.cookie", "localStorage", "sessionStorage",
@@ -214,6 +177,18 @@ def variables(block):
     return re.findall(r"(--[a-z-]+)\s*:\s*(#[0-9a-fA-F]{3,8})", block)
 
 
+def bare(source):
+    """Le document sans les raccords du site, s'il les porte déjà : il vient alors d'une page mise en place."""
+    if THEME_JS not in source and not POSED_LOGO.search(source):
+        return source
+    if len(POSED_LOGO.findall(source)) != 1:
+        stop("le document porte les raccords du site, mais son logo n'est pas celui qu'on attend. Adapter l'outil.")
+    out = re.sub(re.escape(STAMP) % (r"[^\n]*?", r"[^\n]*?"), "", source, 1)
+    out = POSED_CSS.sub("", POSED.sub("", out).replace(THEME_JS, "")).replace("<style></style>", "")
+    print("  (le document portait déjà les raccords du site : retirés, puis reposés)")
+    return POSED_LOGO.sub(LOGO, out)
+
+
 def raccords(source, name, kind, logo, extra_css="", author=True):
     """Les raccords avec le site, communs aux documents : logo, onglet, partage, mode clair ou sombre."""
     title = re.search(r"<title>(.*?)</title>", source, re.S)
@@ -247,13 +222,9 @@ def raccords(source, name, kind, logo, extra_css="", author=True):
     light = re.search(r":root\{([^}]*)\}", source)
     dark = re.search(r"@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\{([^}]*)\}", source)
     if light and dark and variables(light.group(1)) and variables(dark.group(1)):
-        head += ("<script>/* Le mode clair ou sombre choisi avec le bouton du site ; sinon, le réglage de l'appareil */"
-                 "(function(){var t=null;try{t=localStorage.getItem('opidia-theme')}catch(e){}"
-                 "if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();</script>")
-        rule = lambda mode, block: ':root[data-theme="%s"]{color-scheme:%s;%s}' % (
-            mode, mode, ";".join("%s:%s" % pair for pair in variables(block.group(1))))
-        theme_css = ("\n/* Raccord avec le site : le mode choisi avec son bouton passe avant le réglage de l'appareil */\n"
-                     "@media screen{%s\n%s}\n" % (rule("light", light), rule("dark", dark)))
+        head += THEME_JS
+        rule = lambda mode, block: THEME_RULE % (mode, mode, ";".join("%s:%s" % pair for pair in variables(block.group(1))))
+        theme_css = THEME_CSS % (rule("light", light), rule("dark", dark))
     else:
         print("  (couleurs du mode sombre non trouvées : la page suivra seulement le réglage de l'appareil)")
     # À la fin de l'en-tête, après les styles du document : le choix du site passe avant le réglage de l'appareil
@@ -262,46 +233,14 @@ def raccords(source, name, kind, logo, extra_css="", author=True):
 
 
 def stamp(out, origin, tool):
-    note = ("<!-- Document d'origine : %s, mis en place par %s.\n"
-            "     Ne pas le corriger ici : modifier le document d'origine, puis relancer l'outil. -->\n")
     doctype = re.match(r"<!doctype html>", out, re.I)
     if not doctype:
         stop("le document ne commence pas par <!doctype html>.")
-    return out[:doctype.end()] + "\n" + note % (origin, tool) + out[doctype.end():].lstrip("\n")
+    return out[:doctype.end()] + "\n" + STAMP % (origin, tool) + out[doctype.end():].lstrip("\n")
 
 
-def cited_lines():
-    """Où sont aujourd'hui, dans le code, les passages que le manifeste cite : six numéros, dans l'ordre de la note."""
-    numbers = []
-    for path, first, last in CITED_CODE:
-        with open(os.path.join(ROOT, *path.split("/")), encoding="utf-8") as handle:
-            lines = [line.strip() for line in handle.read().split("\n")]
-        starts = [i for i, line in enumerate(lines, 1) if line.startswith(first)]
-        ends = [i for i, line in enumerate(lines, 1) if starts and i >= starts[0] and line.startswith(last)]
-        if len(starts) != 1 or not ends:
-            stop("un passage du code que le manifeste cite est introuvable dans %s (de « %s » à « %s »). "
-                 "Le code a changé : revoir CITED_CODE." % (path, first, last))
-        numbers += [starts[0], ends[0]]
-    return tuple(numbers)
-
-
-def cite(source):
-    """Remet dans la note les numéros de lignes du code d'aujourd'hui. Rend le document et ce qu'il disait."""
-    said = sorted({tuple(int(n) for n in found) for found in CITED.findall(source)})
-    if not said:
-        return source, said
-    now = cited_lines()
-
-    def right(match):
-        text = match.group(0)
-        for group in range(6, 0, -1):                 # de la fin vers le début : les positions d'avant ne bougent pas
-            start, end = match.start(group) - match.start(), match.end(group) - match.start()
-            text = text[:start] + str(now[group - 1]) + text[end:]
-        return text
-    return CITED.sub(right, source), said
-
-
-def build(source, origin):
+def build(source, name, origin):
+    """Un des quatre documents, prêt à être écrit dans web/ sous son nom. origin : d'où il vient, pour le dire en tête."""
     # Ce qui est retiré : le paragraphe exact, une seule fois dans le document
     for passage in REMOVED:
         words = re.sub(r"<[^>]+>", "", passage)
@@ -315,9 +254,9 @@ def build(source, origin):
             print("  (retrait devenu inutile, à enlever de REMOVED : « %s »)" % words)
 
     # Ce qui est changé : le passage exact, une seule fois lui aussi
-    for before, after in CHANGED:
+    for before, after, *times in CHANGED:             # times : combien de fois le passage est attendu (une, si rien n'est dit)
         words = " ".join(re.sub(r"<[^>]+>", " ", before).split())
-        if source.count(before) > 1:
+        if source.count(before) not in (0, *(times or [1])):
             stop("le passage à changer est %d fois dans le document : « %s ». Revoir CHANGED." % (source.count(before), words))
         if before in source:
             source = source.replace(before, after)
@@ -345,29 +284,16 @@ def build(source, origin):
         else:
             print("  (réparation devenue inutile, à retirer de REPAIRS : %s)" % dead)
 
-    # 0 bis a. Les lignes du code citées : celles du code d'aujourd'hui
-    source, said = cite(source)
-    if not said:
-        print("  (le document ne cite plus de lignes du code : CITED et CITED_CODE peuvent partir)")
-    else:
-        now = cited_lines()
-        label = "server/standing.py, lignes %d à %d et %d à %d ; server/posts.py, lignes %d à %d"
-        if said == [now]:
-            print("  (lignes du code citées : déjà celles du code d'aujourd'hui, %s)" % (label % now))
-        else:
-            print("  lignes du code citées, remises à celles du code d'aujourd'hui : %s" % (label % now))
-            for old in said:
-                if old != now:
-                    print("    le document disait : %s" % (label % old))
-
     # 0 bis. « Vote » et « voter » : à relire, pas à corriger d'office
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", "", source, flags=re.S)))
     for found in dict.fromkeys(text[max(0, m.start() - 50):m.end() + 30].strip() for m in VOTE.finditer(text)):
         print("  à relire, « vote » : …%s…" % found)
 
-    # 0 ter. Le nom de l'auteur sous le dernier mot, puis sa dédicace, s'ils manquent
+    # 0 ter. Le manifeste : le nom de l'auteur sous le dernier mot, puis sa dédicace, s'ils manquent
     extra_css = ""
-    if source.count(UNSIGNED) == 1:
+    if name != SIGNED_PAGE:
+        pass
+    elif source.count(UNSIGNED) == 1:
         source, extra_css = source.replace(UNSIGNED, SIGNED), DEDICATION_CSS
         print("  signé : %s. Dédicace : %s" % (AUTHOR, DEDICATION))
     elif AUTHOR in source and DEDICATION in source:
@@ -376,27 +302,51 @@ def build(source, origin):
         stop("la signature a changé dans le document : ni « Le fondateur d’Opidia » à signer, ni le nom et la "
              "dédicace déjà là. Revoir AUTHOR et DEDICATION.")
 
-    return stamp(raccords(source, "manifeste.html", "article", LOGO, extra_css), origin, "tools/manifeste.py")
+    return stamp(raccords(source, name, "article", LOGO, extra_css), origin, "tools/manifeste.py")
+
+
+def neighbours(pages):
+    """Les liens d'un document vers les trois autres : le fichier est l'un des quatre, et le passage visé y existe."""
+    problems = []
+    for name, page in pages.items():
+        for href in sorted(set(page.links)):
+            if href.startswith(("#", "http://", "https://", "mailto:")):
+                continue
+            other, _, anchor = href.partition("#")
+            if other not in pages:
+                problems.append("%s mène vers un fichier inconnu : %s" % (name, href))
+            elif anchor and anchor not in pages[other].ids:
+                problems.append("%s mène vers un passage absent : %s" % (name, href))
+    if problems:
+        stop("les quatre documents ne se tiennent pas.\n  - " + "\n  - ".join(problems))
 
 
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    path = os.path.expanduser(sys.argv[1])
-    if not os.path.isfile(path):
-        stop("fichier introuvable : " + path)
-    with open(path, encoding="utf-8") as handle:
-        source = handle.read()
-    if 'lang="fr"' not in source[:300]:
-        print("  (le document ne se déclare pas en français : vérifier la langue)")
-    page = check(source)
-    out = build(source, os.path.basename(path))
-    with open(TARGET, "w", encoding="utf-8") as handle:
-        handle.write(out)
-    print("web/manifeste.html écrit (%d Ko)." % (len(out.encode("utf-8")) // 1024))
-    outside = {href for href in page.links if re.match(r"https?://", href)}
-    print("  mots : %d ; lectures : %d ; liens vers d'autres sites : %d"
-          % (page.words, len(re.findall(r'<article[^>]*data-time=', source)), len(outside)))
+    folder = os.path.expanduser(sys.argv[1])
+    missing = [name for name in PAGES if not os.path.isfile(os.path.join(folder, name))]
+    if missing:
+        stop("dans %s, il manque : %s." % (folder, ", ".join(missing)))
+    sources, pages = {}, {}
+    for name in PAGES:
+        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+            source = handle.read()
+        print(name)
+        if 'lang="fr"' not in source[:300]:
+            print("  (le document ne se déclare pas en français : vérifier la langue)")
+        sources[name] = bare(source)
+        pages[name] = check(sources[name])
+    neighbours(pages)
+    inside = os.path.abspath(folder).startswith(ROOT + os.sep)
+    origin = os.path.relpath(os.path.abspath(folder), ROOT).replace(os.sep, "/") if inside else os.path.basename(os.path.abspath(folder))
+    written = {name: build(sources[name], name, origin + "/" + name) for name in PAGES}   # tout est contrôlé avant d'écrire
+    for name, out in written.items():
+        with open(os.path.join(WEB, name), "w", encoding="utf-8") as handle:
+            handle.write(out)
+        outside = {href for href in pages[name].links if re.match(r"https?://", href)}
+        print("web/%s écrit (%d Ko) : %d mots, %d liens vers d'autres sites."
+              % (name, len(out.encode("utf-8")) // 1024, pages[name].words, len(outside)))
 
 
 if __name__ == "__main__":

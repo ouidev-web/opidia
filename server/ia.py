@@ -15,6 +15,9 @@ dans le texte envoyé (_quoted). Les faits (est-ce une personne, est-elle décé
 (summarize, plus bas). Ce qui part : le titre et le texte des commentaires, que tous les inscrits peuvent déjà lire.
 Jamais le pseudonyme de leurs auteurs, ni un compte, ni une note.
 
+Elle ne donne aucune note et n'en lit aucune. Ce n'est pas MyIA, qui n'est pas encore construite : son écran est un exemple.
+Charte : « MyIA ne donnera jamais une note à votre place. »
+
 Sans clé (variable OPIDIA_AI_KEY), ou si le fournisseur ne répond pas, ask() rend None : la page garde sa grande
 catégorie, on peut la noter, et la demande sera refaite plus tard. Rien ne bloque.
 

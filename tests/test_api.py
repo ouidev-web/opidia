@@ -710,6 +710,14 @@ class Ratings(ApiTest):
         one, two = self.person(), self.person()
         self.rate(one, -10)
         self.assertTrue(self.rate(two, 10)["split"])
+        # split : « Avis divisés » prend la place du mot à l'écran (wordOf, dans app.js). half : les deux moitiés sont égales.
+        for dist, median, split, half in (([2, 0, 0, 3, 0], 3, True, False),         # le film du manifeste : Positif
+                                          ([0, 600, 0, 0, 400], -3, True, False),    # son chanteur : Négatif
+                                          ([50, 0, 0, 0, 50], -10, True, True),      # cinquante contre cinquante
+                                          ([2, 0, 1, 2, 0], 0, True, False), ([3, 0, 0, 2, 0], -10, True, False),
+                                          ([0, 0, 0, 6, 0], 3, False, False)):
+            seen = shown(dist)
+            self.assertEqual((seen["median"], seen["split"], seen["half"]), (median, split, half), dist)
         self.assertTrue(one.ok("GET", "/api/rank?kind=things&group=places")["rows"][0]["split"])
 
     def test_median_is_the_majority_judgment(self):
@@ -1211,7 +1219,7 @@ class Evolution(ApiTest):
             self.rate(people[9], -10)
             answer = self.seen(people[0], "week")
             self.assertEqual([(p["pos"], p["neg"]) for p in answer["points"]], [(100, 0), (50, 50)])
-            self.assertEqual(set(answer["points"][0]), {"at", "median", "split", "pos", "neg"})       # pas le nombre de notes
+            self.assertEqual(set(answer["points"][0]), {"at", "median", "split", "half", "pos", "neg"})       # pas le nombre de notes
         self.assertEqual({k for d in self.db.history.find() for k in d}, {"_id", "topic", "at", "dist", "span", "expires_at"})
 
     def test_the_hours_leave_and_the_days_stay(self):
@@ -1262,7 +1270,7 @@ class Posts(ApiTest):
         seen = self.bob.ok("GET", "/api/topics/Q90/comments")["items"]
         self.assertEqual((seen[0]["text"], seen[0]["score"], seen[0]["my"]), ("Premier", 1, 1))
         self.assertEqual(seen[0]["author"], {"pseudo": self.ana.pseudo, "country": "FR", "sex": "F",
-                                             "age": seen[0]["author"]["age"]})
+                                             "age": seen[0]["author"]["age"], "pioneer": True})
         self.assertEqual(self.bob.ok("GET", "/api/topics/Q90")["comments"], 4)
 
     def test_comment_rules(self):
@@ -1288,10 +1296,10 @@ class Posts(ApiTest):
         item = self.say(self.ana, "Bonjour")
         push = lambda who, value: who.call("PUT", "/api/push",      # noqa: E731
                                            {"kind": "comment", "id": item, "value": value})
-        self.assertEqual(push(self.bob, 1)[1], {"score": 1, "my": 1})
-        self.assertEqual(push(self.bob, 1)[1], {"score": 1, "my": 1})
-        self.assertEqual(push(self.bob, -1)[1], {"score": -1, "my": -1})
-        self.assertEqual(push(self.bob, 0)[1], {"score": 0, "my": 0})
+        self.assertEqual(push(self.bob, 1)[1], {"up": 1, "down": 0, "score": 1, "my": 1})
+        self.assertEqual(push(self.bob, 1)[1], {"up": 1, "down": 0, "score": 1, "my": 1})
+        self.assertEqual(push(self.bob, -1)[1], {"up": 0, "down": 1, "score": -1, "my": -1})
+        self.assertEqual(push(self.bob, 0)[1], {"up": 0, "down": 0, "score": 0, "my": 0})
         self.error((403, "own_item"), push(self.ana, 1))
         self.error((400, "value"), push(self.bob, 5))
 
@@ -1334,7 +1342,7 @@ class Posts(ApiTest):
         self.assertEqual(len(self.ana.ok("GET", "/api/links/%s/comments" % first["id"])["items"]), 1)
         self.error((409, "link_commented"), self.ana.call("DELETE", "/api/links/" + first["id"]))
 
-    def test_my_newspapers_limit_my_front_page_only(self):
+    def test_my_newspapers_never_change_the_front_page(self):
         one = self.ana.ok("POST", "/api/links", {"url": "https://www.lemonde.fr/article/un.html", "title": "Un article du Monde", "topic": "Q7889"})["id"]
         two = self.bob.ok("POST", "/api/links", {"url": "https://www.lefigaro.fr/article/deux.html", "title": "Un article du Figaro", "topic": "Q7889"})["id"]
         seen = self.bob.ok("GET", "/api/papers")
@@ -1342,9 +1350,20 @@ class Posts(ApiTest):
         self.assertEqual(self.bob.ok("GET", "/api/links")["papers"], [])
         kept = self.bob.ok("PUT", "/api/papers", {"papers": ["lefigaro.fr", "lefigaro.fr"]})
         self.assertEqual(kept["mine"], ["lefigaro.fr"])
-        front = self.bob.ok("GET", "/api/links")
+        front = self.bob.ok("GET", "/api/links?sort=mine")
         self.assertEqual(([x["id"] for x in front["items"]], front["papers"]), ([two], ["lefigaro.fr"]))
-        self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=recent")["items"]], [two])
+        # « Mes journaux » se range comme la une, parmi les journaux choisis : le plus poussé d'abord, puis le plus récent
+        eve = self.person()
+        three = eve.ok("POST", "/api/links", {"url": "https://www.lefigaro.fr/article/trois.html", "title": "Un autre article du Figaro", "topic": "Q7889"})["id"]
+        self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=mine")["items"]], [three, two])
+        self.ana.ok("PUT", "/api/push", {"kind": "link", "id": two, "value": 1})
+        self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=mine")["items"]], [two, three])
+        self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=top")["items"]][0], two)
+        self.ana.ok("PUT", "/api/push", {"kind": "link", "id": two, "value": 0})
+        eve.ok("DELETE", "/api/links/" + three)
+        for sort in ("top", "recent"):          # la une et les derniers arrivés : les mêmes pour tous
+            self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=" + sort)["items"]],
+                             [x["id"] for x in self.ana.ok("GET", "/api/links?sort=" + sort)["items"]])
         self.assertEqual(len(self.bob.ok("GET", "/api/links?topic=Q7889")["items"]), 2)       # la page d'un sujet montre tout
         self.assertEqual(len(self.ana.ok("GET", "/api/links")["items"]), 2)                   # le réglage n'est qu'à lui
         self.assertEqual(self.bob.ok("GET", "/api/me")["account"]["papers"], ["lefigaro.fr"])
@@ -1352,8 +1371,9 @@ class Posts(ApiTest):
         # un journal choisi puis disparu de la liste reste affiché, pour pouvoir le retirer
         self.bob.ok("PUT", "/api/papers", {"papers": ["journal-oublie.fr"]})
         self.assertIn({"id": "journal-oublie.fr", "n": 0}, self.bob.ok("GET", "/api/papers")["known"])
-        self.assertEqual(self.bob.ok("GET", "/api/links")["items"], [])
+        self.assertEqual(self.bob.ok("GET", "/api/links?sort=mine")["items"], [])
         self.bob.ok("PUT", "/api/papers", {"papers": []})
+        self.assertEqual(self.bob.ok("GET", "/api/links?sort=mine")["items"], [])
         self.assertEqual((len(self.bob.ok("GET", "/api/links")["items"]), self.db.accounts.count_documents({"papers": {"$exists": True}})), (2, 0))
         for bad in (None, "lemonde.fr", [1], [{"$ne": ""}], ["Le Monde"], ["a.fr"] * 41, ["https://lemonde.fr"]):
             self.error((400, "papers"), self.bob.call("PUT", "/api/papers", {"papers": bad}))
@@ -1429,7 +1449,7 @@ class Posts(ApiTest):
         seen = find(self.ana, "jeu video")
         self.assertEqual((ids(seen, "posts"), ids(seen, "links")), ([other], [link]))
         self.assertEqual([p["pseudo"] for p in find(self.ana, self.bob.pseudo.upper())["people"]], [self.bob.pseudo])
-        self.assertEqual(sorted(find(self.ana, self.bob.pseudo)["people"][0]), ["age", "country", "pseudo", "sex"])
+        self.assertEqual(sorted(find(self.ana, self.bob.pseudo)["people"][0]), ["age", "country", "pioneer", "pseudo", "sex"])
         empty = {"people": [], "links": [], "posts": [], "blogs": []}
         # un seul rayon demandé : lui seul répond, avec plus de réponses ; un rayon inconnu ne change rien
         for shelf, right in (("links", [link]), ("posts", [post]), ("blogs", [blog])):
@@ -1597,7 +1617,7 @@ class Posts(ApiTest):
         self.assertEqual(self.bob.ok("GET", "/api/blogs/%s/comments" % item)["items"][0]["text"], "Bien vu")
         self.assertEqual(self.bob.ok("GET", "/api/blogs")["items"][0]["comments"], 1)
         push = {"kind": "blog", "id": item, "value": 1}
-        self.assertEqual(self.bob.ok("PUT", "/api/push", push), {"score": 1, "my": 1})
+        self.assertEqual(self.bob.ok("PUT", "/api/push", push), {"up": 1, "down": 0, "score": 1, "my": 1})
         self.error((403, "own_item"), self.ana.call("PUT", "/api/push", push))
         other = self.write(self.bob, "Autre", "Plus récent", "culture")[1]["id"]
         self.assertEqual([i["id"] for i in self.bob.ok("GET", "/api/blogs")["items"]], [other, item])
@@ -1929,6 +1949,406 @@ class Standing(ApiTest):
         self.assertEqual(self.db.comments.count_documents({"section": {"$exists": False}}), 0)
 
 
+class Workshop(ApiTest):
+    """La Fabrique d'Opidia et ses pionniers."""
+    KEY = {"OPIDIA_ADMIN": "une-cle-assez-longue-pour-les-tests"}
+
+    def setUp(self):
+        super().setUp()
+        from server import accounts, fabrique, topics
+        self.accounts, self.fabrique = accounts, fabrique
+        patch = mock.patch.object(topics, "MIN_NOTES", 5)                  # comme au pilote
+        patch.start()
+        self.addCleanup(patch.stop)
+        fabrique.migrate(self.db)
+        self.ana, self.bob = self.person(), self.person("M", "MA", "1960-01-01")
+        self.ask = self.db.fabrique.find_one({"kind": "question"}, sort=[("at", 1)])["_id"]
+
+    def late(self):
+        """Quelqu'un arrivé après les cent premiers."""
+        with mock.patch.object(self.accounts, "PIONEERS", self.db.accounts.count_documents({"pioneer": {"$exists": True}})):
+            return self.person("F", "BE", "1980-01-01")
+
+    def place(self, who):
+        """La place d'un compte, une fois faite la vérification de l'heure."""
+        self.db.meta.update_one({"_id": "pioneers"}, {"$unset": {"checked_at": ""}})
+        return who.ok("GET", "/api/me")["account"]["pioneer"]
+
+    def quiet(self, who, days):
+        """Comme si la personne avait eu sa place et tout écrit il y a tant de jours."""
+        past, me = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days), who.ok("GET", "/api/me")["account"]["pseudo"]
+        account = self.db.accounts.find_one({"pseudo": me})
+        self.db.accounts.update_one({"_id": account["_id"], "pioneer": {"$exists": True}}, {"$set": {"pioneer_at": past}})
+        for name in self.accounts.SIGNS:
+            self.db[name].update_many({"account": account["_id"]}, {"$set": {"at": past}})
+
+    def idea(self, who=None, text="Un mode sombre plus doux", of=None, **more):
+        return (who or self.ana).ok("POST", "/api/fabrique", dict({"text": text, "of": of or self.ask}, **more))["id"]
+
+    def note(self, item, *values):
+        """Autant de personnes que de notes."""
+        while len(getattr(self, "crowd", [])) < len(values):
+            self.crowd = getattr(self, "crowd", []) + [self.person()]
+        for who, value in zip(self.crowd if values else [], values):
+            who.ok("PUT", "/api/fabrique/%s/note" % item, {"value": value})
+        return self.ana.ok("GET", "/api/fabrique/" + item)
+
+    def team(self, method, path, body=None):
+        """Comme l'équipe, avec sa clé."""
+        with mock.patch.dict(os.environ, self.KEY):
+            team = Person()
+            team.ok("POST", "/api/admin/session", {"key": self.KEY["OPIDIA_ADMIN"]})
+            return team.call(method, "/api/admin/fabrique" + path, body)
+
+    def test_the_first_hundred_to_take_part_are_pioneers(self):
+        reader = Person()
+        reader.ok("POST", "/api/account", {"code": "918273"})              # un compte ouvert qui n'a pas encore donné son avis
+        self.assertIsNone(reader.ok("GET", "/api/me")["account"]["pioneer"])
+        self.assertEqual([p.ok("GET", "/api/me")["account"]["pioneer"] for p in (self.ana, self.bob)], [1, 2])
+        self.assertEqual(Person().ok("GET", "/api/pioneers"), {"places": 100, "left": 98})
+        self.db.accounts.insert_many([{"_id": "p%d" % n, "pioneer": n, "pioneer_at": datetime.datetime.now(datetime.timezone.utc), "key": {"id": "k%d" % n},
+                                       "pseudo_key": "p%d" % n} for n in range(3, 100)])
+        last, after = self.person(), self.person()
+        self.assertEqual([p.ok("GET", "/api/me")["account"]["pioneer"] for p in (last, after)], [100, None])
+        self.assertEqual(Person().ok("GET", "/api/pioneers")["left"], 0)
+        self.ana.ok("DELETE", "/api/me")                                   # la place d'un compte supprimé est de nouveau libre
+        self.assertEqual(Person().ok("GET", "/api/pioneers")["left"], 1)
+        self.assertIsNone(self.place(after))                               # il attend, mais n'a encore rien fait
+        after.ok("PUT", "/api/topics/Q90/rating", {"value": 3})
+        self.assertEqual(self.place(after), 1)
+
+    def test_a_silent_pioneer_leaves_the_place_to_the_next(self):
+        with mock.patch.object(self.accounts, "PIONEERS", 2):
+            first, second = self.person(), self.person()
+            for who in (first, second):
+                who.ok("PUT", "/api/topics/Q90/rating", {"value": 3})
+            self.quiet(self.ana, 13)
+            self.assertEqual([self.place(p) for p in (first, self.ana)], [None, 1])       # treize jours : elle la garde
+            self.quiet(self.ana, 15)
+            self.quiet(self.bob, 15)
+            self.bob.ok("PUT", "/api/topics/Q90/rating", {"value": 3})                    # un avis, et ses deux semaines repartent
+            self.assertEqual([self.place(p) for p in (first, second, self.ana, self.bob)], [1, None, None, 2])
+            self.assertEqual([p.ok("GET", "/api/me")["account"]["turn"] for p in (first, second, self.ana)], ["in", None, "out"])
+            self.error((403, "pioneers"), self.ana.call("POST", "/api/fabrique", {"text": "Encore moi", "of": self.ask}))
+            self.assertTrue(self.ana.ok("GET", "/api/fabrique")["lost"])
+            self.assertIsNone(self.ana.ok("GET", "/api/me")["account"]["turn"])           # elle l'a appris en ouvrant la Fabrique
+            self.assertIsNotNone(first.ok("GET", "/api/fabrique")["until"])
+            self.ana.ok("PUT", "/api/topics/Q90/rating", {"value": 10})                   # elle revient : derrière celui qui attend
+            self.quiet(first, 20)
+            self.assertEqual([self.place(p) for p in (second, self.ana)], [1, None])
+            self.quiet(self.bob, 20)
+            self.assertEqual(self.place(self.ana), 2)
+
+    def test_a_silent_pioneer_keeps_the_place_when_nobody_waits(self):
+        self.quiet(self.ana, 40)
+        self.late()                                                        # arrivé après, mais il n'a rien fait
+        self.assertEqual(self.place(self.ana), 1)
+        for path, body in (("/api/comments", {"kind": "topic", "target": "Q90", "text": "Bonjour"}), ("/api/fabrique", {"text": "Une idée", "of": self.ask})):
+            self.quiet(self.ana, 40)
+            before = self.ana.ok("GET", "/api/fabrique")["until"]
+            self.ana.ok("POST", path, body)                                # un commentaire ou une proposition prolonge aussi la place
+            self.assertGreater(self.ana.ok("GET", "/api/fabrique")["until"], before)
+
+    def test_places_are_checked_once_an_hour_at_most(self):
+        self.late()
+        self.db.meta.update_one({"_id": "pioneers"}, {"$unset": {"checked_at": ""}})
+        self.assertEqual([self.accounts.pass_on(self.db) for _ in range(2)], [True, False])
+
+    def test_accounts_from_before_take_the_first_places_in_order(self):
+        self.db.meta.delete_one({"_id": "pioneers"})
+        self.db.accounts.update_many({}, {"$unset": {"pioneer": ""}})
+        self.accounts.migrate(self.db)
+        self.accounts.migrate(self.db)
+        self.assertEqual([p.ok("GET", "/api/me")["account"]["pioneer"] for p in (self.ana, self.bob)], [1, 2])
+
+    def test_the_badge_can_be_hidden_and_its_number_is_private(self):
+        def seen():
+            return self.bob.ok("GET", "/api/people/" + self.ana.pseudo)["pioneer"]
+        self.assertIs(seen(), True)
+        self.assertIs(self.ana.ok("PUT", "/api/me", {"badge": False})["account"]["badge"], False)
+        self.assertIs(seen(), False)
+        self.assertEqual(self.ana.ok("GET", "/api/me")["account"]["pioneer"], 1)
+        self.ana.ok("PUT", "/api/me", {"badge": True})
+        self.assertIs(seen(), True)
+        self.error((400, "request"), self.ana.call("PUT", "/api/me", {"badge": "oui"}))
+
+    def test_every_theme_has_its_question(self):
+        self.fabrique.migrate(self.db)                                     # une seconde fois : rien de plus
+        seen = self.ana.ok("GET", "/api/fabrique")
+        self.assertEqual([t["id"] for t in seen["themes"]], list(self.fabrique.THEMES))
+        self.assertEqual([len(t["questions"]) for t in seen["themes"]], [3, 2, 3, 5, 4])
+        self.assertIn("revenir demain", seen["themes"][0]["questions"][0]["text"])
+        self.assertIn("come back", self.ana.ok("GET", "/api/fabrique?lang=en")["themes"][0]["questions"][0]["text"])
+
+    def test_the_questions_of_the_manifesto_open_the_debate(self):
+        """Les trois questions que le manifeste confie aux cent premiers membres sont posées avec ses mots, et chacune porte ce
+        que la charte en dit, avec les mots de la charte. Elles viennent juste après la première question."""
+        import html
+
+        def flat(name):
+            with open(os.path.join(ROOT, "web", name), encoding="utf-8") as handle:
+                text = re.sub(r"<(script|style).*?</\1>|<sup.*?</sup>|<[^>]+>", "", handle.read(), flags=re.S)
+            return re.sub(r"\s+", " ", html.unescape(text).replace("’", "'")).lower()
+        manifesto, charter = flat("manifeste.html"), flat("charte.html")
+        asked = [q["text"] for q in self.db.fabrique.find({"kind": "question"}).sort("at", 1)]
+        self.assertEqual(asked[1:4], list(self.fabrique.CHARTER))
+        self.assertEqual(len(self.fabrique.CHARTER), 3)
+        for question, (more, more_en) in self.fabrique.CHARTER.items():
+            self.assertIn(question.lower(), manifesto)
+            self.assertIn(more.lower(), charter)
+            self.assertTrue(more_en)
+        themes = {t["id"]: t["questions"] for t in self.ana.ok("GET", "/api/fabrique")["themes"]}
+        first = themes["count"][0]
+        self.assertEqual((first["text"], first["source"]), ("Jusqu'où soumettre les choses au jugement collectif ?", "manifeste"))
+        self.assertIn("réexamen d'une page ouverte ou fermée aux notes", first["more"])
+        self.assertEqual([q["source"] for q in themes["independence"]], ["manifeste", "manifeste", None, None])
+        self.assertEqual(themes["experience"][0]["more"], "")                              # les autres questions n'en ont pas
+        page = self.ana.ok("GET", "/api/fabrique/" + first["id"])
+        self.assertEqual((page["source"], page["more"]), ("manifeste", first["more"]))
+        self.assertIn("criticising an idea", self.ana.ok("GET", "/api/fabrique/%s?lang=en" % first["id"])["more"])
+        asked = self.team("POST", "", {"kind": "question", "theme": "ai", "text": "Une question de plus ?"})   # une question de l'équipe, posée après
+        self.assertEqual(asked[0], 200)
+        last = self.ana.ok("GET", "/api/fabrique")["themes"][3]["questions"][-1]
+        self.assertEqual((last["text"], last["source"], last["more"]), ("Une question de plus ?", None, ""))
+
+    def test_one_question_a_week_comes_first(self):
+        asked = [q["_id"] for q in self.db.fabrique.find({"kind": "question"}).sort("at", 1)]
+        opened = self.db.meta.find_one({"_id": "fabrique"})["at"]
+        for days, expected in ((0, 0), (6, 0), (7, 1), (15, 2), (62, 8), (200, 16)):
+            with mock.patch.object(self.fabrique, "now", lambda: opened + datetime.timedelta(days=days, minutes=1)):
+                question, until = self.fabrique.front(self.db)
+                self.assertEqual((question["_id"], (until - opened).days), (asked[expected], days // 7 * 7 + 7), days)
+        self.assertEqual(self.team("PUT", "/" + asked[5], {"front": True})[0], 200)
+        self.assertEqual(self.ana.ok("GET", "/api/fabrique")["front"]["id"], asked[5])
+        self.assertEqual(self.ana.ok("GET", "/api/me")["fabrique"], 0)
+        with mock.patch.object(self.fabrique, "now", lambda: opened + datetime.timedelta(days=8)):
+            self.assertEqual(self.fabrique.front(self.db)[0]["_id"], asked[1])         # sept jours plus tard, l'ordre reprend
+            self.assertEqual(self.fabrique.news(self.db, self.db.accounts.find_one({"pseudo": self.ana.pseudo})), 1)
+
+    def test_only_pioneers_write_and_everyone_reads_and_rates(self):
+        late, mine = self.late(), self.idea()
+        self.error((403, "pioneers"), late.call("POST", "/api/fabrique", {"text": "Moi aussi", "of": self.ask}))
+        self.error((403, "pioneers"), late.call("POST", "/api/fabrique", {"text": "Oui", "of": mine}))
+        self.assertEqual([i["id"] for i in late.ok("GET", "/api/fabrique/" + self.ask)["ideas"]], [mine])
+        late.ok("PUT", "/api/fabrique/%s/note" % mine, {"value": 10})
+        self.assertEqual(late.ok("GET", "/api/fabrique/" + mine)["n"], 1)
+        self.error((401, "sign_in"), Person().call("GET", "/api/fabrique"))
+
+    def test_a_pioneer_weighs_no_more_than_anyone_else(self):
+        """Mêmes notes, données par des pionniers ou par d'autres : même résultat."""
+        found = []
+        for people in ([self.ana, self.bob] + [self.person() for _ in range(3)], [self.late() for _ in range(5)]):
+            item = self.idea(text="Proposition %d" % len(found))
+            for who, value in zip(people, (-10, -10, 3, 3, 3)):
+                who.ok("PUT", "/api/fabrique/%s/note" % item, {"value": value})
+            view = self.ana.ok("GET", "/api/fabrique/" + item)
+            found.append({k: view[k] for k in ("n", "dist", "median", "avg", "score", "split", "half", "open")})
+        self.assertEqual(found[0], found[1])
+        self.assertEqual((found[0]["median"], found[0]["split"]), (3, True))
+
+    def test_the_best_judged_comes_first_and_the_least_rated_waits_first(self):
+        """L'exemple du manifeste, à peu de chose près : la fête a le plus de très positifs, le bus la meilleure mention."""
+        party, garden, bus = (self.idea(text=x) for x in ("Une fête", "Un jardin", "Un bus à minuit"))
+        self.note(party, *[-3] * 5 + [10] * 4)
+        self.note(garden, *[-3] * 2 + [0] * 4 + [10] * 3)
+        self.note(bus, *[-3] + [3] * 6 + [10] * 2)
+        waits = [self.idea(self.bob, "En attente %d" % i) for i in range(2)]
+        self.note(waits[0], 10)
+        seen = self.ana.ok("GET", "/api/fabrique/" + self.ask)["ideas"]
+        self.assertEqual([i["id"] for i in seen], [bus, garden, party, waits[1], waits[0]])
+        self.assertEqual([i["median"] for i in seen[:3]], [3, 0, -3])
+        view = self.ana.ok("GET", "/api/fabrique/" + garden)
+        self.assertEqual((view["rank"], view["ranked"]), (2, 3))
+        page = self.ana.ok("GET", "/api/fabrique")
+        first = page["themes"][0]["questions"][0]
+        self.assertEqual((first["ideas"], first["notes"], first["todo"], first["top"]), (5, 28, 5, "Un bus à minuit"))
+        self.assertEqual([i["id"] for i in page["waiting"]], [party, garden, bus])     # la plus ancienne attend depuis plus longtemps
+
+    def test_a_note_replaces_the_one_before_and_can_be_taken_back(self):
+        from server import topics
+        item = self.idea()
+        path = "/api/fabrique/%s/note" % item
+        with mock.patch.object(topics, "MIN_NOTES", 1):
+            for value, dist in ((10, [0, 0, 0, 0, 1]), (-3, [0, 1, 0, 0, 0])):
+                view = self.bob.ok("PUT", path, {"value": value})
+                self.assertEqual((view["dist"], view["rated"]), (dist, True))
+                self.assertNotIn("value", view)
+        self.assertEqual(self.bob.ok("PUT", path, {"value": None})["n"], 0)
+        for value in (5, True, "10"):
+            self.error((400, "value"), self.bob.call("PUT", path, {"value": value}))
+
+    def test_a_corrected_version_starts_from_zero(self):
+        midnight = self.idea(text="Un bus à minuit")
+        self.note(midnight, 3, 3, 3, 3, 3)
+        self.bob.ok("POST", "/api/fabrique", {"text": "Je finis à minuit, il me faut dix minutes.", "of": midnight})
+        later = self.idea(self.bob, "Un bus à minuit et quart", after=midnight)
+        view = self.ana.ok("GET", "/api/fabrique/" + later)
+        self.assertEqual((view["n"], view["open"], view["before"][0]["text"]), (0, False, "Un bus à minuit"))
+        old = self.ana.ok("GET", "/api/fabrique/" + midnight)
+        self.assertEqual((old["n"], old["next"][0]["id"], [w["text"][:12] for w in old["thread"]]), (5, later, ["Je finis à m"]))
+        other = [q["_id"] for q in self.db.fabrique.find({"kind": "question"}).sort("at", 1)][1]
+        self.error((400, "request"), self.ana.call("POST", "/api/fabrique", {"text": "x", "of": other, "after": midnight}))
+
+    def test_a_pioneer_opens_a_discussion_of_their_own(self):
+        def start(who, **more):
+            return who.call("POST", "/api/fabrique", dict({"theme": "ai", "title": "L'architecture de MyIA", "text": "Je commence."}, **more))
+        self.error((403, "pioneers"), start(self.late()))
+        self.error((400, "theme"), start(self.ana, theme="cuisine"))
+        self.error((400, "heading_empty"), start(self.ana, title=" "))
+        self.error((400, "text_empty"), start(self.ana, text=""))
+        talk = start(self.ana)[1]["id"]
+        self.bob.ok("POST", "/api/fabrique", {"text": "La mémoire reste sur l'appareil ?", "of": talk})
+        idea = self.idea(self.bob, "Garder la mémoire sur l'appareil", of=talk, idea=True)
+        self.note(idea, 3, 3, 3, 10, 10)
+        seen = self.late().ok("GET", "/api/fabrique/" + talk)
+        self.assertEqual((seen["kind"], seen["theme"], [w["text"] for w in seen["thread"]], [i["id"] for i in seen["ideas"]]),
+                         ("talk", "ai", ["Je commence.", "La mémoire reste sur l'appareil ?"], [idea]))
+        self.assertEqual(self.ana.ok("GET", "/api/me")["fabrique"], 2)                 # le message et la proposition de l'autre
+        listed = [t for t in self.bob.ok("GET", "/api/fabrique")["themes"] if t["id"] == "ai"][0]["talks"][0]
+        self.assertEqual((listed["words"], listed["ideas"], listed["top"]), (2, 1, "Garder la mémoire sur l'appareil"))
+        self.assertEqual(self.bob.ok("GET", "/api/fabrique/" + idea)["question"], "L'architecture de MyIA")
+        second = start(self.bob, title="Quel modèle au départ ?")[1]["id"]
+        self.ana.ok("POST", "/api/fabrique", {"text": "Je réponds.", "of": talk})      # la dernière où l'on a parlé remonte
+        self.db.fabrique.update_one({"_id": second}, {"$set": {"last_at": datetime.datetime(2026, 1, 1)}})
+        self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/fabrique")["themes"][3]["talks"]], [talk, second])
+        self.assertNotIn(talk, str(self.fabrique.front(self.db)))                      # la question de la semaine reste une question
+        self.ana.ok("DELETE", "/api/fabrique/" + talk)                                 # d'autres ont écrit : leurs textes restent
+        left = self.bob.ok("GET", "/api/fabrique/" + talk)
+        self.assertEqual((left["text"], left["author"]["pseudo"], len(left["ideas"]), [w["text"] for w in left["thread"]]),
+                         ("", None, 1, ["La mémoire reste sur l'appareil ?"]))
+        self.bob.ok("DELETE", "/api/fabrique/" + second)
+        self.error((404, "item"), self.bob.call("GET", "/api/fabrique/" + second))
+        for _ in range(2):
+            start(self.ana)
+        self.error((429, "too_many"), start(self.ana))
+
+    def test_a_deleted_proposal_keeps_what_others_said(self):
+        item = self.idea()
+        self.bob.ok("POST", "/api/fabrique", {"text": "Dommage", "of": item})
+        self.note(item, 3, 3, 3, 3, 3)
+        self.bob.ok("POST", "/api/fabrique/%s/report" % item)
+        self.bob.ok("POST", "/api/fabrique/%s/report" % item)
+        self.assertEqual([(x["kind"], x["item"]) for x in self.db.reports.find()], [("fabrique", item)])
+        self.ana.ok("DELETE", "/api/fabrique/" + item)
+        view = self.bob.ok("GET", "/api/fabrique/" + item)
+        self.assertEqual((view["state"], view["text"], view["n"], view["thread"][0]["text"]), ("gone", "", 0, "Dommage"))
+        self.error((409, "idea_closed"), self.bob.call("PUT", "/api/fabrique/%s/note" % item, {"value": 3}))
+        self.error((409, "gone"), self.team("PUT", "/" + item, {"state": "kept", "why": "Oui"}))
+        page = self.bob.ok("GET", "/api/fabrique")
+        self.assertEqual((page["waiting"], page["decisions"], page["themes"][0]["questions"][0]["todo"]), ([], [], 0))
+        self.assertEqual(self.db.reports.count_documents({}), 0)
+
+    def test_texts_are_checked(self):
+        self.error((400, "text_empty"), self.bob.call("POST", "/api/fabrique", {"text": "  ", "of": self.ask}))
+        self.error((400, "text_long"), self.bob.call("POST", "/api/fabrique", {"text": "a" * 301, "of": self.ask}))
+        self.error((404, "item"), self.bob.call("POST", "/api/fabrique", {"text": "Sans question"}))
+        self.error((404, "item"), self.bob.call("PUT", "/api/fabrique/%s/note" % self.ask, {"value": 3}))
+
+    def test_the_team_answers_and_says_why(self):
+        item = self.idea()
+        self.error((400, "why_empty"), self.team("PUT", "/" + item, {"state": "kept", "why": ""}))
+        self.error((400, "state"), self.team("PUT", "/" + item, {"state": "voted", "why": "Parce que"}))
+        self.error((400, "due"), self.team("PUT", "/" + item, {"state": "kept", "why": "Oui", "due": "bientôt"}))
+        self.error((409, "not_kept"), self.team("PUT", "/" + item, {"state": "done"}))
+        self.assertEqual(self.ana.ok("GET", "/api/me")["fabrique"], 0)
+        self.fabrique.decide(self.db, item, "later", "Après MyIA.")
+        self.assertEqual(self.ana.ok("GET", "/api/me")["fabrique"], 1)          # une raison de revenir
+        page = self.ana.ok("GET", "/api/fabrique")
+        self.assertEqual((page["waiting"], page["decisions"][0]["state"], page["decisions"][0]["why"], page["follows"]),
+                         ([], "later", "Après MyIA.", {"yes": 0, "n": 0}))
+        self.assertEqual(self.ana.ok("GET", "/api/me")["fabrique"], 0)
+        self.error((409, "idea_closed"), self.bob.call("PUT", "/api/fabrique/%s/note" % item, {"value": 3}))
+        self.error((409, "idea_closed"), self.ana.call("DELETE", "/api/fabrique/" + item))
+        self.fabrique.decide(self.db, item, "open")
+        self.assertEqual((self.ana.ok("GET", "/api/fabrique/" + item)["why"], self.ana.ok("GET", "/api/fabrique")["decisions"]), ("", []))
+
+    def test_the_page_says_when_the_team_does_not_follow(self):
+        liked, disliked, few, neutral = (self.idea(text="Idée %d" % i) for i in range(4))
+        self.note(liked, 3, 3, 3, 10, -10)
+        self.note(disliked, -3, -3, -3, 10, 10)
+        self.note(few, 10)
+        self.note(neutral, 0, 0, 0, 0, 0)
+        for state, expected in (("kept", [True, False, None, None]), ("dropped", [False, True, None, None]), ("later", [None] * 4)):
+            for item, follows in zip((liked, disliked, few, neutral), expected):
+                self.fabrique.decide(self.db, item, state, "Voici pourquoi.")
+                self.assertIs(self.ana.ok("GET", "/api/fabrique/" + item)["follows"], follows, (state, item))
+        self.fabrique.decide(self.db, liked, "kept", "Oui.")
+        self.fabrique.decide(self.db, disliked, "kept", "Malgré tout.")
+        self.assertEqual(self.ana.ok("GET", "/api/fabrique")["follows"], {"yes": 1, "n": 2})
+
+    def test_dates_are_kept_and_the_result_is_checked_by_everyone(self):
+        item = self.idea()
+        self.note(item, 3, 3, 3, 3, 3)
+        self.assertTrue(self.ana.ok("GET", "/api/fabrique/" + item)["ready"])
+        for due in ("2027-01-10", "2027-01-10", "2027-01-20", None):
+            self.fabrique.decide(self.db, item, "kept", "On le fait.", due=due)
+        self.assertEqual(self.ana.ok("GET", "/api/fabrique/" + item)["dues"], ["2027-01-10", "2027-01-20"])
+        self.error((409, "not_done"), self.bob.call("PUT", "/api/fabrique/%s/check" % item, {"ok": True}))
+        self.fabrique.decide(self.db, item, "done")
+        view = self.ana.ok("GET", "/api/fabrique/" + item)
+        self.assertEqual((view["why"], view["check"], view["checked"]), ("On le fait.", {"n": 0, "need": 5, "yes": None, "good": None}, False))
+        self.error((400, "request"), self.bob.call("PUT", "/api/fabrique/%s/check" % item, {"ok": 1}))
+        for who, ok in zip(self.crowd, (False, True, True, True)):
+            view = who.ok("PUT", "/api/fabrique/%s/check" % item, {"ok": ok})
+        self.assertEqual((view["check"], view["checked"]), ({"n": 4, "need": 1, "yes": None, "good": None}, True))
+        self.crowd[0].ok("PUT", "/api/fabrique/%s/check" % item, {"ok": True})          # changer d'avis ne compte pas deux fois
+        view = self.late().ok("PUT", "/api/fabrique/%s/check" % item, {"ok": False})
+        self.assertEqual(view["check"], {"n": 5, "need": 0, "yes": 4, "good": True})
+
+    def test_a_commitment_cannot_be_taken_back_once_people_have_rated(self):
+        def bind(on):
+            return self.team("PUT", "/" + self.ask, {"binding": on})
+        self.assertEqual((bind(True)[0], bind(False)[0], bind(True)[0]), (200, 200, 200))
+        item = self.idea()
+        self.assertIs(self.ana.ok("GET", "/api/fabrique/" + item)["binding"], True)
+        self.assertEqual((bind(False)[0], bind(True)[0]), (200, 200))
+        self.bob.ok("PUT", "/api/fabrique/%s/note" % item, {"value": 3})
+        self.error((409, "bound"), bind(False))
+        self.assertIs(self.ana.ok("GET", "/api/fabrique/" + self.ask)["binding"], True)
+
+    def test_only_the_team_publishes_as_the_team(self):
+        for method, path in (("GET", ""), ("POST", ""), ("PUT", "/" + "a" * 24), ("DELETE", "/" + "a" * 24)):
+            with mock.patch.dict(os.environ, self.KEY):
+                self.error((401, "admin"), self.ana.call(method, "/api/admin/fabrique" + path, None if method in ("GET", "DELETE") else {}))
+        mine, log = self.idea(), self.fabrique.publish(self.db, "log", "Une nouvelle", "Some news")["_id"]
+        self.fabrique.publish(self.db, None, "Merci, on regarde", of=mine)
+        said = self.ana.ok("GET", "/api/fabrique/" + mine)["thread"][0]
+        self.assertEqual((said["team"], said["author"]["pseudo"]), (True, None))
+        self.assertEqual(self.ana.ok("GET", "/api/me")["fabrique"], 2)          # la nouvelle, et la réponse sous sa proposition
+        self.assertEqual(self.bob.ok("GET", "/api/me")["fabrique"], 1)
+        self.assertEqual(self.ana.ok("GET", "/api/fabrique?lang=en")["log"][0]["text"], "Some news")
+        self.error((403, "not_yours"), self.team("DELETE", "/" + mine))
+        self.error((409, "answered"), self.team("DELETE", "/" + self.ask))
+        self.error((400, "theme"), self.team("POST", "", {"kind": "question", "text": "Quoi ?"}))
+        asked = self.team("POST", "", {"kind": "question", "text": "Et vos journaux ?", "theme": "count"})[1]["id"]
+        self.assertEqual(self.ana.ok("GET", "/api/fabrique")["themes"][1]["questions"][-1]["id"], asked)
+        self.assertEqual([self.team("DELETE", "/" + x)[0] for x in (log, asked)], [200, 200])
+        self.assertEqual(len(self.ana.ok("GET", "/api/fabrique")["log"]), 1)          # il reste la première
+        board = self.team("GET", "")[1]
+        self.assertEqual([w["text"] for i in board["waiting"] if i["id"] == mine for w in i["thread"]], ["Merci, on regarde"])
+
+    def test_deleting_an_account_leaves_nothing_in_the_workshop(self):
+        person = self.db.accounts.find_one({"pseudo": self.ana.pseudo})["_id"]
+        alone, answered, his = self.idea(text="Seule"), self.idea(text="Avec réponse"), self.idea(self.bob, "La sienne")
+        kept = self.idea(text="Déjà retenue")
+        self.bob.ok("POST", "/api/fabrique", {"text": "Bonne idée", "of": answered})
+        self.ana.ok("POST", "/api/fabrique", {"text": "Mon mot", "of": his})
+        self.ana.ok("PUT", "/api/fabrique/%s/note" % his, {"value": 10})
+        self.fabrique.decide(self.db, kept, "kept", "Oui, bientôt.")
+        self.fabrique.decide(self.db, kept, "done")
+        self.ana.ok("PUT", "/api/fabrique/%s/check" % kept, {"ok": True})
+        self.ana.ok("DELETE", "/api/me")
+        for name in ("fabrique", "fabrique_notes", "fabrique_checks"):
+            left = str(list(self.db[name].find()))
+            for gone in (person, "Seule", "Avec réponse", "Mon mot", "Déjà retenue"):
+                self.assertNotIn(gone, left)
+        view = self.bob.ok("GET", "/api/fabrique/" + his)
+        self.assertEqual((view["n"], view["thread"]), (0, []))
+        self.assertIsNone(self.db.fabrique.find_one({"_id": alone}))
+        self.assertEqual(self.db.fabrique.count_documents({"of": answered}), 1)      # la réponse de l'autre reste
+        self.assertEqual(self.bob.ok("GET", "/api/fabrique/" + kept)["why"], "Oui, bientôt.")
+
+
 class Team(ApiTest):
     """Le suivi de l'équipe (admin.html) et « Votre avis sur Opidia »."""
     KEY = "une-cle-d-essai-assez-longue-123"
@@ -2075,15 +2495,68 @@ class Delivery(unittest.TestCase):
         from tools import publier
         self.assertNotIn("SITE-HANDOFF.md", publier.CODE)
         self.assertNotIn("PROMESSE-ET-PRODUIT.md", publier.CODE)
-        said = re.compile(r"(demande|décision|décidé|idée|retour|choix|mots|consigne|fournie?s?)(s|es)? (du|par le) fondateur|the founder( asked|'s (request|decision|words|choice)|, [0-9])", re.I)
+        said = re.compile(r"(demande|décision|décidé|idée|retour|choix|mots|consigne|fournie?s?)(s|es)? (du|par le) fondateur|the founder( asked|'s (request|decision|words|choice)|, [0-9])"
+                          r"|l'associé a (dit|décrit|demandé|voulu)|ajoutée?s? à (la|sa) demande", re.I)
+        told = re.compile(r"(j'ai|on m'a|tu m'as|tu as) (demandé|décidé|voulu|dit)\b", re.I)         # pas dans les pages : quelqu'un peut y parler
         found = []
         for top in publier.CODE:
             top = os.path.join(publier.ROOT, top)
             for path in [top] if os.path.isfile(top) else [os.path.join(d, f) for d, _, names in os.walk(top) for f in names]:
                 if path.endswith((".py", ".js", ".css", ".html", ".md", ".txt")):
                     with open(path, encoding="utf-8") as handle:
-                        found += ["%s:%d" % (os.path.relpath(path, publier.ROOT), n) for n, line in enumerate(handle, 1) if said.search(line)]
+                        found += ["%s:%d" % (os.path.relpath(path, publier.ROOT), n) for n, line in enumerate(handle, 1)
+                                  if said.search(line) or told.search(line) and not path.endswith(".html")]
         self.assertEqual(found, [])
+
+    def test_the_code_quotes_the_founding_texts_word_for_word(self):
+        """Un commentaire « Manifeste : », « Piliers : », « Charte : » ou « Transparence : » recopie une phrase de la page
+        installée qu'il nomme. Si la phrase a changé dans ce texte, ce test échoue : relire la règle, puis corriger la citation."""
+        import html
+
+        def flat(text):
+            return re.sub(r"\s+", " ", html.unescape(text).replace("’", "'"))
+        pages = {}
+        for label in ("Manifeste", "Piliers", "Charte", "Transparence"):
+            with open(os.path.join(ROOT, "web", label.lower() + ".html"), encoding="utf-8") as handle:
+                pages[label] = flat(re.sub(r"<(script|style).*?</\1>|<sup.*?</sup>|<[^>]+>", "", handle.read(), flags=re.S))
+        labels = "|".join(pages)
+        found = {}
+        for folder in ("server", os.path.join("web", "app")):
+            for name in sorted(os.listdir(os.path.join(ROOT, folder))):
+                if name.endswith((".py", ".js")):
+                    with open(os.path.join(ROOT, folder, name), encoding="utf-8") as handle:
+                        text = flat(re.sub(r"\n\s*(#\s*)?", " ", handle.read()))
+                    found[name] = re.findall(r"\b(%s) : « ([^»]+) »" % labels, text)
+                    self.assertEqual(len(found[name]), len(re.findall(r"\b(?:%s) : «" % labels, text)), name)
+        for name, quotes in found.items():
+            for label, quote in quotes:
+                self.assertIn(quote, pages[label], "%s cite « %s »" % (name, label))
+        for name in ("accounts.py", "app.py", "passkey.py", "posts.py", "standing.py", "topics.py"):     # les règles promises
+            self.assertTrue(found[name], name)
+        self.assertEqual({label for quotes in found.values() for label, _ in quotes}, set(pages))        # les quatre textes sont cités
+
+    def test_the_proofs_page_quotes_the_founding_texts_word_for_word(self):
+        """La page « Architecture et preuves » cite les textes fondateurs entre <q> et reprend, pour chacun des sept piliers,
+        la phrase de la page « Les sept piliers ». Si un texte change, ce test échoue : accorder la page."""
+        import html
+
+        def flat(text):
+            return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", text)).replace("\u00a0", " ").replace("’", "'")).strip()
+        pages = {}
+        for name in ("manifeste", "piliers", "charte", "transparence"):
+            with open(os.path.join(ROOT, "web", name + ".html"), encoding="utf-8") as handle:
+                pages[name] = flat(re.sub(r"<(script|style).*?</\1>|<sup.*?</sup>", "", handle.read(), flags=re.S))
+        with open(os.path.join(ROOT, "web", "preuves.html"), encoding="utf-8") as handle:
+            proofs = handle.read()
+        quotes = re.findall(r"<q>(.*?)</q>", proofs, re.S)
+        pillars = re.findall(r"<dt>Le pilier</dt><dd>(.*?)</dd>", proofs, re.S)
+        self.assertGreater(len(quotes), 1)
+        self.assertEqual(len(pillars), 7)
+        for text in quotes:
+            self.assertTrue(any(flat(text) in page for page in pages.values()), text)
+        for text in pillars:
+            self.assertIn(flat(text), pages["piliers"])
+        self.assertNotIn("<dt>L’engagement</dt>", proofs)                     # les engagements, au nombre de huit, sont ceux de la charte
 
     def test_the_pile_offered_at_the_start(self):
         """La vraie liste (tools/pile_topics.py) : assez longue, rangée, avec des photos, sans ce qu'on a écarté.
@@ -2113,53 +2586,95 @@ class Delivery(unittest.TestCase):
         import re
         from tools import publier
         files = publier.site()
-        for page in ("site/index.html", "site/app.html", "site/manifeste.html", "site/admin.html",
-                     "site/cgu.html", "site/confidentialite.html"):
+        for page in ("site/index.html", "site/app.html", "site/manifeste.html", "site/piliers.html", "site/charte.html",
+                     "site/transparence.html", "site/admin.html", "site/cgu.html", "site/confidentialite.html"):
             needed = re.findall(r'(?:src|href)="/?([\w./-]+\.(?:js|css|svg|png))"', files[page].decode("utf-8"))
             self.assertTrue(needed, page)
             for name in needed:
                 self.assertIn("site/" + name, files, page)
         self.assertIn("site/app/apercu.js", files)
 
-    def test_the_manifesto_is_delivered_and_the_site_leads_to_it(self):
-        """Le manifeste est une page à part (tools/manifeste.py l'installe telle quelle)."""
+    def test_the_founding_texts_are_delivered_and_the_site_leads_to_them(self):
+        """Le manifeste, les sept piliers, la charte et « Transparence et vérification » sont quatre pages à part
+        (tools/manifeste.py les installe telles quelles). Elles mènent l'une à l'autre, et le site mène à elles."""
         import re
         from tools import publier
         files = publier.site()
-        site, page = files["site/index.html"].decode("utf-8"), files["site/manifeste.html"].decode("utf-8")
-        self.assertEqual(len(re.findall(r'<a [^>]*href="manifeste\.html"', site)), 5)    # menu (deux fois), accueil, pied de page, « Votre avis sur Opidia » dans le simulateur
+        names = ("manifeste", "piliers", "charte", "transparence")
+        site = files["site/index.html"].decode("utf-8")
+        pages = {name: files["site/%s.html" % name].decode("utf-8") for name in names}
+        self.assertEqual(len(re.findall(r'<a [^>]*href="manifeste\.html"', site)), 6)    # menu (deux fois), accueil, « Demandez à votre IA » (à télécharger), pied de page, « Votre avis sur Opidia » dans le simulateur
         self.assertIn("location.replace('manifeste.html')", site)                        # un ancien lien #manifesto y mène encore
         self.assertNotIn('id="manifesto"', site)
-        ids = set(re.findall(r'\bid="([^"]+)"', page))
-        targets = set(re.findall(r'href="#([^"]+)"', page))
-        self.assertTrue(targets)
-        self.assertFalse(sorted(targets - ids))                                          # sommaire, notes, retours : aucun lien dans le vide
-        self.assertIn('<a href="./" class="brand"', page)                                # le logo ramène à l'accueil du site
-        for name, other in files.items():                                                # un lien vers un passage y mène
+        foot = site[site.index('<nav class="foot-nav"'):]
+        foot = foot[:foot.index("</nav>")]
+        for name in ("manifeste", "charte", "transparence"):                             # le pied de page ; les sept piliers ont leur partie sur le site
+            self.assertIn('href="%s.html"' % name, foot)
+        for name in names:                                                               # ce que « Demandez à votre IA » donne à lire
+            self.assertIn("<p data-raw>https://opidia.org/%s.html</p>" % name, site)
+        ids = {name: set(re.findall(r'\bid="([^"]+)"', page)) for name, page in pages.items()}
+        for name, page in pages.items():
+            targets = set(re.findall(r'href="#([^"]+)"', page))
+            self.assertTrue(targets, name)
+            self.assertFalse(sorted(targets - ids[name]), name)                          # sommaire, notes, retours : aucun lien dans le vide
+            self.assertIn('<a href="./" class="brand"', page)                            # le logo ramène à l'accueil du site
+            self.assertIn('<link rel="canonical" href="https://opidia.org/%s.html">' % name, page)
+            bar = page[page.index('class="booknav">'):]
+            bar = bar[:bar.index("</div>")]
+            self.assertEqual(re.findall(r'href="(\w*)(?:\.html)?#', bar),                  # la même navigation sur les quatre, dans le même ordre
+                             ["" if other == name else other for other in names], name)
+        for name, other in files.items():                                                # un lien vers un passage y mène, d'où qu'il parte
             if name.endswith((".html", ".js")):
-                for anchor in re.findall(r'manifeste\.html#([\w-]+)', other.decode("utf-8")):
-                    self.assertIn(anchor, ids, name)
+                for target, anchor in re.findall(r'\b(manifeste|piliers|charte|transparence)\.html#([\w-]+)', other.decode("utf-8")):
+                    self.assertIn(anchor, ids[target], "%s mène à %s.html#%s" % (name, target, anchor))
 
-    def test_the_manifesto_cites_the_lines_of_the_code_delivered_with_it(self):
-        """Une note du manifeste renvoie à des lignes du code. Elles doivent être celles du code livré avec lui.
-        Si ce test échoue, le code a bougé : relancer tools/manifeste.py sur le document d'origine (CITED)."""
-        from tools import manifeste, publier
-        page = publier.site()["site/manifeste.html"].decode("utf-8")
-        said = {tuple(int(number) for number in found) for found in manifeste.CITED.findall(page)}
-        now = manifeste.cited_lines()
-        self.assertLessEqual(said, {now})                # aucune citation, ou les numéros d'aujourd'hui partout
+    def test_the_transparency_page_names_parts_of_the_code_delivered_with_it(self):
+        """« Transparence et vérification » nomme des fonctions et des réglages du code, et mène au fichier qui les contient.
+        Chacun doit exister, dans ce fichier-là, dans le code livré avec la page."""
+        import re
+        from tools import publier
+        page = publier.site()["site/transparence.html"].decode("utf-8")
+        link = r'<a href="https://github\.com/ouidev-web/opidia/blob/[^/"]+/([^"#]+)"'
+        named = []
+        for trail in re.findall(r'<div class="trail">(.*?)</div>', page, re.S):          # un fichier, puis ce qu'il faut y lire
+            named += [(name, re.search(link, trail).group(1)) for name in re.findall(r"<code>(\w+)</code>", trail)]
+        for part in re.findall(r"<p>(?:(?!</p>).)*?<code>(?:(?!</p>).)*</p>", page, re.S):    # dans une note : les noms, puis le fichier
+            last = 0
+            for found in re.finditer(link, part):
+                named += [(name, found.group(1)) for name in re.findall(r"<code>(\w+)</code>", part[last:found.start()])]
+                last = found.end()
+        self.assertGreater(len(named), 20)
+        self.assertEqual(len(re.findall(r"<code>", page)), len(named))                   # aucun nom n'échappe au contrôle
+        for name, path in named:
+            with open(os.path.join(ROOT, *path.split("/")), encoding="utf-8") as handle:
+                self.assertRegex(handle.read(), r"(?m)^(\s*(def|function) %s\(|%s\s*=)" % (re.escape(name), re.escape(name)),
+                                 "%s, dans %s" % (name, path))
 
-        def lines(name, first, last):
-            with open(os.path.join(ROOT, "server", name), encoding="utf-8") as handle:
-                return "\n".join(handle.read().split("\n")[first - 1:last])
-        self.assertIn("LEVELS = ", lines("standing.py", *now[0:2]))                  # ce que chaque statut peut écrire
-        self.assertIn("VOICE_COST = ", lines("standing.py", *now[0:2]))              # ce que coûte une voix donnée
-        self.assertIn("comments -= VOICE_COST", lines("standing.py", *now[2:4]))     # le commentaire en moins
-        self.assertIn("up - down", lines("posts.py", *now[4:6]))                     # un ▲ vaut un point, pour tout le monde
-        if said:                                         # une page en retard : l'outil remet les numéros, rien d'autre
-            late = manifeste.CITED.sub(lambda found: found.group(0).replace(str(now[2]), "96"), page, count=1)
-            self.assertNotEqual(late, page)
-            self.assertEqual(manifeste.cite(late), (page, sorted({now, now[:2] + (96,) + now[3:]})))
+    def test_no_function_of_a_page_hides_another(self):
+        """Dans une page, deux fonctions du même nom au même niveau : la seconde prend la place de la première, sans rien dire,
+        et tout ce qui appelait la première se casse à l'écran. Aucun test du serveur ne le verrait."""
+        import collections
+        import re
+        for name in (("web", "app", "app.js"), ("web", "app", "apercu.js"), ("web", "index.html"), ("web", "admin.html")):
+            with open(os.path.join(ROOT, *name), encoding="utf-8") as handle:
+                found = collections.Counter(re.findall(r"^  function (\w+)\(", handle.read(), re.M))
+            self.assertGreater(len(found), 5, name)
+            self.assertEqual([one for one, times in found.items() if times > 1], [], name)
+
+    def test_the_app_says_divided_opinions_as_the_founding_texts_do(self):
+        """Les textes fondateurs écrivent « Avis divisés », affiché à la place de la mention dès 40 % de notes de chaque côté. La web app
+        et le simulateur du site disent le même mot, à la même condition (split)."""
+        def read(*path):
+            with open(os.path.join(ROOT, *path), encoding="utf-8") as handle:
+                return handle.read()
+        page, app, site = read("web", "transparence.html"), read("web", "app", "app.js"), read("web", "index.html")
+        self.assertIn("divided?'Avis divisés':word", page)                               # le calcul à cinq de « Transparence et vérification »
+        self.assertIn("split: ['Avis divisés', 'Divided']", app)
+        self.assertIn("function wordOf(x) { return x.split ? t('split') : verdict(x.median); }", app)
+        self.assertIn('"Divided": "Avis divisés"', site)
+        self.assertIn("word: tr(split ? 'Divided' : LNAME[m.i])", site)
+        for text in (app, site):
+            self.assertNotIn("vis partagés", text)
 
     def test_the_terms_and_the_privacy_policy_are_delivered_and_linked(self):
         """Les conditions et la confidentialité (tools/conditions.py) : livrés, reliés entre eux et au site, sans script."""
@@ -2519,6 +3034,9 @@ class Version(unittest.TestCase):
                 seen = version.shown(page.read())
             self.assertTrue(seen, path)
             self.assertEqual(set(seen), {version.VERSION}, path)
+        with open(os.path.join(ROOT, "web", "transparence.html"), encoding="utf-8") as page:      # ses liens mènent au code de cette version
+            linked = set(re.findall(r"github\.com/ouidev-web/opidia/blob/([^/]+)/", page.read()))
+        self.assertEqual(linked, {version.VERSION})
 
     def test_the_address_of_the_code(self):
         """Une adresse https, ou rien : jamais un texte quelconque glissé dans les pages."""
@@ -3121,8 +3639,9 @@ class StartingList(unittest.TestCase):
         order = [t["_id"] for t in self.topics]
         self.assertEqual(len(order), len(set(order)))
         absent = [q for q in people + things if q not in order]
-        self.assertEqual(absent, ["Q133191418"] if absent else [])          # Moïse Kouamé : moins de 18 ans
-        there = [q for q in people + things if q in order]
+        self.assertEqual(absent, ["Q133191418"] if absent else [])          # moins de 18 ans
+        countries = {t["_id"] for t in self.topics if "pays" in t["roles"]}
+        there = [q for q in people + things if q in order and q not in countries]
         self.assertEqual(order[:len(there)], there)                         # rien ne passe devant
         self.assertFalse(set(pile.NEVER) & set(order))
         for lists, twin in ((people, "pile_premiers_x.txt"), (things, "pile_sujets_x.txt")):       # une page sur deux vient de X
@@ -3134,6 +3653,16 @@ class StartingList(unittest.TestCase):
             self.assertEqual(topic["human"], q in people, topic["titles"])
             if q not in ("Q124138", "Q2834400"):                            # deux métiers sans rôle à nous (roles.BY_HAND)
                 self.assertTrue(topic["roles"] or topic["closed"], topic["titles"])
+
+    def test_countries_are_open_and_come_last(self):
+        from server import categories
+        found = [i for i, t in enumerate(self.topics) if "pays" in t["roles"]]
+        self.assertGreater(len(found), 60)
+        self.assertEqual(found, list(range(len(self.topics) - len(found), len(self.topics))))
+        self.assertEqual({self.topics[i]["closed"] for i in found}, {None})
+        for kind in categories._COUNTRIES:              # un pays dont un autre fait dirait « religion » : ouvert aussi
+            self.assertIsNone(categories.closed("Q1", {"instance_of": [kind, "Q9174"]}, {}))
+        self.assertEqual(categories.closed("Q1", {"instance_of": ["Q9174"]}, {}), "foi")
 
     def test_the_pages_that_cannot_be_rated_are_closed(self):
         from server import categories, roles

@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer"><title>Transparence et vérification — Opidia</title><meta name="description" content="Transparence et vérification · Opidia"><style>
+:root{color-scheme:light dark;--paper:#fbfaf7;--ink:#1c211e;--body:#2e342f;--sage:#305c4a;--sub:#5e675f;--rule:#d8d9d2;--book:Baskerville,"Iowan Old Style",Georgia,"Times New Roman",serif;--sans:"Helvetica Neue",Arial,sans-serif}
+@media(prefers-color-scheme:dark){:root{--paper:#151715;--ink:#f7f5ee;--body:#e7e7e0;--sage:#b1d6be;--sub:#bcbfb7;--rule:#383e37}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--sage);text-underline-offset:.2em;text-decoration-thickness:1px;text-decoration-color:var(--rule)}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(21px,5vw,80px);gap:14px;position:sticky;top:0;background:var(--paper);z-index:2}
+.logo{display:inline-flex;align-items:baseline;font:700 29px/1 Didot,"Bodoni 72",Georgia,serif;letter-spacing:-.04em}
+.logo svg{width:.75em;height:.75em;margin-right:.012em}
+.brand{text-decoration:none;color:var(--ink);display:flex;align-items:center}
+summary{cursor:pointer;list-style:none;padding:9px 0;font:15px/1.45 var(--sans);color:var(--body)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";margin-left:.5em;color:var(--sage)}details[open] summary::after{content:"−"}
+nav{position:absolute;top:calc(100% - 5px);right:clamp(16px,5vw,80px);background:var(--paper);padding:10px 24px;width:min(402px,calc(100vw - 32px));border:1px solid var(--rule);max-height:73vh;max-height:73dvh;overflow-y:auto;box-shadow:0 12px 26px #1522190b}
+nav a{font-size:.94rem;display:block;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--rule);line-height:1.43;color:var(--body)}
+nav a:last-child{border:0}nav a:hover{text-decoration:underline;color:var(--sage)}
+nav a.subnav{padding:6px 0 6px 1.55rem;font-size:.9rem;color:var(--sub)}.hero{text-align:center;min-height:min(86vh,815px);min-height:min(86svh,815px);padding:clamp(36px,6vh,80px) 20px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.micro,.toc,.source small,figcaption{font-family:var(--sans);color:var(--sub);font-size:.86rem}
+.micro{text-wrap:balance;font-size:.72rem;letter-spacing:.115em;text-transform:uppercase;line-height:1.6}
+h1,h2,h3,p,blockquote,figure{margin:0}
+h1,h2,h3,.hero p,.sign,blockquote{font-family:var(--book);font-weight:400;text-wrap:balance}
+h1{font-size:clamp(2.27rem,4.35vw,4.14rem);line-height:1.07;letter-spacing:-.036em;max-width:16.5em;margin:35px auto 0}
+.hero .sign{font-size:clamp(1.31rem,2.1vw,1.66rem);letter-spacing:-.014em;line-height:1.32;margin-top:clamp(40px,7vh,69px)}
+.hero a{margin-top:42px;padding:8px 0;text-decoration:none;font-size:.95rem;color:var(--sage)}
+.hero a:hover,.toc a:hover{text-decoration:underline}
+section,footer{margin:0 auto;width:min(100% - 44px,42.5rem);padding:clamp(54px,7vw,86px) 0;border-top:1px solid var(--rule);scroll-margin-top:78px}
+h2{font-size:clamp(2.18rem,4vw,3rem);line-height:1.08;letter-spacing:-.032em;margin:.44em 0 .76em}
+section p{font-size:clamp(1.22rem,1.8vw,1.43rem);line-height:1.49;font-family:var(--book);margin:0 0 .9em;color:var(--body);text-wrap:pretty}
+section h3{font-size:clamp(1.43rem,2.4vw,1.8rem);line-height:1.26;font-style:italic;letter-spacing:-.012em;color:var(--sage);margin:1.35em 0 .58em}section h2+h3{margin-top:0}
+section p:last-child{margin-bottom:0}
+section .callout{font-weight:600;line-height:1.34;color:var(--ink);margin:1.12em 0;font-size:clamp(1.32rem,2vw,1.52rem)}
+blockquote{font-size:clamp(1.42rem,2.25vw,1.8rem);line-height:1.35;color:var(--sage);font-style:italic;margin:1.05em 0;letter-spacing:-.012em}
+blockquote:last-child{margin-bottom:0}
+sup{font: .64em/0 var(--sans);vertical-align:super}
+table{width:100%;border-collapse:collapse;font:1rem/1.5 var(--sans);text-align:center;font-variant-numeric:tabular-nums}
+td,th{padding:.68em .15em;border-block:1px solid var(--rule);font-weight:400}
+thead th{font-size:.85em;color:var(--sub)}
+th:first-child{text-align:left}
+td:last-child,th:last-child{text-align:right}
+td strong{color:var(--sage)}
+figcaption{line-height:1.5;margin:10px 0 24px}
+section .sign{margin-top:2em;font-size:1.65rem;line-height:1.3}
+.source{scroll-margin-top:6rem;margin:0 0 1.65rem}
+.source small{display:block;line-height:1.4;margin-bottom:4px}
+.source a{font-size:1.28rem;font-family:var(--book);line-height:1.25;font-style:italic}
+.source p{font: .98rem/1.55 var(--sans);margin-top:4px}
+.toc{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:4rem}
+@media(max-width:600px){
+ .hero .sign em,.sign em{display:block}
+ .micro{font-size:.66rem}
+ .top{padding-block:11px}
+ section,footer{width:calc(100% - 40px);scroll-margin-top:62px}
+ table{font-size:.85rem}
+ td,th{padding-inline:1px}figcaption{font-size:.77rem}
+}
+@media print{.top,.hero a,.toc{display:none}.hero{min-height:90vh}section,footer{padding:10mm 0;break-before:page;border:0;width:95%}section p{font-size:13pt}h2{font-size:24pt}blockquote{font-size:17pt}.source,h3{break-inside:avoid}h3{break-after:avoid}}
+
+h1{font-size:clamp(2.42rem,6.6vw,5.6rem);margin-top:42px}
+h1 em{display:block;color:var(--sage)}
+.hero .sign{max-width:23em;line-height:1.35;font-size:clamp(1.34rem,2vw,1.67rem);margin-top:2rem;color:var(--body)}
+section+section:not(.initial){padding-top:2.4em;border:0}
+section:has(+section:not(.initial)){padding-bottom:0}
+section:not(.initial) h2{font-size:clamp(1.88rem,3.8vw,2.4rem)}
+section .sign{color:var(--sage)}
+figure{margin-block:1.5em}
+table{table-layout:fixed;overflow-wrap:anywhere}
+th,td,td:last-child,th:first-child,th:last-child{padding:.86em .38em;text-align:center}
+caption{text-align:left;font:italic 1.35rem/1.26 var(--book);color:var(--sage);margin-bottom:.55em}
+thead th{text-wrap:balance;line-height:1.32}
+.source:target{border-inline-start:2px solid var(--sage);padding-left:12px}
+footer .notice{max-width:34rem;margin-bottom:2em;line-height:1.6;color:var(--sub)}
+nav .part{font-size:.77em;color:var(--sage);margin-right:.5rem}
+@media (max-width:450px){th,td{font-size:.92rem}thead th{font-size:.78rem}h1{font-size:clamp(2.13rem,10vw,2.76rem)}}
+@media print{section:not(.initial){break-before:auto}section.initial{break-before:page}figure{break-inside:avoid}h2{break-after:avoid}}
+
+.hero{padding-block:clamp(2rem,5.4svh,4rem)}
+.hero .axe{max-width:23em;line-height:1.26;font-size:clamp(1.34rem,2.1vw,1.8rem);margin-top:2.1rem;color:var(--ink)}
+.hero .promesse{font-size:clamp(1.22rem,1.84vw,1.56rem);font-style:italic;line-height:1.3;max-width:24em;color:var(--sage)}
+.hero .promesse:before{content:"";display:block;width:2.35rem;height:1px;background:var(--sage);margin:1.55rem auto 1.4rem}
+.hero .sign{max-width:23em;line-height:1.34;font-size:clamp(1.02rem,1.28vw,1.18rem);margin-top:clamp(2.35rem,6.6vh,4rem);color:var(--sub)}
+.hero a{margin-top:1.65rem}
+@media (max-width:600px){.hero{min-height:0;padding:2.2rem 1.2rem 2.4rem}.hero h1{margin-top:1.65rem}.hero .axe{margin-top:1.65rem}.hero .sign{max-width:19em;margin-top:2rem}.hero .promesse:before{margin:1.3rem auto 1.15rem}.hero a{margin-top:1.3rem}}
+
+.hero,.hero p{overflow-wrap:break-word}
+:target{scroll-margin-block-start:5.7rem}
+section .author{font-size:1.26rem;margin-top:-.6em;color:var(--sub);font-style:italic}
+section .callout strong{font-weight:inherit}
+table{font:1.02rem/1.35 var(--sans)}
+table.piliers td,table.piliers th{text-align:left;vertical-align:top}
+table.piliers tr>*:first-child{width:24%;font-weight:600;color:var(--sage)}
+table.piliers tr>*:nth-child(2){width:34%}
+.notes tr>*:nth-child(2){width:46%}
+.cinema tr>*:last-child{width:43%}
+.notes tr>*:first-child{width:24%}
+.cinema tr>*:first-child{width:30%}
+table:not(.piliers) tbody tr:last-child{background-color:color-mix(in srgb,var(--sage) 7%,transparent)}
+table:not(.piliers) tbody td:last-child{font-weight:600;color:var(--sage)}
+th,td{font-variant-numeric:tabular-nums}
+small a{text-decoration:none}
+@media screen and (max-width:620px){
+ table,tbody,thead,tr,th,td{display:block;width:100%!important}
+ tr,thead{display:block;position:relative}
+ thead{position:absolute;height:1px;width:1px!important;clip-path:inset(50%);overflow:hidden}
+ tbody tr{border-block-start:1px solid var(--rule);padding:.9rem 0}
+ tbody tr:last-child{border-block-end:1px solid var(--rule)}
+ tbody tr th,tbody tr td,tbody tr td:last-child,tbody tr th:first-child{border:none;text-align:left;padding:.28rem .4rem;font-size:1rem}
+ tbody tr th,tbody tr th:first-child{font:600 1.24rem/1.27 var(--book);color:var(--sage)}
+ td:before{display:block;content:attr(data-label);font:400 .82rem/1.5 var(--sans);color:var(--sub);margin-bottom:.22rem}
+}
+@media print{body{color:black;background:white}nav,.toc,.top{display:none}.piliers td,.piliers th,td,th{font-size:9pt;line-height:1.17;padding:5pt}figure{margin:.65em 0}}
+
+.more{margin:0 auto;width:min(100% - 44px,42.5rem);font:clamp(1.22rem,1.8vw,1.43rem)/1.49 var(--book);color:var(--body)}
+.more,footer{--green:var(--sage)}
+.more section,.more section.full{width:100%;margin-inline:0;padding:0;border-top:0}
+.more .thesis h3{margin-top:0}
+.more button{border:0;padding:0;background:transparent;cursor:pointer}
+.more .kicker{font:400 .715rem/1.5 var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--sub)}
+.more .headline,footer .headline{font:400 1.65em/1.1 var(--book);letter-spacing:-.03em;text-wrap:balance}
+.more .lead{display:block;color:var(--body);font:400 1em/1.46 var(--book);text-wrap:pretty}
+.more .divider button,.more .retract,.end{font-family:var(--sans)}
+.more button:hover{text-decoration-color:var(--green)}
+.more .entry,footer .ref{scroll-margin-top:82px}
+.more .entry>summary::after,.ref>summary::after{margin:0}
+.more .entry>summary,.ref>summary{font:inherit;padding:0;color:inherit}
+.more .entry>summary{color:inherit}
+.more .entry .full{margin-top:1.12em}
+.more section.finale{padding-top:1.3em;border-top:1px solid var(--rule)}
+.more section.finale p.author{margin-top:0}
+.more .full h3{margin-top:1.55em}
+.more .full h3:first-child{margin-top:0}
+.more .full h3.volume{border-top:1px solid var(--rule);padding-top:1.15em}
+.more details>summary .headline{color:var(--green)}
+.more details>summary .lead{color:var(--body)}
+.more details > summary:hover .headline{color:var(--green)}
+footer{padding-top:0;border:0}footer .ref{font-size:1rem}
+footer .pdf{padding-block:.8rem} .end{flex-wrap:wrap;gap:12px}
+.divider{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:3em;padding:0 0 1em;color:var(--sub)}
+.expand,.retract,.back{display:inline-block;font-size:.87rem;line-height:1.4;color:var(--green);padding:.55rem 0;text-underline-offset:.25em;text-decoration:underline;text-decoration-color:var(--rule)}
+.expand{flex-shrink:0}
+.entry,.ref{border-top:1px solid var(--rule);padding:1.45em 0 1.48em}
+.entry>summary,.ref>summary{position:relative;display:block}
+.headline{display:block;font-size:clamp(1.80rem,3.05vw,2.25rem);color:var(--green);padding-right:34px}
+.entry>summary:hover .headline,.ref>summary:hover .headline{text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:1px}
+.entry>summary::after,.ref>summary::after{content:'+';font:400 1.8rem/1 var(--book);position:absolute;color:var(--green);right:2px;top:.06em}
+.entry[open]>summary:after,.ref[open]>summary:after{content:'−'}
+.lead{display:block;font-size:1em;line-height:1.46;margin-top:.78em}
+.entry[open] .lead{display:none}
+.full{margin-top:1.1em}
+.full .retract{margin-top:.15em}
+.sig{font-size:1.12em;color:var(--sub);font-style:italic}
+.finale{padding-top:1.35em;border-top:1px solid var(--rule)}
+.finale blockquote{font-size:clamp(1.6rem,3.2vw,2.02rem)}
+.finale .callout{font-size:1.32em}
+footer{padding-bottom:2em}
+.end{margin-top:1.3em;padding:1.6em 0 .5em;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:.87rem}
+.ref{padding:1.78em 0}
+.ref .headline{font:400 clamp(1.8rem,3vw,2.16rem)/1.08 var(--book)}
+.ref .notice{font:1rem/1.55 var(--sans);margin:1.7em 0;color:var(--sub)}
+.source{margin:1.7rem 0;padding-left:1rem;border-left:1px solid var(--rule)}
+.source:target{border-color:var(--green);border-width:3px}
+.source small{display:block;font-size:.85rem;line-height:1.45;color:var(--sub);margin-bottom:.2em}
+.source a{font:italic 1.29rem/1.25 var(--book)}
+.source p{font:.98rem/1.55 var(--sans);margin-top:.25em}
+
+@media(max-width:600px){
+ .more{width:calc(100% - 40px)}
+ .more .entry{padding-block:1.33em}
+ .more details>summary .headline{font-size:clamp(1.58rem,6.45vw,1.86rem)}
+ .more .divider .kicker{font-size:.66rem;letter-spacing:.095em}
+ .more .expand{font-size:.84rem}
+}
+@media print{
+ .more .lead,.more button,footer .end,.more summary:after,footer .ref summary:after{display:none!important}
+ .more details{break-before:page}
+ .more,footer{width:95%}.more .full p{font-size:12pt}.more .entry{padding:0}
+}
+
+header nav{width:min(28rem, calc(100vw - 32px));padding:.35rem 1.45rem .7rem;max-height:calc(100dvh - 100px);overscroll-behavior:contain}
+header nav .som-groupe{padding:.49rem 0 .58rem;border-bottom:1px solid var(--rule)}
+header nav .som-groupe a{border:0}
+header nav a.som-partie{font:400 1.39rem/1.12 var(--book);letter-spacing:-.02em;color:var(--ink);display:grid;grid-template-columns:2.6rem 1fr;padding:.34rem 0}
+header nav a.som-partie span{font:400 1.04rem/1.42 var(--book);color:var(--sage)}
+header nav a.subnav{font:400 1.08rem/1.24 var(--book);padding:.245rem 0 .245rem 2.6rem;color:var(--sub)}
+header nav a.subnav:hover,header nav a.som-partie:hover{color:var(--sage);text-decoration:underline;text-underline-offset:.18em}
+header nav a.som-note,header nav a.pdf{padding:.78rem 0 .78rem 2.6rem;font-size:.92rem;color:var(--sage)}
+.more h2.division{display:flex;align-items:baseline;gap:.65em;font:400 clamp(2.05rem,3.8vw,2.77rem)/1.07 var(--book);letter-spacing:-.035em;color:var(--ink);margin:1.75em 0 .49em;scroll-margin-top:94px}
+.more h2.division span{color:var(--sage);font-size:.54em;letter-spacing:0}
+.more .division+.entry .headline{color:var(--sage)}
+.more #prologue,.more .volume,.more .full h3[id]{scroll-margin-top:96px}
+.more table.silence tr>*{text-align:right;width:33.33%}
+.more table.silence thead th{vertical-align:bottom}
+.more table.silence tbody tr:last-child{background:transparent}
+.more table.silence tbody td:last-child{font-weight:400;color:inherit}
+@media(max-width:600px){
+ header nav{padding:.25rem 1rem .5rem}
+ header nav a.som-partie{font-size:1.28rem;grid-template-columns:2rem 1fr}
+ header nav a.subnav{padding:.36rem 0 .36rem 2rem;font-size:1.05rem}
+ header nav a.som-note,header nav a.pdf{padding-left:2rem}
+ .more h2.division{font-size:clamp(1.95rem,7.4vw,2.29rem);gap:.45em}
+ .more table.silence tr>*{text-align:left}
+}
+@media print{.more .division{break-after:avoid}.more .division+.entry{break-before:avoid}}
+
+/* Deux longueurs de lecture. */
+[hidden]{display:none!important}
+.more .passage{border-top:1px solid var(--rule);padding:1.55em 0 1.65em}
+.more .entry{border:0;padding:0}
+.more .entry[open]+.digest{display:none}
+.more .digest{padding:0;margin:0}
+.more .digest p:first-child{margin-top:.78em}
+.more .digest p{margin-bottom:.72em;line-height:1.47}
+.more .digest p:last-child{margin-bottom:0}
+.more .entry summary{min-height:1.82em}
+.more .entry .full{margin-top:.83em}
+.more .entry>summary::after,.ref>summary::after{line-height:.96;color:var(--sage);font-size:1.7rem;}
+.more .entry[open]>summary:after,.ref[open]>summary:after{content:"−"}
+.more .headline,footer .headline{padding-right:36px;text-wrap:pretty}
+.more .entry summary .headline{font-size:clamp(1.7rem,2.96vw,2.18rem);line-height:1.14;letter-spacing:-.025em}
+.more .full h3.volume{font-size:clamp(1.6rem,2.45vw,1.97rem)}
+.more .full p,.more .digest p,.finale p,.source{overflow-wrap:break-word}
+.more .guide{font:400 .93rem/1.53 var(--sans);color:var(--sub);padding:.12rem 0 1.5rem;text-wrap:pretty}
+.more .divider{padding-bottom:.55em}
+.more .expand,.more .retract{padding-block:.58rem}
+.more .retract{margin-bottom:-.45rem}
+.more .division + .passage{border-top:0;padding-top:.45em}
+.more .division{padding-top:.87em;border-top:1px solid var(--rule);scroll-margin-top:5rem}
+.more h2.division{margin-top:.74em;line-height:1.11;text-wrap:pretty}
+.more .division span{min-width:1.05em}
+.more .finale{margin-top:2rem;padding-block:2.5rem 2rem;border-top:1px solid var(--rule)}
+.more .finale blockquote{margin:1em 0;text-wrap:pretty}
+.more .finale p.callout{font:400 clamp(1.6rem,3.3vw,2.26rem)/1.17 var(--book);letter-spacing:-.025em;margin:1.6em 0 .45em}
+.finale .callout em{display:block;color:var(--sage)}
+.more .finale .author{font:400 .9rem/1.5 var(--sans);margin-bottom:1.1em}
+.ratings{font:400 .94rem/1.5 var(--sans);padding:.45em 0 .9em;margin:1.5em 0;break-inside:avoid}
+.ratings figcaption,.ratings .legend{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ratings figcaption{font-size:.9rem;margin:0;color:var(--body);gap:.25rem}
+.ratings figcaption span{color:var(--sub);font-style:italic;font-size:.86rem}
+.ratings .split{display:grid;grid-template-columns:3fr 2fr;gap:3px;height:.74rem;overflow:hidden;margin:.86em 0 .44em;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.split i:first-child{background:color-mix(in srgb,var(--sub) 50%,var(--paper))}
+.split i:last-child{background:var(--sage)}
+.ratings .legend{font-size:.91rem;gap:.45em}
+.ratings .legend b{font:400 1.46rem/1.28 var(--book);font-variant-numeric:lining-nums;margin-right:.18em}
+.ratings .legend span:last-child{color:var(--sage);text-align:right}
+.top .formats{display:flex;gap:1rem;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}
+.top .formats button{background:transparent;color:var(--sage);font:400 .9rem/1.45 var(--sans);padding:.76rem 0;cursor:pointer;border:none}
+.top .formats button:hover{text-decoration:underline;text-underline-offset:.18em}
+.top nav .som-note:last-child{border-bottom:0}
+sup a{padding:.32em .03em;scroll-margin-top:30vh}
+sup a:target{color:var(--paper);background:var(--sage);outline:2px solid var(--sage)}
+.ref .headline small{font:400 .85rem/1 var(--sans);color:var(--sub);vertical-align:super}
+#pitch-2020{scroll-margin-top:115px}
+#notes .retour{font:400 .86rem/1.3 var(--sans);padding:.8rem 0 .35rem;display:block;width:fit-content;color:var(--sage)}
+.source:focus{outline:none;border-left-color:var(--sage)}
+@media(max-width:600px){
+ .more .passage{padding:1.25em 0 1.32em}
+ .more h2.division{margin-top:.62em;font-size:clamp(1.95rem,7.6vw,2.2rem)}
+ .more .entry summary .headline{font-size:clamp(1.55rem,6.45vw,1.8rem)}
+ .more .entry summary{min-height:1.7em}
+ .more .entry summary::after{font-size:1.55rem;top:.025em}
+ .more .divider{margin-top:2.35em}
+ .more .guide{font-size:.87rem;padding-bottom:1.18em}
+ .more .entry,.more h2.division,.more #prologue,.more .volume,.more .full h3[id],footer .ref{scroll-margin-top:78px}
+ .more .division+.passage{padding-top:.36em}
+ .more .digest p{line-height:1.44}
+ .ratings .legend{font-size:.84rem}
+ .ratings .legend b{display:block}
+ .more .finale{margin-top:1.08rem;padding-bottom:1rem}
+ .more .finale p.callout{font-size:1.56rem}
+ .more .kicker{max-width:16rem}
+ .top nav a.subnav{padding-block:.53rem}
+ .more th[scope="row"][data-label]:before{display:block;content:attr(data-label);font:400 .82rem/1.5 var(--sans);color:var(--sub);margin-bottom:.2em}
+}
+@media print{
+ :root{color-scheme:light;--paper:#fff;--body:#151914;--ink:#131713;--sub:#4c534e;--sage:#244d3b;--green:#244d3b;--rule:#c3ccc6}
+ .more .digest,.more .guide,.more .retract,.more .expand,.ref .retour,#notes .retour{display:none!important}
+ .more details,.more .finale,.more .thesis,.more .passage{break-before:auto;page-break-before:auto}
+ .more .passage{padding:.75em 0;border:0}
+ .more h2.division{break-before:page;border:0;padding:0;margin:0 0 .45em;font-size:24pt}
+ .more .entry summary .headline, .more .full h3.volume{font-size:18pt}
+ .more .entry summary,.more .divider{break-after:avoid}
+ .more .thesis p,.more .full p,.more .finale p,.initial p{font-size:12pt;line-height:1.39;orphans:2;widows:2}
+ .more .full .callout,.initial .callout{font-size:13pt}
+ .more blockquote{font-size:15pt}
+ .more .finale,.source{break-inside:avoid}
+ .more .finale p.callout{font-size:20pt}
+ .source p{font-size:10pt}
+ .source a{font-size:12pt}
+ .more .divider{margin-top:1.2em}
+ .hero{min-height:82vh}
+}
+
+@media screen and (max-width:380px){.ratings figcaption{display:block}.ratings figcaption span{display:block;margin-top:.18rem}}
+@media screen and (min-width:601px) and (max-width:620px){.more th[scope="row"][data-label]:before{display:block;content:attr(data-label);font:400 .82rem/1.5 var(--sans);color:var(--sub);margin-bottom:.2em}}
+
+/* Les exemples et les contrôles reprennent la typographie du manifeste. */
+.hero a.check-first{margin-top:.1rem;font-size:.86rem;color:var(--sub);padding:.5rem .3rem}
+a.inside,.more button.under{display:inline-block;font:400 .94rem/1.45 var(--sans);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.27em;color:var(--sage);padding:.58rem 0}
+a.inside:hover,.more button.under:hover{text-decoration-color:currentColor}
+.more .full>a.inside,.more .digest>a.inside{display:block;width:fit-content;margin:.2rem 0 .58rem}
+.more .finale .dedication{font-size:1.16rem;font-style:italic;line-height:1.4;margin-top:1.5em;color:var(--sage);text-wrap:balance}
+.more .grade-keys,.more .marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.more .grades,.more .proof,.more .ratings{margin:1.25em 0 1.35em;border:solid var(--rule);border-width:1px 0;padding:1.14rem 0;break-inside:avoid}
+.more .grades figcaption,.more .proof figcaption,.more .ratings figcaption{font:400 .84rem/1.42 var(--sans);margin:0 0 .75rem;color:var(--sub)}
+.more .ratings .first-grade{margin-bottom:.55rem}
+.more .first-grade small,.more .proof>small{font:400 .88rem/1.43 var(--sans);display:block;color:var(--sub)}
+.more .first-grade b{display:block;font:400 clamp(1.7rem,3vw,2.1rem)/1.22 var(--book);color:var(--sage);margin:.1rem 0 .8rem;letter-spacing:-.02em}
+.more .first-grade b span{font-size:.77em;padding-left:.2em}
+.more .marks span,.more .marks strong,.more .grade-keys button{display:flex;align-items:center;justify-content:center;min-height:44px;font:400 1.27rem/1 var(--book);font-variant-numeric:tabular-nums lining-nums;color:var(--body);background-color:color-mix(in srgb,var(--sage) 7%,var(--paper));border:1px solid transparent;border-radius:4px}
+.more .marks strong,.more .grade-keys button[aria-pressed=true]{color:var(--paper);background:var(--sage);font-weight:600}
+.more .proof #sequence.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.more .grade-keys button{border-color:var(--rule);background:none;touch-action:manipulation}
+.more .grade-keys button:hover{border-color:var(--sage)}
+.more .proof fieldset{margin:.98rem 0 .38rem;padding:0;border:0}
+.more .proof legend,.more .ranks,.more .calc-foot{font:400 .9rem/1.46 var(--sans);color:var(--sub)}
+.more .proof legend{padding:0 0 .5rem;color:var(--ink)}
+.more .ranks{display:flex;justify-content:space-between;margin-top:.54rem;color:var(--body)}
+.more .calc-foot{margin:.55em 0 0}
+.more .qsend{padding:0 0 1.1rem;border-bottom:1px solid var(--rule)}
+.more .qsend label,.more .qsend #copie-etat{display:block;font:400 .88rem/1.48 var(--sans);color:var(--sub);margin:.28rem 0 .45rem}
+.more .qsend textarea{max-width:100%;width:100%;font:400 1rem/1.5 var(--sans);padding:.75rem;color:var(--body);background:var(--paper);border:1px solid var(--rule);resize:vertical}
+.more .qsend .questions summary{font-family:var(--sans);font-size:.95rem;color:var(--sage)}
+.more .qsend .questions:not([open])>summary:after{content:"＋"}
+.more table.choices thead th{padding:.75rem .28rem}
+.more table.choices tr>*:nth-child(1){width:21%}
+.more table.choices tr>*:nth-child(2){width:17%}
+.more table.choices tr>*:nth-child(3){width:40%}
+.more table.choices tr>*:last-child{width:22%}
+.more #refaire,.more #audit{scroll-margin-top:6rem}
+@media (max-width:620px){.hero a.check-first{margin-top:0}.more .ratings figcaption span{display:block}.more .ratings figcaption{display:block}.more .calc-foot{font-size:.85rem}.more .marks,.more .grade-keys{gap:4px}}
+@media print{.qsend,.proof,.more a.inside{display:none!important}.more .marks strong{background:none;color:var(--sage);border-color:currentColor}.more .first-grade b{font-size:16pt}}
+
+/* Formats de lecture et contrôles qui complètent le manifeste. */
+.skip{position:absolute;left:1rem;top:-8rem;z-index:5;background:var(--paper);padding:10px}
+.skip:focus{top:1rem}
+.interact{display:none}
+.js .interact{display:block}
+.formats .durations,.durations{display:flex;align-items:center;gap:clamp(.65rem,2.4vw,1.3rem)}
+.durations a,header .durations a{font:400 .94rem/1.45 var(--sans);text-decoration:none;color:var(--sub);padding:.74rem 0;border:0;white-space:nowrap}
+.durations a:hover,.durations a[aria-current=page]{color:var(--sage);text-decoration:underline;text-underline-offset:.35em}
+.durations a[aria-current=page]{font-weight:600}
+#debut{width:min(calc(100% - 44px),42.5rem);margin:auto;scroll-margin-top:82px;display:flex;justify-content:space-between;align-items:center;gap:.45rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding:5px 0}
+#debut:focus{outline:none}
+#debut .micro{letter-spacing:.085em}
+article{scroll-margin-top:146px}
+#menu .som-groupe:last-child{border-bottom:0}
+#menu .som-note{display:block}
+.chapter,.aside,.chapter h3,.refs,.refs li,section.check{scroll-margin-top:96px}
+.chapter.initial{padding:clamp(2.35rem,4vw,4.2rem) 0 1.2em}
+.more .chapter{padding-top:.12em}
+.more .chapter h2.division{margin-bottom:.75em}
+.more .division+h3{margin-top:0}
+.more .finale h2{margin-top:0}
+.more .finale .signature{font:italic 1.24rem/1.5 var(--book);color:var(--sub)}
+.signature span{font:400 .92rem/1.5 var(--sans);display:block}
+.aside{padding:1.04em 0;margin:1.25em 0;border-block:1px solid var(--rule)}
+.aside>summary,.refs>summary{display:flex;align-items:baseline;gap:1rem;justify-content:space-between;font:400 clamp(1.42rem,2.4vw,1.72rem)/1.2 var(--book);letter-spacing:-.02em;color:var(--sage);padding:0}
+.aside>summary:after,.refs>summary:after{font:400 1.58rem/1 var(--book);content:"+";margin:0}
+.aside[open]>summary:after,.refs[open]>summary:after{content:"−"}
+.aside>summary:hover,.refs>summary:hover{text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:1px}
+.aside>div{margin-top:1.05em}
+.aside h3:first-child{margin-top:0}
+.after{display:flex;justify-content:space-between;align-items:center;gap:1.15rem;flex-wrap:wrap;padding:1.35rem 0 1.8rem;border-top:1px solid var(--rule);font:.92rem/1.45 var(--sans)}
+.refs{border-top:1px solid var(--rule);padding:1.7rem 0 2.2rem;overflow-wrap:anywhere}
+.refs summary{font-size:clamp(1.8rem,3vw,2.16rem)}
+.refs summary small{font:.85rem/1 var(--sans);color:var(--sub);vertical-align:super}
+.refs>p{font:1rem/1.55 var(--sans);color:var(--sub);margin-top:1.5rem}
+.refs ol{padding-left:1.55rem;font:.92rem/1.45 var(--sans);color:var(--sub)}
+.refs li{border-left:1px solid var(--rule);margin:1.6rem 0;padding-left:1rem}
+.refs li:target,.refs li:focus{outline:none;border-left:3px solid var(--sage)}
+.refs li>a{font:italic 1.29rem/1.25 var(--book)}
+.refs small{display:block;margin-bottom:.25rem;font-size:.85rem}
+.refs li p{font:.98rem/1.55 var(--sans);margin:.25rem 0;color:var(--body)}
+.retours a{display:inline-block;font-size:.86rem;padding:.45rem .75rem .45rem 0}
+#verifier{padding-top:2.55rem}
+#verifier .notice{font:1rem/1.55 var(--sans);border-left:2px solid var(--sage);padding-left:1rem;color:var(--sub)}
+.proof,.cinq{border-block:1px solid var(--rule);padding:1.1rem 0 1.35rem}
+.proof figcaption,.cinq figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;margin:0 0 .76rem;gap:.28rem .7rem}
+.proof figcaption span,.cinq figcaption span{font-style:italic}
+.seq,.answers{display:flex;gap:.4rem}
+.seq{margin:.5rem 0 1rem}
+.seq>*,.answers button{display:grid;place-items:center;flex:1;min-width:0;min-height:44px;font:400 1.27rem/1 var(--book);font-variant-numeric:tabular-nums lining-nums;color:var(--body);background:color-mix(in srgb,var(--sage) 7%,var(--paper));border:1px solid transparent;border-radius:4px}
+.answers button{border-color:var(--rule);background:none;cursor:pointer}
+.answers button:hover{border-color:var(--sage)}
+.seq b,.answers button[aria-pressed=true]{color:var(--paper);background:var(--sage);font-weight:600}
+.proof .state{color:var(--sage);font:400 1.85rem/1.2 var(--book);margin:.24em 0 .4em}
+.proof .calc-foot,.cinq .calc-foot,.proof .explain,.morelink,.check .back,#feedback,#questions label,.copy,#erase{font:400 .93rem/1.5 var(--sans);color:var(--sub)}
+.proof .calc-foot{margin-bottom:.3rem}
+button.copy,button#erase{border:0;background:none;color:var(--sage);padding:.65rem 0 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.23em}
+button#erase:disabled{opacity:.62;cursor:default}
+#ask{font:1rem/1.5 var(--sans);width:100%;margin-top:.65rem;padding:.75rem;color:var(--body);background:var(--paper);border:1px solid var(--rule);resize:vertical}
+#questions{margin-bottom:0}
+#feedback{margin-left:.5rem}
+.check .back{color:var(--sage)}
+@media(max-width:600px){
+ #debut{width:calc(100% - 40px);scroll-margin-top:63px}
+ #debut .micro{font-size:.64rem;letter-spacing:.05em}
+ #debut .durations a,header .durations a{font-size:.87rem}
+ .top .formats{gap:.65rem}
+ .chapter,.chapter h3,.aside,.refs,.refs li,section.check{scroll-margin-top:76px}
+ .chapter.initial{padding-top:2.15rem}
+ .after{gap:.6rem 1rem}
+ .after a:first-child{flex-basis:100%}
+}
+@media print{
+ .js .interact,.after,#debut,.retours,.skip,.check,.morelink,.check .back{display:none!important}
+ .print-check .hero,.print-check article{display:none!important}
+ .print-check section.check,.print-check .proof{display:block!important;break-before:auto}
+ .chapter:not(.initial){break-before:auto}
+ .more h2.division{break-before:page}
+ .more .refs{break-before:page}.refs li{break-inside:avoid}
+ .aside:not([open]){display:none}
+ .aside>summary:after,.refs>summary:after{display:none}
+ .more .chapter p,.chapter p{font-size:12pt;line-height:1.39}
+ .refs li p{font-size:10pt}
+}
+</style><style>
+.more .finale .signature{break-after:avoid}.more .finale .dedication{break-inside:avoid}
+.signature a{display:inline-block;padding:.18em 0;color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.2em}
+.signature a:hover,.signature a:focus-visible{color:var(--sage);text-decoration-color:currentColor}
+.signature a svg{margin-left:.35em;vertical-align:.15em;color:var(--sage)}
+@media print{.signature a svg{display:none}}
+</style><style>@media(max-width:340px){.hero .promesse{font-size:1.16rem}}</style><meta name="author" content="Badr EL MOUJTAHID"><link rel="canonical" href="https://opidia.org/manifeste.html"><meta property="og:type" content="article"><meta property="og:site_name" content="Opidia"><meta property="og:url" content="https://opidia.org/manifeste.html"><meta property="og:title" content="Transparence et vérification — Opidia"><meta property="og:description" content="Transparence et vérification · Opidia"><meta property="og:image" content="https://opidia.org/partage.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="fr_FR"><meta name="twitter:card" content="summary_large_image"><script>/* Le mode clair ou sombre choisi avec le bouton du site ; sinon, le réglage de l'appareil */(function(){var t=null;try{t=localStorage.getItem('opidia-theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();</script><style>
+/* Raccord avec le site : le mode choisi avec son bouton passe avant le réglage de l'appareil */
+@media screen{:root[data-theme="light"]{color-scheme:light;--paper:#fbfaf7;--ink:#1c211e;--body:#2e342f;--sage:#305c4a;--sub:#5e675f;--rule:#d8d9d2}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#151715;--ink:#f7f5ee;--body:#e7e7e0;--sage:#b1d6be;--sub:#bcbfb7;--rule:#383e37}}
+.time{color:var(--sub);font:400 .9rem/1.4 var(--sans)}
+#debut{justify-content:center;padding:.9em 0}
+#debut .micro{margin:0}
+#menu .som-groupe .subnav{line-height:1.28}
+article .chapter a.pilot-link{display:inline-block;font:500 1rem/1.45 var(--sans);color:var(--paper);background:var(--sage);padding:.73em 1.15em;text-decoration:none;border:1px solid var(--sage);border-radius:1.8rem}
+article .chapter a.pilot-link:hover{background:var(--paper);color:var(--sage)}
+.opinion{--neg:color-mix(in srgb,#ba6847 78%,var(--ink));--pos:var(--sage);font-variant-numeric:tabular-nums}
+.data-columns{display:grid;grid-template-columns:3fr 2fr;color:var(--ink)}
+.data-columns>div{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.data-columns>div+div{justify-content:flex-end;color:var(--pos)}
+.data-columns b{font:400 clamp(2.35rem,6.6vw,3.55rem)/1.07 var(--book);font-variant-numeric:lining-nums;color:var(--neg);letter-spacing:-.04em}
+.data-columns div+div b{color:var(--pos)}
+.data-columns span{color:var(--body);font:400 .9rem/1.4 var(--sans)}
+.matrix{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:clamp(4px,.6vw,7px);margin:1rem 0 1.25rem;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.matrix i{background:var(--neg);height:clamp(6px,1.15vw,11px);border-radius:1px}
+.matrix i:nth-child(20n+13),.matrix i:nth-child(20n+14),.matrix i:nth-child(20n+15),.matrix i:nth-child(20n+16),.matrix i:nth-child(20n+17),.matrix i:nth-child(20n+18),.matrix i:nth-child(20n+19),.matrix i:nth-child(20n+20){background:var(--pos)}
+.outcome{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.6rem;color:var(--sub);font:400 .9rem/1.45 var(--sans)}
+.outcome b{font:500 1.36rem/1.25 var(--book);display:block;color:var(--ink)}
+.outcome span:last-child{text-align:right}
+.refs code{font-size:.92em;overflow-wrap:anywhere}
+@media (max-width:620px){
+ .data-columns>div{display:block}.data-columns>div+div{text-align:right}.data-columns b{display:block;margin-bottom:.3rem}
+ .data-columns span,.outcome{font-size:.84rem}.outcome b{font-size:1.2rem}
+}
+@media (max-width:345px){
+ .outcome span:last-child{flex-basis:100%;text-align:left}.outcome b{display:inline-block;margin-left:.18rem}
+ .outcome{font-size:.78rem}
+}
+@media print{.pilot-link{display:none!important}}
+
+:root{--tone:var(--sage);--folio:min(42.5rem,100% - 44px);--anchor:6.4rem}
+html{-webkit-text-size-adjust:100%}
+.top{border-bottom:1px solid var(--rule);z-index:10;padding-block:12px}
+.booknav{display:flex;align-items:center;gap:clamp(20px,3vw,52px)}
+.booknav a{font:400 .94rem/1.5 var(--sans);text-decoration:none;color:var(--sub);padding:.45rem 0;border-bottom:1px solid transparent}
+.booknav a[aria-current],.booknav a:hover{color:var(--sage);border-color:var(--sage)}
+#outline .sections{margin-top:.65rem}
+#outline .index a{color:var(--ink);font:1.28rem/1.25 var(--book)}
+#outline .index a[aria-current]{color:var(--sage);font-style:italic}
+#outline .micro{display:block;color:var(--sage);padding:.66em 0}
+#outline .chapters a{font-size:.92rem;padding:8px 0}
+#outline nav{overscroll-behavior:contain}
+.top .brand{margin-right:auto}
+#outline{margin-left:clamp(6px,2.1vw,38px)}
+#outline summary{font-size:.94rem}
+#outline summary::after{display:inline-block;width:1em}
+#outline[open] summary{color:var(--sage)}
+.document{scroll-margin:var(--anchor) 0 0;min-width:0}
+.document:not(#manifeste){margin:0 auto;width:var(--folio)}
+#verifier.document{padding-top:0}
+.document :is(h2,h3,figure,li,details,section,a[id],div[id]){scroll-margin-top:var(--anchor)}
+.pagelead{padding:clamp(2.6rem,6.6vw,5.3rem) 0 1.65rem;text-align:center}
+.pagelead h1{font-size:clamp(2.7rem,5.7vw,4.4rem);margin:.36em auto .4em;line-height:1.04}
+.pagelead p,.vow{margin:0 auto;max-width:29em;font:400 clamp(1.23rem,2vw,1.52rem)/1.44 var(--book);text-wrap:balance;color:var(--body)}
+#piliers .pagelead{padding-bottom:.05rem}
+#piliers .op7{max-width:32rem;margin:1.15rem auto 1.8rem}
+#piliers .op7-doors .op7-bay{scroll-margin-top:var(--anchor)}
+.caption{font:400 1rem/1.57 var(--sans);color:var(--sub);margin:.9rem auto 2.45rem;text-align:center;text-wrap:pretty;max-width:37.5rem}
+.vow{color:var(--sage);text-align:center;font-style:italic;font-size:clamp(1.42rem,2.5vw,1.9rem);line-height:1.22;margin:-.35rem auto 1.55rem}
+.charter,.quick{margin:0;padding:0;list-style:none}
+.charter li,.quick li{border-top:1px solid var(--rule);padding:1.7rem 0;display:grid;grid-template-columns:2.7rem 1fr;gap:.45rem}
+.counter{color:var(--sage);font:500 .85rem/1.4 var(--sans);letter-spacing:.055em;padding-top:.45rem;font-variant-numeric:tabular-nums}
+.quick li{padding:1.26rem 0}
+.quick h2,.charter h2{margin:0 0 .28em;font:400 clamp(1.58rem,2.56vw,1.96rem)/1.16 var(--book);letter-spacing:-.02em;color:var(--ink);text-wrap:pretty}
+.quick h2 a{color:inherit;text-decoration:none}
+.quick h2 a:hover{color:var(--sage)}
+.quick h2 a span{color:var(--sage);font:1.05rem var(--sans);margin-left:.06em;vertical-align:.12em}
+.quick li:target h2,.charter li:target h2{color:var(--sage)}
+.quick p{color:var(--body);font:400 clamp(1rem,1.42vw,1.11rem)/1.51 var(--sans);text-wrap:pretty}
+.charter p{color:var(--body);font:400 clamp(1.19rem,1.7vw,1.34rem)/1.47 var(--book);text-wrap:pretty}
+.evidence{display:inline-block;font:400 .94rem/1.45 var(--sans);margin-top:.65rem}
+.lastline{padding-top:1.45rem;text-align:center;border-top:1px solid var(--rule)}
+.lastline a{color:var(--paper);background:var(--sage);display:inline-block;padding:.7rem 1.25rem;text-decoration:none}
+.lastline a:hover{outline:1px solid var(--sage);outline-offset:3px}
+#charte .debate,#verifier .verify{width:100%;margin:1rem 0 0;padding:2.4rem 0 1.2rem;border-top:1px solid var(--rule)}
+#charte .debate h2,#verifier .verify h2{font-size:clamp(2rem,4vw,2.61rem);line-height:1.12;margin:.4em 0 .66em;letter-spacing:-.027em}
+.debate .micro,.verify .micro,.pagelead .micro{color:var(--sage)}
+.verify p{font-size:clamp(1.17rem,1.7vw,1.32rem)}
+.shortways{display:flex;gap:.55rem 1.28rem;flex-wrap:wrap;justify-content:center;font:400 .95rem/1.55 var(--sans);margin:.2rem 0 1.5rem}
+.shortways a:hover,.evidence:hover{text-decoration-color:var(--sage)}
+#verifier .caption{font-size:.91rem}
+#verifier .aside{margin:.85rem 0 0;border-bottom:none;padding:1rem 0 .2rem}
+#verifier .aside>summary{font-size:clamp(1.34rem,2.2vw,1.6rem);padding:.25rem 0}
+#verifier .aside>div p{font-size:clamp(1.12rem,1.68vw,1.24rem)}
+#verifier .trail{margin:.75rem 0;font:400 .9rem/1.8 var(--sans);color:var(--sub);overflow-wrap:anywhere}
+.trail a{margin-right:.5rem}.trail code{font-size:.93em}
+#verifier .proof{margin:1.4rem 0;padding:1.4rem;background:color-mix(in srgb,var(--sage) 5%,var(--paper));border:1px solid var(--rule);color:var(--body)}
+#verifier .seq b{border-bottom:3px solid var(--ink)}
+#verifier #ask{resize:vertical;border-radius:0}
+#verifier .proof .answers button{color:var(--sage);cursor:pointer}
+#verifier .proof .answers button[aria-pressed=true]{color:var(--paper)}
+#verifier .proof #erase{font-family:var(--sans);padding:.55rem 0}
+#verifier #feedback{display:block;margin-top:.5rem}
+.document .more .finale{padding-bottom:.6em}
+.continue{width:var(--folio);margin:2.7rem auto 0}
+.document:not(#manifeste) .continue{width:100%}
+.continue a{border-block:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;padding:1.45rem 0;gap:1.25rem;text-decoration:none}
+.continue a:hover .to{text-decoration:underline;text-decoration-thickness:1px}
+.continue .to{font:400 clamp(1.6rem,2.67vw,2.05rem)/1.18 var(--book);color:var(--sage);display:block;margin-top:.15em}
+.continue .arrow{font:2rem/1 var(--book)}
+footer.collection{width:var(--folio);padding:1.6rem 0 2.7rem;font:400 .88rem/1.6 var(--sans);color:var(--sub);margin:auto;border:0;display:flex;gap:.8rem;flex-wrap:wrap;justify-content:space-between}
+footer.collection a{color:var(--sub);text-decoration:none}
+footer.collection a:hover{text-decoration:underline}
+.links-small{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem}
+#verifier .refs{margin-top:1.8rem}
+#verifier .refs a{overflow-wrap:anywhere}
+#verifier .refs li p{font-family:var(--sans)}
+.document:focus,.document [tabindex="-1"]:focus{outline:none}
+@media(max-width:880px){
+ .booknav{display:none}
+ .top{padding:9px 20px}
+ .top .brand{margin-right:auto}
+ .top::after{content:attr(data-current);font:italic 1.05rem/1.25 var(--book);color:var(--sage);order:1}
+ .top #outline{order:2;margin-left:auto}
+ :root{--anchor:5.2rem}
+}
+@media(max-width:620px){
+ :root{--folio:calc(100% - 40px);--anchor:4.7rem}
+ .top{gap:7px}.logo{font-size:26px}
+ .top::after{font-size:.96rem}
+ #outline summary{font-size:.88rem}
+ .quick li,.charter li{grid-template-columns:1.9rem 1fr;padding-block:1.28rem}
+ .counter{padding-top:.33rem;font-size:.78rem}
+ .charter li{padding-block:1.5rem}
+ .pagelead h1{font-size:clamp(2.22rem,10vw,3.2rem)}
+ #verifier .proof{padding:1rem .75rem}
+ #verifier .proof .explain{margin:.72rem 0 .5rem}
+ .shortways{gap:.65rem 1.1rem}
+ #verifier .aside>summary{gap:.6rem}
+ .caption{font-size:.94rem}
+ #piliers .op7{margin-inline:-.35rem}
+ .continue{margin-top:1.8rem}
+ #charte .debate,#verifier .verify{padding-top:1.95rem}
+ .op7-doors .op7-bay:is(:hover,:focus-visible)::after{display:none}
+}
+@media(max-width:395px){.top::after{content:none}}
+@media print{
+ .top,.continue,.lastline,.collection,.shortways,.interact,.js .interact,.evidence,.op7-doors{display:none!important}
+ .document,section,section.verify,section.debate,.proof{break-before:auto!important}
+ .document:not(#manifeste),.more{width:100%!important}
+ .pagelead{padding-top:0}.pagelead h1{font-size:34pt}
+ .pagelead p,.quick p,.charter p,section p,.verify p,.aside p{font-size:12pt!important}
+ .quick li,.charter li,.proof{break-inside:avoid}
+ .quick li{padding-block:8pt}
+ .charter li{padding-block:10pt}
+ .quick h2,.charter h2{font-size:17pt}
+ .document h2,.document h3,.document summary{break-after:avoid}
+ #piliers .op7{max-width:55%;margin:.5rem auto}
+ .document details:not([open]){display:none!important}
+ #verifier .proof{display:block!important}
+}
+
+</style></head>
+<body id="haut">
+<a href="#verifier" class="skip">Aller au texte</a><header class="top"><a href="https://opidia.org/" class="brand" aria-label="Opidia, accueil du site"><span class="logo" role="img" aria-label="Opidia"><svg viewBox="-80 -80 160 160" aria-hidden="true"><path fill="currentColor" d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span aria-hidden="true">pidia</span></span></a><div role="navigation" aria-label="Les quatre textes" class="booknav"><a href="manifeste.html#manifeste" data-page="manifeste">Le manifeste</a><a href="piliers.html#piliers" data-page="piliers">Les sept piliers</a><a href="charte.html#charte" data-page="charte">La charte</a><a href="#verifier" data-page="verifier" aria-current="page">Transparence</a></div><details id="outline"><summary>Sommaire</summary><nav aria-label="Sommaire"><div class="index"><a href="manifeste.html#manifeste" data-page="manifeste">Le manifeste</a><a href="piliers.html#piliers" data-page="piliers">Les sept piliers</a><a href="charte.html#charte" data-page="charte">La charte fondatrice</a><a href="#verifier" data-page="verifier" aria-current="page">Transparence et vérification</a></div><div class="sections chapters"><span class="micro">Dans le manifeste</span><a href="manifeste.html#debut">Ouverture · Le Havre, 1936</a><a href="manifeste.html#v5-voix">I. L’avis que je viens d’effacer</a><a href="manifeste.html#v5-compter">II. Le droit de compter</a><a href="manifeste.html#v5-choisir">III. Le pari d’Opidia</a><a href="manifeste.html#v5-mondes">IV. Autant d’IA que de personnes</a><a href="manifeste.html#v5-prix">V. Le prix du conseil</a><a href="manifeste.html#v5-retour">Épilogue · À huit</a><a href="manifeste.html#a-vous-de-juger">À vous de juger</a></div><div class="sections chapters"><span class="micro">Pour approfondir</span><a href="charte.html#debattre">Les questions ouvertes</a><a href="#calcul">Refaire le calcul</a><a href="#demander">Demander à mon IA</a><a href="#v5-sources">Les 19 sources et précisions</a></div><div class="formats"><button id="print" class="interact" type="button">Imprimer cette page</button></div></nav></details></header>
+<main>
+<article class="document" id="verifier" data-title="Transparence et vérification" data-short="Vérification" tabindex="-1">
+<div class="pagelead"><div class="micro">04 &nbsp; / &nbsp; Pilote · Version 2026.12.28</div><h1>Transparence <em>et vérification</em></h1><p>Ne nous croyez pas sur parole. Vous pouvez déjà changer une note, refaire le calcul et lire le code qui décrit le pilote.</p></div>
+<div class="shortways"><a href="#identite">Mes données</a><a href="#calcul">Le calcul</a><a href="#la-une">La Une</a><a href="#code-public">Le code</a><a href="#demander">Demander à mon IA</a></div>
+<p class="caption">Les vérifications ci-dessous portent sur la version du code public indiquée plus haut. <a href="https://opidia.org/api/version">Comparer avec la version déclarée en ligne ↗</a></p><section id="identite" class="verify"><div class="micro">Dans le pilote · Compte sous pseudonyme</div><h2>Qui peut savoir quelle note j’ai donnée ?</h2><p>Le résultat public ne signe pas votre note. <strong>Une personne qui disposerait d’une copie de la base pourrait en revanche regrouper les avis d’un même compte.</strong></p>
+<p>La clé d’accès vous permet de revenir sans donner de nom, d’e-mail ou de numéro de téléphone. Opidia conserve une clé publique. Pour noter ou écrire, le pilote demande votre nationalité, votre sexe et votre année de naissance. La commune et le code postal sont facultatifs.</p>
+<p>Chaque note est enregistrée avec l’identifiant du compte, le sujet, sa valeur, la date et l’heure, une tranche d’âge, le sexe et la nationalité. Un commentaire peut aussi révéler votre identité. Un rapprochement avec d’autres informations pourrait donc vous rendre reconnaissable.</p>
+<p>Même une entreprise qui ne vend jamais vos données peut se les faire voler. Sur le dark web, on revend même des numéros de cartes bancaires volés.<sup><a id="v5-appel-8-2" href="#v5-note-8" aria-label="Note 8">8</a></sup></p>
+<p>Voilà pourquoi notre objectif va au-delà du pseudonyme. Une fois la vérification terminée, votre identité ne doit permettre de retrouver ni votre compte ni vos opinions.</p>
+<div class="trail"><a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/accounts.py">accounts.py ↗</a> <code>set_identity</code> · <code>private_view</code> · <code>author_view</code></div><div class="trail"><a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/topics.py">topics.py ↗</a> <code>rate</code></div>
+<details class="aside" id="v5-anonymat"><summary>Comment vérifier une personne sans garder sa pièce d’identité ?</summary><div><p><strong>Cent numéros de téléphone vérifiés, est-ce forcément cent personnes ?</strong></p>
+<p>Le 11 décembre 2025, le <a href="https://www.jpost.com/onlybody/article/880101"><em>Jerusalem Post</em></a> relayait une étude de chercheurs de l’université de Cambridge. Louer un numéro le temps de recevoir un SMS de vérification coûtait souvent moins de 30 centimes de dollar. De quoi faciliter la création en série de faux comptes que des bots peuvent ensuite piloter.<sup><a id="v5-appel-9-2" href="#v5-note-9" aria-label="Note 9">9</a></sup></p>
+<p>Un SMS confirme que l’on a accès à un numéro. Une même personne peut en utiliser plusieurs. Sur Opidia, la vérification par téléphone ne sera donc qu’une étape intermédiaire.</p>
+<p>Le projet prévoit ensuite un contrôle interne, une seule fois, à partir d’une pièce d’identité et d’une courte vidéo. Les deux devront être détruites aussitôt le contrôle terminé. Une empreinte protégée des données d’état civil et de la nationalité servira uniquement à repérer une seconde inscription. Elle devra rester séparée du compte et de ses avis.</p>
+<p>Le compte conserverait le statut « vérifié » et, pour les statistiques, la tranche d’âge, le sexe et la nationalité. L’audit devra aussi examiner les horaires, les journaux techniques et les sauvegardes. Une séparation entre deux fichiers ne suffit pas à démontrer l’anonymat.</p>
+<p>L’objectif de plus de 99 % de comptes correspondant chacun à une personne distincte devra être évalué. Les essais sur les doublons et les faux dossiers devront indiquer les erreurs dans les deux sens, y compris les refus injustifiés.</p></div></details></section><section id="unicite" class="verify"><div class="micro">Dans le pilote · Une note par compte et par sujet</div><h2>Que se passe-t-il si je change d’avis ?</h2><p>Donnez une note. Remplacez-la. Le total doit rester le même, à moins qu’une autre personne ait répondu entre-temps. Retirez votre note, il doit diminuer d’une unité.</p>
+<p>Le programme remplace la valeur associée au même compte et au même sujet. L’objectif « une personne, une voix » suppose aussi de repérer les personnes qui utilisent plusieurs comptes. Cette étape reste à construire.</p>
+<div class="trail"><a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/topics.py">topics.py ↗</a> <code>rate</code> · <code>unrate</code></div></section><section id="methode" class="verify"><div class="micro">Démonstration · Aucune donnée envoyée</div><h2>Refaites le calcul</h2><p>Voici les quatre premières notes d’un chanteur. Choisissez la cinquième, puis remplacez-la ou retirez-la. La note en surbrillance est la médiane.</p>
+<figure class="proof" id="calcul"><figcaption>Quatre avis et le vôtre<span>Exemple fictif</span></figcaption>
+<div id="live" role="status" aria-live="polite" aria-atomic="true">
+<p class="state" id="res">Avis divisés</p><div id="marks" class="seq"><span>−3</span><span>−3</span><b>−3</b><span>+10</span><span>+10</span></div>
+<p class="calc-foot" id="mean">5 avis · Médiane −3 · Moyenne +2,2</p><p class="explain" id="reason">La troisième note est −3. Trois avis négatifs et deux positifs.</p></div>
+<div class="interact"><div class="answers" role="group" aria-label="Votre note"><button type="button" data-grade="-10" aria-pressed="false" aria-label="Très négatif, moins dix">−10</button><button type="button" data-grade="-3" aria-pressed="false" aria-label="Négatif, moins trois">−3</button><button type="button" data-grade="0" aria-pressed="false" aria-label="Neutre, zéro">0</button><button type="button" data-grade="3" aria-pressed="false" aria-label="Positif, plus trois">+3</button><button type="button" data-grade="10" aria-pressed="true" aria-label="Très positif, plus dix">+10</button></div><button type="button" id="erase">Retirer mon avis</button></div></figure>
+<p>Par défaut, le pilote affiche le résultat à partir de cinq avis. Quand au moins 40 % des notes sont négatives et au moins 40 % positives, Opidia indique « Avis divisés ». Pour un nombre pair de notes, nous prenons la plus basse des deux notes centrales. Zéro est un avis. S’abstenir n’ajoute aucune note.</p>
+<p>La médiane vient du jugement majoritaire. Le seuil de 40 % est un choix d’affichage d’Opidia. Ainsi, on peut lire à la fois la tendance et l’ampleur du désaccord.</p>
+<div class="trail"><a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/topics.py">topics.py ↗</a> <code>summary</code> · <code>shown</code> · <code>_split</code> · <code>MIN_NOTES</code> · <code>SPLIT</code></div>
+<details class="aside" id="estimer"><summary>Ces cinq avis représentent-ils la France ?</summary><div><p>Imaginons qu’un admirateur partage la page avec son fan-club. Le résultat peut changer du jour au lendemain sans que personne, en France, ait changé d’avis.</p>
+<p>Le décompte décrit les participants. Une estimation de la population exigerait une méthode distincte, des données de référence et une mesure de l’incertitude. Publier davantage de notes ne corrige pas à lui seul un biais de participation.</p></div></details></section><section id="sujets" class="verify"><div class="micro">Dans le pilote · Pages ouvertes ou fermées</div><h2>Qui décide de ce que l’on peut noter ?</h2><p>Wikipédia sert à reconnaître le sujet dont on parle. Le classement d’Opidia indique ensuite si la page accepte des notes et des commentaires. Quand une page est fermée, le serveur doit refuser les deux, même si la page reste consultable.</p>
+<p>Vous pouvez lire la règle dans le code. Les cas limites, les voies de recours et le choix des personnes chargées de les trancher feront partie des <a href="charte.html#debattre">débats avec les premiers membres</a>.</p>
+<div class="trail"><a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/topics.py">topics.py ↗</a> <code>opened</code></div><div class="trail"><a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/posts.py">posts.py ↗</a> <code>comment</code></div></section><section id="la-une" class="verify"><div class="micro">Dans le pilote · Classement des articles</div><h2>Qu’est-ce qui fait monter un article à la Une ?</h2><p>Dans la vue principale par popularité, les articles des sept derniers jours passent avant les plus anciens. Dans chaque groupe, Opidia soustrait les soutiens négatifs aux soutiens positifs. À score égal, le plus récent passe devant. « Mes journaux » limite cette sélection aux sources que vous avez choisies.</p>
+<p>Ce classement est distinct de la note d’un sujet. Vous pouvez vouloir faire lire une enquête sur une entreprise que vous jugez très sévèrement.</p>
+<div class="trail"><a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/posts.py">posts.py ↗</a> <code>links</code> · <code>_refresh_score</code></div>
+<details class="aside" id="une"><summary>Déléguer sa voix donne-t-il plus de poids à une note ?</summary><div><p>Non. Dans une rubrique, déléguer sa voix réduit d’un commentaire votre droit de parole hebdomadaire. Les soutiens reçus peuvent faire évoluer le statut de la personne choisie et augmenter ce qu’elle peut publier. Vous pouvez reprendre votre voix.</p>
+<p>Dans le code examiné, le calcul du score d’un article compte chaque soutien une fois. Le statut de l’auteur ne multiplie pas ce score. Si un classement pondéré est introduit, nous voulons rendre le classement à poids égal accessible à côté.</p>
+<div class="trail"><a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/standing.py">standing.py ↗</a> <code>give</code> · <code>balance</code> · <code>refresh</code> · <code>VOICE_COST</code></div></div></details></section><section id="myia" class="verify"><div class="micro">À construire · MyIA</div><h2>Qui choisira les réglages de mon IA ?</h2><p>Le pilote permet déjà de choisir des journaux. Le réglage de la place accordée aux opinions contraires, le choix du modèle de MyIA et la portabilité des préférences restent à construire.</p>
+<p>Nous voulons que vous puissiez consulter les critères d’un conseil, en modifier un et comparer les résultats. Les vérifications devront aussi porter sur l’absence de commission et de placement acheté.</p>
+<details class="aside" id="reglages"><summary>Et si je ne touche jamais aux réglages ?</summary><div>
+<p>Même celui qui ne change aucun paramètre devrait pouvoir compter sur un conseil adapté à ses goûts. Nous proposons de définir avec les premiers utilisateurs un intervalle étroit pour chaque réglage concerné, par exemple la part de découvertes parmi les recommandations. La valeur de départ pourrait varier au hasard dans cet intervalle. Chacun pourrait la consulter et la changer.</p>
+<p>Ces variations ne concerneraient ni la confidentialité, ni le consentement, ni l’indépendance du conseil. Nous discuterons de ce premier essai sur le forum d’Opidia.</p>
+</div></details>
+<details class="aside" id="films"><summary>Que change un réglage ? L’expérience MovieLens</summary><div>
+<p>Nous voulons sortir de l’économie de l’attention. Si MyIA vous aide en une minute à choisir un livre qui vous occupera toute la soirée, cette minute nous suffit.</p><p>Sur MovieLens, 148 cinéphiles ont reçu une première liste de 24 films, déjà adaptée à leurs goûts d’après leurs notes.</p>
+<p>Chacun a ensuite pu ajuster sa liste à l’aide de deux flèches. Selon le groupe, elles faisaient varier la popularité ou l’ancienneté des films, sans indiquer le critère à l’écran. Quatre titres changeaient à chaque clic.</p>
+<p>Les chercheurs leur ont demandé combien de films ils avaient envie de voir dans chaque liste. La réponse médiane est passée de 5 sur 24 à 9 sur 24. L’étude mesurait l’envie de voir ces films.<sup><a id="v5-appel-movielens-1" href="#v5-note-movielens" aria-label="Note 10">10</a></sup></p>
+</div></details>
+<details class="aside" id="mondes"><summary>Une chanson, huit destins</summary><div><p>Dans une réponse qui tient en trois noms, il n’y a même plus de page 27. Que devient le quatrième ?</p>
+<p>En janvier 2026, 31 % des acheteurs en ligne interrogés en France par Odoxa pour la Fevad disaient déjà utiliser l’IA générative pour leurs achats. Que se passera-t-il si des millions de consommateurs s’en remettent au même classement ?<sup><a id="v5-appel-10-1" href="#v5-note-10" aria-label="Note 11">11</a></sup></p>
+<p>Dans l’expérience MusicLab, des chercheurs ont réparti au hasard des auditeurs entre huit mondes parallèles. Partout, les mêmes quarante-huit chansons. Mais les compteurs de téléchargements ne montraient à chacun que les choix faits dans son monde.</p>
+<p>La même chanson, <em>Lockdown</em>, du groupe 52Metro, a fini première dans un monde et quarantième dans un autre.<sup><a id="v5-appel-11-1" href="#v5-note-11" aria-label="Note 12">12</a>, <a id="v5-appel-12-1" href="#v5-note-12" aria-label="Note 13">13</a></sup></p>
+<p>Un simple compteur pouvait influer sur le succès d’une chanson. Imaginez des millions d’IA qui consultent le même palmarès. Un artiste remplit une salle parce qu’elles le recommandent. La fois suivante, elles le recommandent parce qu’il a rempli la salle.</p>
+</div></details></section><section id="financement" class="verify"><div class="micro">À définir · Financement</div><h2>Qu’achètera celui qui paie ?</h2><p>Les dons, les sondages, les études sur des résultats agrégés et anonymes, ou un abonnement facultatif sont des pistes. Nous espérons nous passer de publicité. Si elle existe, elle sera identifiée, sans ciblage individuel et séparée des recommandations.</p>
+<p>Nous pensons qu’avec les progrès des modèles, MyIA pourra vous conseiller à peu de frais. Aujourd’hui, nous ne savons pas encore chiffrer le coût total d’Opidia.</p>
+<p>Je souhaite définir ce modèle économique avec nos premiers membres et les investisseurs qui voudront nous rejoindre. Une chose est acquise. Les recommandations de MyIA seront entièrement indépendantes de nos revenus.</p>
+<p>Pour chaque étude, il faudra pouvoir contrôler le consentement, les résultats remis au client et les précautions prises pour éviter d’identifier quelqu’un dans un petit groupe. Les commanditaires et les usages acceptables restent à débattre.</p>
+<details class="aside" id="financer"><summary>Comment financer un conseil indépendant ?</summary><div><p>Sans la possibilité de réutiliser vos préférences ailleurs, partir vous coûterait des années de choix. C’est pourquoi la possibilité d’emporter vos réglages fait partie de notre engagement.</p><p>Je crois aux bienfaits du marché libre. Encore faut-il pouvoir choisir son conseiller aussi librement que ce qu’on achète.<sup><a id="v5-appel-gore-1" href="#v5-note-gore" aria-label="Note 15">15</a></sup></p>
+<p>Ce qui me plaît dans Waze, c’est qu’on peut s’aider à trouver son chemin sans aller au même endroit. Sur Opidia, on pourra s’aider à choisir sans être du même avis.</p>
+<p>En 2010, Waze vendait déjà des cartes et des données de circulation à des entreprises. Son directeur, Noam Bardin, a raconté qu’il espérait ainsi se passer de publicité. Les acheteurs ont été moins nombreux que prévu.<sup><a id="v5-appel-waze-1" href="#v5-note-waze" aria-label="Note 16">16</a></sup></p>
+<p>Un fabricant hésite entre deux téléphones qu’il pourrait vendre au même prix. L’un prend de meilleures photos. L’autre tient une journée de plus sans recharge. Lequel choisiriez-vous ?</p>
+<p>Si le fabricant ne produit que le premier, il pourra en vendre dix millions sans jamais savoir combien de ses clients auraient préféré le second.</p>
+<p>Avant de lancer la production, le fabricant pourra commander une enquête à Opidia, comme à un institut de sondage.<sup><a id="v5-appel-esomar-1" href="#v5-note-esomar" aria-label="Note 17">17</a></sup></p>
+<p>Il pourra aussi nous commander une étude sans lancer de nouveau sondage. En croisant les résultats d’enquêtes passées avec des millions d’avis sur des sujets très divers, l’IA pourrait lui suggérer une piste inattendue. <em>Et si les passionnés de photo étaient les premiers à choisir une journée d’autonomie en plus ?</em></p>
+<p>Vos avis ne pourront servir à une étude qu’avec votre accord. Le fabricant ne recevra que des statistiques agrégées et anonymes.</p></div></details></section><section id="code-public" class="verify"><div class="micro">Code public · Déploiement à contrôler</div><h2>Le code en ligne est-il celui que je lis ?</h2><p>Le code d’Opidia est ouvert. La version en service doit être auditable à tout moment.<sup><a id="v5-appel-13-1" href="#v5-note-13" aria-label="Note 18">18</a></sup></p>
+<p>Ouvrez le <a href="https://opidia.org/code.txt">code du serveur</a> et comparez la version inscrite en tête avec <a href="https://opidia.org/api/version">celle que déclare le site</a>. Retrouvez les mêmes fonctions dans le <a href="https://github.com/ouidev-web/opidia">dépôt public sous licence AGPL-3.0</a>. Les liens de cette page renvoient à la version étudiée.</p>
+<p><strong>Deux numéros identiques ne prouvent pas que le même programme tourne en production.</strong> Pour le démontrer, il faut relier le code publié au programme déployé, à sa configuration et aux traitements réellement exécutés. Un contrôle indépendant devra préciser la version, la date, son périmètre et ses conclusions.</p>
+<p><a href="https://opidia.org/preuves.html">Consulter les éléments publiés par Opidia ↗</a></p>
+<details class="aside" id="sortie"><summary>Que reste-t-il si je supprime mon compte ?</summary><div><p>Le code prévoit la suppression du compte, de ses notes, de ses soutiens, de ses commentaires et de ses textes. Les liens vers des articles de presse partagés restent, détachés de leur auteur. Les historiques de résultats agrégés ne désignent pas les comptes.</p>
+<p>Le code seul ne permet pas de confirmer l’effacement effectif de toutes les copies ou sauvegardes. Consultez les <a href="https://opidia.org/#terms">conditions d’utilisation</a> et la <a href="https://opidia.org/#privacy">politique de confidentialité</a> pour exercer vos droits.</p>
+<div class="trail"><a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/posts.py">posts.py ↗</a> <code>delete_account</code></div><div class="trail"><a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/topics.py">topics.py ↗</a> <code>forget</code></div></div></details>
+<p>Si un jour nous trahissons la <a href="charte.html#charte">promesse fondatrice</a>, nous vous encourageons dès maintenant à quitter Opidia et à demander l’effacement de vos données.</p></section><section id="demander" class="verify"><div class="micro">Une seconde lecture</div><h2>Demandez à votre IA</h2><p>Copiez ces sept questions, puis joignez les textes que vous lisez si leur version diffère de celle du site. Demandez à l’IA de montrer chaque passage. Elle peut se tromper.</p>
+<details class="aside" id="questions"><summary>Lire les sept questions</summary>
+<label for="ask">Aucune information personnelle n’est nécessaire.</label><textarea rows="12" readonly id="ask">Lis le manifeste et, si elle est jointe, la charte fondatrice. Examine le code public réellement accessible. Réponds dans un français simple, sans présumer que les affirmations d’Opidia sont exactes. Indique la version ou la date consultée. Si tu ne peux pas lire le code, dis-le d’emblée et ne prétends pas l’avoir vérifié.
+1. Comment Opidia reconnaît-elle mon compte ? Que lui apprend ma clé d’accès ? Quels renseignements sont demandés actuellement et quelles vérifications sont seulement prévues ?
+
+2. Si une copie de la base de données du pilote devenait publique, que pourrait-on y lire à mon sujet ? Quelles données restent liées au même compte ? Quels recoupements pourraient m’identifier ? Quelles réponses exigeraient de voir les journaux ou les sauvegardes ?
+
+3. Qui peut connaître ma note ? Que garde Opidia si je la modifie, la retire ou supprime mon compte ? Que peut prouver le code sur la séparation entre identité et opinions ?
+
+4. Qui peut noter ? Une personne peut-elle compter deux fois ? Vérifie le poids des notes, le nombre minimal d’avis, la médiane, l’indication « Avis divisés » et les règles de départage.
+
+5. Comment un article arrive-t-il à la Une ? Qu’est-ce qui change quand je délègue une voix ? Distingue la note d’un sujet du soutien à un article. Précise les éventuelles exceptions et qui peut en bénéficier.
+
+6. Quels critères guident les recommandations ? Lesquels puis-je consulter, modifier ou emporter ailleurs ? Un paiement peut-il changer une suggestion ou son rang ? Quels usages de mes avis exigent mon accord ?
+
+7. Quelles promesses du manifeste et de la charte le pilote tient-il aujourd’hui ? Lesquelles restent à construire ou à faire vérifier indépendamment ?
+Pour chaque question, sépare la promesse, les éléments qui la confirment, ceux qui la contredisent et ce qui reste impossible à établir. Cite le fichier et les lignes ou la fonction qui justifient chaque conclusion. Propose un test simple sur des données fictives. Compare les numéros de version annoncés. Distingue ce qu’ils indiquent de ce qu’un audit du système en service doit encore établir.
+
+Documents publics
+https://opidia.org/manifeste.html
+https://github.com/ouidev-web/opidia
+https://github.com/ouidev-web/opidia/blob/2026.12.28/web/app/app.js
+https://opidia.org/code.txt
+https://opidia.org/api/version
+https://opidia.org/preuves.html
+https://opidia.org/#method
+https://opidia.org/#rules
+https://opidia.org/#privacy
+https://opidia.org/#open-source</textarea></details>
+<p class="interact"><button class="copy" id="copy" type="button">Copier les questions</button> <span id="feedback" aria-live="polite"></span></p></section><div class="supplements"><details class="refs" id="v5-sources"><summary><span>Sources et précisions <small>19</small></span></summary><p>Le récit de Solange Caille est documenté. La conversation avec MyIA est imaginée. Les exemples chiffrés sans référence sont fictifs. Chaque renvoi permet de retrouver le passage concerné.</p><ol><li tabindex="-1" id="v5-note-1"><small>Leopold Aschenbrenner · Juin 2024</small><a href="https://situational-awareness.ai/">Situational Awareness: The Decade Ahead</a><p>Les montants évoqués sont des projets. L’estimation du nombre d’initiés est celle de l’auteur.</p><div class="retours"><a href="manifeste.html#v5-appel-1-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-2"><small>Aline Gérard · Le Parisien, 11 juin 2016</small><a href="https://www.leparisien.fr/societe/ete-1936-leur-parenthese-enchantee-11-06-2016-5872847.php">Congés payés · Été 1936, leur parenthèse enchantée</a><p>Solange Caille raconte le voyage de sa famille au Havre quatre-vingts ans plus tard.</p><div class="retours"><a href="manifeste.html#v5-appel-2-1">Retour au texte 1 ↑</a> <a href="manifeste.html#v5-appel-2-2">Retour au texte 2 ↑</a></div></li><li tabindex="-1" id="v5-note-3"><small>Assemblée nationale · Loi du 20 juin 1936</small><a href="https://www.assemblee-nationale.fr/dyn/histoire/il-y-a-90-ans-le-front-populaire-et-les-lois-sociales-de-la-republique/des-accords-de-matignon-aux-cinq-premieres-lois-adoptees/les-lois-adoptees/les-conges-payes">Les congés payés</a><p>Quatorze jours après un an de services continus, six jours après six mois.</p><div class="retours"><a href="manifeste.html#v5-appel-3-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-4"><small>Ville du Havre · Dossier de candidature au patrimoine mondial</small><a href="https://lehavre.fr/sites/default/files/fichier/dossier_candidature_havre_patrimoine_mondial.pdf#page=42">Le Havre, la ville reconstruite par Auguste Perret</a><p>La ligne de chemin de fer Paris–Rouen–Le Havre a été inaugurée en 1847.</p><div class="retours"><a href="manifeste.html#v5-appel-4-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-5"><small>Michel Balinski et Rida Laraki · MIT Press, 2011</small><a href="https://mitpress.mit.edu/9780262545716/majority-judgment/">Majority Judgment: Measuring, Ranking, and Electing</a><p>Préface, p. ix à xv, et rabat de l’édition originale. Les exemples de dégustation, de patinage et de musique éclairent la différence entre classer et évaluer. Les conventions d’affichage d’Opidia sont celles du projet.</p><div class="retours"><a href="manifeste.html#v5-appel-5-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-6"><small>Opidia · Méthode de calcul</small><a href="https://opidia.org/#method">Médiane, départage, autres chiffres</a><p>Par défaut, le pilote attend cinq notes avant de publier le résultat. Il retient la note centrale ou, pour un nombre pair, la plus basse des deux notes centrales. À partir de 40 % de notes négatives et de 40 % de notes positives, il indique « Avis divisés ». Ce signal est un choix d’Opidia. La médiane reste calculée.</p>
+<p>Voir les fonctions <code>summary</code>, <code>shown</code> et <code>_split</code> dans <a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/server/topics.py">le code du décompte</a> et <code>wordOf</code> dans <a href="https://github.com/ouidev-web/opidia/blob/2026.12.28/web/app/app.js">l’affichage du résultat</a>. <a href="#calcul">Refaire le calcul.</a></p><div class="retours"><a href="manifeste.html#v5-appel-6-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-7"><small>Albert Meige · Entretien avec Patrick Bertholet, Capital, 17 décembre 2026</small><a href="https://www.capital.fr/economie-politique/albert-meige-arthur-d-little-avec-l-ia-on-n-a-pas-besoin-de-choisir-entre-orwell-et-huxley-on-a-les-deux-1532732">Orwell et Huxley à l’ère de l’IA</a><p>Le rapprochement entre Orwell et Huxley, le risque de perdre des compétences et l’hypothèse d’une IA grand public financée par la publicité viennent de cet entretien. Leur application à Opidia engage l’auteur du manifeste. <a href="https://1001rss.com/article/4577145-albert-meige-arthur-d-little-avec-l-ia-on-n-a-pas-besoin-de-choisir-entre-orwell-et-huxley-on-a-les-deux">Texte de l’entretien repris par 1001RSS</a>.</p><div class="retours"><a href="manifeste.html#v5-appel-7-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-8"><small>Opidia · Fonctionnement prévu</small><a href="https://opidia.org/#anonymous">Anonyme</a><p>Opidia prévoit de vérifier elle-même les pièces et les vidéos. Le contrôle d’identité et le décompte des avis relèveront de deux services internes séparés. Leurs traces et les possibilités de recoupement feront partie de l’audit.</p><p>Le <a href="https://www.justice.gov/archives/opa/pr/man-pleads-guilty-conspiracy-sell-stolen-financial-information-dark-web">ministère américain de la Justice</a> a documenté, le 16 mai 2023, un trafic de données de cartes bancaires volées sur le dark web.</p><div class="retours"><a href="#v5-appel-8-2">Retour au risque de cyberattaque ↑</a><a href="manifeste.html#v5-appel-8-1">Retour au pilote ↑</a></div></li><li tabindex="-1" id="v5-note-9"><small>Opidia · Accès au service</small><a href="https://opidia.org/#sign-up">S’inscrire</a><p>Une clé d’accès sert à se connecter. Les comptes du pilote peuvent donner leur avis sans contrôle d’identité. La vérification du numéro, puis le contrôle d’identité décrits ici sont les prochaines étapes envisagées. L’objectif de plus de 99 % porte sur les futurs comptes vérifiés.</p><p>Reuters, dans le <a href="https://www.jpost.com/onlybody/article/880101"><em>Jerusalem Post</em> du 11 décembre 2025</a>, rend compte des travaux d’A. Dek, Y. Kyrychenko, S. van der Linden et J. Roozenbeek, <a href="https://doi.org/10.1126/science.adw8154" lang="en"><em>Mapping the online manipulation economy</em></a>, <em>Science</em>. Le prix cité concerne l’accès temporaire à un numéro pour recevoir le SMS. Le coût total d’un compte automatisé peut être différent.</p><div class="retours"><a href="manifeste.html#v5-appel-9-1">Retour au pilote ↑</a><a href="#v5-appel-9-2">Retour à la vérification par SMS ↑</a></div></li><li tabindex="-1" id="v5-note-movielens"><small>F. Maxwell Harper et ses coauteurs · RecSys, 2015</small><a href="https://files.grouplens.org/papers/harper-recsys2015.pdf#page=6" lang="en">Putting Users in Control of their Recommendations</a><p>Voir la section 5, les figures 2 et 3 et le tableau 3. Parmi les 148 répondants retenus, 85 pouvaient faire varier la popularité des films et 63 leur ancienneté, sans connaître le critère associé aux flèches. Chaque personne a évalué les deux listes. Ces utilisateurs étaient particulièrement actifs. Les résultats portent sur les envies déclarées et ne permettent pas de prédire les effets de MyIA.</p><div class="retours"><a href="#v5-appel-movielens-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-10"><small>Odoxa pour la Fevad · France, février 2026</small><a href="https://www.odoxa.fr/wp-content/uploads/2026/02/Odoxa-pour-la-FEVAD-Commerce-agentique-Fevrier-2026.pdf#page=9">Le commerce agentique, p. 2, 9 et 12</a><p>Enquête menée du 14 au 19 janvier 2026 auprès de 1 500 acheteurs en ligne âgés de 15 ans et plus. Les 31 % couvrent tout le parcours d’achat. L’idée que cet usage se généralisera est notre hypothèse.</p><div class="retours"><a href="#v5-appel-10-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-11"><small>Matthew J. Salganik, Peter S. Dodds et Duncan J. Watts · Science, 2006</small><a href="https://doi.org/10.1126/science.1121066">Experimental Study of Inequality and Unpredictability in an Artificial Cultural Market</a><p>Les deux expériences ont réuni 14 341 personnes. En comparaison avec les groupes sans compteurs, rendre les téléchargements visibles a accru les écarts de succès et rendu le classement moins prévisible. Le parallèle avec les recommandations d’une IA est le nôtre.</p><div class="retours"><a href="#v5-appel-11-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-12"><small>Matthew J. Salganik · Bit by Bit, section 4.6.1</small><a href="https://www.bitbybitbook.com/en/1st-ed/running-experiments/exp-advice/zero-variable-cost/">MusicLab et ses huit mondes</a><p>L’un des auteurs rapporte les deux rangs de <em>Lockdown</em>. Les auditeurs qui voyaient les compteurs ne connaissaient que les choix faits dans leur propre groupe.</p><div class="retours"><a href="#v5-appel-12-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-odessia"><small>Odessia · 10 novembre 2026</small><a href="https://odessia.com/">Annonce du rachat par OpenAI</a><p>Selon le fondateur d’Odessia, cité par <a href="https://www.lechotouristique.com/digital/openai-chatgpt-acquiert-odessia-un-specialiste-du-voyage">L’Écho touristique</a>, les voyages planifiés cet été-là représentaient plus de 60 millions de dollars en rythme annuel. Les conditions financières du rachat sont restées confidentielles selon <a href="https://www.phocuswire.com/news/startups/openai-acquires-ai-travel-agent-odessia">PhocusWire</a>. <a href="https://skift.com/2026/06/02/after-sonders-collapse-francis-davidson-returns-with-an-ai-travel-agent/">Skift</a> décrit les commissions d’Odessia avant le rachat. Cela ne préjuge pas du mode de rémunération futur d’OpenAI.</p>
+<p>À quelle échelle se joue la concurrence entre les concepteurs de modèles ? Le 8 septembre 2026, <a href="https://live.euronext.com/en/financial-news/french-ai-company-mistral-hits-24-billion-valuation-funding-round">Reuters</a> rapportait des valorisations d’environ 24 milliards de dollars pour <a href="https://mistral.ai/fr/news/mistral-makes-sovereign-open-weight-ai-to-frontier/">Mistral AI</a> et de 852 milliards pour <a href="https://openai.com/index/accelerating-the-next-phase-ai/">OpenAI</a>, soit un rapport d’environ 1 à 35.</p><div class="retours"><a href="manifeste.html#v5-appel-odessia-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-gore"><small>Al Gore · Un regret personnel</small><a href="https://algore.com/news/a-manifesto-for-sustainable-capitalism">Un manifeste pour un capitalisme durable</a><p>Je regrette qu’Al Gore n’ait pas été élu en 2000. Bien des années plus tard, il a défendu avec David Blood une réforme du capitalisme qui prenne en compte le long terme.</p><div class="retours"><a href="#v5-appel-gore-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-waze"><small>Waze · Des cartes à la publicité</small><a href="https://en.globes.co.il/en/article-1000606619">Noam Bardin dans Globes, 8 décembre 2010</a><p>Le directeur de Waze explique que l’entreprise avait déjà tiré des revenus de la vente de cartes et de données de circulation à d’autres entreprises. Dans un <a href="https://www.forbes.com/sites/parmyolson/2013/06/13/qa-with-waze-ceo-noam-bardin/">entretien publié par Forbes en 2013</a>, il revient sur le nombre limité d’acheteurs et sur le passage à la publicité. Waze décrit aussi le rôle des <a href="https://www.waze.com/fr/communities">contributions des conducteurs</a>.</p><div class="retours"><a href="#v5-appel-waze-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-esomar"><small>ESOMAR · Le marché mondial des études en 2025</small><a href="https://esomar.org/resources/publications/global-market-research-2026">Global Market Research 2026</a><p>ESOMAR estime à près de 165 milliards de dollars le chiffre d’affaires mondial des études de marché, des logiciels d’études et des services associés en 2025. Les <a href="https://www.esomar.org/resources/publications/global-research-software-2026">logiciels</a> en représentent à eux seuls 69 milliards. Les sondages ne sont qu’une partie de cet ensemble. Pour Opidia, un premier indicateur sera la part des clients qui commandent une deuxième étude.</p><div class="retours"><a href="#v5-appel-esomar-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-13"><small>Opidia · Engagement de vérification</small><a href="#verifier">Comment vérifier nos promesses</a><p>Protocole proposé, questions pour votre IA et expérience de calcul. Cette page ne constitue ni une certification ni un rapport indépendant.</p><div class="retours"><a href="#v5-appel-13-1">Retour au texte ↑</a></div></li><li tabindex="-1" id="v5-note-14"><small>Badr EL MOUJTAHID · Archives du projet, 2020</small>Opidia, The Opinion Media<p>Présentation fondatrice, diapositives 1 et 10. Les flèches et les ambitions de démocratiser l’IA et de réinventer la démocratie y figurent déjà. Les hypothèses économiques étudiées depuis ont évolué.</p><div class="retours"><a href="manifeste.html#v5-appel-14-1">Retour au texte ↑</a></div></li></ol></details></div>
+<div class="continue"><a href="manifeste.html#manifeste"><span><span class="micro">Revenir au manifeste</span><span class="to">La souveraineté du jugement</span></span><span class="arrow" aria-hidden="true">→</span></a></div>
+</article>
+</main>
+<footer class="collection"><div class="links-small"><a href="#v5-sources">Sources</a><a href="https://opidia.org/">Opidia.org ↗</a></div><a id="up" href="#haut">Haut de page ↑</a></footer>
+<script>(()=>{
+'use strict';
+const one=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+document.documentElement.classList.add('js');
+const pages=all('article.document'), menu=one('#outline'), topbar=one('.top');
+function displayPage(to,move){
+  const key=to.replace(/^#/,'');
+  const node=document.getElementById(key);
+  const page=node?.closest('.document') || pages[0];
+  pages.forEach(p=>{p.hidden=p!==page});
+  all('[data-page]').forEach(a=>{
+    if(a.dataset.page===page.id)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  document.title=page.dataset.title+' — Opidia';
+  topbar.dataset.current=page.dataset.short;
+  one('.skip').href='#'+(page.id==='manifeste'?'debut':page.id);
+  one('#up').href='#'+page.id;
+  let t=node;
+  while(t){if(t.tagName==='DETAILS')t.open=true;t=t.parentElement}
+  if(!move)return;
+  if(!node||node===page||key==='haut'){window.scrollTo(0,0);page.focus({preventScroll:true});return}
+  node.scrollIntoView({block:'start'});
+  if(!node.hasAttribute('tabindex')&&node.tagName!=='A'&&node.tagName!=='DETAILS')node.setAttribute('tabindex','-1');
+  (node.tagName==='DETAILS'?node.querySelector('summary'):node)?.focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a');
+  if(!e.target.closest('#outline')||a)menu.open=false;
+  if(!a||!a.getAttribute('href')?.startsWith('#')||e.metaKey||e.altKey||e.shiftKey||e.ctrlKey||e.defaultPrevented)return;
+  if(a.hash===location.hash){e.preventDefault();displayPage(a.hash,true)}
+});
+window.addEventListener('hashchange',()=>displayPage(location.hash,true));
+displayPage(location.hash,Boolean(location.hash));
+one('#print').onclick=()=>{menu.open=false;window.print()};
+
+one('#copy').onclick=async()=>{
+ const txt=one('#ask'),result=one('#feedback');
+ try{await navigator.clipboard.writeText(txt.value);result.textContent='Questions copiées.'}
+ catch(e){one('#questions').open=true;txt.focus();txt.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}result.textContent=ok?'Questions copiées.':'Texte sélectionné. Copiez-le avec Ctrl+C ou ⌘C.'}
+};
+const fmt=v=>v<0?'−'+Math.abs(v):v>0?'+'+v:'0';
+function showGrade(value){
+ const scores=[-3,-3,-3,10];
+ if(value!==null)scores.push(value);
+ scores.sort((a,b)=>a-b);
+ const index=Math.floor((scores.length-1)/2),grade=scores[index],even=value===null;
+ one('#marks').innerHTML=scores.map((n,i)=>i===index?'<b>'+fmt(n)+'</b>':'<span>'+fmt(n)+'</span>').join('');
+ const avg=scores.reduce((a,b)=>a+b)/scores.length;
+ one('#mean').textContent=scores.length+' avis · Médiane '+fmt(grade)+' · Moyenne '+(avg>0?'+':'')+avg.toLocaleString('fr-FR',{maximumFractionDigits:2}).replace('-','−');
+ const word=({'-10':'Très négatif','-3':'Négatif','0':'Neutre','3':'Positif','10':'Très positif'})[grade];
+const divided=scores.filter(n=>n<0).length>=.4*scores.length && scores.filter(n=>n>0).length>=.4*scores.length;
+ one('#res').textContent=even?'4 avis sur 5':divided?'Avis divisés':word;
+ one('#reason').textContent=even?'Le pilote attend un cinquième avis pour publier le résultat. Ici, les quatre notes restent visibles pour expliquer le calcul.':'La troisième note est '+fmt(grade)+' ('+word.toLowerCase()+'). '+(divided?'Trois avis négatifs et deux positifs. Les deux groupes atteignent le seuil de 40 %.':'Ici, la médiane donne la mention affichée.');
+ all('[data-grade]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.grade)===value)));
+ one('#erase').disabled=even;
+}
+all('[data-grade]').forEach(b=>b.onclick=()=>showGrade(Number(b.dataset.grade)));
+one('#erase').onclick=()=>showGrade(null);
+
+showGrade(10);
+})();</script>
+</body></html>

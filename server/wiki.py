@@ -3,6 +3,7 @@
 Un sujet Opidia = une page Wikipédia, dans n'importe quelle langue. Son
 identifiant est celui de Wikidata (« Q90 »), le même dans toutes les langues :
 la page « Paris » et la page « باريس » sont un seul sujet, avec un seul score.
+Transparence : « Wikipédia sert à reconnaître le sujet dont on parle. » Un livre et son film, quand chacun a sa page, se notent à part.
 
 La recherche, elle, se fait depuis le navigateur de la personne. Le serveur
 n'appelle Wikipédia que la première fois qu'un sujet est ouvert.

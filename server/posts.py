@@ -1,4 +1,8 @@
-"""Ce que les gens écrivent et partagent : commentaires, articles de presse, textes longs, ▲ et ▼."""
+"""Ce que les gens écrivent et partagent : commentaires, articles de presse, textes longs, ▲ et ▼.
+
+Transparence : « Ce classement est distinct de la note d'un sujet. » Un ▲ sur un article (push) le fait monter ; une note (topics.py)
+dit ce qu'on pense du sujet. Le reste est l'ordre de la une (links).
+"""
 from __future__ import annotations
 
 import datetime
@@ -8,8 +12,8 @@ import unicodedata
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, ia, press, standing, topics
-from .db import ApiError, hit, iso, now, recount
+from . import accounts, fabrique, ia, press, standing, topics
+from .db import ApiError, clean_text, hit, iso, now, recount
 
 MAX_TEXT = 1000
 MAX_BLOG = 10000        # un texte long : dix fois la place d'un commentaire
@@ -23,16 +27,6 @@ MAX_PAPERS = 40         # « Mes journaux » : autant qu'on en choisit raisonnab
 PAPERS_SHOWN = 60       # journaux proposés : ceux dont on a partagé le plus d'articles
 SUMMARY_MIN = 6         # « En bref » : le résumé d'une discussion de plus de cinq commentaires
 MAX_SUMMARIES_PER_HOUR = 30
-
-
-def _text(value, maximum: int, code: str) -> str:
-    value = value.strip() if isinstance(value, str) else ""
-    value = re.sub(r"\n{3,}", "\n\n", re.sub(r"[^\S\n]+", " ", value))
-    if not value:
-        raise ApiError(400, code + "_empty", "Le texte est vide.")
-    if len(value) > maximum:
-        raise ApiError(400, code + "_long", "Le texte est trop long (%d signes)." % maximum)
-    return value
 
 
 def _not_too_many(db, account: dict) -> None:
@@ -62,7 +56,7 @@ def _visible(db, kind: str, item_id) -> dict:
 
 def comment(db, account: dict, kind, target, text, parent=None) -> dict:
     """Commente un sujet, un article ou un texte long, ou répond à un commentaire."""
-    text = _text(text, MAX_TEXT, "text")
+    text = clean_text(text, MAX_TEXT, "text")
     if kind == "topic":
         section = topics.opened(db, target)["section"]
     elif kind in ("link", "blog"):
@@ -162,7 +156,8 @@ def summary(db, account: dict, kind, target, lang: str) -> dict:
     """Le résumé des commentaires d'un article, d'un sujet ou d'un texte long, écrit par l'IA (server/ia.py) quand
     quelqu'un le demande.
 
-    Seuls le titre et le texte des commentaires partent chez le fournisseur : pas les pseudonymes. Le résumé est
+    Seuls le titre et le texte des commentaires partent chez le fournisseur. Le programme n'y ajoute aucun pseudonyme ;
+    ce que quelqu'un a écrit dans un commentaire, un nom par exemple, part avec lui. Le résumé est
     gardé tant que le fil ne change pas : une seule demande à l'IA par état du fil et par langue."""
     if kind == "topic":
         topic = topics.opened(db, target)
@@ -190,6 +185,8 @@ def summary(db, account: dict, kind, target, lang: str) -> dict:
 
 
 # -------------------------------------------------------- articles de presse
+#
+# Pas encore construit : le rectificatif. Un article partagé ne suit pas les corrections du journal.
 
 def _previewed(db, url: str) -> dict:
     """Le titre et la photo de l'article, lus une fois puis gardés un jour.
@@ -245,7 +242,7 @@ def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
     standing.check(db, account, "articles", section)
     _not_too_many(db, account)
     found = _previewed(db, url)
-    title = found["title"] or _text(title, press.MAX_TITLE, "title").replace("\n", " ")
+    title = found["title"] or clean_text(title, press.MAX_TITLE, "title").replace("\n", " ")
     item = {"_id": secrets.token_hex(12), "key": press.key(url), "url": url, "title": title,
             "typed": not found["title"],
             "image": found["image"], "source": press.source(url), "topic": topic or None, "section": section,
@@ -265,7 +262,8 @@ def link_views(db, account: dict, items, lang: str) -> list:
     levels = standing.levels(db, authors)
     return [dict(_common(i, account, authors, pushes, levels), type="link", title=i["title"], url=i["url"],
                  typed=bool(i.get("typed")),       # le titre vient de la personne qui partage, pas du journal
-                 image=i.get("image", ""), source=i["source"], comments=i["comments"], topic=titles.get(i["topic"]))
+                 image=i.get("image", ""), source=i["source"], comments=i["comments"], topic=titles.get(i["topic"]),
+                 up=i.get("up", 0), down=i.get("down", 0))
             for i in items]
 
 
@@ -278,7 +276,7 @@ def _topic_titles(db, ids, lang: str) -> dict:
 
 
 def papers(db, account: dict) -> dict:
-    """« Mes journaux » : ceux que la personne a choisis pour sa une, et ceux qu'elle peut choisir (les journaux
+    """« Mes journaux » : ceux que la personne a choisis pour cette liste, et ceux qu'elle peut choisir (les journaux
     dont quelqu'un a partagé un article, les plus partagés d'abord)."""
     mine = list(account.get("papers") or [])
     found = db.links.aggregate([{"$match": {"hidden": False}}, {"$group": {"_id": "$source", "n": {"$sum": 1}}},
@@ -289,7 +287,7 @@ def papers(db, account: dict) -> dict:
 
 
 def set_papers(db, account: dict, value) -> dict:
-    """Limite la une de la personne à ces journaux ; une liste vide : tous les journaux. Personne d'autre ne le voit."""
+    """Les journaux réunis sous « Mes journaux », à côté de la une. Personne d'autre ne le voit."""
     if not isinstance(value, list) or len(value) > MAX_PAPERS or any(
             not isinstance(p, str) or not re.fullmatch(r"([a-z0-9-]+\.)+[a-z][a-z0-9-]+", p) for p in value):
         raise ApiError(400, "papers", "Choisissez des journaux de la liste.")
@@ -299,17 +297,24 @@ def set_papers(db, account: dict, value) -> dict:
 
 
 def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page: int = 0) -> dict:
+    """La une, ou les articles d'un sujet.
+
+    Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » C'est sort="top" : la semaine d'abord, puis le score,
+    puis la date. Aucun réglage de la personne n'y entre : la une est la même pour tous. « Mes journaux » est une autre liste,
+    sort="mine" : le même ordre, parmi les seuls journaux que la personne a choisis. Transparence : « À score égal, le plus récent
+    passe devant. » Et sort="recent" donne les articles dans leur ordre d'arrivée : aucun soutien n'y compte, un article que
+    personne n'a poussé s'y trouve aussi."""
     query = {"hidden": False}
-    mine = [] if topic else list(account.get("papers") or [])      # la une suit « Mes journaux » ; la page d'un sujet, non
+    mine = list(account.get("papers") or [])
     if topic:
         query["topic"] = topic
-    elif mine:
+    elif sort == "mine":
         query["source"] = {"$in": mine}
     order = [("at", -1)] if sort == "recent" else [("score", -1), ("at", -1)]
     if sort == "recent" or topic:
         found = list(db.links.find(query).sort(order).skip(page * PAGE).limit(PAGE + 1))
     else:
-        # La une : les articles les plus poussés de la semaine d'abord, les plus anciens après.
+        # La une, et « Mes journaux » : les articles les plus poussés de la semaine d'abord, les plus anciens après.
         since = now() - datetime.timedelta(days=FRONT_DAYS)
         fresh, old = dict(query, at={"$gte": since}), dict(query, at={"$lt": since})
         skip, first = page * PAGE, db.links.count_documents(fresh)
@@ -348,8 +353,8 @@ def delete_link(db, account: dict, item_id: str) -> None:
 
 def write(db, account: dict, title, text, section) -> dict:
     """Publie un texte long : un titre, une catégorie, et la place de développer une idée."""
-    title = _text(title, MAX_BLOG_TITLE, "heading").replace("\n", " ")
-    text = _text(text, MAX_BLOG, "text")
+    title = clean_text(title, MAX_BLOG_TITLE, "heading").replace("\n", " ")
+    text = clean_text(text, MAX_BLOG, "text")
     section = standing.check_section(section)
     standing.check(db, account, "blogs", section)
     _not_too_many(db, account)
@@ -428,19 +433,23 @@ def push(db, account: dict, kind, item_id, value) -> dict:
             db.pushes.update_one(query, {"$set": {"value": value, "at": now()}})
     else:
         db.pushes.delete_one(query)
-    score = _refresh_score(db, kind, item["_id"])
+    counts = _refresh_score(db, kind, item["_id"])
     if kind != "link":                 # les ▲ et les ▼ comptent pour devenir Voice
         standing.refresh(db, item.get("account"), item["section"])
-    return {"score": score, "my": value}
+    return dict(counts, my=value)
 
 
-def _refresh_score(db, kind: str, item_id: str) -> int:
-    """Recompte les ▲ et les ▼ d'un élément. Deux ▲ au même instant : le compte le plus récent reste."""
+def _refresh_score(db, kind: str, item_id: str) -> dict:
+    """Recompte les ▲ et les ▼ d'un élément. Deux ▲ au même instant : le décompte le plus récent est retenu.
+    Transparence : « Dans le code examiné, le calcul du score d'un article compte chaque soutien une fois. » Un ▲ vaut un point, le
+    statut n'est pas lu ici. C'est le seul classement qui existe : si les soutiens des porte-parole comptent un jour davantage,
+    celui-ci devra rester à côté.
+    La page d'un article montre les trois : les ▲, les ▼ et leur différence, qui est le score."""
     def score() -> dict:
         up = db.pushes.count_documents({"item": item_id, "value": 1})
         down = db.pushes.count_documents({"item": item_id, "value": -1})
         return {"up": up, "down": down, "score": up - down}
-    return recount(_shelf(db, kind), {"_id": item_id}, "score", score)["score"]
+    return recount(_shelf(db, kind), {"_id": item_id}, "score", score)
 
 
 def report(db, account: dict, kind, item_id) -> None:
@@ -541,7 +550,10 @@ def search(db, account: dict, lang: str, q, only=None) -> dict:
 
 def feed(db, account: dict, lang: str, sort: str = "recent", page: int = 0) -> dict:
     """Les posts : ce que les gens écrivent en quelques lignes sur un sujet. Aucun réglage.
-    Les articles de presse ont leur écran (la une), les textes longs aussi (le blogue)."""
+    Les articles de presse ont leur écran (la une), les textes longs aussi (le blogue).
+
+    Pas encore construit : le fil que chacun règle. Ici, le plus récent d'abord ou le plus poussé d'abord, pareil pour tous.
+    Manifeste : « Vous déciderez quelle place accorder aux avis contraires dans votre fil. »"""
     order = [("score", -1), ("at", -1)] if sort == "top" else [("at", -1)]
     found = list(db.comments.find({"kind": "topic", "parent": None, "deleted": False,
                                    "hidden": False}).sort(order).skip(page * PAGE).limit(PAGE + 1))
@@ -575,7 +587,8 @@ MIN_PUBLIC = 20         # la moyenne des notes d'une personne est publique à pa
 
 
 def profile(db, account: dict, pseudo: str, lang: str) -> dict:
-    """Le profil public : jamais une note, seulement la moyenne à partir de 20."""
+    """Le profil public : jamais une note, seulement la moyenne à partir de 20.
+    Transparence : « Le résultat public ne signe pas votre note. »"""
     person = db.accounts.find_one({"pseudo_key": pseudo.lower()})
     if not accounts.is_complete(person):
         raise ApiError(404, "profile", "Profil introuvable.")
@@ -604,8 +617,13 @@ def _total_score(collection, person: dict) -> int:
 
 
 def delete_account(db, account: dict) -> None:
-    """Efface le compte et tout ce qui le concerne : ses notes, ses commentaires, ses textes
-    longs. Un article de presse partagé reste, sans auteur."""
+    """Efface le compte, ses notes, ses réactions, ses signalements, ses voix, ses connexions et ce qu'il a écrit dans la
+    Fabrique. Le texte de ses commentaires et de ses textes longs est vidé. Un article de presse partagé reste, sans auteur.
+
+    Charte : « Vous pourrez quitter Opidia, supprimer votre compte et demander l'effacement de vos données. » Il n'y a ni
+    délai ni demande à écrire : l'effacement se fait pendant l'appel. Restent ce qui n'a jamais porté le compte (les
+    messages à l'équipe, les raisons cochées à l'accueil, les points de la courbe) et les compteurs contre les abus
+    (limits), qui s'effacent seuls. Les sauvegardes de la base ne se règlent pas dans ce code."""
     me = {"account": account["_id"]}
     for qid in topics.forget(db, account):
         topics._refresh(db, qid)
@@ -627,6 +645,7 @@ def delete_account(db, account: dict) -> None:
         _erase_blog(db, item)
     db.links.update_many(me, {"$set": {"account": None}})
     db.reports.delete_many(me)
+    fabrique.forget(db, account["_id"])
     standing.forget(db, account["_id"])
     db.sessions.delete_many(me)
     db.accounts.delete_one({"_id": account["_id"]})

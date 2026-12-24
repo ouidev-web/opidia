@@ -8,6 +8,9 @@ C'est le premier réglage que chacun fait lui-même (« Autre », puis « Régla
 
 La même règle vaut pour tout le monde. L'ordre ne dépend ni des notes déjà données, ni de l'âge, ni du
 sexe, ni de la nationalité, ni de la ville. Et chaque carte dit quelle règle l'a amenée là.
+
+L'équipe choisit la liste de départ et son ordre (seed.json, tools/pile_*.txt). La recherche ouvre toutes les autres pages de
+Wikipédia.
 """
 from __future__ import annotations
 
@@ -22,10 +25,10 @@ DECK = 20               # cartes envoyées en une fois
 REACH = 60              # « les plus connues » : on tire au hasard parmi les 60 plus connues qui restent
 # Jamais proposées, même au hasard et même si quelqu'un a ouvert leur page : des personnes connues comme victimes, qu'on ne
 # met pas sous les yeux des gens pour les noter. Leur page se trouve toujours par la recherche.
-NEVER = ("Q130240908",)     # Gisèle Pelicot
+NEVER = ("Q130240908", "Q2313220", "Q112175271")
 SKIP_MAX = 500          # cartes passées qu'on accepte d'écarter en une demande
 
-# known : ce qui a fait parler en 2026 (presse, web, Wikipédia), puis les autres pages les plus lues de Wikipédia. Leur
+# known : ce qui a fait parler en 2026 (presse, web, Wikipédia), puis les autres pages les plus lues de Wikipédia ; les pays, en dernier. Leur
 #         rang est dans seed.json (tools/pile_premiers.txt et tools/pile_sujets.txt, puis tools/pile_topics.py).
 # near  : les pages à qui il manque quelques notes pour montrer un premier résultat.
 # any   : n'importe quelle page, même peu connue.
@@ -56,7 +59,7 @@ def _who(account: dict) -> tuple:
 
 
 def _people(life: str, country: str) -> dict:
-    """Le tri des personnalités, ajouté à la demande. Une page sans pays connu ne sort pas quand on en choisit un."""
+    """La recherche en base qui correspond à ce tri. Une page sans pays connu ne sort pas quand on en choisit un."""
     query = dict(topics.LIVES.get(life) or {})
     if country:
         query["countries"] = country

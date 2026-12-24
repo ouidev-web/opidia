@@ -2,7 +2,7 @@
 # Liste établie le 23 décembre 2026 (« 1 000 personnalités, France / francophonie, 2026 ») : d'abord les
 # plus citées dans la presse en 2026, puis sur le web et les réseaux, puis les plus lues sur Wikipédia en français.
 # Retirée : « Détention de Cécile Kohler et Jacques Paris » (Q125613316), une page sur un événement, pas sur une personne.
-# Retirée : Gisèle Pelicot (Q130240908), connue comme victime. Voir NEVER, server/pile.py.
+# Retirée : une personne connue comme victime (Q130240908). Voir NEVER, server/pile.py.
 # Une ligne : identifiant Wikidata | titre de la page sur Wikipédia en français. Lu par tools/pile_premiers.py.
 Q22686 | Donald Trump
 Q3052772 | Emmanuel Macron

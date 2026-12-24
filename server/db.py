@@ -4,13 +4,16 @@ Collections :
   accounts   un compte : ce qui permet d'y entrer (le code brouillé de la version de test, ou la clé
              publique de la clé d'accès), pseudo, nationalité, sexe, année de naissance ; et la ville avec son
              code postal, si la personne les a donnés ; le réglage de ses cartes et ses journaux, si elle les a
-             choisis ; et le fait qu'elle a vu l'accueil d'après l'inscription
+             choisis ; et le fait qu'elle a vu l'accueil d'après l'inscription ; pour un pionnier, sa place
+             (de 1 à 100), le jour où il l'a eue, et s'il cache son badge ; pour qui l'a perdue, le jour où elle est passée au
+             suivant ; et sa dernière visite à la Fabrique
   challenges les défis tirés pour les clés d'accès : cinq minutes, un seul usage
   sessions   une connexion ouverte (le jeton du cookie n'est gardé que sous forme d'empreinte) ; et celles de l'équipe au
              suivi (server/admin.py)
   topics     un sujet = une page Wikipédia, rangée sous son identifiant Wikidata (« Q90 »)
-  ratings    la note d'une personne sur un sujet : une seule par personne et par sujet, avec le jour où elle
-             l'a donnée ; `wait` : la personne attend encore de voir le résultat (topics.news)
+  ratings    la note d'un compte sur un sujet : une seule par compte et par sujet, avec l'identifiant du compte, la
+             date et l'heure, et la nationalité, le sexe et la tranche d'âge de ce moment-là ; `wait` : la
+             personne attend encore de voir le résultat (topics.news)
   events     une note de plus ou de moins sur un sujet, et quand : de quoi compter les nouvelles notes
              de la semaine. Ni le compte, ni la note
   history    l'évolution des avis : le résultat d'un sujet à la fin de chaque jour, et de chaque heure pendant huit
@@ -31,6 +34,10 @@ Collections :
              raisons cochées, la langue, le jour. Pas qui a répondu
   summaries  « En bref » : le résumé des commentaires d'un fil écrit par l'IA, gardé tant que le fil ne change
              pas, effacé dès qu'un de ses commentaires est supprimé. Pas qui l'a demandé
+  fabrique   la Fabrique d'Opidia : les questions et les nouvelles de l'équipe, les discussions, les propositions, et ce
+             que l'équipe a décidé (server/fabrique.py)
+  fabrique_notes  la note d'un compte sur une proposition : une seule, avec l'identifiant du compte, la date et l'heure
+  fabrique_checks  pour une proposition mise en place, la réponse d'un compte : est-ce bien ce qui avait été décidé ?
   limits     compteurs contre les abus, effacés tout seuls
 
 Le champ `turn`, sur un sujet, un article, un commentaire, un texte long ou une ligne de standings : le numéro
@@ -40,6 +47,7 @@ from __future__ import annotations
 
 import datetime
 import os
+import re
 
 from pymongo import ASCENDING, DESCENDING, IndexModel, MongoClient, ReturnDocument
 from pymongo.errors import DuplicateKeyError, OperationFailure
@@ -84,6 +92,7 @@ def iso(value) -> str:
 def ensure_indexes(db) -> None:
     """Sans effet si les index existent déjà."""
     _one_each(db.accounts, "code")           # version de test : le code à 6 chiffres, brouillé
+    _one_each(db.accounts, "pioneer")        # une place de pionnier : une seule personne
     _one_each(db.accounts, "key.id")         # pilote : l'identifiant de la clé d'accès
     db.challenges.create_index("expires_at", expireAfterSeconds=0)      # les défis des clés d'accès
     db.accounts.create_index("pseudo_key", unique=True)
@@ -115,6 +124,13 @@ def ensure_indexes(db) -> None:
     db.voices.create_index([("to", ASCENDING), ("section", ASCENDING)])
     db.standings.create_index([("account", ASCENDING), ("section", ASCENDING)], unique=True)
     db.feedback.create_index([("done", ASCENDING), ("at", DESCENDING)])
+    db.fabrique.create_index([("kind", ASCENDING), ("at", DESCENDING)])
+    db.fabrique.create_index([("of", ASCENDING), ("at", ASCENDING)])
+    db.fabrique.create_index("account")
+    db.fabrique_notes.create_index([("account", ASCENDING), ("item", ASCENDING)], unique=True)
+    db.fabrique_notes.create_index("item")
+    db.fabrique_checks.create_index([("account", ASCENDING), ("item", ASCENDING)], unique=True)
+    db.fabrique_checks.create_index("item")
     db.limits.create_index("expires_at", expireAfterSeconds=0)
 
 
@@ -146,6 +162,17 @@ def count(db, name: str, seconds: int) -> int:
     """Nombre d'essais déjà comptés pendant la période en cours."""
     doc = db.limits.find_one({"_id": "%s|%d" % (name, int(now().timestamp()) // seconds)})
     return doc["n"] if doc else 0
+
+
+def clean_text(value, maximum: int, code: str) -> str:
+    """Un texte écrit par quelqu'un, sans blancs inutiles. Vide ou trop long, il est refusé."""
+    value = value.strip() if isinstance(value, str) else ""
+    value = re.sub(r"\n{3,}", "\n\n", re.sub(r"[^\S\n]+", " ", value))
+    if not value:
+        raise ApiError(400, code + "_empty", "Le texte est vide.")
+    if len(value) > maximum:
+        raise ApiError(400, code + "_long", "Le texte est trop long (%d signes)." % maximum)
+    return value
 
 
 def recount(collection, query: dict, what: str, compute, new: dict | None = None) -> dict:

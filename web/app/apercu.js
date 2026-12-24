@@ -1,6 +1,7 @@
 /* Reco, Sondages, Ma commune et la suite des Réglages : un APERÇU, pour montrer l'idée. Rien ici n'est calculé ni enregistré, et tout ce
    qu'on touche ouvre le même message (data-act="locked", dans app.js). Seul le tri des sorties par genre
-   marche vraiment (data-act="pv-kind"). Les exemples sont ceux du simulateur du site. */
+   marche vraiment (data-act="pv-kind"). Les exemples sont ceux du simulateur du site.
+   Charte : « La Une et les conseils de MyIA ne seront jamais à vendre. » Il n'y a encore aucune réponse : ces cartes sont écrites ici, à la main. */
 (function () {
   'use strict';
   var ICO = {

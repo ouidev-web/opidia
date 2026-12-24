@@ -5,11 +5,12 @@ de départ (server/seed.json).
     python3 tools/pile_premiers.py ecrire DOSSIER    les ajoute, met les listes dans l'ordre, écrit server/seed.json
 
 Chacune a sa jumelle (pile_premiers_x.txt, pile_sujets_x.txt) : ce dont on parle le plus sur X. Les deux se mêlent, une page
-de l'une puis une page de l'autre (« ajoute-les aussi en avant »).
+de l'une puis une page de l'autre.
 
 Ces listes passent avant tout le reste, même avant les pages écartées à la main (tools/pile_exclus.txt).
-Exceptions : les personnes de moins de 18 ans, et une page qui
-n'est pas du bon genre (une personne dans la première liste, tout sauf une personne dans la seconde). Une page fermée à la note (server/categories.py) le reste.
+Les pays sont ouverts à la note, mais ils ferment la marche : on les cherche et on les note, sans les mettre en avant.
+Exceptions : les personnes de moins de 18 ans, et une page qui n'est pas du bon genre (une personne dans la première liste,
+tout sauf une personne dans la seconde). Une page fermée à la note (server/categories.py) le reste.
 
 Tout est gardé dans DOSSIER au fur et à mesure : on peut arrêter et reprendre. À relancer après tools/pile_topics.py,
 et avant tools/roles_topics.py, qui range les nouvelles pages.
@@ -24,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(1, os.path.join(ROOT, "outils", "python"))
 from server import categories, topics as rules, wiki  # noqa: E402
-from tools.pile_topics import SEED, Kept, paced  # noqa: E402
+from tools.pile_topics import COUNTRY, SEED, Kept, paced  # noqa: E402
 
 wiki.TIMEOUT = 30       # secondes : vingt fiches à la fois, c'est parfois long à venir
 FIRST = os.path.join(ROOT, "tools", "pile_premiers.txt")        # des personnes
@@ -94,6 +95,12 @@ def read(folder):
     print("lecture finie", flush=True)
 
 
+def is_country(topic, facts) -> bool:
+    """Un pays : d'après sa rubrique ou, pour une page qui n'est pas encore rangée, d'après Wikidata."""
+    known = facts.get(topic["_id"]) or {"facts": {"instance_of": []}}
+    return "pays" in topic.get("roles", ()) or bool(COUNTRY & set(known["facts"]["instance_of"]))
+
+
 def write(folder):
     data, people = seed(), wanted()
     first = dict(people, **wanted(THINGS))
@@ -119,6 +126,7 @@ def write(folder):
         kept[qid] = {"_id": qid, "titles": titles, "pages": pages, "category": category,
                      "section": rules._SECTION_OF[category], "class_version": categories.VERSION}
     order = [q for q in first if q in kept] + [q for q in kept if q not in first]
+    order.sort(key=lambda q: is_country(kept[q], facts))        # les pays à la fin, le reste dans le même ordre
     with open(SEED, "w", encoding="utf-8") as handle:
         json.dump(dict(data, version=data["version"] + 1, topics=[kept[q] for q in order]), handle,
                   ensure_ascii=False, separators=(",", ": "))

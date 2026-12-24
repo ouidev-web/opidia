@@ -3,6 +3,7 @@
 VERSION est le numéro que le site affiche en bas de page et sur « Architecture et preuves », celui que
 le serveur annonce à l'adresse /api/version, et celui de l'étiquette posée sur le code publié. Les trois
 doivent être les mêmes : tools/publier.py refuse de fabriquer le zip si une page affiche un autre numéro.
+Transparence : « Ouvrez le code du serveur et comparez la version inscrite en tête avec celle que déclare le site. »
 
 Le code du serveur se lit sur le site lui-même, à la page code.txt (server/source.py). CODE est une deuxième
 adresse, donnée par la variable OPIDIA_CODE : celle où il est publié avec ses essais et son historique
@@ -10,13 +11,13 @@ adresse, donnée par la variable OPIDIA_CODE : celle où il est publié avec ses
 import os
 import re
 
-VERSION = "2026.12.27"
+VERSION = "2026.12.28"
 
 CODE = os.environ.get("OPIDIA_CODE", "").strip()
 if not re.fullmatch(r"https://[\w.-]+(/[\w./~-]*)?", CODE):
     CODE = ""
 
-PAGES = ("web/index.html", "web/preuves.html")      # les pages qui affichent le numéro
+PAGES = ("web/index.html", "web/preuves.html", "web/transparence.html")      # les pages qui affichent le numéro
 
 
 def shown(page: str) -> list:

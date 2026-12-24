@@ -32,8 +32,8 @@ Ajout du 19 décembre 2026 : le texte long (l'onglet « Blogue » de la web app 
 ### Noter les sujets
 
 13. Une personne, une note par sujet. Tout le monde compte pareil, même les Voice et les Big Voice.
-14. Votre note sur un sujet est secrète. La moyenne de toutes vos notes est publique, à partir de 20 notes.
-15. Vous voyez les chiffres d'un sujet après l'avoir noté, ou après l'avoir passé.
+14. Aucun autre membre ne voit votre note sur un sujet. La moyenne de toutes vos notes est publique, à partir de 20 notes.
+15. Vous pouvez voir les résultats d'un sujet sans le noter.
 16. Vous pouvez changer votre note quand vous voulez.
 17. Si beaucoup de nouveaux comptes notent un sujet d'un coup, Opidia le signale.
 
@@ -83,7 +83,6 @@ Ajout du 19 décembre 2026 : le texte long (l'onglet « Blogue » de la web app 
 ## Points à trancher
 
 - **Les chiffres** (3, 10 et 25 commentaires ; 500 et 50 000 voix ; 40 %) sont un point de départ, à ajuster après les premiers tests.
-- **Règle 15** (voir les chiffres après avoir noté) change la démo actuelle, où tout le monde voit les chiffres sans noter.
 - **Règle 25** (vrai nom en option) demande de relier l'identité au compte pour ceux qui le choisissent. Le pilier « Anonyme » deviendrait « Anonyme par défaut ».
 - **Le nom de la page** du pied de page : je propose « Règles ».
 

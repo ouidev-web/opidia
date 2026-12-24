@@ -3,8 +3,9 @@
 On y entre avec la clé de l'équipe, la variable OPIDIA_ADMIN (24 caractères au moins). Sans elle, le suivi est
 fermé et ses adresses répondent « inconnue ». Changer la clé déconnecte tout le monde.
 
-Le suivi ne donne que des totaux : combien de comptes, de quelles nationalités, combien de notes par jour. Il ne
-donne ni la liste des comptes, ni ce qu'une personne a noté. Le site promet de ne pas mesurer son audience : le
+Le suivi donne des totaux : combien de comptes, de quelles nationalités, combien de notes par jour. Il ne donne ni la
+liste des comptes, ni ce qu'une personne a noté. L'équipe y tient aussi la Fabrique (fabrique.py) : elle y voit ce que tout
+le monde peut y lire, et y publie ses réponses. Le site promet de ne pas mesurer son audience : le
 nombre de visiteurs n'y est donc pas.
 """
 from __future__ import annotations
@@ -70,8 +71,8 @@ def leave(db, token) -> None:
 # ------------------------------------------------------- l'accueil d'un nouveau compte
 #
 # Après l'inscription, on remercie, on rassure sur la clé d'accès, puis on demande : « Qu'est-ce qui vous intéresse
-# dans le projet ? ». Les réponses
-# sont gardées sans le compte, comme les messages : on sait combien de fois chaque raison a été choisie, jamais par qui.
+# dans le projet ? ». Les réponses sont gardées sans le compte, comme les messages : on sait combien de fois chaque
+# raison a été choisie, jamais par qui.
 # Le compte retient seulement que l'accueil a été vu, pour ne pas le montrer deux fois.
 
 INTERESTS = ("voice", "others", "anonymous", "no_bots", "front", "feed", "advice", "my_ai", "alternative", "curious")
@@ -86,8 +87,7 @@ def welcome(db, account: dict, choices, lang: str) -> None:
 
 
 def others(db) -> dict:
-    """« Et les autres, pourquoi sont-ils là ? » : ce que les inscrits ont coché, montré à celui qui vient de répondre
-   .
+    """« Et les autres, pourquoi sont-ils là ? » : ce que les inscrits ont coché, montré à celui qui vient de répondre.
 
     Des totaux seulement, et comme tout résultat d'Opidia, pas avant topics.MIN_NOTES réponses : avec deux ou trois
     réponses, on devinerait ce qu'a coché la personne d'avant."""
@@ -107,7 +107,8 @@ def _interests(db) -> dict:
 # ------------------------------------------------------------- les messages
 
 def send(db, account: dict, kind, text, lang: str) -> None:
-    """« Votre avis sur Opidia ». Le message est gardé sans le compte : rien ne dit qui l'a écrit."""
+    """« Votre avis sur Opidia ». Le message est gardé sans le compte : rien ne dit qui l'a écrit.
+    Manifeste : « L'anonymat protège la liberté de parole. »"""
     text = text.strip() if isinstance(text, str) else ""
     if kind not in KINDS:
         raise ApiError(400, "kind", "Genre de message inconnu.")

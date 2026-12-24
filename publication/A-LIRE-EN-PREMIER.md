@@ -1,10 +1,10 @@
-# Mettre à jour Opidia : version 2026.12.27
+# Mettre à jour Opidia : version 2026.12.28
 
-**Version 2026.12.27.** Elle remplace la version 2026.12.25, en ligne depuis le 23 décembre 2026. La version 2026.12.26, remise le 23 au soir, n'a pas été installée : **ne plus l'installer**, celle-ci contient tout ce qu'elle apportait.
+**Version 2026.12.28, celle de l'ouverture au public.** Elle remplace la version 2026.12.27, en ligne depuis le 24 décembre 2026.
 
-**Le pilote est déjà ouvert : ne pas vider la base, ne pas lancer `tools/ouvrir_pilote.py`.** Les comptes, les notes et les commentaires restent. C'est une mise à jour simple : le code, les pages, GitHub.
+**Le pilote est déjà ouvert : ne pas vider la base, ne pas lancer `tools/ouvrir_pilote.py`.** Les comptes, les notes et les commentaires restent. C'est une mise à jour simple : le code, GitHub, les pages.
 
-Installer directement sur opidia.org. Rien n'est encore annoncé.
+Deux temps : installer (partie « Quoi faire »), puis cocher la partie « Avant d'annoncer l'ouverture ». L'annonce vient après.
 
 | Dans ce zip | À quoi ça sert |
 |---|---|
@@ -15,34 +15,33 @@ Installer directement sur opidia.org. Rien n'est encore annoncé.
 ## Quoi faire, dans l'ordre
 
 1. **Une copie de la base** `opidia` (`mongodump`).
-2. **Lambda, le code** : remplacer le code de la fonction `opidia-api` par `opidia-api.zip`, envoyé tel quel. Aucune variable à ajouter, à changer ou à retirer. Le gestionnaire, la mémoire (512 Mo) et le délai (30 secondes) ne changent pas. Vérifier : `https://opidia.org/api/version` répond `"version": "2026.12.27"` et `"phase": "pilote"`. Au premier appel, les sujets de départ passent de 1 404 à 2 944 dans la base (une seule fois ; moins d'une seconde sur un Mac, un peu plus vers Atlas).
-3. **Les pages**, tout de suite après : pousser tout le contenu de `site/` dans le dépôt qu'Amplify publie, avec le dossier `app/`. Onze fichiers changent, aucun n'est nouveau : `index.html`, `app.html`, `admin.html`, `preuves.html`, `manifeste.html`, `cgu.html`, `confidentialite.html`, `code.txt`, `app/app.js`, `app/app.css` et `app/apercu.js`. Rien à changer dans `customHttp.yml`.
-4. **GitHub** : remplacer le contenu du dépôt `ouidev-web/opidia` par le dossier `code/` de ce zip, **en gardant le fichier `LICENSE`** (il n'est pas dans `code/`), puis poser l'étiquette `2026.12.27`. Le fichier `SITE-HANDOFF.md` n'est plus dans `code/` : **le supprimer du dépôt** (c'est un carnet de travail interne). Remplacer veut dire effacer l'ancien contenu, puis copier le nouveau.
+2. **Lambda, le code** : remplacer le code de la fonction `opidia-api` par `opidia-api.zip`, envoyé tel quel. Aucune variable à ajouter, à changer ou à retirer. Le gestionnaire, la mémoire (512 Mo) et le délai (30 secondes) ne changent pas. Vérifier : `https://opidia.org/api/version` répond `"version": "2026.12.28"` et `"phase": "pilote"`. Au premier appel, une seule fois : les sujets de départ passent de 2 944 à 3 386, la Fabrique s'ouvre avec 17 questions, et les comptes qui ont déjà donné leur avis prennent les premières places de pionnier, dans l'ordre de leur inscription.
+3. **GitHub**, avant les pages : remplacer le contenu du dépôt `ouidev-web/opidia` par le dossier `code/` de ce zip, **en gardant le fichier `LICENSE`** (il n'est pas dans `code/`), puis poser l'étiquette `2026.12.28`. Remplacer veut dire effacer l'ancien contenu, puis copier le nouveau. La page `transparence.html` mène aux fichiers de cette étiquette : sans elle, ses liens vers le code ne s'ouvrent pas.
+4. **Les pages**, tout de suite après : pousser tout le contenu de `site/` dans le dépôt qu'Amplify publie, avec le dossier `app/`. **Trois fichiers sont nouveaux** : `piliers.html`, `charte.html` et `transparence.html`. Dix changent : `index.html`, `admin.html`, `preuves.html`, `manifeste.html`, `cgu.html`, `confidentialite.html`, `code.txt`, `app/app.js`, `app/app.css` et `app/apercu.js`. Rien à changer dans `customHttp.yml`.
 5. Faire les vérifications de la partie « Vérifier », puis prévenir l'équipe.
 
 L'API avant les pages : les nouvelles pages appellent des adresses que l'ancienne API ne connaît pas.
 
-Pour mettre aussi test.opidia.org à jour (facultatif, quand vous voulez) : les mêmes étapes, sur la Lambda `opidia-api-test`, avec `OPIDIA_SITE=https://test.opidia.org`.
+Pour mettre aussi test.opidia.org à jour (facultatif) : les mêmes étapes, sur la Lambda `opidia-api-test`, avec `OPIDIA_SITE=https://test.opidia.org`.
 
 ### Ce qu'il y a de nouveau
 
-- **Les résultats s'annoncent.** Une personne note une page qui n'a pas encore assez de notes : le jour où le résultat s'ouvre, l'écran « Noter » le lui dit. Si c'est sa note qui l'ouvre, la carte le dit tout de suite.
-- **L'évolution des avis**, sur la page d'un sujet : un jour, une semaine, un mois, une année, avec l'article partagé ce jour-là.
-- **Des pages fermées à la note** : religions, prophètes, papes, groupes de personnes, familles royales. On les lit, on ne les note pas et on ne les commente pas. Un message en dit la raison.
-- **Le catalogue de départ** : 2 944 pages, personnalités et sujets rangés.
-- **Un accueil après l'inscription** : merci, la clé d'accès en trois phrases, « Qu'est-ce qui vous intéresse dans le projet ? », puis « Et les autres, pourquoi sont-ils là ? ». Les comptes déjà créés le voient une fois. Les réponses sont gardées sans le compte ; leurs totaux sont dans le portail de l'équipe (`admin.html`).
-- **L'en-tête sur une ligne**, et des **réglages** en cadres avec un « i » : « Mes journaux », les cartes par pays et « En vie / Disparues ». « Revoir mes notes » est retiré.
-- **La une** : la photo d'un article est celle du journal, ou rien. La page d'un article est refaite, avec « En bref », le résumé des commentaires écrit par l'IA.
-- **Le manifeste**, les sept piliers, les conditions et la confidentialité sont à jour, avec les trois phases du lancement. Sur le site : le simulateur suit l'app, et une page d'exemple a un bouton « Voir les vraies statistiques ».
-- **La base** : trois collections de plus, créées toutes seules. `interests` (les réponses de l'accueil, sans le compte), `summaries` (les résumés) et `history` (le résultat d'un sujet jour après jour, sans aucun compte). Les notes reçoivent une marque, `wait`, tant que la personne n'a pas vu le résultat.
+- **Quatre textes fondateurs**, quatre pages qui mènent l'une à l'autre : le manifeste (une seule lecture de 6 minutes), les sept piliers, la charte fondatrice, « Transparence et vérification ».
+- **Les pionniers** : les cent premiers comptes à donner leur avis. Un badge, que chacun peut cacher. Après deux semaines sans participer, la place passe à la personne suivante, s'il y en a une qui attend. L'accueil du site dit combien de places il reste.
+- **La Fabrique d'Opidia**, dans « Autre » : cinq axes, 17 questions de départ, une question mise en avant chaque semaine. Les pionniers proposent et ouvrent des discussions, tous les inscrits lisent et notent. L'équipe répond depuis `admin.html`.
+- **« Avis divisés »** s'affiche à la place du mot de la médiane quand au moins 40 % des notes sont négatives et au moins 40 % positives. Le calcul ne change pas.
+- **« Mes journaux »** est une liste à part. La une est la même pour tous.
+- **Le catalogue de départ** : 3 386 pages. Les pays se notent, et passent en dernier dans les cartes.
+- **Les pages du site**, les conditions et la confidentialité sont accordées à tout cela. Cinq des sept illustrations des piliers sont redessinées.
+- **La base** : trois collections de plus, créées toutes seules : `fabrique`, `fabrique_notes` et `fabrique_checks`.
 
 ### Ce qui part chez OpenAI, si `OPIDIA_AI_KEY` est posée
 
-La clé reste facultative : sans elle, tout marche, et le bouton « En bref » n'apparaît pas.
+Rien ne change depuis la version 2026.12.27. La clé reste facultative : sans elle, tout marche, et le bouton « En bref » n'apparaît pas.
 
-- **La page d'une personnalité ou d'un sujet** : quand quelqu'un ouvre pour la première fois une page hors de la liste de départ, le titre, la description et le début de sa page Wikipédia (500 caractères). L'IA la range et, pour une personne, donne son pays, avec les mots de la page qui le prouvent. Le programme refuse la réponse si ces mots n'y sont pas. Les sujets sont nouveaux : la version en ligne n'envoie que les personnalités.
-- **« En bref »** : quand quelqu'un demande un résumé (à partir de 6 commentaires), le titre de la page et **le texte des commentaires, sans les pseudonymes**. Rien ne part tant que personne ne le demande. Le résumé est gardé tant que le fil ne change pas ; il est effacé si un de ses commentaires est supprimé.
-- Jamais un compte, une note, une recherche ou une adresse. C'est la Lambda qui appelle, pas le navigateur : la `Content-Security-Policy` ne change pas. Elle doit pouvoir joindre `api.openai.com`.
+- **La page d'une personnalité ou d'un sujet** : quand quelqu'un ouvre pour la première fois une page hors de la liste de départ, le titre, la description et le début de sa page Wikipédia (500 caractères).
+- **« En bref »** : quand quelqu'un demande un résumé (à partir de 6 commentaires), le titre de la page et **le texte des commentaires, sans les pseudonymes**. Rien ne part tant que personne ne le demande.
+- Jamais un compte, une note, une recherche ou une adresse. Ce qui s'écrit dans la Fabrique ne part pas non plus.
 - **La clé** se crée sur le compte OpenAI d'Opidia, pour ce serveur seulement, avec un plafond de dépense. Elle ne doit jamais être dans le code ni sur GitHub. Ne pas reprendre une clé qui a circulé par messagerie.
 - **Le coût** : environ 0,6 centime de dollar par page lue avec `gpt-4.1`. Pages et résumés comptent dans le même plafond : 2 000 appels par jour (`OPIDIA_AI_PER_DAY`).
 
@@ -50,16 +49,52 @@ La clé reste facultative : sans elle, tout marche, et le bouton « En bref » n
 
 Sur un Mac, le 24 décembre 2026.
 
-- **Le code** : ses 192 tests automatiques passent (`python3 -m unittest discover tests`, dans `code/`).
-- **Cette mise à jour, répétée sur une base d'essai** : le code en ligne (2026.12.25) au pilote, derrière le verrou, avec six comptes à clé d'accès, des notes, des commentaires et un article ; puis cette version sur la même base. Les personnes restent connectées, reviennent avec la même clé et retrouvent leurs notes ; les nouveautés répondent. 25 contrôles, tous bons.
-- **Le retour en arrière**, à la suite : la version 2026.12.25 reprend la base laissée par celle-ci. 7 contrôles, tous bons.
+- **Le code** : ses 220 tests automatiques passent, lancés sur le dossier `code/` de ce zip (`python3 -m unittest discover -s tests`). Ils demandent pymongo, et MongoDB dans `outils/mongodb/` : sans MongoDB, seuls 25 tests tournent.
+- **Cette mise à jour, répétée sur une base d'essai** : la version 2026.12.27 au pilote, derrière le verrou, avec six comptes à clé d'accès, des notes, des commentaires et un article ; puis cette version sur la même base. Les personnes restent connectées, reviennent avec la même clé et retrouvent leurs notes ; les nouveautés répondent. 28 contrôles, tous bons.
+- **Le retour en arrière**, à la suite : la version 2026.12.27 reprend la base laissée par celle-ci. 7 contrôles, tous bons.
 - **Le même passage en version de test** (`OPIDIA_PHASE=test`) : 21 contrôles, tous bons.
-- **Le paquet de l'API**, tel qu'il est dans ce zip : déballé, puis appelé comme le fera Lambda, avec son propre pymongo et rien d'autre. 18 contrôles, tous bons.
-- **Pas essayé** : votre compte AWS, la base en ligne, l'appel à OpenAI depuis la Lambda, une vraie clé d'accès sur un vrai téléphone, et la lecture des journaux depuis AWS (certains refusent les robots : l'article s'affiche alors sans photo).
+- **Le paquet de l'API**, tel qu'il est dans ce zip : déballé, puis appelé comme le fera Lambda, avec son propre pymongo et rien d'autre. 20 contrôles, tous bons.
+- **Pas essayé** : votre compte AWS, la base en ligne, l'appel à OpenAI depuis la Lambda, une vraie clé d'accès sur un iPhone et sur un Android, beaucoup de visiteurs en même temps, et la lecture des journaux depuis AWS (certains refusent les robots : l'article s'affiche alors sans photo).
 
 ### Pour revenir en arrière
 
-Remettre le paquet et les pages de la version 2026.12.25. **Ne pas restaurer la copie de la base** : elle effacerait ce que les comptes ont fait depuis. Une chose à savoir : l'ancienne version ne connaît pas les pages fermées, elles se noteraient de nouveau.
+Remettre le paquet et les pages de la version 2026.12.27. **Ne pas restaurer la copie de la base** : elle effacerait ce que les comptes ont fait depuis. L'ancienne version ne connaît ni la Fabrique ni les pionniers : ce qui y est écrit reste dans la base et revient avec la 2026.12.28.
+
+## Avant d'annoncer l'ouverture
+
+À cocher une fois la version installée. Tant qu'une ligne manque, mieux vaut ne pas annoncer.
+
+**Essayer pour de vrai**
+
+- [ ] Sur un **iPhone** et sur un **Android** : créer un compte avec une clé d'accès, noter, se déconnecter, revenir.
+- [ ] Supprimer les comptes d'essai depuis l'app (profil, « Supprimer mon compte ») : chacun occupe une place de pionnier, et ses notes comptent dans les résultats.
+
+**Le serveur**
+
+- [ ] `OPIDIA_MIN_NOTES` n'est pas posée sur la Lambda (ou vaut `5`), et `OPIDIA_PHASE` non plus.
+- [ ] La base n'accepte pas toutes les adresses d'internet (partie « La base » plus bas).
+- [ ] Une copie de la base se fait seule chaque jour, et **une restauration a été essayée** sur une base à part.
+- [ ] La concurrence de la Lambda est limitée, et une alerte de dépense est posée sur AWS, Atlas et OpenAI.
+- [ ] Une alerte prévient quelqu'un quand `https://opidia.org/api/version` ne répond plus.
+
+**Les textes et les personnes**
+
+- [ ] Les conditions générales et la politique de confidentialité sont relues par un juriste. Elles portent encore la mention « Projet pour relecture ».
+- [ ] Une adresse électronique et un téléphone de contact, et le pays des serveurs, sont écrits dans ces deux textes.
+- [ ] Quelqu'un lit chaque jour les signalements, les messages et la Fabrique.
+
+### Retirer un commentaire ou un article signalé
+
+Il n'y a pas encore d'écran pour cela : un signalement est gardé, et ne masque rien. En attendant, dans la base (`mongosh`) :
+
+```
+db.reports.find().sort({at: -1}).limit(50)                                   // les derniers signalements : kind et item
+db.comments.updateOne({_id: "l'identifiant"}, {$set: {hidden: true}})        // un commentaire (kind: comment)
+db.links.updateOne({_id: "l'identifiant"}, {$set: {hidden: true}})           // un article (kind: link)
+db.blogs.updateOne({_id: "l'identifiant"}, {$set: {hidden: true}})           // un texte long (kind: blog)
+```
+
+Le texte disparaît tout de suite de toutes les pages, et reste dans la base. `hidden: false` le remet. Dans la Fabrique (`kind: fabrique`), le retrait se fait depuis `admin.html`.
 
 ## Rendre le code vérifiable
 
@@ -76,7 +111,7 @@ Le manifeste promet que chacun pourra vérifier ce que fait Opidia, même sans �
 
 ## L'installation, telle qu'elle est
 
-Cette partie sert de référence. Elle reprend ce que l'associé a décrit le 23 décembre 2026 : elle n'a pas été relue sur le compte AWS.
+Cette partie sert de référence. Elle décrit l'installation au 23 décembre 2026, sans changement depuis : elle n'a pas été relue sur le compte AWS.
 
 ```
 navigateur ──> CloudFront (opidia.org) ──> Amplify       les pages
@@ -149,21 +184,19 @@ Ne pas toucher au domaine, aux enregistrements MX et TXT ni aux serveurs DNS : l
 
 Au pilote, un résultat ne s'ouvre qu'à partir de 5 notes : avec un ou deux comptes, la page d'un sujet dit qu'il en manque. C'est normal. Pour en voir pendant un essai : `OPIDIA_MIN_NOTES=1` sur la Lambda, **à retirer avant l'annonce**.
 
-- [ ] En bas de l'accueil, « Version 2026.12.27 ». `https://opidia.org/api/version` annonce le même numéro avec `"phase": "pilote"`, et `https://opidia.org/code.txt` aussi, en haut.
+- [ ] En bas de l'accueil, « Version 2026.12.28 ». `https://opidia.org/api/version` annonce le même numéro avec `"phase": "pilote"`, et `https://opidia.org/code.txt` aussi, en haut.
 - [ ] L'URL de fonction appelée directement répond `{"error": "origin", …}`.
 - [ ] Un compte déjà créé entre toujours avec sa clé d'accès, et retrouve ses notes.
-- [ ] À sa première visite, l'accueil s'affiche : « Merci ! », la clé d'accès, la question, puis « Et les autres, pourquoi sont-ils là ? » (ou « vous êtes parmi les premiers », avant 5 réponses). Il ne revient pas ensuite.
-- [ ] Sur un téléphone, l'en-tête tient sur une ligne. Toucher le « O » ramène à « Noter », pas au site. Toucher l'initiale ouvre « Autre ».
-- [ ] « Autre », « Réglages » : un « i » par réglage. Choisir « Maroc » et « En vie » : dans « Noter », une ligne le rappelle et les cartes suivent.
-- [ ] Chercher « Pape François » : la page s'ouvre, avec un message à la place de la note.
-- [ ] Sur la page d'un sujet qui a un résultat : « L'évolution des avis », avec Jour, Semaine, Mois et Année.
-- [ ] Noter une page qui n'a pas encore de résultat, puis la faire noter jusqu'à 5 : l'écran « Noter » de la première personne annonce que le résultat s'est ouvert.
-- [ ] Le dépôt GitHub ne contient plus `SITE-HANDOFF.md`.
-- [ ] La une : partager un article de France 24 ou du Guardian. Le titre arrive quand on colle le lien, et la photo est celle du journal. S'il n'y a pas de photo, l'article s'affiche en texte : le journal a refusé le robot.
+- [ ] `https://opidia.org/api/pioneers` répond `"places": 100` et le nombre de places libres. Sur l'accueil du site, l'invitation aux pionniers dit le même nombre.
+- [ ] « Autre », « La Fabrique d'Opidia » : la question de la semaine et les cinq axes. Dans « Le droit de compter », la première question porte le mot « Manifeste » et mène au manifeste et à la charte.
+- [ ] `https://opidia.org/admin.html`, avec la clé `OPIDIA_ADMIN` : le bloc de la Fabrique est là, avec les 17 questions.
+- [ ] `manifeste.html`, `piliers.html`, `charte.html` et `transparence.html` s'ouvrent, et leur barre du haut mène de l'une à l'autre. Sur la page « Transparence et vérification », les cinq notes se calculent.
+- [ ] En bas du site, les liens « Charte fondatrice » et « Transparence et vérification » marchent. `cgu.html`, `confidentialite.html` et `preuves.html` s'ouvrent.
+- [ ] Dans les réglages, choisir un journal : la une ne change pas, « Mes journaux » montre ses articles.
+- [ ] Chercher « Pape François » : la page s'ouvre, avec un message à la place de la note. Chercher « Maroc » : la page se note.
+- [ ] La une : partager un article. Le titre arrive quand on colle le lien, et la photo est celle du journal. S'il n'y a pas de photo, le journal a refusé le robot.
 - [ ] Si `OPIDIA_AI_KEY` est posée : sur un article qui a 6 commentaires, « En bref » donne un résumé. Sans la clé, le bouton n'est pas là.
-- [ ] `https://opidia.org/admin.html`, avec la clé `OPIDIA_ADMIN` : le bloc « Ce qui les intéresse » est là.
-- [ ] Sur l'accueil du site, ouvrir « La corrida » : le bouton vert « Voir les vraies statistiques », en haut à droite, mène à l'inscription.
-- [ ] `https://opidia.org/manifeste.html`, `https://opidia.org/cgu.html`, `https://opidia.org/confidentialite.html` et `https://opidia.org/preuves.html` s'ouvrent.
+- [ ] Sur GitHub, l'étiquette `2026.12.28` est là. Sur `transparence.html`, « Version 2026.12.28 » en haut, et un lien comme « topics.py » ouvre le fichier.
 - [ ] La console du navigateur ne montre pas d'erreur « Content Security Policy ».
 
 ## Ce qu'il faut savoir
@@ -174,6 +207,7 @@ Au pilote, un résultat ne s'ouvre qu'à partir de 5 notes : avec un ou deux com
 - **Mentions légales** : les conditions donnent la société (NFGO SAS), le directeur de la publication et l'hébergeur. Restent à renseigner : une adresse électronique et un numéro de téléphone de contact (les conditions le disent), et le pays des serveurs (la politique de confidentialité le dit).
 - **Le site montre des chiffres inventés sur de vraies personnes**, dans le simulateur et sur les pages de sujet ; la recherche ouvre n'importe quelle page de Wikipédia avec des chiffres tirés au hasard. Chaque page le dit (« À titre indicatif »). La web app, elle, ne montre que de vraies notes.
 - **Titre et photo des articles** : la fonction Lambda ouvre la page du journal et lit les balises prévues pour les réseaux sociaux. La photo n'est pas copiée, elle reste chez le journal. Certains journaux refusent les robots : la personne écrit alors le titre, et l'article dit que ce titre vient d'elle, pas du journal.
-- **Le manifeste, les conditions et la confidentialité** sont mis en place par `tools/manifeste.py` et `tools/conditions.py` (dans `code/`, les sources des deux derniers dans `code/textes/`). Ne pas les corriger à la main dans `site/` : une nouvelle version se réinstalle avec ces outils.
-- **Modération** : un signalement ne masque rien pour le moment ; les signalements sont gardés dans la collection `reports`. La règle viendra plus tard. Il n'y a pas encore d'écran pour modérer.
-- **Copies de sécurité** : le plus petit cluster Atlas n'en fait pas. Prévoir un `mongodump` régulier dès que le pilote est ouvert.
+- **Les quatre textes fondateurs** sont installés mot pour mot par `python3 tools/manifeste.py textes/fondateurs`, à partir de `code/textes/fondateurs/`. **Les conditions et la confidentialité** le sont par `tools/conditions.py`, à partir de `code/textes/`. Ne pas les corriger à la main dans `site/` : une nouvelle version se réinstalle avec ces outils.
+- **La page « Transparence et vérification »** porte le numéro de la version et mène à son étiquette sur GitHub. À chaque livraison, le numéro se change dans sa source, `code/textes/fondateurs/transparence.html`, puis la page se réinstalle. Un test vérifie que chaque fonction qu'elle nomme est dans le fichier où elle mène.
+- **Modération** : un signalement ne masque rien pour le moment. Voir « Retirer un commentaire ou un article signalé », plus haut.
+- **Copies de sécurité** : le plus petit cluster Atlas n'en fait pas. Prévoir un `mongodump` chaque jour.

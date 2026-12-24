@@ -68,11 +68,12 @@
     edit: ['Modifier', 'Change'], info: ['À quoi ça sert ?', 'What is this for?'],
     pl_who: ['Chez les personnalités', 'Among public figures'], pl_country: ['Pays', 'Country'], pl_all_countries: ['Tous les pays', 'All countries'],
     pl_who_s: ["Le pays est celui que donne la page Wikipédia de la personne. Sans pays connu, elle ne sort pas quand vous en choisissez un.", "The country is the one given by the person's Wikipedia page. With no known country, the person is left out when you pick one."],
-    pp_t: ['Mes journaux', 'My newspapers'], pp_sub: ['La une ne vous montre que les journaux choisis ici. Sans choix, elle montre tout.', 'The front page only shows you the newspapers chosen here. With no choice, it shows everything.'],
-    pp_all: ['Tous', 'All'], pp_none: ["Aucun article n'a encore été partagé. Les journaux apparaîtront ici dès le premier.", 'No article has been shared yet. Newspapers will appear here from the first one.'], pp_go: ['Voir la une', 'See the front page'],
+    push_sum: ['Soutiens : {0} ▲ − {1} ▼ = {2}. Chaque ▲ vaut un point, pour tout le monde.', 'Support: {0} ▲ − {1} ▼ = {2}. Every ▲ is worth one point, for everyone.'],
+    pp_t: ['Mes journaux', 'My newspapers'], pp_sub: ["Les journaux choisis ici ont leur page, à côté de la une. La une reste la même pour tout le monde.", 'The newspapers chosen here have their own page, beside the front page. The front page stays the same for everyone.'],
+    pp_all: ['Aucun', 'None'], pp_none: ["Aucun article n'a encore été partagé. Les journaux apparaîtront ici dès le premier.", 'No article has been shared yet. Newspapers will appear here from the first one.'], pp_go: ['Voir mes journaux', 'See my newspapers'], pp_pick: ['Choisissez vos journaux : leurs articles seront réunis ici.', 'Choose your newspapers: their articles will be gathered here.'], pp_set: ['Choisir', 'Choose'],
     pp_on: ['Vos journaux : {0}.', 'Your newspapers: {0}.'], pp_empty: ['Aucun article de vos journaux pour le moment.', 'No article from your newspapers for now.'],
     info_pile: ["Ce réglage choisit les cartes que l'écran « Noter » vous propose : vos catégories, les personnalités en vie ou disparues, celles d'un pays, et la part des pages connues ou tirées au hasard. Il ne change aucun résultat, et personne d'autre ne le voit.", 'This setting chooses the cards the "Rate" screen offers you: your categories, living or deceased public figures, those of one country, and the share of well-known or random pages. It changes no result, and nobody else sees it.'],
-    info_papers: ["Choisissez un ou plusieurs journaux : La une ne vous montrera que leurs articles. Sans choix, vous voyez tous les articles partagés. Personne d'autre ne voit ce réglage, et l'ordre de la une reste le même pour tout le monde.", 'Pick one or more newspapers: the front page will only show you their articles. With no choice, you see every shared article. Nobody else sees this setting, and the order of the front page stays the same for everyone.'],
+    info_papers: ["Choisissez un ou plusieurs journaux : leurs articles sont réunis sous « Mes journaux », à côté de la une, rangés comme elle : les plus poussés de la semaine d'abord. La une reste la même pour tout le monde. Personne d'autre ne voit ce réglage.", 'Pick one or more newspapers: their articles are gathered under "My newspapers", beside the front page, in the same order: the most pushed of the week first. The front page stays the same for everyone. Nobody else sees this setting.'],
     info_feed_t: ['Mon fil', 'My feed'], info_feed: ["Vous réglerez ici ce que l'onglet « Opinion » vous montre : la part d'opinions opposées aux vôtres, et la part de publications hors de vos catégories. Ce réglage n'est pas encore ouvert.", 'Here you will set what the "Opinion" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
     info_reco_t: ['Mes recommandations', 'My recommendations'], info_reco: ["Votre IA s'appuiera sur ces choix pour ses conseils : votre ville, vos écrans, votre budget, vos sorties. Ce réglage n'est pas encore ouvert.", 'Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.'],
     tldr: ['En bref', 'TL;DR'], tldr_wait: ["L'IA lit les commentaires…", 'The AI is reading the comments…'],
@@ -113,7 +114,8 @@
     say_neg_one: ['{0} note sur {1} est négative.', '{0} of {1} ratings is negative.'], say_neg: ['{0} notes sur {1} sont négatives.', '{0} of {1} ratings are negative.'],
     say_neu_one: ['{0} note sur {1} est neutre.', '{0} of {1} ratings is neutral.'], say_neu: ['{0} notes sur {1} sont neutres.', '{0} of {1} ratings are neutral.'],
     say_mix: ['Pas de majorité : {0} en positif, {1} en neutre, {2} en négatif.', 'No majority: {0} positive, {1} neutral, {2} negative.'],
-    say_split: ['Les avis sont très divisés : {0} en négatif, {1} en positif.', 'Opinions are sharply divided: {0} negative, {1} positive.'],
+    say_split: ['Note du milieu : {0}. {1} en négatif, {2} en positif : les deux groupes atteignent le seuil de 40 %.', 'Middle rating: {0}. {1} negative, {2} positive: both groups reach the 40% threshold.'],
+    say_half: ['Autant de notes négatives que de positives : {0} de chaque côté.', 'As many negative ratings as positive ones: {0} on each side.'],
     res_who: ['Ce sont les avis des personnes qui ont noté ici, pas ceux de toute la population.', 'These are the opinions of the people who rated here, not of the whole population.'],
     evo_t: ["L'évolution des avis", 'How opinions changed'], evo_day: ['Jour', 'Day'], evo_week: ['Semaine', 'Week'], evo_month: ['Mois', 'Month'], evo_year: ['Année', 'Year'],
     evo_ago_day: ['Il y a un jour', 'A day ago'], evo_ago_week: ['Il y a une semaine', 'A week ago'], evo_ago_month: ['Il y a un mois', 'A month ago'], evo_ago_year: ['Il y a un an', 'A year ago'],
@@ -124,8 +126,9 @@
     evo_none: ["Pas encore d'évolution à montrer. La courbe se dessinera à mesure que les notes arrivent.", 'No change to show yet. The curve will draw itself as ratings come in.'],
     calc: ['Voir le calcul', 'See how it is worked out'], res_even: ["S'il y a deux notes au milieu, on garde la plus basse.", 'If two ratings are in the middle, the lower one is kept.'],
     split_how: ['On dit « avis divisés » quand au moins 4 notes sur 10 sont négatives et au moins 4 sur 10 sont positives.', 'We say "divided" when at least 4 ratings in 10 are negative and at least 4 in 10 are positive.'],
+    half_how: ['Ici, une moitié des notes est négative et l\'autre positive : aucune note du milieu ne parle pour tous. La plus basse des deux est « {0} ».', 'Here, half of the ratings are negative and half are positive: no rating in the middle speaks for everyone. The lower of the two is "{0}".'],
     wait_t: ['Pas encore de résultat', 'No result yet'], wait_why: ['Il faut au moins {0} notes pour afficher un résultat : avec moins, on verrait ce que chacun a répondu.', 'At least {0} ratings are needed to show a result: with fewer, you could see what each person answered.'],
-    secret: ['Personne ne voit votre note. Elle est comptée avec celles des autres.', "Nobody sees your rating. It is counted with everyone else's."],
+    secret: ['Aucun autre membre ne voit votre note. Elle est comptée avec celles des autres.', "No other member sees your rating. It is counted with everyone else's."],
     rank_how_t: ['Comment est fait ce classement ?', 'How is this ranking made?'],
     rank_how: ["Pour chaque sujet, on range les notes de la plus basse à la plus haute. Celle du milieu donne l'avis général ; s'il y en a deux au milieu, on garde la plus basse. « Les mieux notés » classe les sujets selon cet avis. À égalité, on retire à chacun une note du milieu et on compare de nouveau, autant de fois qu'il le faut ; puis on regarde le nombre de notes. Il faut au moins {0} notes pour être classé.", 'For each topic, the ratings are lined up from the lowest to the highest. The one in the middle gives the general opinion; if two are in the middle, the lower one is kept. "Best rated" ranks topics by that opinion. When tied, one middle rating is removed from each and they are compared again, as many times as needed; then we look at the number of ratings. A topic needs at least {0} ratings to be ranked.'],
     dk_hint: ['Glissez la carte : ← négatif · ↑ aucun intérêt · positif →', 'Swipe the card: ← negative · ↑ no interest · positive →'], last_none: ['Pas encore de note', 'No rating yet'], dk_undo: ["Revenir à la carte d'avant", 'Back to the previous card'],
@@ -147,6 +150,43 @@
     o_none: ['Rien trouvé pour cette recherche.', 'Nothing found for this search.'], o_none_all: ["Aucun article, post ou texte long pour cette recherche.", 'No article, post or long post for this search.'],
     m_polls: ['Des entreprises et des institutions demandent votre avis.', 'Companies and institutions ask for your opinion.'], m_town: ['Des questions à décider ensemble, entre habitants.', 'Questions to decide together, among residents.'],
     m_settings: ['Vos cartes à noter, vos journaux.', 'Your cards to rate, your newspapers.'],
+    fab: ["La Fabrique d'Opidia", 'The Opidia Workshop'], m_fab: ['Décider avec nous de ce que deviendra Opidia.', 'Decide with us what Opidia will become.'], m_fab_one: ['{0} nouveauté depuis votre dernière visite.', '{0} new item since your last visit.'], m_fab_n: ['{0} nouveautés depuis votre dernière visite.', '{0} new items since your last visit.'],
+    pioneer: ['Pionnier', 'Pioneer'], fab_new_1: ['Vous êtes pionnier.', 'You are a pioneer.'], fab_new_2: ['Venez dire ce que doit devenir Opidia.', 'Come and say what Opidia should become.'], fab_news_1: ['La Fabrique :', 'The Workshop:'], fab_news_one: ['{0} nouveauté', '{0} new item'], fab_news_n: ['{0} nouveautés', '{0} new items'],
+    fab_debate: ['Débat', 'Debate'], fab_lab: ['Laboratoire', 'Lab'], fab_decisions: ['Décisions', 'Decisions'], fab_log: ['Coulisses', 'Backstage'],
+    fab_sub: ['Le forum des pionniers', 'The pioneers\' forum'], fab_in1: ['Nous avons écrit un manifeste. À nous, désormais, de lui donner vie ensemble.', 'We have written a manifesto. Now it is up to us to bring it to life together.'], fab_in2: ["Certaines convictions sont fondatrices. Tout le reste mérite d'être discuté, y compris les idées auxquelles nous sommes le plus attachés.", 'Some convictions are founding ones. Everything else deserves to be discussed, including the ideas we are most attached to.'], fab_in3: ['Vous êtes les premiers à pouvoir les remettre en question.', 'You are the first who can call them into question.'],
+    fab_lab_s: ['Essayer les nouvelles fonctionnalités en avant-première.', 'Try new features before everyone else.'], fab_decisions_s: ['Les propositions retenues, reportées ou écartées, et pourquoi.', 'The proposals kept, postponed or dropped, and why.'], fab_log_s: ["Suivre les avancées de l'équipe, humains et IA.", 'Follow the progress of the team, humans and AI.'],
+    fab_me: ['Vous faites partie des {0} pionniers : vous ouvrez des discussions, vous proposez et vous notez.', 'You are one of the {0} pioneers: you open discussions, you propose and you rate.'], fab_not: ['Tout le monde note ici. Proposer et discuter est réservé aux {0} pionniers, le temps de la construction.', 'Everyone rates here. Proposing and discussing is for the {0} pioneers, while Opidia is being built.'],
+    fab_keep: ["Votre place est gardée jusqu'au {0}. Chaque avis, commentaire ou ▲ la prolonge de deux semaines.", 'Your place is kept until {0}. Every opinion, comment or ▲ extends it by two weeks.'], fab_over: ['Vous n\'avez rien apporté depuis deux semaines : votre place ira au prochain qui attend. Un avis suffit pour la garder.', 'You have not brought anything for two weeks: your place will go to the next person waiting. One opinion is enough to keep it.'],
+    fab_next: ['Après deux semaines sans avis, commentaire ni ▲, une place passe au suivant. Participez, et la prochaine peut être la vôtre.', 'After two weeks without an opinion, a comment or a ▲, a place goes to the next person. Take part, and the next one can be yours.'], fab_lost: ['Votre place est passée au suivant, après deux semaines sans avis, commentaire ni ▲. Participez, et la prochaine peut être la vôtre.', 'Your place went to the next person, after two weeks without an opinion, a comment or a ▲. Take part, and the next one can be yours.'], fab_out_1: ['Votre place de pionnier est passée au suivant.', 'Your pioneer place went to the next person.'], fab_out_2: ['Voir pourquoi', 'See why'],
+    fab_left_one: ['Il reste {0} place de pionnier. Donnez un premier avis pour la prendre.', '{0} pioneer place left. Give a first opinion to take it.'], fab_left_n: ['Il reste {0} places de pionnier. Donnez un premier avis pour prendre la vôtre.', '{0} pioneer places left. Give a first opinion to take yours.'],
+    th_experience: ["L'expérience Opidia", 'The Opidia experience'], th_count: ['Le droit de compter', 'The right to count'], th_debate: ['La qualité du débat', 'The quality of the debate'], th_ai: ['MyIA, une intelligence à soi', 'MyAI, an intelligence of your own'], th_independence: ["L'indépendance d'Opidia", "Opidia's independence"],
+    pl_1: ['Le droit de compter', 'The right to count'], pl_2: ['Le jugement majoritaire', 'Majority judgment'], pl_3: ['Une personne, une voix', 'One person, one voice'], pl_4: ["Le droit à l'anonymat", 'The right to anonymity'], pl_5: ['La souveraineté cognitive', 'Cognitive sovereignty'], pl_6: ['Une intelligence à soi', 'An intelligence of your own'], pl_7: ['Le droit de vérifier', 'The right to verify'], fab_pillar: ['Dans les sept piliers :', 'In the seven pillars:'],
+    fab_week: ['La question de la semaine', 'Question of the week'], fab_until: ["jusqu'au {0}", 'until {0}'], fab_themes: ['Les cinq axes', 'The five areas'], fab_all_q: ['Voir tout : {0}', 'See all: {0}'], fab_q_one: ['{0} question', '{0} question'], fab_q_n: ['{0} questions', '{0} questions'], fab_t_one: ['{0} discussion', '{0} discussion'], fab_t_n: ['{0} discussions', '{0} discussions'],
+    fab_open: ['Ouvrir une discussion', 'Open a discussion'], fab_open_s: ['Un sujet à part, ouvert par vous. Une idée mûre pourra y devenir une proposition, que tout le monde note.', 'A separate topic, opened by you. A ripe idea can become a proposal there, for everyone to rate.'], fab_theme: ["L'axe", 'The area'], fab_ot: ['Le sujet', 'The topic'], fab_ot_ph: ["Par exemple : l'architecture de MyIA", 'For example: the architecture of MyAI'], fab_ob: ['Votre premier message', 'Your first message'], fab_open_go: ['Ouvrir', 'Open'], fab_open_ok: ['La discussion est ouverte', 'The discussion is open'],
+    fab_qs: ["Les questions de l'équipe", "The team's questions"], fab_ts: ['Les discussions', 'Discussions'], fab_ts_none: ['Aucune discussion pour le moment.', 'No discussion for now.'], fab_ts_first: ['Aucune discussion pour le moment. Ouvrez la première !', 'No discussion for now. Open the first one!'], fab_ripe: ['Les propositions', 'Proposals'], fab_ripe_s: ['Une idée est mûre ? Proposez-la : tout le monde pourra la noter.', 'Is an idea ripe? Propose it: everyone will be able to rate it.'], fab_t_gone: ['Discussion supprimée par son auteur', 'Discussion deleted by its author'],
+    fab_go_one: ['Noter {0} proposition', 'Rate {0} proposal'], fab_go_n: ['Noter {0} propositions', 'Rate {0} proposals'], fab_see_one: ['Voir la proposition', 'See the proposal'], fab_see_n: ['Voir les {0} propositions', 'See the {0} proposals'], fab_go_put: ['Proposer une réponse', 'Propose an answer'], fab_go_see: ['Ouvrir la question', 'Open the question'],
+    fab_p_none: ['Aucune proposition', 'No proposal'], fab_p_one: ['{0} proposition', '{0} proposal'], fab_p_n: ['{0} propositions', '{0} proposals'], fab_top: ['En tête :', 'Leading:'], fab_todo_n: ['{0} à noter', '{0} to rate'],
+    fab_from: ['Manifeste', 'Manifesto'], fab_from_s: ['Une question du manifeste.', 'A question from the manifesto.'], fab_from_go: ['Lire le passage', 'Read the passage'], fab_ch: ['La charte fondatrice ajoute :', 'The founding charter adds:'], fab_ch_go: ['Lire la charte', 'Read the charter'], fab_fr: ['(en français)', '(in French)'],
+    fab_free: ["L'équipe demande votre avis. Elle dira ce qu'elle en fait, et pourquoi.", 'The team asks for your opinion. It will say what it does with it, and why.'], fab_bound: ["L'équipe s'engage à suivre la proposition la mieux jugée.", 'The team commits to following the best judged proposal.'],
+    fab_rules: ['Qui décide, et à quelles conditions ?', 'Who decides, and on what terms?'],
+    fab_r1: ['Qui propose ?', 'Who proposes?'], fab_a1: ['Les {0} pionniers, le temps de la construction. Après deux semaines sans avis, commentaire ni ▲, une place passe au suivant.', 'The {0} pioneers, while Opidia is being built. After two weeks without an opinion, a comment or a ▲, a place goes to the next person.'], fab_r2: ['Qui note ?', 'Who rates?'], fab_a2: ["Tout le monde. Une personne, une note : celle d'un pionnier ne compte pas plus.", "Everyone. One person, one rating: a pioneer's does not count for more."],
+    fab_r3: ["Qu'est-ce qui passe devant ?", 'What comes first?'], fab_a3: ["La proposition la mieux jugée, celle dont la note du milieu est la plus haute. C'est la méthode de tous les résultats d'Opidia.", 'The best judged proposal, the one with the highest middle rating. It is the method behind every result on Opidia.'], fab_r4: ["Jusqu'à quand ?", 'Until when?'], fab_a4: ["Vous pouvez changer votre note jusqu'à la réponse de l'équipe.", 'You can change your rating until the team answers.'],
+    fab_r5: ["Et s'il y a trop peu de notes ?", 'What if there are too few ratings?'], fab_a5: ['Pas de résultat avant {0} notes.', 'No result before {0} ratings.'], fab_r6: ['Qui a le dernier mot ?', 'Who has the last word?'], fab_a8: ["Un pionnier peut aussi ouvrir une discussion à part dans un axe, sans attendre une question de l'équipe.", 'A pioneer can also open a separate discussion in an area, without waiting for a question from the team.'], fab_a6: ["L'équipe répond, et la page montre si elle suit l'avis collectif. Elle peut aussi s'engager d'avance à le suivre : la question le dit alors.", 'The team answers, and the page shows whether it follows the collective opinion. It can also commit in advance to follow it: the question then says so.'],
+    fab_r7: ["Qu'est-ce qui ne se décide pas ici ?", 'What is not decided here?'], fab_a7: ['Les convictions fondatrices du manifeste. On décide ici comment les tenir. Tout le reste se discute.', 'The founding convictions of the manifesto. Here we decide how to hold them. Everything else is open to discussion.'],
+    fab_todo: ['À noter', 'To rate'], fab_rank: ['Le classement', 'The ranking'], fab_rank_s: ['La mieux jugée est devant.', 'The best judged comes first.'], fab_rank_no: ["Une proposition y entre à partir de {0} notes.", 'A proposal enters it from {0} ratings.'], fab_more: ['En attente de notes', 'Waiting for ratings'],
+    fab_put: ['Votre proposition', 'Your proposal'], fab_put_ph: ['Commencez par un verbe : ajouter, changer, retirer…', 'Start with a verb: add, change, remove…'], fab_put_n: ['Faire une proposition', 'Make a proposal'], fab_put_go: ['Proposer', 'Propose'], fab_put_ok: ["C'est proposé. Les autres peuvent la noter.", 'Proposed. Others can now rate it.'], fab_i_none: ['Aucune proposition pour le moment.', 'No proposal for now.'], fab_i_first: ['Aucune proposition pour le moment. Écrivez la première !', 'No proposal for now. Write the first one!'],
+    fab_word: ['Votre message', 'Your message'], fab_word_go: ['Publier', 'Post'], fab_word_ok: ['Message publié', 'Message posted'], fab_a_none: ['Aucun message', 'No message'], fab_a_one: ['{0} message', '{0} message'], fab_a_n: ['{0} messages', '{0} messages'], fab_talk: ['La discussion', 'Discussion'], fab_first: ['Pas encore de message.', 'No message yet.'],
+    fab_team: ["L'équipe d'Opidia", 'The Opidia team'], fab_rate: ['Votre note', 'Your rating'], fab_rated: ["Vous avez noté. Vous pouvez changer jusqu'à la réponse de l'équipe.", 'You have rated. You can change it until the team answers.'], fab_same: ["Une personne, une note. Celle d'un pionnier ne compte pas plus.", "One person, one rating. A pioneer's does not count for more."], fab_change: ['Changer ma note', 'Change my rating'],
+    fab_all: ["L'avis collectif", 'The collective opinion'], fab_no: ['n° {0} sur {1}', 'no. {0} of {1}'], fab_kept: ['Retenue', 'Kept'], fab_later: ['Reportée', 'Postponed'], fab_dropped: ['Écartée', 'Dropped'], fab_done: ['En place', 'In place'], fab_why: ["La réponse de l'équipe", "The team's answer"], fab_gone: ['Proposition supprimée par son auteur', 'Proposal deleted by its author'],
+    fab_st1: ['Proposée', 'Proposed'], fab_st2: ['Notée', 'Rated'], fab_st3: ['Réponse', 'Answer'], fab_st4: ['En place', 'In place'], fab_st5: ['Vérifiée', 'Checked'], fab_path: ['Le chemin de la proposition', 'The path of the proposal'],
+    fab_wait: ["L'avis collectif est connu. L'équipe doit répondre.", 'The collective opinion is known. The team owes an answer.'], fab_yes: ["L'équipe suit l'avis collectif.", 'The team follows the collective opinion.'], fab_nope: ["L'équipe ne suit pas l'avis collectif.", 'The team does not follow the collective opinion.'], fab_broke: ["Elle s'était engagée à le suivre.", 'It had committed to follow it.'], fab_few: ["L'équipe a répondu avant qu'il y ait assez de notes pour un avis collectif.", 'The team answered before there were enough ratings for a collective opinion.'],
+    fab_due: ['Prévu pour le {0}.', 'Planned for {0}.'], fab_due_1: ["D'abord annoncé pour le {0}.", 'First announced for {0}.'], fab_late: ['La date est passée.', 'The date has passed.'],
+    fab_check: ["C'est en place. Est-ce bien ce qui avait été décidé ?", 'It is in place. Is it what had been decided?'], fab_ok: ['Oui', 'Yes'], fab_ko: ['Non', 'No'], fab_ck_n: ['{0} personnes sur {1} disent oui.', '{0} people out of {1} say yes.'], fab_ck_one: ['Encore {0} réponse avant de montrer le résultat.', '{0} more answer before showing the result.'], fab_ck_more: ['Encore {0} réponses avant de montrer le résultat.', '{0} more answers before showing the result.'], fab_ck_ok: ['Merci, votre réponse compte.', 'Thank you, your answer counts.'],
+    fab_fix: ['Proposer une version corrigée', 'Propose a corrected version'], fab_fix_s: ["La discussion a fait avancer l'idée ? Une version corrigée se note à nouveau : les notes de celle-ci ne la suivent pas.", 'Has the discussion moved the idea forward? A corrected version is rated afresh: the ratings of this one do not follow it.'], fab_fix_of: ['Version corrigée de :', 'Corrected version of:'], fab_fix_to: ['Une version corrigée existe :', 'A corrected version exists:'],
+    fab_d_none: ["Aucune réponse pour le moment. Chaque proposition retenue, reportée ou écartée s'affichera ici, avec la raison.", 'No answer for now. Every proposal kept, postponed or dropped will appear here, with the reason.'], fab_l_none: ['Rien pour le moment.', 'Nothing for now.'], fab_waiting: ["En attente de l'équipe", 'Waiting for the team'], fab_answers: ["Les réponses de l'équipe", "The team's answers"], fab_follow_1: ["L'équipe a suivi l'avis collectif {0} fois sur {1}.", 'The team followed the collective opinion {0} out of {1} times.'],
+    fab_lab_1: ["Rien à essayer pour l'instant.", 'Nothing to try for now.'], fab_lab_2: ['La prochaine fonctionnalité prévue est MyIA, votre IA personnelle. Les pionniers seront les premiers à l\'essayer. En attendant, vous pouvez en voir un aperçu et décider avec nous de ses règles.', 'The next feature planned is MyIA, your personal AI. Pioneers will be the first to try it. Meanwhile, you can see a preview and decide on its rules with us.'], fab_lab_go: ["Voir l'aperçu de MyIA", 'See the MyIA preview'], fab_lab_q: ['Décider de ses règles', 'Decide on its rules'], fab_lab_new: ['En place : à vous de vérifier', 'In place: yours to check'],
+    fab_badge: ['Montrer mon badge « Pionnier »', 'Show my "Pioneer" badge'], fab_badge_s: ["Vous êtes le pionnier n° {0}, un numéro que vous seul voyez. Le badge ne donne aucun poids de plus à vos avis.", 'You are pioneer no. {0}, a number only you can see. The badge gives your opinions no extra weight.'],
+    e_pioneers: ['Seuls les pionniers écrivent ici.', 'Only pioneers write here.'], e_idea_closed: ["L'équipe a déjà répondu à cette proposition.", 'The team has already answered this proposal.'], e_theme: ['Choisissez un axe.', 'Choose an area.'], e_heading_empty: ["Écrivez d'abord le sujet.", 'Write the topic first.'], e_heading_long: ['Le sujet est trop long.', 'The topic is too long.'], e_not_done: ["Cette proposition n'est pas encore en place.", 'This proposal is not in place yet.'], e_item: ["Cet élément n'existe plus.", 'This item no longer exists.'],
     fb: ['Votre avis sur Opidia', 'Your feedback on Opidia'], m_feedback: ['Une idée, un problème : dites-le-nous.', 'An idea, a problem: tell us.'],
     soon: ['Un jour sur Opidia', 'One day on Opidia'], soon_debate: ['Débat différé', 'Slow debate'], soon_affinity: ['Affinité', 'Affinity'],
     soon_debate_t: ["Sur un plateau télé, on se coupe la parole et la formule choc l'emporte. Sur Opidia, chacun enregistrera sa vidéo à distance et répondra à l'autre sans être coupé, avec le temps de réfléchir. À la fin, le débat sera rassemblé et publié.", 'On a TV set, people cut each other off and the punchline wins. On Opidia, each person will record a video from wherever they are and answer the other without being interrupted, with time to think. At the end, the debate will be put together and published.'],
@@ -251,7 +291,7 @@
   var DRAFT = 'opidia-draft';                       /* le texte long en cours : gardé sur l'appareil jusqu'à la publication */
 
   var $ = function (id) { return document.getElementById(id); };
-  var main = $('main'), LANG = 'fr', ME = null, BAL = null, AI = 0, PHASE = 'test';      /* AI : « En bref » s'affiche à partir de ce nombre de commentaires ; 0 : l'IA n'est pas branchée sur le serveur */
+  var main = $('main'), LANG = 'fr', ME = null, FAB = 0, BAL = null, AI = 0, PHASE = 'test';      /* AI : « En bref » s'affiche à partir de ce nombre de commentaires ; 0 : l'IA n'est pas branchée sur le serveur */
   /* PHASE : l'étape du lancement, dite par le serveur (« test » ou « pilote ») */
   var S = { kind: 'people', group: '', sort: 'median', life: '', hot: 'week', feed: 'recent', news: 'top', blog: 'recent', tab: 'comments', q: '', scope: 'all', wiki: '' };
   var KINDS = ['people', 'things'], SORTS = ['median', 'low', 'new', 'score', 'n'];
@@ -321,6 +361,7 @@
   function setBalance(d) {
     var chip = $('bal'), dock = main.querySelector('.dock');
     BAL = d;      /* la pastille ouvre « Autre ». Un lecteur n'écrit pas encore : pas de solde affiché à côté. */
+    chip.classList.toggle('new', !!fabNews());
     chip.innerHTML = avatar(ME.pseudo, 'xs') + (ME.complete ? ico('talk') + '<b>' + num(d.comments) + '</b>' : '');
     chip.setAttribute('aria-label', t('other')); chip.title = t('other') + (ME.complete ? ' · ' + t('b_chip', num(d.comments)) : '');
     if (dock && (!dock.text || (!dock.text.value && document.activeElement !== dock.text))) dock.outerHTML = dockForm();
@@ -380,8 +421,14 @@
   function verdictChip(median) { return '<i class="vd" data-lv="' + VAL.indexOf(median) + '">' + verdict(median) + '</i>'; }
   function opinionChip(x) {
     if (!x.open) return '<i class="vd wait">' + many('need_s_one', 'need_s_many', x.need) + '</i>';
-    return x.split ? '<i class="vd" data-lv="split">' + t('split') + '</i>' : verdictChip(x.median);
+    return '<i class="vd" data-lv="' + lvOf(x) + '">' + wordOf(x) + '</i>';
   }
+  /* Le mot du haut est celui de la note du milieu. Une exception : au moins 4 notes sur 10 sont négatives et au moins 4 sur 10 positives
+     (split, dans server/topics.py). L'écran écrit alors « Avis divisés » à la place du mot, et la page du sujet dit la note du milieu juste
+     en dessous (sayIt).
+     Transparence : « Ce signal est un choix d'Opidia. La médiane reste calculée. » */
+  function lvOf(x) { return x.split ? 'split' : VAL.indexOf(x.median); }
+  function wordOf(x) { return x.split ? t('split') : verdict(x.median); }
   function row(x, i) {
     var side = !x.open ? many('n_rating', 'n_ratings', x.n) : S.sort === 'score' ? t('w_score', sign(x.score)) : S.sort === 'new' && x.new ? t('w_new', num(x.new)) : many('n_rating', 'n_ratings', x.n);
     return '<li class="row"><div class="row-rate"></div><button type="button" class="row-main ranked" data-act="open" data-id="' + x.id + '"><span class="row-rank">' + (x.open ? i + 1 : '·') + '</span>' + thumb(x) +
@@ -430,7 +477,8 @@
     return '<span class="push" data-on="' + x.my + '" data-kind="' + x.type + '" data-id="' + x.id + '"><button type="button" data-act="push" data-v="1" aria-pressed="' + (x.my === 1) + '" aria-label="' + t('push_up') + '"' + title + '>' + ico('up') + '</button><b>' + num(x.score) +
       '</b><button type="button" data-act="push" data-v="-1" aria-pressed="' + (x.my === -1) + '" aria-label="' + t('push_down') + '"' + title + '>' + ico('down') + '</button></span>';
   }
-  function person(a) { return a.pseudo ? '<a href="#u/' + encodeURIComponent(a.pseudo) + '">' + esc(a.pseudo) + '</a>' : '<span>' + t('nobody') + '</span>'; }
+  function pioneer(a) { return a.pioneer ? '<i class="pio">' + t('pioneer') + '</i>' : ''; }
+  function person(a) { return a.pseudo ? '<a href="#u/' + encodeURIComponent(a.pseudo) + '">' + esc(a.pseudo) + '</a>' + pioneer(a) : '<span>' + t('nobody') + '</span>'; }
   function badge(level) { return level && level !== 'member' ? '<i class="lvl">' + t(level) + '</i>' : ''; }
   function who(a, at, level) {
     return '<p class="who">' + person(a) + badge(level) + '<span>· ' + ago(at) + '</span></p>' + (a.pseudo ? '<p class="ident">' + esc(country(a.country)) + ' · ' + t(a.sex) + ' · ' + age(a.age) + '</p>' : '');
@@ -454,8 +502,7 @@
   function pressLink(x, inside) { return '<a class="press" dir="auto" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + inside + '</a>'; }
   /* La photo d'un article est celle du journal, et rien d'autre. Certains journaux refusent les robots (Le Monde l'écrit dans ses règles) et
      n'en donnent pas : l'article s'affiche alors sans image. Avant, on montrait à la place l'image du sujet sur Wikipédia : on la prenait pour celle
-     de l'article. Le sujet relié, s'il y en a
-     un, se présente à part, sous son nom : « Sujet ». */
+     de l'article. Le sujet relié, s'il y en a un, se présente à part, sous son nom : « Sujet ». */
   function cover(x) { return '<span class="cv">' + shot(x.image) + '</span>'; }
   function byLine(x) { return '<p class="n-by">' + t('shared_by') + ' ' + person(x.author) + badge(x.level) + ' · ' + ago(x.at) + '</p>'; }
   /* Le journal n'a pas donné son titre (il refuse les robots, par exemple) : la personne l'a écrit elle-même, et on le dit sous le titre. */
@@ -483,11 +530,12 @@
   function aboutLine(topic) {
     return '<a class="about-l" href="#topic/' + topic.id + '">' + thumb(topic) + '<span><small>' + t('about_rate') + '</small><b dir="auto">' + esc(topic.title) + '</b></span><i aria-hidden="true">›</i></a>';
   }
+  function pushSum(x) { return t('push_sum', num(x.up), num(x.down), num(x.score)); }      /* d'où vient le score de cet article */
   function articlePage(x) {
     return '<article class="lead art" data-kind="link" data-id="' + x.id + '">' + shot(x.image) +
       '<p class="art-src">' + esc(x.source) + '</p><h1 class="art-t" tabindex="-1" dir="auto">' + esc(x.title) + '</h1>' + typedNote(x) +
       '<p class="art-go"><a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(x.source)) + ' ↗</a></p>' +
-      '<div class="art-meta"><p class="by">' + avatar(x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><div class="acts">' + pushBox(x) + dots(x) + '</div></div>' +
+      '<div class="art-meta"><p class="by">' + avatar(x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><div class="acts">' + pushBox(x) + dots(x) + '</div></div><p class="mut small art-n">' + pushSum(x) + '</p>' +
       (x.topic ? aboutLine(x.topic) : x.mine ? '<div class="slot opts"><button type="button" class="lnk" data-act="about-open">' + t('about_go') + '</button></div>' : '') + '</article>';
   }
   /* « En bref » : le résumé des commentaires, écrit par l'IA quand on le demande (server/posts.py, summary). Le bouton ne se montre que si l'IA est
@@ -612,6 +660,12 @@
     return api('GET', 'news').then(function (d) { d.at = Date.now(); d.lang = LANG; return (NEWS = d); }, function () { return { n: 0, items: [] }; });      /* sans réponse : pas de ligne, les cartes viennent quand même */
   }
   function newsLine(d) { return d.n ? '<button type="button" class="nw" data-act="news-open" aria-haspopup="dialog"><i aria-hidden="true"></i><span><b>' + many('nw_one', 'nw_many', d.n) + '</b> ' + t(d.n > 1 ? 'nw_s' : 'nw_s_one') + '</span><i class="nw-go" aria-hidden="true">›</i></button>' : ''; }
+  /* Une seule ligne au-dessus des cartes : les résultats qui viennent de s'ouvrir passent avant la Fabrique. */
+  function fabNews() { return ME && (ME.pioneer || ME.workshop) ? FAB : 0; }
+  function fabLine() {
+    var turn = ME.turn, say = turn ? [t(turn === 'in' ? 'fab_new_1' : 'fab_out_1'), t(turn === 'in' ? 'fab_new_2' : 'fab_out_2')] : fabNews() ? [t('fab_news_1'), many('fab_news_one', 'fab_news_n', FAB)] : null;
+    return say ? '<a class="nw" href="#fabrique"><i aria-hidden="true"></i><span><b>' + say[0] + '</b> ' + say[1] + '</span><i class="nw-go" aria-hidden="true">›</i></a>' : '';
+  }
   function viewRate() {
     var old = DECK || KEPT;
     KEPT = null;
@@ -622,7 +676,7 @@
       var who = d.kind === 'people' ? [d.country && country(d.country), d.life && t('life_' + d.life)].filter(Boolean) : [];
       return '<h1 class="sr">' + t('rate') + '</h1><div class="bar">' + kindSeg() +
         picker('grp', t('category'), d.group, [['', t(d.mine.length ? 'my_groups' : 'all_groups')]].concat(d.known.map(function (g) { return [g, t(g)]; }))) + '</div>' +
-        (who.length ? '<p class="note-l">' + esc(who.join(' · ')) + ' <a href="#settings">' + t('edit') + '</a></p>' : '') + newsLine(got[1]) + '<div id="deck">' + deckHTML() + '</div>';
+        (who.length ? '<p class="note-l">' + esc(who.join(' · ')) + ' <a href="#settings">' + t('edit') + '</a></p>' : '') + (newsLine(got[1]) || fabLine()) + '<div id="deck">' + deckHTML() + '</div>';
     });
   }
   /* La photo garde les proportions qu'elle a sur Wikipédia : elle n'est jamais recadrée. La carte a toujours
@@ -880,10 +934,11 @@
   });
 
   /* ------------------------------------------------------------ écran : un sujet
-     En haut, l'essentiel d'abord. Le résumé de Wikipédia tient en deux lignes, un bouton montre la suite :
-     « c'est troooop long le resumé, juste une ou deux ligne et voir more ». Quand on a déjà noté, les résultats viennent tout de suite, et ce qui
-     reste de sa note est une ligne en dessous : « déjà voté reste figé comme ça ne sert à rien », « quand je clique j'ai envie de voir sa popularité
-     et les key data immediately ». Pas encore noté : la carte pour noter d'abord, les résultats juste après. */
+     En haut, l'essentiel d'abord. Le résumé de Wikipédia tient en deux lignes, un bouton montre la suite. Quand on a déjà noté, les
+     résultats viennent tout de suite, et sa note n'est plus qu'une ligne en dessous. Pas encore noté : la carte pour noter d'abord, les
+     résultats juste après.
+     Manifeste : « Celle du milieu, la médiane, donne la mention majoritaire. » Le mot vient donc en premier, puis la répartition ; la moyenne et le
+     score pop sont derrière « Voir le calcul ». */
   var topic = null;
   function viewTopic(id) {
     return api('GET', 'topics/' + id).then(function (d) {
@@ -935,7 +990,8 @@
   var RES_OF = null;
   function sayIt(d) {          /* une phrase qu'on comprend sans calcul, toujours d'accord avec le mot affiché au-dessus */
     var neg = d.dist[0] + d.dist[1], neu = d.dist[2], pos = d.dist[3] + d.dist[4];
-    if (d.split) return t('say_split', num(neg), num(pos));
+    if (d.half) return t('say_half', num(neg));
+    if (d.split) return t('say_split', verdict(d.median), num(neg), num(pos));
     if (d.median > 0) return t(pos > 1 ? 'say_pos' : 'say_pos_one', num(pos), num(d.n));
     if (d.median < 0) return t(neg > 1 ? 'say_neg' : 'say_neg_one', num(neg), num(d.n));
     return neu * 2 > d.n ? t(neu > 1 ? 'say_neu' : 'say_neu_one', num(neu), num(d.n)) : t('say_mix', num(pos), num(neu), num(neg));
@@ -954,20 +1010,19 @@
     if (on.length === 1) return topic.groups[on[0]].filter(function (g) { return g.key === sel[on[0]]; })[0] || null;
     return (topic.cross || {})[DIMS.map(function (k) { return sel[k]; }).join('|')] || null;
   }
-  function wordOf(x) { return x.split ? t('split') : verdict(x.median); }
   function filterPopup() {
     var sel = PICK, now = cellOf(sel), ok = now && now.dist, y = $('pop').open ? $('pop').scrollTop : 0;
     function chip(k, v, label) {      /* chaque choix annonce ce qu'il donnerait, avec les autres choix déjà faits : une pastille de couleur et un nombre de notes */
       var to = { sex: sel.sex, age: sel.age, country: sel.country }, r, got;
       to[k] = v; r = v && cellOf(to); got = r && r.dist;
       return '<button type="button" data-act="f-pick" data-k="' + k + '" data-v="' + esc(v) + '" aria-pressed="' + (sel[k] === v) + '"' + (v && !got ? ' class="dim"' : '') + '>' +
-        (got ? '<i class="dot" data-lv="' + (r.split ? 'split' : VAL.indexOf(r.median)) + '"></i>' : '') + '<span>' + esc(label) + '</span>' + (r ? '<small>' + num(r.n) + '</small>' : '') + (got ? '<span class="sr">' + wordOf(r) + '</span>' : '') + '</button>';
+        (got ? '<i class="dot" data-lv="' + lvOf(r) + '"></i>' : '') + '<span>' + esc(label) + '</span>' + (r ? '<small>' + num(r.n) + '</small>' : '') + (got ? '<span class="sr">' + wordOf(r) + '</span>' : '') + '</button>';
     }
     popup('<h2 id="pop-t">' + t('f_title') + '</h2><p class="mut">' + t('f_lead') + '</p>' + DIMS.map(function (k) {
       return '<h3>' + t('by_' + k) + '</h3><div class="chips wrap" role="group" aria-label="' + t('by_' + k) + '">' + chip(k, '', t(k === 'country' ? 'f_all_f' : 'f_all')) +
         topic.groups[k].map(function (g) { return chip(k, g.key, filName(k, g.key)); }).join('') + '</div>';
     }).join('') + '<div class="pop-go"><p class="fil-now" aria-live="polite"><b>' + esc(filLabel(sel)) + '</b>' +
-      (ok ? '<span><i class="vd" data-lv="' + (now.split ? 'split' : VAL.indexOf(now.median)) + '">' + wordOf(now) + '</i><small>' + many('n_rating', 'n_ratings', now.n) + '</small></span>' : '<small>' + t('f_none') + (DIMS.filter(function (k) { return sel[k]; }).length > 1 ? ' ' + t('f_less') : '') + '</small>') + '</p>' +
+      (ok ? '<span><i class="vd" data-lv="' + lvOf(now) + '">' + wordOf(now) + '</i><small>' + many('n_rating', 'n_ratings', now.n) + '</small></span>' : '<small>' + t('f_none') + (DIMS.filter(function (k) { return sel[k]; }).length > 1 ? ' ' + t('f_less') : '') + '</small>') + '</p>' +
       '<button type="button" class="btn" data-act="f-go"' + (ok ? '' : ' disabled') + '>' + t('f_go') + '</button><button type="button" class="btn quiet" data-act="pop-close">' + t('cancel') + '</button></div>', true);
     $('pop').scrollTop = y;
   }
@@ -992,17 +1047,17 @@
     }
     g = filOn(FIL) ? cellOf(FIL) : null;
     if (!g || !g.dist) { g = null; FIL = { sex: '', age: '', country: '' }; }          /* un groupe qui n'est plus donné (une note retirée) : on revient à tout le monde */
-    d = g || all; mid = d.split ? -1 : VAL.indexOf(d.median);
+    d = g || all; mid = d.half ? -1 : VAL.indexOf(d.median);
     return '<div class="res-top"><h2>' + t('res_what') + '</h2><span>' + many('n_rating', 'n_ratings', d.n) + '</span></div>' +
       '<div class="fil"><button type="button" class="fil-b" data-act="fil" aria-haspopup="dialog" aria-label="' + esc(t('f_title') + (LANG === 'fr' ? ' : ' : ': ') + filLabel(FIL)) + '"' + (g ? ' data-on' : '') + '>' + ico('filter') + '<span>' + esc(filLabel(FIL)) + '</span></button>' +
       (g ? '<button type="button" class="fil-x" data-act="fil-clear" aria-label="' + t('f_clear') + '" title="' + t('f_clear') + '">' + ico('x') + '</button>' : '') + '</div>' +
-      '<p class="res-v" data-lv="' + (d.split ? 'split' : mid) + '">' + wordOf(d) + '</p><p class="res-say">' + sayIt(d) + '</p>' +
+      '<p class="res-v" data-lv="' + lvOf(d) + '">' + wordOf(d) + '</p><p class="res-say">' + sayIt(d) + '</p>' +
       (g ? '<p class="res-all"><u></u><span>' + t('everyone') + (LANG === 'fr' ? ' : ' : ': ') + '<b>' + wordOf(all) + '</b> · ' + many('n_rating', 'n_ratings', all.n) + '</span></p>' : '') +
       '<ul class="poll">' + [4, 3, 2, 1, 0].map(function (i) {
         var n = d.dist[i];
         return '<li data-lv="' + i + '"' + (i === mid ? ' class="mid"' : '') + '><span>' + t('lv' + i) + '</span><i style="--w:' + n / d.n + '">' + (g ? '<u style="--a:' + all.dist[i] / all.n + '"></u>' : '') + '</i><b>' + pct(Math.round(100 * n / d.n)) + '</b><small>' + num(n) + '</small></li>';
       }).join('') + '</ul>' + (g ? '' : none) + '<p class="res-who">' + t('res_who') + '</p>' +
-      '<details class="calc"' + (calc ? ' open' : '') + '><summary>' + t('calc') + '</summary><p class="res-how">' + t('res_how') + ' ' + t('res_even') + (d.split ? ' ' + t('split_how') : '') + '</p>' +
+      '<details class="calc"' + (calc ? ' open' : '') + '><summary>' + t('calc') + '</summary><p class="res-how">' + t('res_how') + ' ' + t('res_even') + (d.split ? ' ' + t('split_how') : '') + (d.half ? ' ' + t('half_how', verdict(d.median)) : '') + '</p>' +
       '<dl class="res-nums"><div><dt>' + t('pop') + '</dt><dd>' + sign(d.score) + '</dd><small>' + t('res_score_how') + '</small></div><div><dt>' + t('avg') + '</dt><dd>' + sign(d.avg, 1) + '</dd><small>' + t('res_avg_how') + '</small></div></dl></details>';
   }
   /* L'évolution des avis sur un jour, une semaine, un mois ou une année, et l'avis à un instant T. En haut, l'avis au début de la période et celui de l'instant choisi, en un mot ; en dessous,
@@ -1028,7 +1083,7 @@
     if (LANG === 'fr') said = said.replace(/^1 /, '1er ');
     return said.charAt(0).toUpperCase() + said.slice(1);
   }
-  function evoWord(p) { return '<i class="vd" data-lv="' + (p.split ? 'split' : VAL.indexOf(p.median)) + '">' + wordOf(p) + '</i>'; }
+  function evoWord(p) { return '<i class="vd" data-lv="' + lvOf(p) + '">' + wordOf(p) + '</i>'; }
   function evoSay(points) {          /* l'avis à l'instant choisi : le dernier résultat connu à ce moment-là */
     var first = points[0], p = points.filter(function (q) { return q.x <= EVO.at; }).pop() || first;
     return { p: p, html: '<div><small>' + evoWhen(first) + '</small>' + evoWord(first) + '</div><span aria-hidden="true">→</span><div><small>' + evoWhen(p) + '</small>' + evoWord(p) + '</div>',
@@ -1059,7 +1114,7 @@
     function path(k) { return points.map(function (p, i) { return i ? 'H' + (p.x * 1000).toFixed(1) + 'V' + (100 - p[k]) : 'M' + (p.x * 1000).toFixed(1) + ' ' + (100 - p[k]); }).join(''); }
     return head + '<div class="evo-say" id="evo-say">' + say.html + '</div><p class="evo-sh" id="evo-sh">' + say.shares + '</p>' +
       '<div class="evo-box"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="neg" d="' + path('neg') + '"/><path class="pos" d="' + path('pos') + '"/></svg>' + evoPins().map(function (p) { return '<em class="evo-pin" style="left:' + (p.x * 100).toFixed(2) + '%"></em>'; }).join('') +
-      '<div class="evo-band" aria-hidden="true">' + points.slice(0, -1).map(function (p, i) { return '<u data-lv="' + (p.split ? 'split' : VAL.indexOf(p.median)) + '" style="left:' + (p.x * 100).toFixed(2) + '%;right:' + (100 - points[i + 1].x * 100).toFixed(2) + '%"></u>'; }).join('') + '</div>' +
+      '<div class="evo-band" aria-hidden="true">' + points.slice(0, -1).map(function (p, i) { return '<u data-lv="' + lvOf(p) + '" style="left:' + (p.x * 100).toFixed(2) + '%;right:' + (100 - points[i + 1].x * 100).toFixed(2) + '%"></u>'; }).join('') + '</div>' +
       '<input type="range" id="evo-at" min="0" max="1000" step="1" value="' + Math.round(EVO.at * 1000) + '" aria-label="' + esc(t('evo_slide')) + '" aria-valuetext="' + esc(say.text) + '"><s id="evo-x" style="left:' + EVO.at * 100 + '%"></s></div>' +
       '<div class="evo-ax" aria-hidden="true"><span>' + evoWhen({ at: Date.parse(EVO.d.since) }, true) + '</span><span>' + t('evo_now') + '</span></div><div id="evo-that">' + evoThat(points) + '</div>' +
       '<p class="res-who">' + t('evo_tip') + ' ' + t('evo_how', num(EVO.d.min_notes)) + '</p>';
@@ -1189,7 +1244,8 @@
   }
 
   function listPage(name, page) { return api('GET', { news: 'links', feed: 'feed', blog: 'blogs' }[name] + '?sort=' + S[name] + '&page=' + page); }
-  /* La une : ce sont les gens qui la font. L'article le plus poussé de la semaine est en grand, les suivants sont numérotés. */
+  /* La une : ce sont les gens qui la font. L'article le plus poussé de la semaine est en grand, les suivants sont numérotés.
+     Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » « Mes journaux » est une autre liste, à côté : aucun réglage ne change la une. */
   function newsItems(items, first) {
     var top = S.news === 'top';
     return items.map(function (x, i) { return top && !first && !i ? '' : newsCard(x, top ? first + i + 1 : 0); }).join('');
@@ -1197,9 +1253,9 @@
   function viewNews() {
     return listPage('news', 0).then(function (d) {
       return '<h1 class="sr">' + t('news') + '</h1><div class="lead-in"><p><b>' + t('news_t') + '</b> ' + t('news_sub') + '</p>' + shareButton() + '</div><div class="slot" id="share-slot"></div>' +
-        '<div class="opts">' + seg('list', t('sort'), S.news, [['top', t('top')], ['recent', t('n_recent')]]) + '</div>' +
-        (d.papers.length ? '<p class="note-l">' + esc(t('pp_on', d.papers.join(', '))) + ' <a href="#settings">' + t('edit') + '</a></p>' : '') +
-        (d.items.length ? (S.news === 'top' ? hero(d.items[0]) : '') + '<ol id="list" class="nlist" data-n="' + d.items.length + '">' + newsItems(d.items, 0) + '</ol>' + moreButton(d, 1) : empty(t(d.papers.length ? 'pp_empty' : 'news_empty')));
+        '<div class="opts">' + seg('list', t('sort'), S.news, [['top', t('top')], ['recent', t('n_recent')], ['mine', t('pp_t')]]) + '</div>' +
+        (S.news === 'mine' && d.papers.length ? '<p class="note-l">' + esc(t('pp_on', d.papers.join(', '))) + ' <a href="#settings">' + t('edit') + '</a></p>' : '') +
+        (d.items.length ? (S.news === 'top' ? hero(d.items[0]) : '') + '<ol id="list" class="nlist" data-n="' + d.items.length + '">' + newsItems(d.items, 0) + '</ol>' + moreButton(d, 1) : S.news === 'mine' && !d.papers.length ? '<p class="empty">' + t('pp_pick') + ' <a href="#settings">' + t('pp_set') + '</a></p>' : empty(t(S.news === 'mine' ? 'pp_empty' : 'news_empty')));
     });
   }
   function viewFeed() {
@@ -1238,7 +1294,7 @@
   /* ------------------------------------------------------------ écran : profil */
   /* Les réglages. Chacun dans son cadre, avec son titre et un « i » qui dit à quoi il sert.
      Deux sont vrais : « Mes cartes à noter » (les catégories, les personnalités en vie ou disparues et leur pays, puis une à trois règles ;
-     server/pile.py) et « Mes journaux » (limiter sa une à certains journaux ; server/posts.py). Chaque geste est enregistré tout de suite.
+     server/pile.py) et « Mes journaux » (réunir certains journaux à côté de la une ; server/posts.py). Chaque geste est enregistré tout de suite.
      Le reste de l'écran, sous « Bientôt », est un aperçu (apercu.js). */
   var PILE = null, PAPERS = null, pileBusy = false, pileAgain = false;
   function setHead(title, key) { return '<div class="set-h"><h2>' + title + '</h2>' + infoButton(key) + '</div>'; }
@@ -1279,13 +1335,13 @@
       PILE = d; KEPT = null; pileDraw(true);
     }, function (err) { pileBusy = pileAgain = false; oops(err); if (route === 'settings') render(true); });
   }
-  /* « Mes journaux » : ceux dont on a partagé des articles, les plus partagés d'abord. On en touche un ou plusieurs : la une ne montre plus qu'eux. */
+  /* « Mes journaux » : ceux dont on a partagé des articles, les plus partagés d'abord. On en touche un ou plusieurs : leurs articles ont leur page, à côté de la une. */
   function papersHTML(saved) {
     var mine = PAPERS.mine;
     function chip(v, label, on, n) { return '<button type="button" data-act="paper" data-v="' + esc(v) + '" aria-pressed="' + on + '">' + esc(label) + (n ? ' <small>' + num(n) + '</small>' : '') + '</button>'; }
     return setHead(t('pp_t'), 'papers') + '<p class="mut small">' + t('pp_sub') + '</p>' +
       (PAPERS.known.length ? '<div class="chips wrap" role="group" aria-label="' + t('pp_t') + '">' + chip('', t('pp_all'), !mine.length) + PAPERS.known.map(function (p) { return chip(p.id, p.id, mine.indexOf(p.id) > -1, p.n); }).join('') + '</div>' : '<p class="small" style="margin-top:10px">' + t('pp_none') + '</p>') +
-      '<div class="go"><a class="btn quiet" href="#news">' + t('pp_go') + '</a><span class="mut small" role="status">' + (saved ? t('pl_saved') : '') + '</span></div>';
+      '<div class="go"><button type="button" class="btn quiet" data-act="pp-go">' + t('pp_go') + '</button><span class="mut small" role="status">' + (saved ? t('pl_saved') : '') + '</span></div>';
   }
   /* « Ma commune » : la vraie ville de la personne, à partir de son code postal. Le reste de l'écran est un aperçu. */
   function townBox() {
@@ -1320,12 +1376,13 @@
   function viewProfile(pseudo) {
     return api('GET', 'people/' + encodeURIComponent(pseudo)).then(function (d) {
       var gave = d.standing.filter(function (s) { return line(s.section).to === d.pseudo; }), best = d.standing.filter(function (s) { return s.level !== 'member'; })[0];
-      return (d.me ? toMore() : '<a class="back" href="#feed" data-act="back">' + t('back') + '</a>') + '<div class="me"><div class="id">' + avatar(d.pseudo, 'big') + '<div><h1 tabindex="-1">' + esc(d.pseudo) + '</h1><p class="mut">' + esc(country(d.country)) + ' · ' + t(d.sex) + ' · ' + age(d.age) + '</p>' + (best ? '<p>' + badge(best.level) + ' <small>' + t(best.section) + '</small></p>' : '') + '</div></div>' +
+      return (d.me ? toMore() : '<a class="back" href="#feed" data-act="back">' + t('back') + '</a>') + '<div class="me"><div class="id">' + avatar(d.pseudo, 'big') + '<div><div class="pn"><h1 tabindex="-1">' + esc(d.pseudo) + '</h1>' + pioneer(d) + '</div><p class="mut">' + esc(country(d.country)) + ' · ' + t(d.sex) + ' · ' + age(d.age) + '</p>' + (best ? '<p>' + badge(best.level) + ' <small>' + t(best.section) + '</small></p>' : '') + '</div></div>' +
         (d.me ? balanceCard() : '<div class="go"><button type="button" class="btn' + (gave.length ? ' quiet' : '') + '" data-act="voice" data-v="' + esc(d.pseudo) + '">' + ico('voice') + (gave.length ? t('v_yours') + ' · ' + gave.map(function (s) { return t(s.section); }).join(', ') : t('v_give')) + '</button></div>') +
         '<dl class="nums"><div><dt>' + t('p_ratings') + '</dt><dd>' + num(d.ratings) + '</dd></div><div><dt>' + t('p_avg') + '</dt><dd>' + (d.avg === null ? '–' : sign(d.avg, 1)) + '</dd></div><div><dt>' + t('p_pushed') + '</dt><dd>' + sign(d.pushed) + '</dd></div></dl><p class="mut small">' + t('p_avg_why', d.min_public) + '</p>' +
         (d.me || !d.standing.length ? '' : '<section class="card" style="margin-top:16px"><h2>' + t('p_cats') + '</h2><table class="grp"><tbody>' + d.standing.map(function (s) {
           return '<tr><td>' + t(s.section) + '<small>' + t(s.level) + '</small></td><td>' + many('n_post', 'n_posts', s.posts) + '</td><td>' + num(s.voices) + ' ' + t('voices').toLowerCase() + '</td></tr>';
         }).join('') + '</tbody></table></section>') +
+        (d.me && ME.pioneer ? '<ul class="rules pio-set"><li><button type="button" role="switch" aria-checked="' + ME.badge + '" data-act="badge"><i aria-hidden="true"></i><span><b>' + t('fab_badge') + '</b><small>' + t('fab_badge_s', num(ME.pioneer)) + '</small></span><em></em></button></li></ul>' : '') +
         (d.me ? '<div class="go"><button type="button" class="btn quiet" data-act="rename">' + t('rename') + '</button><button type="button" class="btn quiet" data-act="signout">' + t('signout') + '</button></div><div class="slot" style="margin-top:14px"></div>' : '') +
         '</div><h2 class="h">' + t('p_posts') + '</h2>' + (d.items.length ? '<ol class="flist">' + d.items.map(post).join('') + '</ol>' : empty(t('p_none'))) +
         (d.me ? '<p style="margin-top:34px"><button type="button" class="lnk" data-act="delete">' + t('delete_me') + '</button></p><div id="bye"></div>' : '');
@@ -1335,13 +1392,14 @@
   /* ------------------------------------------------------------ d'un écran à l'autre */
   var ICONS = { popularity: 'M3 17l6-6 4 4 8-9M15 6h6v6', news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7', search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5', opinion: ICO.talk, ai: 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z', more: 'M5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM19 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-6 8-6s7 2 8 6' };
   ICONS.polls = 'M5 20V11M12 20V4M19 20v-6'; ICONS.town = 'M4 20h16M6 20v-9M10 20v-9M14 20v-9M18 20v-9M3.5 11h17L12 4z'; ICONS.settings = 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4'; ICONS.feedback = 'M4 5h16v11H11l-5 4v-4H4zM8.5 10.5h7';
+  ICONS.fabrique = 'M14.5 6.5a4 4 0 0 0-5.2 5.1L4 17l3 3 5.4-5.3a4 4 0 0 0 5.1-5.2L15 12l-3-3z';
   ICONS.language = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17';
   function icon(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>'; }
   var BAR = ['popularity', 'news', 'search', 'opinion', 'ai'];
   var HOME = { popularity: 'rate', news: 'news', search: 'search', opinion: 'feed', ai: 'reco' };      /* l'écran où mène chaque onglet : le dernier qu'on y a ouvert */
   function tabs() {
     var parts = route.split('/'), name = parts[0], mine = parts[1] && ME && decodeURIComponent(parts[1]) === ME.pseudo;
-    var on = { rate: 'popularity', rank: 'popularity', hot: 'popularity', topic: 'popularity', news: 'news', link: 'news', search: 'search', feed: 'opinion', blog: 'opinion', reco: 'ai', more: 'more', polls: 'more', town: 'more', settings: 'more', feedback: 'more', me: 'more', u: mine ? 'more' : 'opinion' }[name];
+    var on = { rate: 'popularity', rank: 'popularity', hot: 'popularity', topic: 'popularity', news: 'news', link: 'news', search: 'search', feed: 'opinion', blog: 'opinion', reco: 'ai', more: 'more', polls: 'more', town: 'more', settings: 'more', feedback: 'more', fabrique: 'more', me: 'more', u: mine ? 'more' : 'opinion' }[name];
     if (/^(rate|rank|hot|feed)$/.test(name) || route === 'blog') HOME[on] = name;
     $('tabs').setAttribute('aria-label', 'Opidia');
     $('tabs').innerHTML = BAR.map(function (n) {
@@ -1369,7 +1427,7 @@
   }
   function viewMore() {
     function go(name, title, text) { return '<li><a href="#' + name + '">' + (name === 'me' ? avatar(ME.pseudo, 'sm') : icon(name)) + '<span><b>' + esc(title) + '</b><small>' + esc(text) + '</small></span><i aria-hidden="true">›</i></a></li>'; }
-    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
+    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
       '<li class="m-lang">' + icon('language') + '<b id="m-lang">' + t('language') + '</b><div class="lang" role="group" aria-labelledby="m-lang">' + [['fr', 'Français'], ['en', 'English']].map(function (l) { return '<button type="button" data-lang="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (l[0] === LANG) + '">' + l[1] + '</button>'; }).join('') + '</div></li></ul>' + soon());
   }
   /* « Votre avis sur Opidia » : un mot à l'équipe, gardé sans le compte (server/admin.py). */
@@ -1378,13 +1436,183 @@
       ['idea', 'problem', 'other'].map(function (k) { return '<label><input type="radio" name="kind" value="' + k + '"><span>' + t('fb_' + k) + '</span></label>'; }).join('') + '</fieldset>' +
       '<label>' + t('fb_text') + '<textarea name="body" rows="5" required maxlength="2000" placeholder="' + t('fb_ph') + '"></textarea></label><p class="mut small">' + t('fb_who') + '</p><p class="err" role="alert"></p><div class="go"><button class="btn" type="submit">' + t('fb_send') + '</button></div></form>');
   }
+  /* « La Fabrique d'Opidia » (server/fabrique.py) : quatre espaces sur un même écran. Dans le débat, cinq axes ; dans un axe, des questions
+     et des discussions ; sous une question, des propositions que tout le monde note. La mieux jugée passe devant.
+     Les pionniers proposent et discutent ; l'équipe répond et dit pourquoi, depuis sa page de suivi (admin.html). */
+  var ROOMS = ['debate', 'lab', 'decisions', 'log'], ROOM = 'debate', FABX = {};
+  /* Un axe : son dessin, et les piliers d'Opidia qu'il couvre (leur numéro, leur page sur le site). À eux cinq, ils couvrent les sept. */
+  var THEMES = {
+    experience: ['M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3zM10.8 18h2.4', []],
+    count: ['M6 5.5v13M10 5.5v13M14 5.5v13M18 5.5v13M3.5 15.5l17-7', [[1, 'wikipedia'], [2, 'structured-data']]],
+    debate: ['M3.5 5h11v8.2H8.2l-2.7 2.5v-2.5h-2zM17.5 9h3v8.2H19v2.5l-3-2.5h-5', [[3, 'no-bots'], [4, 'anonymous']]], ai: [ICONS.ai, [[5, 'custom-feed'], [6, 'personal-ai']]],
+    independence: ['M6.5 21V4M6.5 5H18l-3 3.7 3 3.8H6.5', [[7, 'open-source']]]
+  };
+  function pillars(k) { return THEMES[k][1].length ? '<p class="mut small">' + t('fab_pillar') + ' ' + THEMES[k][1].map(function (x) { return '<a href="index.html#' + x[1] + '">' + t('pl_' + x[0]) + '</a>'; }).join(', ') + '</p>' : ''; }
+  function tidy(text) {          /* ni « ? » seul à la ligne, ni « voulez-vous » coupé en deux */
+    return esc(text).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/[^\s;]+-(?:vous|nous|on|il|elle|même)(?=[\s\u00a0,.?]|$)/g, '<span class="nb">$&</span>');
+  }
+  function theme(k) { return '<svg class="th" viewBox="0 0 24 24" aria-hidden="true"><path d="' + THEMES[k][0] + '"/></svg>'; }
+  function themeTag(k) { return '<p class="fab-th">' + theme(k) + '<span>' + t('th_' + k) + '</span></p>'; }
+  function dayOf(date) { return new Date(date).toLocaleDateString(LANG === 'fr' ? 'fr' : 'en-GB', { day: 'numeric', month: 'long' }); }
+  function viewFab() {
+    return api('GET', 'fabrique').then(function (d) {
+      ME.workshop = true; ME.turn = null; FAB = 0; if (BAL) setBalance(BAL);
+      return toMore() + '<h1 class="h fab-h">' + t('fab') + '</h1><p class="mut">' + t('fab_sub') + '</p>' +
+        '<div class="chips fab-n" role="group" aria-label="' + t('fab') + '">' + ROOMS.map(function (k) { return '<button type="button" data-act="fab-room" data-v="' + k + '" aria-pressed="' + (k === ROOM) + '">' + t('fab_' + k) + '</button>'; }).join('') + '</div>' +
+        ROOMS.map(function (k) { return '<section class="fab" id="fab-' + k + '"' + (k === ROOM ? '' : ' hidden') + '>' + FABS[k](d) + '</section>'; }).join('');
+    });
+  }
+  function fabCount(q, ideas) {
+    if (ideas) { var left = ideas.filter(function (x) { return x.state === 'open' && !x.rated; }).length; return left ? many('fab_go_one', 'fab_go_n', left) : many('fab_see_one', 'fab_see_n', ideas.length); }
+    return (q.ideas ? many('fab_p_one', 'fab_p_n', q.ideas) : t('fab_p_none')) + (q.notes ? ' · ' + many('n_rating', 'n_ratings', q.notes) : '');
+  }
+  /* La place de la personne : jusqu'à quand elle la garde, ou comment en avoir une */
+  function fabPlace(d) {
+    return '<p class="mut small fab-pl">' + (ME.pioneer ? t('fab_me', num(d.places)) + ' ' + (new Date(d.until) > new Date() ? t('fab_keep', dayOf(d.until)) : '<b>' + t('fab_over') + '</b>') :
+      t('fab_not', num(d.places)) + ' ' + (!ME.complete && d.left ? many('fab_left_one', 'fab_left_n', d.left) : t(d.lost ? 'fab_lost' : 'fab_next'))) + '</p>';
+  }
+  function fabRules(d) {
+    return '<details class="fab-rules"><summary>' + t('fab_rules') + '</summary><dl>' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<div><dt>' + t('fab_r' + n) + '</dt><dd>' + t('fab_a' + n, num(n === 1 ? d.places : d.min)) + (n === 1 ? ' ' + t('fab_a8') : '') + '</dd></div>'; }).join('') + '</dl></details>';
+  }
+  function fabTitle(x) { return tidy(x.text) || t(x.kind === 'talk' ? 'fab_t_gone' : 'fab_gone'); }
+  /* Une question ou une discussion, dans un axe */
+  function fabEntry(q) {
+    var talk = q.kind === 'talk';
+    return '<a class="fab-li" href="#fabrique/' + q.id + '">' + (talk ? ico('talk') : '') + '<span><span dir="auto">' + fabTitle(q) + '</span><small>' + (talk ? fabWords(q.words) + (q.ideas ? ' · ' + many('fab_p_one', 'fab_p_n', q.ideas) : '') + ' · ' + ago(q.last) : (q.source ? t('fab_from') + ' · ' : '') + fabCount(q)) + (q.todo ? ' · <b>' + t('fab_todo_n', num(q.todo)) + '</b>' : '') + '</small></span></a>';
+  }
+  /* Le formulaire d'une nouvelle discussion ; sans axe donné, la personne le choisit */
+  function fabOpen(k, open) {
+    return '<details class="fab-rules"' + (open ? ' open' : '') + '><summary>' + t('fab_open') + '</summary><p class="mut small">' + t('fab_open_s') + '</p><form class="form card" data-form="fab-open">' +
+      (k ? '<input type="hidden" name="theme" value="' + k + '">' : '<label>' + t('fab_theme') + '<select name="theme" required><option value="">' + t('town_choose') + '</option>' + Object.keys(THEMES).map(function (x) { return '<option value="' + x + '">' + t('th_' + x) + '</option>'; }).join('') + '</select></label>') +
+      '<label>' + t('fab_ot') + '<input name="title" required maxlength="150" autocomplete="off"' + (k && k !== 'ai' ? '' : ' placeholder="' + esc(t('fab_ot_ph')) + '"') + '></label><label>' + t('fab_ob') + '<textarea name="body" rows="4" required maxlength="1000"></textarea></label><p class="err" role="alert"></p><div class="go"><button class="btn" type="submit">' + t('fab_open_go') + '</button></div></form></details>';
+  }
+  /* Un axe entier : les questions de l'équipe, puis les discussions ouvertes par les pionniers */
+  function viewFabTheme(k) {
+    return api('GET', 'fabrique').then(function (d) {
+      var x = d.themes.filter(function (x) { return x.id === k; })[0];
+      return '<a class="back" href="#fabrique" data-act="back">' + t('back') + '</a><div class="fab-hd">' + theme(k) + '<h1 class="h" tabindex="-1">' + t('th_' + k) + '</h1></div>' + pillars(k) +
+        (x.questions.length ? '<h2 class="h">' + t('fab_qs') + '</h2><div class="fab-lis">' + x.questions.map(fabEntry).join('') + '</div>' : '') + '<h2 class="h">' + t('fab_ts') + '</h2>' + (x.talks.length ? '<div class="fab-lis">' + x.talks.map(fabEntry).join('') + '</div>' : empty(t(ME.pioneer ? 'fab_ts_first' : 'fab_ts_none'))) +
+        (ME.pioneer ? fabOpen(k, !x.talks.length) : '<p class="mut small fab-put">' + t('fab_not', num(d.places)) + '</p>');
+    });
+  }
+  var FABS = {
+    debate: function (d) {          /* l'introduction, la question de la semaine, la place de la personne, puis les cinq axes */
+      var all = [].concat.apply([], d.themes.map(function (x) { return x.questions; })), q = d.front && all.filter(function (x) { return x.id === d.front.id; })[0];
+      return '<div class="fab-in0"><p>' + t('fab_in1') + '</p><p>' + t('fab_in2') + '</p><p>' + t('fab_in3') + '</p></div>' + (q ? '<section class="fab-w" aria-labelledby="fab-w"><p class="fab-wh"><b>' + t('fab_week') + '</b> · ' + t('fab_until', dayOf(d.front.until)) + '</p>' + themeTag(q.theme) + '<h2 id="fab-w" dir="auto">' + tidy(q.text) + '</h2><p class="fab-wn">' + fabCount(q) + (q.top ? '<br>' + t('fab_top') + ' <b dir="auto">' + tidy(q.top) + '</b>' : '') + '</p>' +
+        '<div class="go"><a class="btn" href="#fabrique/' + q.id + '">' + (q.todo ? many('fab_go_one', 'fab_go_n', q.todo) : t(ME.pioneer ? 'fab_go_put' : 'fab_go_see')) + '</a></div></section>' : '') +
+        fabPlace(d) + '<h2 class="h">' + t('fab_themes') + '</h2>' + (ME.pioneer ? fabOpen() : '') + '<ul class="fab-ts">' + d.themes.map(function (x) {
+          return '<li>' + theme(x.id) + '<div><h3><a href="#fabrique/' + x.id + '">' + t('th_' + x.id) + '<i aria-hidden="true">›</i></a></h3>' + x.questions.slice(0, 2).concat(x.talks.slice(0, 2)).map(fabEntry).join('') +
+            (x.questions.length > 2 || x.talks.length > 2 ? '<a class="fab-li fab-all" href="#fabrique/' + x.id + '">' + t('fab_all_q', many('fab_q_one', 'fab_q_n', x.questions.length) + (x.talks.length ? ', ' + many('fab_t_one', 'fab_t_n', x.talks.length) : '')) + '</a>' : '') + '</div></li>';
+        }).join('') + '</ul>' + fabRules(d);
+    },
+    lab: function (d) {
+      var fresh = d.decisions.filter(function (x) { return x.state === 'done'; }), ai = d.themes.filter(function (x) { return x.id === 'ai'; })[0].questions[0];
+      return '<p class="mut small">' + t('fab_lab_s') + '</p>' + (fresh.length ? '<h2 class="h">' + t('fab_lab_new') + '</h2><ul class="fab-l">' + fresh.map(fabRow).join('') + '</ul>' : '') +
+        '<div class="card fab-c">' + (fresh.length ? '' : '<p><b>' + t('fab_lab_1') + '</b></p>') + '<p>' + t('fab_lab_2') + '</p><div class="go"><a class="btn quiet" href="#reco">' + t('fab_lab_go') + '</a>' + (ai ? '<a class="btn quiet" href="#fabrique/' + ai.id + '">' + t('fab_lab_q') + '</a>' : '') + '</div></div>';
+    },
+    decisions: function (d) {
+      return '<p class="mut small">' + t('fab_decisions_s') + '</p>' + (d.follows.n ? '<p class="fab-f"><b>' + t('fab_follow_1', num(d.follows.yes), num(d.follows.n)) + '</b><span class="fab-fb" aria-hidden="true">' + Array(d.follows.n).fill(0).slice(0, 40).map(function (x, i) { return '<i' + (i < d.follows.yes ? ' class="yes"' : '') + '></i>'; }).join('') + '</span></p>' : '') +
+        (d.waiting.length ? '<h2 class="h">' + t('fab_waiting') + '</h2><ul class="fab-l">' + d.waiting.map(fabRow).join('') + '</ul>' : '') +
+        (d.decisions.length ? '<h2 class="h">' + t('fab_answers') + '</h2><ul class="fab-l">' + d.decisions.map(fabRow).join('') + '</ul>' : empty(t('fab_d_none')));
+    },
+    log: function (d) { return '<p class="mut small">' + t('fab_log_s') + '</p>' + (d.log.length ? '<ol class="fab-log">' + d.log.map(function (x) { return '<li><small>' + ago(x.at) + '</small><p dir="auto">' + esc(x.text) + '</p></li>'; }).join('') + '</ol>' : empty(t('fab_l_none'))); }
+  };
+  function fabWords(n) { return n ? many('fab_a_one', 'fab_a_n', n) : t('fab_a_none'); }
+  function fabState(x) { return x.state !== 'open' && x.state !== 'gone' ? '<i class="st" data-st="' + x.state + '">' + t('fab_' + x.state) + '</i>' : ''; }
+  function fabMeta(d) { return '<p class="mut small fab-by"><span>' + fabBy(d) + ' · ' + ago(d.at) + '</span>' + fabDots(d) + '</p>'; }
+  function fabBy(x) { return x.team ? '<b>' + t('fab_team') + '</b>' : person(x.author); }
+  function fabText(x) { return tidy(x.text) || t('fab_gone'); }
+  /* Une proposition dans une liste. `n` : sa place dans le classement de sa question ; sinon, la ligne rappelle la question. */
+  function fabRow(x, n, list) {
+    var ranked = list === true;
+    return '<li>' + (ranked ? '<span class="fab-no">' + num(n + 1) + '</span>' : '') + '<a href="#fabrique/' + x.id + '"><span>' + (ranked ? '' : '<small class="fab-q" dir="auto">' + tidy(x.question) + '</small>') + '<b dir="auto">' + fabText(x) + '</b>' + (x.why && !ranked ? '<span class="fab-why" dir="auto">' + esc(x.why) + '</span>' : '') +
+      '<small>' + fabState(x) + (x.state === 'gone' ? '' : opinionChip(x)) + (x.open ? '<span>' + many('n_rating', 'n_ratings', x.n) + '</span>' : '') + (x.words ? '<span>' + fabWords(x.words) + '</span>' : '') + '</small></span><i aria-hidden="true">›</i></a></li>';
+  }
+  function fabForm(of, k, after, text) {          /* k : fab_put (une proposition) ou fab_word (un message) */
+    var idea = k === 'fab_put';
+    return '<form class="form card" data-form="fab" data-of="' + of + '" data-after="' + (after || '') + '" data-k="' + k + '"><label>' + t(k) + '<textarea name="body" rows="' + (idea ? 2 : 3) + '" required maxlength="' + (idea ? 300 : 1000) + '"' + (idea ? ' placeholder="' + esc(t('fab_put_ph')) + '"' : '') + '>' + esc(text || '') + '</textarea></label><p class="err" role="alert"></p><div class="go"><button class="btn" type="submit">' + t(k + '_go') + '</button></div></form>';
+  }
+  /* Les trois points, comme sur un commentaire : supprimer ce qui est à soi, signaler ce qu'un autre a écrit */
+  function fabDots(x) {
+    var one = x.mine ? fabDel(x) : x.team || !x.author.pseudo ? '' : '<button type="button" data-act="fab-report" data-v="' + x.id + '">' + t('report') + '</button>';
+    return one && '<span class="dots"><button type="button" class="pill" data-act="dots" aria-expanded="false" aria-label="' + t('options') + '">' + ico('dots') + '</button><span class="menu" hidden>' + one + '</span></span>';
+  }
+  function fabDel(x) {
+    return x.kind !== 'idea' || x.state === 'open' ? '<button type="button" data-act="fab-del" data-v="' + x.id + '" data-k="' + x.kind + '" data-of="' + (x.of || x.theme) + '">' + t('del') + '</button>' : '';
+  }
+  function fabBar(x) { return x.open ? '<span class="mini">' + x.dist.map(function (n, k) { return n ? '<u data-lv="' + k + '" style="flex:' + n + '" title="' + t('lv' + k) + ' : ' + num(n) + '"></u>' : ''; }).join('') + '</span>' : ''; }
+  function fabGot(x) { return '<p class="fab-r">' + opinionChip(x) + ' <span>' + many('n_rating', 'n_ratings', x.n) + (x.rank ? ' · ' + t('fab_no', num(x.rank), num(x.ranked)) : '') + '</span></p>' + fabBar(x); }
+  /* Une proposition à noter sur la page de la question : ses cinq notes, puis l'avis collectif à la place. */
+  function fabCard(x) {
+    FABX[x.id] = x;
+    return '<li class="fab-card" data-id="' + x.id + '"><a href="#fabrique/' + x.id + '" dir="auto">' + fabText(x) + '</a><p class="mut small">' + fabBy(x) + ' · ' + fabWords(x.words) + '</p>' +
+      (x.rated ? fabGot(x) + '<p class="fab-ch"><button type="button" class="lnk" data-act="fab-again" data-v="' + x.id + '">' + t('fab_change') + '</button></p>' : rateButtons('fab-rate')) + '</li>';
+  }
+  function viewFabItem(id) {
+    return api('GET', 'fabrique/' + id).then(function (d) { FABX = {}; return d.kind === 'idea' ? fabIdea(d) : d.kind === 'talk' ? fabTalk(d) : fabQuestion(d); });
+  }
+  function fabThread(d) {
+    return d.thread.length ? '<ol class="fab-talk">' + d.thread.map(function (x) {
+      return '<li class="post">' + avatar(x.team ? 'O' : x.author.pseudo, 'sm') + '<div class="body"><p class="who">' + fabBy(x) + '<span>· ' + ago(x.at) + '</span>' + fabDots(x) + '</p><p class="txt" dir="auto">' + esc(x.text) + '</p></div></li>';
+    }).join('') + '</ol>' : '<p class="mut small">' + t('fab_first') + '</p>';
+  }
+  function fabTalk(d) {          /* on parle d'abord ; une idée mûre devient une proposition, en bas */
+    return '<a class="back" href="#fabrique/' + d.theme + '" data-act="back">' + t('back') + '</a>' + themeTag(d.theme) + '<h1 class="h fab-t" tabindex="-1" dir="auto">' + fabTitle(d) + '</h1>' + fabMeta(d) + (d.ideas.length ? '<p class="fab-jump"><button type="button" class="btn quiet" data-act="fab-see">' + fabCount(d, d.ideas) + '</button></p>' : '') + '<div class="fab-put">' + fabThread(d) + '</div>' +
+      (ME.pioneer ? fabForm(d.id, 'fab_word') : '') + '<div class="fab-in"><h2 class="h" id="fab-ripe">' + t('fab_ripe') + '</h2>' + (d.ideas.length ? '' : '<p class="mut small">' + t(ME.pioneer ? 'fab_ripe_s' : 'fab_i_none') + '</p>') + fabIdeas(d) + '</div>' +
+      (ME.pioneer ? '<details class="fab-rules"><summary>' + t('fab_put_n') + '</summary>' + fabForm(d.id, 'fab_put') + '</details>' : '<p class="mut small fab-put">' + t('fab_not', 100) + '</p>');
+  }
+  /* Une question du manifeste : le passage où elle est posée, et ce que la charte en dit. Les deux textes n'existent qu'en français. */
+  function fabFrom(d) {
+    var fr = LANG === 'en' ? ' <small>' + t('fab_fr') + '</small>' : '';
+    return d.source ? '<div class="fab-src"><p class="mut small">' + t('fab_from_s') + ' <a href="manifeste.html#a-vous-de-juger" hreflang="fr">' + t('fab_from_go') + '</a>' + fr + '</p>' +
+      (d.more ? '<p class="mut small">' + t('fab_ch') + '</p><blockquote dir="auto">' + tidy(d.more) + '</blockquote><p class="mut small"><a href="charte.html#debattre" hreflang="fr">' + t('fab_ch_go') + '</a>' + fr + '</p>' : '') + '</div>' : '';
+  }
+  function fabQuestion(d) {
+    return '<a class="back" href="#fabrique" data-act="back">' + t('back') + '</a>' + themeTag(d.theme) + '<h1 class="h fab-t" tabindex="-1" dir="auto">' + tidy(d.text) + '</h1>' + fabFrom(d) +
+      '<p class="mut small">' + t(d.binding ? 'fab_bound' : 'fab_free') + '</p>' + fabIdeas(d) +
+      (d.ideas.length ? '' : empty(t(ME.pioneer ? 'fab_i_first' : 'fab_i_none'))) + (ME.pioneer ? '<div class="fab-put">' + fabForm(d.id, 'fab_put') + '</div>' : '<p class="mut small fab-put">' + t('fab_not', 100) + '</p>');
+  }
+  /* Les propositions : celles que la personne n'a pas notées, puis le classement, puis celles qui attendent des notes */
+  function fabIdeas(d) {
+    var todo = d.ideas.filter(function (x) { return x.state === 'open' && !x.rated; }).sort(function (a, b) { return a.n - b.n; }), ranked = d.ideas.filter(function (x) { return x.open; }), rest = d.ideas.filter(function (x) { return !x.open && todo.indexOf(x) < 0; });
+    return (todo.length ? '<h2 class="h">' + t('fab_todo') + ' <small>' + num(todo.length) + '</small></h2><ul class="fab-cards">' + todo.map(fabCard).join('') + '</ul>' : '') +
+      (ranked.length ? '<h2 class="h">' + t('fab_rank') + '</h2><p class="mut small">' + t('fab_rank_s') + ' ' + t('fab_rank_no', num(d.min)) + '</p><ol class="fab-l fab-rk">' + ranked.map(function (x, i) { return fabRow(x, i, true); }).join('') + '</ol>' : '') +
+      (rest.length ? '<h2 class="h">' + t('fab_more') + '</h2><ul class="fab-l">' + rest.map(function (x) { x.question = ''; return fabRow(x); }).join('') + '</ul>' : '');
+  }
+  function fabSteps(d) {          /* proposée, notée, réponse, en place, vérifiée. Écartée : le chemin s'arrête à la réponse. */
+    var on = [true, d.open, d.state !== 'open', d.state === 'done', !!(d.check && d.check.good)], n = d.state === 'dropped' ? 3 : 5;
+    return '<ol class="fab-st" aria-label="' + t('fab_path') + '">' + on.slice(0, n).map(function (x, i) { return '<li' + (x ? ' class="past"' : '') + '><i aria-hidden="true"></i>' + t('fab_st' + (i + 1)) + (x ? '<span class="sr"> ✓</span>' : '') + '</li>'; }).join('') + '</ol>';
+  }
+  function fabLinks(k, list) { return list.map(function (x) { return '<p class="mut small">' + t(k) + ' <a href="#fabrique/' + x.id + '" dir="auto">' + esc(x.text) + '</a></p>'; }).join(''); }
+  function fabIdea(d) {
+    return '<a class="back" href="#fabrique/' + d.of + '" data-act="back">' + t('back') + '</a>' + themeTag(d.theme) + '<p class="fab-k"><a href="#fabrique/' + d.of + '" dir="auto">' + tidy(d.question) + '</a></p><h1 class="h fab-t" tabindex="-1" dir="auto">' + fabText(d) + '</h1>' +
+      fabMeta(d) + fabLinks('fab_fix_of', d.before) + fabLinks('fab_fix_to', d.next) + '<div id="fab-res">' + fabResult(d) + '</div>' +
+      '<h2 class="h">' + t('fab_talk') + (d.thread.length ? ' <small>' + num(d.thread.length) + '</small>' : '') + '</h2>' + fabThread(d) +
+      (ME.pioneer ? fabForm(d.id, 'fab_word') + (d.state === 'gone' ? '' : '<details class="fab-rules"><summary>' + t('fab_fix') + '</summary><p class="mut small">' + t('fab_fix_s') + '</p>' + fabForm(d.of, 'fab_put', d.id, d.text) + '</details>') : '<p class="mut small">' + t('fab_not', 100) + '</p>');
+  }
+  function fabAnswer(d) {
+    var due = d.dues[d.dues.length - 1], late = due && d.state === 'kept' && due < new Date().toISOString().slice(0, 10);
+    if (d.state === 'open') return d.open ? '<p class="fab-wait">' + t('fab_wait') + ' <span class="mut">' + ago(d.ready) + '</span></p>' : '';
+    return '<section class="card fab-c"><h2>' + t('fab_why') + '</h2><p>' + fabState(d) + '</p><p dir="auto">' + esc(d.why) + '</p>' +
+      (due && d.state !== 'done' ? '<p>' + t('fab_due', dayOf(due)) + (d.dues.length > 1 ? ' ' + t('fab_due_1', dayOf(d.dues[0])) : '') + (late ? ' <b>' + t('fab_late') + '</b>' : '') + '</p>' : '') +
+      (d.follows === null ? (d.open || d.state === 'later' ? '' : '<p class="mut small">' + t('fab_few') + '</p>') : '<p class="fab-fo" data-ok="' + d.follows + '">' + t(d.follows ? 'fab_yes' : 'fab_nope') + (!d.follows && d.binding ? ' ' + t('fab_broke') : '') + '</p>') + '</section>' + fabCheck(d);
+  }
+  function fabCheck(d) {
+    var c = d.check;
+    if (!c) return '';
+    return '<section class="card fab-c"><h2>' + t('fab_check') + '</h2><div class="go">' + [['1', 'fab_ok'], ['', 'fab_ko']].map(function (x) { return '<button type="button" class="btn quiet" data-act="fab-check" data-v="' + x[0] + '">' + t(x[1]) + '</button>'; }).join('') + '</div><p class="mut small">' + (d.checked ? t('fab_ck_ok') + ' ' : '') + (c.need ? many('fab_ck_one', 'fab_ck_more', c.need) : t('fab_ck_n', num(c.yes), num(c.n))) + '</p></section>';
+  }
+  function fabResult(d) {
+    if (d.state === 'gone') return '';
+    return fabSteps(d) + fabAnswer(d) + '<section class="card fab-c">' + (d.state === 'open' ? '<h2>' + t('fab_rate') + '</h2>' + rateButtons('fab-rate') + '<p class="mut small">' + t(d.rated ? 'fab_rated' : 'fab_same') + '</p>' : '') + '<h2>' + t('fab_all') + '</h2>' + fabGot(d) + '</section>';
+  }
   function render(quiet) {
     var hash = location.hash.slice(1) || 'rate', parts = hash.split('/'), name = parts[0], arg = parts[1], mine = ++seq, views, promise, top, timer;
     views = {
       rate: viewRate, rank: (!arg || STR[arg]) && (!parts[2] || STR['r-' + parts[2]]) && viewRank, hot: !arg && viewHot, feed: viewFeed, news: viewNews, blog: arg ? /^[0-9a-f]{24}$/.test(arg) && viewBlog : viewBlogs, me: function () { return ME.complete ? viewProfile(ME.pseudo) : viewReader(); }, search: viewSearch, more: viewMore,
       reco: function () { return Promise.resolve(OpidiaPreview.reco(LANG)); },
       polls: function () { return Promise.resolve(toMore() + OpidiaPreview.asks(LANG, 'polls')); }, town: function () { return Promise.resolve(toMore() + OpidiaPreview.asks(LANG, 'town', townBox())); },
-      settings: viewSettings, feedback: viewFeedback,
+      settings: viewSettings, feedback: viewFeedback, fabrique: arg ? (THEMES.hasOwnProperty(arg) ? viewFabTheme : /^[0-9a-f]{24}$/.test(arg) && viewFabItem) : viewFab,
       topic: /^Q\d+$/.test(arg) && viewTopic, link: /^[0-9a-f]{24}$/.test(arg) && viewLink, u: arg && function (p) { return viewProfile(decodeURIComponent(p)); }
     };
     if (!views[name]) { location.replace(name === 'trends' ? '#rank' : '#rate'); return; }
@@ -1451,7 +1679,8 @@
       '</div><p class="mut small">' + t('wl_anon') + '</p><p class="err" role="alert"></p><div class="pop-go"><button class="btn" type="submit">' + t('fb_send') + '</button><button type="button" class="btn quiet" data-act="welcome-skip">' + t('skip') + '</button></div></form>');
   }
 
-  /* ------------------------------------------------------------ noter */
+  /* ------------------------------------------------------------ noter
+     Manifeste : « vous pouvez noter en un geste des sujets et des personnalités qui ont une page Wikipédia » Un visage touché, ou une carte glissée : rien à écrire. Sans ce geste, aucune note ne part. */
   function rate(id, lv) {
     if (KEPT) KEPT.cards = KEPT.cards.filter(function (x) { return x.id !== id || (KEPT.left--, false); });          /* notée ailleurs : elle quitte la pile */
     return api('PUT', 'topics/' + id + '/rating', { value: lv === 'none' ? lv : VAL[lv] });
@@ -1599,7 +1828,8 @@
       }, 240);
     },
     'pile-life': function (el, v) { PILE.life = v; pileSave(); },
-    paper: function (el, v) {          /* « Tous » vide la liste ; un journal s'ajoute ou se retire */
+    'pp-go': function () { S.news = 'mine'; location.hash = 'news'; },
+    paper: function (el, v) {          /* « Aucun » vide la liste ; un journal s'ajoute ou se retire */
       var mine = !v ? [] : PAPERS.mine.indexOf(v) > -1 ? PAPERS.mine.filter(function (p) { return p !== v; }) : PAPERS.mine.concat([v]);
       api('PUT', 'papers', { papers: mine }).then(function (d) {
         PAPERS = d; ME.papers = d.mine;
@@ -1683,6 +1913,7 @@
       var box = el.closest('.push'), value = el.getAttribute('aria-pressed') === 'true' ? 0 : +v;
       api('PUT', 'push', { kind: box.getAttribute('data-kind'), id: box.getAttribute('data-id'), value: value }).then(function (d) {
         box.querySelector('b').textContent = num(d.score); box.setAttribute('data-on', d.my);
+        if (box.getAttribute('data-kind') === 'link' && main.querySelector('.art-n')) main.querySelector('.art-n').textContent = pushSum(d);
         box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-v') === d.my)); });
       }, oops);
     },
@@ -1708,6 +1939,35 @@
         $('pop').close(); setBalance(d); toast(t(taken ? 'v_taken' : 'v_given', VOICE.pseudo));
         if (route.indexOf('u/') === 0) render(true);
       }, function (err) { el.disabled = false; $('pop').querySelector('.err').textContent = message(err); });
+    },
+    'fab-room': function (el, v) {
+      ROOM = v;
+      ROOMS.forEach(function (k) { $('fab-' + k).hidden = k !== v; });
+      el.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === el)); });
+    },
+    'fab-rate': function (el) {
+      var card = el.closest('.fab-card'), id = card ? card.getAttribute('data-id') : route.split('/')[1], box = el.closest('.rate5');
+      function off(on) { box.querySelectorAll('button').forEach(function (b) { b.disabled = on; }); }
+      off(true);
+      api('PUT', 'fabrique/' + id + '/note', { value: VAL[+el.getAttribute('data-lv')] }).then(function (d) {
+        if (card && card.isConnected) { d.words = d.thread.length; card.outerHTML = fabCard(d); } else if (route === 'fabrique/' + id) $('fab-res').innerHTML = fabResult(d);
+      }, function (err) { off(false); oops(err); });
+    },
+    'fab-again': function (el, v) { var x = FABX[v]; x.rated = false; el.closest('.fab-card').outerHTML = fabCard(x); },
+    'fab-check': function (el, v) {
+      var id = route.split('/')[1], both = el.parentNode.querySelectorAll('button');
+      both.forEach(function (b) { b.disabled = true; });
+      api('PUT', 'fabrique/' + id + '/check', { ok: !!v }).then(function (d) { if (route === 'fabrique/' + id) $('fab-res').innerHTML = fabResult(d); }, function (err) { both.forEach(function (b) { b.disabled = false; }); oops(err); });
+    },
+    'fab-report': function (el, v) { el.disabled = true; api('POST', 'fabrique/' + v + '/report', {}).then(function () { el.closest('.dots').remove(); toast(t('reported')); }, function (err) { el.disabled = false; oops(err); }); },
+    'fab-see': function () { $('fab-ripe').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
+    'fab-del': function (el, v) {
+      if (!el.hasAttribute('data-sure')) { el.setAttribute('data-sure', ''); el.style.color = 'var(--down)'; el.textContent = t('del_sure'); return; }
+      api('DELETE', 'fabrique/' + v).then(function () { toast(t('deleted')); if (el.getAttribute('data-k') !== 'word') location.hash = 'fabrique/' + el.getAttribute('data-of'); else render(true); }, oops);
+    },
+    badge: function (el) {
+      el.disabled = true;
+      api('PUT', 'me', { badge: el.getAttribute('aria-checked') !== 'true' }).then(function (d) { ME = d.account; render(true); }, function (err) { el.disabled = false; oops(err); });
     },
     'news-open': function (el) {
       var d = NEWS;
@@ -1825,6 +2085,13 @@
       var picked = [].map.call(f.querySelectorAll('[name=i]:checked'), function (b) { return b.value; });
       return welcomed(picked).then(function (d) { if (d && picked.length) othersPopup(d, picked); else $('pop').close(); });
     },
+    'fab-open': function (f) {
+      return api('POST', 'fabrique', { theme: f.theme.value, title: f.title.value, text: f.body.value }).then(function (d) { toast(t('fab_open_ok')); location.hash = 'fabrique/' + d.id; });
+    },
+    fab: function (f) {
+      var after = f.getAttribute('data-after');
+      return api('POST', 'fabrique', { text: f.body.value, of: f.getAttribute('data-of'), idea: f.getAttribute('data-k') === 'fab_put', after: after || null }).then(function (d) { toast(t(f.getAttribute('data-k') + '_ok')); if (after) location.hash = 'fabrique/' + d.id; else render(true); });
+    },
     feedback: function (f) {
       var picked = f.querySelector('[name=kind]:checked');
       if (!picked) return Promise.reject({ error: 'kind' });
@@ -1911,7 +2178,7 @@
     api('GET', 'me').then(function (d) {
       PHASE = d.phase || 'test';
       if (!d.account || (!d.account.complete && PHASE === 'test')) { location.replace('index.html#sign-up'); return; }
-      ME = d.account; AI = +d.ai || 0; tabs(); setBalance(d.balance);
+      ME = d.account; FAB = d.fabrique || 0; AI = +d.ai || 0; tabs(); setBalance(d.balance);
       ACTS.retry = function () { render(); };
       render();
       if (!ME.welcomed) welcome(0);

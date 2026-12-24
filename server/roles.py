@@ -164,7 +164,8 @@ def clean(found) -> list:
 
 # ------------------------------------------------------------ à la main
 #
-# Le dernier mot. Une ligne par page : son identifiant Wikidata, un ou deux rôles (aucun : la page n'a pas de rôle).
+# Un choix de l'équipe, qui passe avant la règle et avant l'IA. Il change le classement où la page apparaît, jamais une
+# note ni un résultat. Une ligne par page : son identifiant Wikidata, un ou deux rôles (aucun : la page n'a pas de rôle).
 # Le nom est là pour se relire. La grande catégorie de la page devient celle du premier rôle.
 
 BY_HAND = {
@@ -207,8 +208,8 @@ BY_HAND = {
     "Q48923541": ("ecrivain",),  # Sophie Brocas : préfète, pas chef d'État
     "Q20020731": ("chef_etat", "responsable_politique"),  # Élisabeth Borne
     "Q6182718": ("dirigeant",),  # Jerome Powell : président de la banque centrale américaine
-    "Q380443": ("commentateur", "intellectuel"),  # Alain Finkielkraut : même logique que Raphaël Enthoven
-    "Q2617157": ("commentateur", "militant"),  # Alain Soral : polémiste d'extrême droite, pas un intellectuel parmi d'autres
+    "Q380443": ("commentateur", "intellectuel"),  # Alain Finkielkraut : deux rôles, comme Raphaël Enthoven
+    "Q2617157": ("commentateur", "militant"),  # Alain Soral : deux rôles
     "Q15811211": ("intellectuel",),  # Gabriel Zucman : les économistes vont ensemble
     "Q376364": ("intellectuel",),  # Philippe Aghion : économiste
     "Q3350998": ("intellectuel",),  # Olivier Duhamel : politologue
@@ -259,6 +260,15 @@ BY_HAND = {
     "Q191731": ("institution",),  # Drapeau de la Palestine
     "Q8463": ("histoire",),  # Esclavage
     "Q2972114": ("travail",),  # Chômage en France
+    # Relecture du 24 décembre 2026
+    "Q458260": ("dirigeant", "intellectuel"),  # Alain Minc : essayiste, sans mandat
+    "Q3362697": ("responsable_politique", "intellectuel"),  # Pap Ndiaye : historien
+    "Q273396": ("responsable_politique",),  # Catherine Colonna : diplomate, pas militante
+    "Q16628758": ("journaliste",),  # Didier François
+    "Q3086104": ("journaliste",),  # François d'Orcival
+    "Q3416142": ("journaliste",),  # Rachid Arhab
+    "Q2966418": ("journaliste", "ecrivain"),  # Christophe Ono-dit-Biot
+    "Q237": ("pays",),  # Vatican : un État, ouvert à la note comme les autres pays
     "Q42133786": ("societe",),  # Mouvement MeToo
     "Q1172523": ("societe",),  # Démographie de la France
     "Q93615909": ("societe",),  # Prostitution des mineurs en France
@@ -270,13 +280,13 @@ BY_HAND = {
     "Q58805164": ("parti",),                # Mouvement des Gilets jaunes
     "Q79817": ("substance",),               # Cannabis : Wikipédia décrit la plante
     "Q3428239": ("travail",),               # Retraite en France
-    "Q20892": ("monument",),                # Le Mont-Saint-Michel : on y va pour l'abbaye, pas pour la commune
+    "Q20892": ("monument",),                # Le Mont-Saint-Michel : avec les monuments, pas avec les communes
     "Q1817834": ("nature",),                # Mangrove
     "Q41630": ("sante",),                   # Psychanalyse
     "Q2066172": ("transport",),             # Vélo à assistance électrique
     "Q498439": ("ecologie",),               # Sac plastique
     "Q2020": ("bd",),                       # Dragon Ball : avec Naruto et One Piece
-    "Q3149092": ("mesure",),                 # Immigration en France : un débat public, pas une habitude
+    "Q3149092": ("mesure",),                 # Immigration en France : avec les mesures et les débats publics
     "Q345321": ("mesure",),                  # Abstention : avec le vote obligatoire
     "Q203324": ("sante",),                  # Sieste : avec le sommeil
 }
@@ -324,8 +334,8 @@ CLOSED_BY_HAND = {
     "Q1771029": "groupe",   # Transidentité
     "Q467": "groupe",       # Femme
     "Q8441": "groupe",      # Homme
-    "Q111050069": None,     # Sylvain Durif : « prophète » pour Wikidata, vidéaste pour tout le monde
-    # Les fêtes d'une religion, comme le Ramadan (Noël, Mardi gras ou la Chandeleur, fêtés par tous, restent ouverts)
+    "Q111050069": None,     # Sylvain Durif : Wikidata le dit « prophète », ce qui fermait la page ; rouverte à la main
+    # Des courants et des fêtes d'une religion : fermés au même titre. Noël, Mardi gras et la Chandeleur restent ouverts.
     "Q9585": "foi",  # Chiisme
     "Q868160": "foi",  # Fraternité sacerdotale Saint-Pie-X
     "Q21196": "foi",  # Pâques
@@ -338,8 +348,8 @@ CLOSED_BY_HAND = {
     "Q514400": "foi",  # Aïd al-Adha
     "Q464458": "foi",  # Aïd el-Fitr
     "Q367660": "foi",  # Aïd Moubarak
-    # Un vêtement religieux : le noter, c'est noter celles qui le portent. Le débat se note sur « Affaires du voile
-    # islamique en France » et « Laïcité en France ».
+    # Trois vêtements religieux : fermés au même titre. Les pages de débat, « Affaires du voile islamique en France » et
+    # « Laïcité en France », restent ouvertes.
     "Q172317": "foi",  # Hidjab
     "Q305718": "foi",  # Abaya
     "Q936034": "foi",  # Burkini

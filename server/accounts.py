@@ -9,6 +9,11 @@ le pilote (depuis la version 2026.12.24, celle qui l'ouvre) ; OPIDIA_PHASE=test 
 
 La suite : le téléphone (mars et avril 2027), puis la pièce d'identité (de mai à août 2027),
 avec l'effacement des données des comptes non vérifiés au bout de chacune. Elle n'est pas encore construite.
+
+Manifeste : « Dans le pilote, vos notes sont liées à un compte sous pseudonyme. » On n'y demande ni nom, ni e-mail, ni
+numéro : le compte tient à un pseudonyme et à une clé.
+Transparence : « Sur Opidia, la vérification par téléphone ne sera donc qu'une étape intermédiaire. » Pas encore construite, comme la pièce
+d'identité et l'empreinte contre les doubles inscriptions : une personne peut donc ouvrir plusieurs comptes.
 """
 from __future__ import annotations
 
@@ -20,6 +25,7 @@ import random
 import re
 import secrets
 
+from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from .countries import COUNTRIES
@@ -211,6 +217,98 @@ def set_identity(db, account: dict, country, sex, birth, town=None) -> dict:
     db.accounts.update_one({"_id": account["_id"]},
                            {"$set": dict({"country": country, "sex": sex, "birth_year": year},
                                          **({"town": town} if town else {}))})
+    _pioneer(db, account["_id"])
+    return db.accounts.find_one({"_id": account["_id"]})
+
+
+# Les pionniers : les cent premiers comptes à donner leur avis (c'est à ce moment que nationalité, sexe et année de naissance
+# sont demandés). Un compte ouvert et jamais utilisé ne prend donc pas de place.
+# Une place se garde en participant : après deux semaines sans rien apporter, elle passe à la personne suivante. Tant que personne
+# n'attend, elle reste à qui l'a. La place d'un compte supprimé est de nouveau libre.
+# Ce que cela change : écrire dans la Fabrique (fabrique.py), et un badge que la personne peut cacher. Rien d'autre : ni les
+# résultats, ni la une, ni le nombre de commentaires permis ne lisent ce champ.
+PIONEERS = 100
+SILENCE = datetime.timedelta(days=14)
+# Ce qui compte comme une participation : une note (ou « Aucun intérêt »), un commentaire, un ▲ ou un ▼, un article, un texte long, une voix
+# donnée, et tout ce qu'on fait dans la Fabrique. Pas une simple visite. Chaque ligne a déjà son compte et sa date : rien de plus n'est gardé.
+SIGNS = ("ratings", "comments", "pushes", "links", "blogs", "voices", "fabrique", "fabrique_notes", "fabrique_checks")
+
+
+def _signs(db, ids: list, since) -> dict:
+    """La dernière participation de chaque compte depuis cette date. Un compte absent n'a rien fait."""
+    last = {}
+    for name in SIGNS:
+        for row in db[name].aggregate([{"$match": {"account": {"$in": ids}, "at": {"$gt": since}}},
+                                       {"$group": {"_id": "$account", "at": {"$max": "$at"}}}]):
+            last[row["_id"]] = max(row["at"], last.get(row["_id"], row["at"]))
+    return last
+
+
+def _free(db) -> list:
+    held = {a["pioneer"] for a in db.accounts.find({"pioneer": {"$exists": True}}, {"pioneer": 1})}
+    return [n for n in range(1, PIONEERS + 1) if n not in held]
+
+
+def _seat(db, account_id: str, place: int) -> bool:
+    """Deux comptes ne peuvent pas avoir la même place : la base le refuse (db.py, l'index sur `pioneer`)."""
+    try:
+        return bool(db.accounts.update_one({"_id": account_id, "pioneer": {"$exists": False}},
+                                           {"$set": {"pioneer": place, "pioneer_at": now()}, "$unset": {"pioneer_lost": ""}}).modified_count)
+    except DuplicateKeyError:
+        return False
+
+
+def _pioneer(db, account_id: str) -> None:
+    """Donne la première place libre, s'il en reste."""
+    any(_seat(db, account_id, place) for place in _free(db))
+
+
+def places(db) -> int:
+    """Combien de places de pionnier il reste."""
+    return max(0, PIONEERS - db.accounts.count_documents({"pioneer": {"$exists": True}}))
+
+
+def pass_on(db) -> bool:
+    """Une fois par heure au plus : les places libres, puis celles des pionniers silencieux, vont aux personnes qui attendent. La première
+    inscrite passe la première, si elle a elle-même participé depuis deux semaines. Qui a déjà perdu sa place attend après les autres."""
+    moment = now()
+    if not db.meta.update_one({"_id": "pioneers", "checked_at": {"$not": {"$gt": moment - datetime.timedelta(hours=1)}}},
+                              {"$set": {"checked_at": moment}}).modified_count:
+        return False
+    line = [a["_id"] for a in db.accounts.find({"country": {"$ne": None}, "pioneer": {"$exists": False}}, {"_id": 1})
+            .sort([("pioneer_lost", 1), ("created_at", 1)]).limit(1000)]
+    if not line:
+        return False
+    since = moment - SILENCE
+    holders = list(db.accounts.find({"pioneer": {"$exists": True}}, {"pioneer": 1, "pioneer_at": 1}).sort("pioneer_at", 1))
+    signs = _signs(db, line + [a["_id"] for a in holders], since)
+    free = _free(db)
+    silent = [a for a in holders if a["_id"] not in signs and a["pioneer_at"] <= since]
+    for account_id in line:
+        if account_id not in signs:
+            continue
+        if not free:
+            if not silent:
+                break
+            old = silent.pop(0)
+            db.accounts.update_one({"_id": old["_id"]}, {"$unset": {"pioneer": "", "pioneer_at": ""}, "$set": {"pioneer_lost": moment}})
+            free.append(old["pioneer"])
+        _seat(db, account_id, free.pop(0))
+    return True
+
+
+def kept_until(db, account: dict):
+    """Jusqu'à quand un pionnier garde sa place s'il ne fait plus rien ; None pour les autres."""
+    if not account.get("pioneer"):
+        return None
+    last = _signs(db, [account["_id"]], account["pioneer_at"]).get(account["_id"], account["pioneer_at"])
+    return last + SILENCE
+
+
+def show_badge(db, account: dict, show) -> dict:
+    if not isinstance(show, bool):
+        raise ApiError(400, "request", "« badge » vaut vrai ou faux.")
+    db.accounts.update_one({"_id": account["_id"]}, {"$unset": {"badge_off": ""}} if show else {"$set": {"badge_off": True}})
     return db.accounts.find_one({"_id": account["_id"]})
 
 
@@ -222,7 +320,16 @@ def set_town(db, account: dict, town) -> dict:
 
 def migrate(db) -> None:
     """Les comptes créés avant le 21 décembre 2026 gardaient la date de naissance entière : il n'en reste
-    que l'année. Sans effet quand c'est déjà fait."""
+    que l'année. Et ceux qui ont donné leur avis avant qu'il y ait des pionniers prennent les premières places, dans l'ordre
+    de leur inscription ; leurs deux semaines commencent ce jour-là. Sans effet quand c'est déjà fait."""
+    db.accounts.update_many({"pioneer": {"$exists": True}, "pioneer_at": {"$exists": False}}, {"$set": {"pioneer_at": now()}})
+    try:
+        db.meta.insert_one({"_id": "pioneers"})
+        for account in db.accounts.find({"country": {"$ne": None}, "pioneer": {"$exists": False}},
+                                        {"_id": 1}).sort("created_at", 1).limit(PIONEERS):
+            _pioneer(db, account["_id"])
+    except DuplicateKeyError:
+        pass
     for account in db.accounts.find({"birth": {"$exists": True}}, {"birth": 1, "birth_year": 1}):
         change = {"$unset": {"birth": ""}}
         if not account.get("birth_year"):
@@ -245,19 +352,28 @@ def set_pseudo(db, account: dict, pseudo) -> dict:
     return db.accounts.find_one({"_id": account["_id"]})
 
 
+def _turn(account: dict):
+    """Ce que la personne n'a pas encore appris en venant à la Fabrique : "in", elle est pionnière ; "out", sa place est passée au suivant."""
+    changed, seen = account.get("pioneer_at") or account.get("pioneer_lost"), account.get("fabrique_at")
+    return None if not changed or seen and seen >= changed else "in" if account.get("pioneer") else "out"
+
+
 def private_view(account: dict) -> dict:
     """Ce que la personne voit de son propre compte. Jamais le code, ni la clé."""
     return {"pseudo": account["pseudo"], "complete": is_complete(account),
             "country": account.get("country"), "sex": account.get("sex"),
             "age": age_range(account["birth_year"]) if account.get("birth_year") else None,
             "town": account.get("town"),
+            "pioneer": account.get("pioneer"), "badge": not account.get("badge_off"), "turn": _turn(account),
+            "workshop": bool(account.get("fabrique_at")),          # déjà venue à la Fabrique
             "welcomed": bool(account.get("welcomed")),       # l'accueil d'après l'inscription a été vu (server/admin.py)
-            "papers": list(account.get("papers") or [])}     # « Mes journaux » : ceux de sa une (server/posts.py)
+            "papers": list(account.get("papers") or [])}     # « Mes journaux », à côté de la une (server/posts.py)
 
 
 def author_view(account) -> dict:
-    """Ce que les autres voient à côté d'un commentaire. Ni la ville, ni l'année de naissance."""
+    """Ce que les autres voient à côté d'un commentaire. Ni la ville, ni l'année de naissance. Pour un pionnier, son badge
+    s'il ne l'a pas caché, jamais sa place : elle dirait dans quel ordre les gens sont arrivés."""
     if not is_complete(account):
         return {"pseudo": None}
     return {"pseudo": account["pseudo"], "country": account["country"], "sex": account["sex"],
-            "age": age_range(account["birth_year"])}
+            "age": age_range(account["birth_year"]), "pioneer": bool(account.get("pioneer")) and not account.get("badge_off")}

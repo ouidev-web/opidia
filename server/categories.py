@@ -5,8 +5,8 @@ Point de départ : la classification de 2021 — deux familles, « Activités »
 d'après la nature de la page dans Wikidata (P31) et, pour une personne, son
 occupation (P106). On garde ces listes et ce principe, avec deux ajouts :
 
-- une troisième famille, « Société et idées », parce qu'en 2026 on vote sur
-  n'importe quelle page et plus seulement sur des loisirs et des célébrités ;
+- une troisième famille, « Société et idées », parce qu'en 2026 on note
+  aussi d'autres pages que les loisirs et les célébrités ;
 - on ne s'arrête plus à la nature exacte de la page : on remonte l'arbre des
   classes de Wikidata (« commune française » → « commune » → « lieu »).
 
@@ -337,6 +337,8 @@ def _first_word(description, rules):
 #            d'autrefois (Louis XIV, Victoria) et les autres familles régnantes (Espagne, Monaco…) restent ouverts.
 # On lit ici les faits de Wikidata ; la liste à la main (roles.CLOSED_BY_HAND) passe avant, et l'IA ferme ce que
 # Wikidata n'a pas su dire (roles.CLOSED_RUBRICS).
+# Le manifeste n'en dit rien : la règle est écrite dans les conditions d'utilisation et dans les questions du site. Elle ferme
+# les religions et leurs prophètes, les papes, les groupes de personnes et ces familles régnantes.
 
 FAITH, GROUP, ROYALTY = "foi", "groupe", "royaute"
 CLOSED = (FAITH, GROUP, ROYALTY)
@@ -349,6 +351,7 @@ _CLOSED_CLASSES = dict(
     + [(q, GROUP) for q in "Q41710 Q2472587 Q231002 Q3254959 Q111252415 Q17888 Q4688879 Q48264 Q589656 Q11894636 Q12131".split()])
 # prophète, pape, dalaï-lama, apôtre, calife bien guidé, imam du chiisme duodécimain, gourou du sikhisme
 _SACRED_OFFICES = frozenset("Q42857 Q19546 Q37349 Q43412 Q180465 Q130427405 Q2719071".split())
+_COUNTRIES = frozenset(("Q6256", "Q3624078"))        # pays, État souverain
 _ROYAL_FAMILIES = frozenset((
     "Q81589", "Q645968",                # Royaume-Uni : Windsor
     "Q909452",                          # Japon : maison impériale
@@ -377,6 +380,8 @@ def closed(qid: str, facts: dict, parents: dict):
     if ({qid} | set(facts.get("positions") or ()) | set(facts.get("occupations") or ())) & _SACRED_OFFICES:
         return FAITH
     kinds = set(facts.get("instance_of") or ()) - {HUMAN}
+    if kinds & _COUNTRIES:          # un pays reste ouvert à la note, même quand une religion ou une famille y règne
+        return None
     if HUMAN in (facts.get("instance_of") or ()):       # d'une personne, sa nature seule : pas ce qu'est son métier
         found = {q: 0 for q in kinds}
     else:

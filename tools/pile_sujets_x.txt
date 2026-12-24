@@ -1,318 +1,215 @@
-# Les sujets dont on parle le plus sur X (en français, semaine du 17 au 23 décembre 2026), les plus cités d'abord.
-# Liste établie le 23 décembre 2026. Elle se mêle à pile_sujets.txt : une page de l'une, une page de l'autre
-# (tools/pile_premiers.py). Même format. Laissés de côté : Affaire Lyhanna, le meurtre d'une enfant (Q140078041) ; Mort de Quentin Deranque, la mort d'un homme (Q138313040) ; une liste de sondages, pas un sujet (Q120183370) ; Fútbol Club Barcelona : l'équipe de football y est déjà (Q3091261) ; Star Academy : la version française y est déjà (Q10859368).
+# Les sujets dont on parle le plus sur X (posts en français sur sept jours, comptés les 23 et 24 décembre 2026), les plus cités d'abord.
+# Liste établie le 24 décembre 2026. À la fin, ceux dont le total est trompeur : un mot qui a plusieurs sens, ou plus large que la page.
+# Elle se mêle à pile_sujets.txt : une page de l'une, une page de l'autre (tools/pile_premiers.py). Même format. Les pays passent après tous les autres sujets.
+# Laissés de côté : deux pages sur la mort d'une personne (Q140078041, Q138313040) ; une liste de sondages, pas un sujet (Q120183370) ; Fútbol Club Barcelona : l'équipe de football y est déjà (Q3091261) ; Star Academy : la version française y est déjà (Q10859368).
 Q19809 | Noël
 Q27978402 | La France insoumise
-Q142 | France
 Q517444 | BFM TV
 Q3083542 | CNews
-Q12461 | Le Monde
 Q866 | YouTube
 Q159 | Russie
-Q123361035 | Grok
 Q3416311 | Racisme en France
 Q48938223 | TikTok
-Q205150 | Rassemblement national
 Q801 | Israël
 Q1028 | Maroc
-Q26722834 | France Info (offre globale)
 Q9268 | Judaïsme
 Q9174 | Religion
-Q918 | X (réseau social)
 Q15860072 | Guerre russo-ukrainienne
 Q3207314 | LCI
-Q178079 | Méritocratie
 Q188190 | Palais de l'Élysée
 Q483020 | Paris Saint-Germain Football Club
-Q151622 | Conflit israélo-palestinien
 Q42388 | Sionisme
 Q212 | Ukraine
-Q154037 | TotalEnergies
 Q1450662 | Gouvernement de la République française
 Q39760 | Bande de Gaza
-Q141863904 | Budget de l'État français en 2026
 Q148 | Chine
 Q41397 | Génocide
-Q122962941 | Guerre de Gaza depuis 2023
 Q3469552 | Salaire en France
 Q30 | États-Unis
-Q175331 | Manifestation
 Q16 | Canada
 Q121484 | Police nationale (France)
-Q1137404 | L'Humanité
 Q262 | Algérie
 Q31 | Belgique
-Q141883809 | Terrorisme en France en 2026
 Q1041 | Sénégal
 Q38799 | Hamas
-Q642878 | Univers cinématographique Marvel
 Q3220391 | Réseau social (Internet)
 Q85852609 | Affaire Epstein
-Q2827801 | Aide médicale d'État
 Q42008 | Souveraineté
 Q189656 | Désinformation
-Q26721400 | Quotidien (émission de télévision)
 Q2972114 | Chômage en France
 Q95 | Google
-Q141535181 | Mouvement social de l'automne 2026 en France
 Q192995 | Vaccination
 Q377791 | Industrie nucléaire en France
-Q39 | Suisse
 Q212412 | Coupe de France de football
 Q13479982 | Cryptomonnaie
-Q477986 | Forces armées françaises
 Q912 | Mali
 Q29 | Espagne
-Q172317 | Hidjab
 Q117246174 | Intelligence artificielle générative
 Q815962 | Colonisation
-Q1032540 | Canal+
 Q115564437 | ChatGPT
 Q214683 | TF1
-Q20012759 | Les Républicains
 Q13394 | Championnat de France de football
 Q822 | Liban
-Q1810082 | Le Point
 Q183 | Allemagne
 Q25068172 | Retrait de la France de l'Union européenne
-Q543 | Censure
 Q3062653 | Extrême droite en France
 Q1422336 | Gendarmerie nationale (France)
-Q1587677 | Premier ministre français
 Q1230759 | Service public en France
 Q613786 | Les Écologistes
-Q83145 | Coupe d'Afrique des nations de football
 Q271969 | Pouvoir d'achat
 Q28136847 | Woke
-Q36963 | Chasse
 Q191954 | Président de la République française
 Q794 | Iran
-Q643290 | Régie autonome des transports parisiens
 Q12131 | Handicap
 Q5276156 | Cybersécurité
-Q109932430 | Reconquête (parti politique)
 Q583544 | Islam en France
 Q355 | Facebook
-Q324867 | Championnat d'Espagne de football
 Q5020214 | Coupe du monde de football 2026
 Q209330 | Instagram
-Q798022 | Baccalauréat en France
 Q8682 | Real Madrid Club de Fútbol
 Q4992519 | Antisémitisme en France
-Q558075 | Violence sexuelle
 Q155223 | National Basketball Association
 Q22692 | Liberté d'expression
-Q189833 | Croissance économique
 Q15789 | Bayern Munich
 Q948 | Tunisie
-Q215987 | Sénat (France)
 Q14112 | Corse
 Q619342 | Mediapart
-Q19516 | LOSC Lille
 Q907311 | Netflix
 Q1376839 | Pédocriminalité
-Q444172 | Bolloré
 Q3149092 | Immigration en France
 Q291 | Pornographie
-Q9617 | Arsenal Football Club
 Q43 | Turquie
 Q4555537 | Twitch
-Q23731823 | Renaissance (parti)
 Q7889 | Jeu vidéo
 Q166177 | Ballon d'or
-Q3884 | Amazon
 Q13646 | Société nationale des chemins de fer français
 Q35572 | Union des associations européennes de football
-Q4916 | Euro
 Q28667972 | One Piece
 Q2840 | Grippe
-Q1841 | Catholicisme
 Q43109 | Référendum
 Q21708200 | OpenAI
-Q13717 | Libération (journal)
 Q846 | Qatar
 Q9448 | Championnat d'Angleterre de football
-Q42369 | Festival de Cannes
 Q3220111 | Laïcité en France
 Q7252 | Féminisme
-Q141615137 | Mouvement lycéen et étudiant de 2026 en France
 Q111594692 | Élection présidentielle française de 2027
 Q145 | Royaume-Uni
-Q1431486 | Orange (entreprise)
 Q38 | Italie
 Q253414 | Fédération internationale de football association
-Q704 | Olympique lyonnais
 Q155 | Brésil
 Q7184 | Organisation du traité de l'Atlantique nord
-Q9616 | Chelsea Football Club
 Q133207 | Frères musulmans
 Q49776 | Grève
-Q2745492 | Système de santé français
 Q1127218 | Conseil constitutionnel (France)
 Q3289951 | Marché immobilier français
-Q1132096 | Revenu de solidarité active
 Q858 | Syrie
 Q478214 | Tesla (automobile)
-Q19509 | Stade rennais Football Club
 Q18656 | Manchester United Football Club
 Q1184270 | Délinquance
-Q138127874 | Crise de 2026 à Cuba
 Q181138 | Véganisme
 Q5849 | Rugby à XV
-Q312 | Apple
 Q8454 | Peine de mort
 Q3702971 | Donnée personnelle
-Q132885 | Olympique de Marseille
 Q3403998 | Prison en France
 Q41662 | Ramadan
-Q126469235 | Élections législatives françaises de 2024
 Q18756 | Ligue des champions de l'UEFA
 Q3257894 | Logement social en France
-Q1881062 | M6
 Q114466 | Arts martiaux mixtes
 Q1032 | Niger
-Q47774 | Équipe de France de football
 Q79817 | Cannabis
 Q1172523 | Démographie de la France
-Q180305 | Association sportive de Monaco Football Club
 Q317309 | Santé mentale
 Q35865 | Inflation
-Q380 | Meta (entreprise)
 Q423 | Corée du Nord
 Q216047 | Le Figaro
-Q1130849 | Liverpool Football Club
 Q965 | Burkina Faso
 Q1065 | Organisation des Nations unies
-Q780442 | Uber
 Q79 | Égypte
 Q3348217 | Obligation de quitter le territoire français
-Q119718658 | Mistral AI
 Q462 | Star Wars
 Q36678 | Cisjordanie
-Q138521081 | Guerre entre Israël et le Hezbollah (2026)
 Q2865595 | Article 49 de la Constitution de la Cinquième République française
 Q1416512 | Ministère de l'Économie et des Finances (France)
-Q587370 | Mouvement démocrate (France)
 Q142348 | Le Parisien
 Q17063 | Mayotte
-Q668 | Inde
 Q2283 | Microsoft
 Q1996993 | Violence policière
-Q8901 | Banque centrale européenne
 Q8889 | Parlement européen
 Q36633 | Prostitution
-Q191089 | Vieillesse
 Q38076 | McDonald's
 Q1771029 | Transidentité
-Q1273376 | E.Leclerc
 Q8463 | Esclavage
 Q274591 | Électricité de France
-Q191843 | Racing Club de Lens
 Q717 | Venezuela
 Q58805164 | Mouvement des Gilets jaunes
-Q217599 | Carrefour (enseigne)
 Q6686 | Renault Group
 Q851 | Arabie saoudite
-Q4630399 | Jeux olympiques d'hiver de 2026
 Q210189 | Antifascisme
 Q11660 | Intelligence artificielle
-Q176494 | Récession (économie)
 Q124086054 | Génocide à Gaza
 Q83289937 | Autorité de régulation de la communication audiovisuelle et numérique
-Q138843305 | Crise du carburant liée à la guerre d'Iran de 2026
 Q3024794 | Dette publique de la France
 Q50602 | Manchester City Football Club
-Q86831539 | Guerre du Sahel
 Q19905 | France Inter
 Q865 | Taïwan
-Q686375 | RMC
 Q114258161 | Temu (marché)
 Q844924 | Trafic de stupéfiants
-Q138748842 | Affaire du périscolaire à Paris
 Q8880 | Commission européenne
 Q525894 | France 2
-Q17177277 | Dissolution de l'Assemblée nationale (France)
 Q1137614 | Cour des comptes (France)
 Q260732 | Temps de travail
-Q140690109 | Incendies de 2026 dans la forêt des Landes
 Q167079 | Direction générale de la Sécurité intérieure
 Q56632692 | Transition écologique
-Q140263260 | Émeutes de célébration du Paris Saint-Germain en 2026
 Q192821 | Parti communiste français
 Q6636 | Homosexualité
-Q2896265 | Communauté française du renseignement
 Q3152967 | Insécurité
 Q126487286 | Nouveau Front populaire
-Q1518496 | Ministère de l'Intérieur (France)
 Q16010121 | Affaires du voile islamique en France
 Q193692 | Voiture électrique
-Q1351173 | RTL
 Q769657 | Conseil d'État (France)
 Q17517 | Téléphone mobile
-Q139961792 | Canicules de 2026 en Europe
 Q107377209 | Shein (société)
 Q125928 | Changement climatique
-Q669262 | Élection primaire
 Q501461 | Le Journal du dimanche
 Q1422 | Juventus Football Club
-Q3291285 | Marianne (magazine)
 Q1322641 | France 3
 Q847731 | Terrorisme islamiste
-Q174389 | César du cinéma
 Q178512 | Transport en commun
 Q1187807 | Miss France
-Q8073 | Arte
 Q43302 | Énergie éolienne
 Q170972 | Parti socialiste (France)
-Q47488 | Cour pénale internationale
 Q486296 | Islamophobie
 Q504998 | LVMH - Moët Hennessy Louis Vuitton
-Q114626470 | Quelle époque ! (émission de télévision)
 Q85851607 | Parcoursup
 Q314407 | Europe 1
-Q108846587 | Horizons
 Q63327 | Airbnb
 Q604971 | Droit du sol
-Q1341368 | Prix de l'énergie
 Q678522 | Revenu de base
 Q138521100 | Crise du détroit d'Ormuz (2026)
-Q137671016 | Enlèvement de Nicolás Maduro et Cilia Flores par les États-Unis
 Q3153200 | Intermarché
 Q191731 | Drapeau de la Palestine
-Q131547207 | L'Odyssée (film, 2026)
 Q193582 | Assemblée nationale (France)
 Q3153585 | Interruption volontaire de grossesse en France
-Q116510997 | Réforme des retraites en France en 2023
 Q6502151 | Fraude fiscale
 Q5153528 | Violence conjugale
-Q770596 | L'Express
 Q33881 | Tour de France
 Q967719 | Impôt sur la fortune
-Q334645 | Gestation pour autrui
 Q192127 | Énergie solaire photovoltaïque
 Q458 | Union européenne
-Q2464643 | Éclipse solaire du 12 août 2026
 Q372375 | Sud Radio (France)
 Q136234925 | Taxe Zucman
-Q25862 | Procréation médicalement assistée
 Q223 | Groenland
 Q131656 | Pesticide
-Q2825869 | Affaire Sarkozy-Kadhafi
 Q138503695 | Guerre d'Iran de 2026
 Q3233036 | Les Grandes Gueules (émission)
-Q137508194 | Loi algérienne sur la criminalisation de la colonisation française
 Q166180 | France 24
 Q18760 | Ligue Europa
-Q139905699 | Affaire Patrick Bruel
 Q131005 | Air France
 Q2120364 | Radio France
-Q130026824 | Crise politique française depuis 2024
 Q218272 | Algérie française
 Q127038760 | Union des droites pour la République
-Q120640544 | La Bataille de Gaulle : L'Âge de fer
 Q11283415 | Droit d'asile
 Q1124861 | France Télévisions
-Q113835430 | Élections européennes de 2024 en France
 Q100159 | Euthanasie
 Q33788 | Nouvelle-Calédonie
 Q3043165 | Déficit public de la France
@@ -365,3 +262,107 @@ Q135246003 | Loi Duplomb
 Q140676816 | Loi d'urgence agricole
 Q16039085 | Antispécisme
 Q93615909 | Prostitution des mineurs en France
+Q142 | France
+Q12461 | Le Monde
+Q123361035 | Grok
+Q205150 | Rassemblement national
+Q26722834 | France Info (offre globale)
+Q918 | X (réseau social)
+Q178079 | Méritocratie
+Q151622 | Conflit israélo-palestinien
+Q154037 | TotalEnergies
+Q141863904 | Budget de l'État français en 2026
+Q122962941 | Guerre de Gaza depuis 2023
+Q175331 | Manifestation
+Q1137404 | L'Humanité
+Q141883809 | Terrorisme en France en 2026
+Q642878 | Univers cinématographique Marvel
+Q2827801 | Aide médicale d'État
+Q26721400 | Quotidien (émission de télévision)
+Q141535181 | Mouvement social de l'automne 2026 en France
+Q39 | Suisse
+Q477986 | Forces armées françaises
+Q172317 | Hidjab
+Q1032540 | Canal+
+Q20012759 | Les Républicains
+Q1810082 | Le Point
+Q543 | Censure
+Q1587677 | Premier ministre français
+Q83145 | Coupe d'Afrique des nations de football
+Q36963 | Chasse
+Q643290 | Régie autonome des transports parisiens
+Q109932430 | Reconquête (parti politique)
+Q324867 | Championnat d'Espagne de football
+Q798022 | Baccalauréat en France
+Q558075 | Violence sexuelle
+Q189833 | Croissance économique
+Q215987 | Sénat (France)
+Q19516 | LOSC Lille
+Q444172 | Bolloré
+Q9617 | Arsenal Football Club
+Q23731823 | Renaissance (parti)
+Q3884 | Amazon
+Q4916 | Euro
+Q1841 | Catholicisme
+Q13717 | Libération (journal)
+Q42369 | Festival de Cannes
+Q141615137 | Mouvement lycéen et étudiant de 2026 en France
+Q1431486 | Orange (entreprise)
+Q704 | Olympique lyonnais
+Q9616 | Chelsea Football Club
+Q2745492 | Système de santé français
+Q1132096 | Revenu de solidarité active
+Q19509 | Stade rennais Football Club
+Q138127874 | Crise de 2026 à Cuba
+Q312 | Apple
+Q132885 | Olympique de Marseille
+Q126469235 | Élections législatives françaises de 2024
+Q1881062 | M6
+Q47774 | Équipe de France de football
+Q180305 | Association sportive de Monaco Football Club
+Q380 | Meta (entreprise)
+Q1130849 | Liverpool Football Club
+Q780442 | Uber
+Q119718658 | Mistral AI
+Q138521081 | Guerre entre Israël et le Hezbollah (2026)
+Q587370 | Mouvement démocrate (France)
+Q668 | Inde
+Q8901 | Banque centrale européenne
+Q191089 | Vieillesse
+Q1273376 | E.Leclerc
+Q191843 | Racing Club de Lens
+Q217599 | Carrefour (enseigne)
+Q4630399 | Jeux olympiques d'hiver de 2026
+Q176494 | Récession (économie)
+Q138843305 | Crise du carburant liée à la guerre d'Iran de 2026
+Q86831539 | Guerre du Sahel
+Q686375 | RMC
+Q138748842 | Affaire du périscolaire à Paris
+Q17177277 | Dissolution de l'Assemblée nationale (France)
+Q140690109 | Incendies de 2026 dans la forêt des Landes
+Q140263260 | Émeutes de célébration du Paris Saint-Germain en 2026
+Q2896265 | Communauté française du renseignement
+Q1518496 | Ministère de l'Intérieur (France)
+Q1351173 | RTL
+Q139961792 | Canicules de 2026 en Europe
+Q669262 | Élection primaire
+Q3291285 | Marianne (magazine)
+Q174389 | César du cinéma
+Q8073 | Arte
+Q47488 | Cour pénale internationale
+Q114626470 | Quelle époque ! (émission de télévision)
+Q108846587 | Horizons
+Q1341368 | Prix de l'énergie
+Q137671016 | Enlèvement de Nicolás Maduro et Cilia Flores par les États-Unis
+Q131547207 | L'Odyssée (film, 2026)
+Q116510997 | Réforme des retraites en France en 2023
+Q770596 | L'Express
+Q334645 | Gestation pour autrui
+Q2464643 | Éclipse solaire du 12 août 2026
+Q25862 | Procréation médicalement assistée
+Q2825869 | Affaire Sarkozy-Kadhafi
+Q137508194 | Loi algérienne sur la criminalisation de la colonisation française
+Q139905699 | Affaire Patrick Bruel
+Q130026824 | Crise politique française depuis 2024
+Q120640544 | La Bataille de Gaulle : L'Âge de fer
+Q113835430 | Élections européennes de 2024 en France

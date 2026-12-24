@@ -116,7 +116,8 @@ Les règles appliquées :
   lancement public) : avant, le serveur ne donne que le nombre de notes. Avec une seule note,
   on verrait ce que la personne a répondu ;
 - « avis divisés » : quand au moins 4 notes sur 10 sont négatives et au moins 4 sur 10
-  positives, on le dit au lieu d'afficher un seul mot ;
+  positives, ces mots prennent la place du mot de la médiane, comme dans les textes fondateurs. La page
+  du sujet dit la médiane juste en dessous ;
 - personne ne voit la note de quelqu'un d'autre : le serveur ne la donne jamais, même à son
   auteur (il dit seulement s'il a noté) ;
 - points chauds : la moyenne des notes d'une période n'est donnée que si la période compte au
@@ -139,7 +140,8 @@ Les règles appliquées :
   d'abord les personnalités de `tools/pile_premiers.txt` et les sujets de `tools/pile_sujets.txt`, dans l'ordre de ces
   deux listes (du 23 décembre 2026 : presse, web et réseaux, puis lectures de Wikipédia en
   2026), mêlées une page sur deux à leurs jumelles `pile_premiers_x.txt` et `pile_sujets_x.txt` (ce dont on parlait le
-  plus sur X en français cette semaine-là), puis les autres pages les plus lues de Wikipédia. Quelques pages ne sont jamais proposées (`NEVER`) : des
+  plus sur X en français cette semaine-là, compté les 23 et 24 décembre), puis les autres pages les plus lues de
+  Wikipédia. Les pays viennent en dernier : ouverts à la note et au commentaire, jamais mis en avant. Quelques pages ne sont jamais proposées (`NEVER`) : des
   personnes connues comme victimes ; leur page se trouve par la recherche. Cet ordre sert à choisir les cartes ; il n'est jamais montré comme un classement ;
 - chez les personnalités, on peut aussi ne garder que celles qui sont en vie, ou disparues (un fait de Wikidata), et
   celles d'un pays (lu par l'IA sur la page Wikipédia, mots à l'appui). Une page sans pays connu ne sort pas quand
@@ -184,8 +186,8 @@ Les règles appliquées :
   prenait pour celle de l'article. Pour un article
   déjà partagé sans sujet, la personne qui l'a partagé peut l'ajouter depuis la page de
   l'article, une seule fois ;
-- « Mes journaux » (Réglages) : chacun peut limiter sa une à certains journaux. Personne d'autre
-  ne le voit, et l'ordre de la une reste le même pour tous ;
+- « Mes journaux » (Réglages) : les articles des journaux choisis ont leur liste, à côté de la
+  une (`sort=mine`). Personne d'autre ne voit ce choix, et la une reste la même pour tous ;
 - « En bref » : au-dessus des commentaires d'un article, d'un sujet ou d'un texte long, un bouton
   demande à l'IA un résumé court. Il ne paraît que si l'IA est branchée et si la discussion compte plus de
   cinq commentaires (`SUMMARY_MIN`). Seuls le titre et le texte des commentaires partent, sans les pseudonymes. Le
@@ -201,6 +203,32 @@ Les règles appliquées :
 
 `python3 tools/publier.py` écrit `publication/opidia-org.zip`, à envoyer tel quel. La marche à
 suivre (MongoDB Atlas, Lambda, CloudFront, S3) est dans `publication/A-LIRE-EN-PREMIER.md`.
+
+## La Fabrique et les pionniers
+
+L'écran « La Fabrique d'Opidia » est dans « Autre » (`app.html#fabrique`). Le code : `server/fabrique.py`.
+
+- **Pionnier** : les cent premiers comptes à donner leur avis (`accounts.PIONEERS`, `accounts._pioneer`). Un badge s'affiche à
+  côté du pseudonyme ; on peut le cacher dans son profil. Le numéro n'est montré qu'à la personne. Le badge n'entre dans
+  aucun calcul.
+- **La place se garde en participant** : après deux semaines sans rien apporter (avis, commentaire, ▲ ou ▼, article, texte long,
+  voix donnée, Fabrique), elle passe à la personne suivante (`accounts.SILENCE`, `accounts.pass_on`, une vérification par heure
+  au plus). Tant que personne n'attend, elle reste à qui l'a. La place d'un compte supprimé est de nouveau libre.
+- **Cinq axes** : l'expérience Opidia, le droit de compter, la qualité du débat, MyIA, l'indépendance d'Opidia. À eux cinq, ils
+  couvrent les sept piliers d'Opidia. Dans chacun, des questions de l'équipe et des discussions ouvertes par les pionniers.
+  Une question est mise en avant chaque semaine, à tour de rôle ; l'équipe peut en choisir une autre pour sept jours.
+- **Les trois questions du manifeste** (« À vous de juger ») sont posées avec ses mots, juste après la première question.
+  La page de chacune affiche ce que la charte fondatrice en dit et mène aux deux textes (`fabrique.CHARTER`). Si le manifeste
+  ou la charte changent, ces mots se changent là ; un test les compare aux deux pages. Dans une base où la Fabrique est déjà
+  ouverte, les questions de départ ne sont pas reposées : une question de plus se pose depuis `/admin.html`.
+- **Qui fait quoi** : toute personne inscrite lit et note ; les pionniers proposent, discutent et ouvrent des discussions ;
+  l'équipe pose des questions, écrit dans les coulisses et décide, depuis `/admin.html`.
+- **La décision** : la proposition la mieux jugée passe devant (jugement majoritaire), à partir de 5 notes. Une version
+  corrigée se note à nouveau, depuis zéro. La réponse de l'équipe demande une raison ; la page dit si elle suit l'avis
+  collectif et garde toutes les dates annoncées. L'équipe peut s'engager d'avance à suivre le résultat d'une question.
+  Une fois la proposition en place, chacun dit si c'est bien ce qui avait été décidé.
+- Un point vert sur la pastille « Autre » et une ligne au-dessus des cartes disent ce qui a bougé depuis la dernière visite.
+- Sur la page d'accueil, l'invitation (`#pioneers`) disparaît quand il ne reste plus de place.
 
 ## Le suivi (portail admin)
 
@@ -227,11 +255,12 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/accounts.py` | Comptes, sessions, limites contre ceux qui devinent les codes. `PHASE` : l'étape du lancement |
 | `server/passkey.py` | La clé d'accès (WebAuthn), contrôlée sans bibliothèque : le défi tiré, la clé publique lue, la signature vérifiée (ES256 et RS256) |
 | `server/version.py` | Le numéro de version, le même sur les pages et à `/api/version`, et l'adresse du code publié |
-| `server/source.py` | La page `/code.txt` : tout le code du serveur dans un seul texte, à donner à lire à une IA. Fabriquée à partir des fichiers ; un fichier ajouté dans `server/` doit être nommé dans `FILES` |
+| `server/source.py` | La page `/code.txt` : tout le code du serveur dans un seul texte, à donner à lire à une IA. Fabriquée à partir des fichiers ; un fichier ajouté dans `server/` doit être nommé dans `FILES`. Un commentaire « Manifeste : », « Piliers : », « Charte : » ou « Transparence : » y recopie mot pour mot la phrase que le code applique, ou n'applique pas encore ; un essai vérifie que la phrase est toujours dans la page nommée |
 | `server/topics.py` | Sujets, notes, résultats, classement, points chauds, rubriques |
 | `server/pile.py` | Les cartes à noter : les règles et leurs parts, le réglage de chacun (`GET` et `PUT /api/pile`), la pile (`/api/deck`), « Revoir mes notes » (`GET /api/review`, `POST /api/topics/Q…/keep`) |
 | `server/posts.py` | Commentaires, articles, textes longs, ▲ et ▼, signalements, posts, profil |
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
+| `server/fabrique.py` | La Fabrique : les cinq axes, les questions, les discussions, les propositions et leurs notes, les décisions et les coulisses |
 | `server/admin.py` | Le suivi de l'équipe (`/admin.html`) : la clé, les totaux, les messages de « Votre avis sur Opidia » |
 | `server/press.py` | Titre et photo d'un article, lus chez le journal (`og:title`, `og:image`), sans jamais ouvrir une machine du réseau privé |
 | `server/db.py` | Connexion MongoDB, index ; la liste des collections est en tête du fichier (`history` : le résultat de chaque jour, sans compte) |
@@ -247,10 +276,10 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `tools/roles_topics.py` | Donne leurs rôles et leurs rubriques aux pages de `server/seed.json`, à relancer après `pile_topics.py` : `lire DOSSIER` (les faits de Wikidata, puis l'IA, une réponse gardée par page), puis `ecrire DOSSIER`. La clé de l'IA se lit dans `OPIDIA_AI_KEY` ou dans `data/cle-openai.txt`, jamais dans le code |
 | `tools/seed_topics.py` | Refait les 106 sujets du simulateur, la « base » de cette liste |
 | `web/index.html` | Le site et l'inscription, en un seul fichier. Les commentaires du fichier disent comment chaque partie marche |
-| `web/manifeste.html` | Le manifeste, une page à part (version du 22 décembre 2026 : trois lectures, 6, 15 et 45 minutes). Ne pas la corriger à la main : `python3 tools/manifeste.py <le document d'origine>` la réinstalle après l'avoir contrôlée |
+| `web/manifeste.html`, `web/piliers.html`, `web/charte.html`, `web/transparence.html` | Les quatre textes fondateurs, quatre pages à part qui mènent l'une à l'autre : le manifeste, les sept piliers, la charte fondatrice, « Transparence et vérification » (le calcul à cinq notes, les fonctions du code à lire, les questions à poser à son IA, les sources). Leurs sources sont dans `textes/fondateurs/`. Ne pas corriger les pages à la main : `python3 tools/manifeste.py textes/fondateurs` les réinstalle toutes les quatre après les avoir contrôlées (rien de chargé d'ailleurs, un script qui ne fait qu'animer la page, aucun lien dans le vide, y compris d'une page à l'autre). « Transparence et vérification » nomme la version du code qu'elle a examinée et mène à son étiquette : à redemander quand la version change |
 | `web/cgu.html`, `web/confidentialite.html` | Les conditions générales d'utilisation et la politique de confidentialité, en projet pour relecture. Leurs sources sont dans `textes/`. Ne pas corriger les pages à la main : modifier `textes/`, puis `python3 tools/conditions.py textes/Opidia_CGU.html textes/Opidia_Confidentialite.html` |
-| `tools/manifeste_ppt.py`, `tools/manifeste_word.py` | Sortent le manifeste installé en fichiers modifiables, dans `manifeste-modifiable/` : PowerPoint (texte court, puis texte long), Word et texte brut. Des copies : les modifier ne change pas le site. Ils lisent la forme de la version du 20 décembre (20 passages) : à adapter pour les trois lectures |
-| `web/preuves.html` | « Architecture et preuves » : où en est Opidia, engagement par engagement. Une page simple, en français, écrite à la main pour être lue par tous, IA comprises. À tenir à jour à chaque étape, avec la date sous le titre |
+| `tools/manifeste_ppt.py`, `tools/manifeste_word.py` | Sortent le manifeste installé en fichiers modifiables, dans `manifeste-modifiable/` : PowerPoint (texte court, puis texte long), Word et texte brut. Des copies : les modifier ne change pas le site. Ils lisent la forme de la version du 20 décembre (20 passages) : sur le document d'aujourd'hui ils s'arrêtent sans rien écrire, à adapter |
+| `web/preuves.html` | « Architecture et preuves » : où en est Opidia, pilier par pilier (la phrase de chaque pilier est celle de `piliers.html`, un essai le vérifie). Une page simple, en français, écrite à la main pour être lue par tous, IA comprises. À tenir à jour à chaque étape, avec la date sous le titre |
 | `web/admin.html` | Le portail de suivi. Aucun lien n'y mène : on tape l'adresse. Sans la clé, il est vide |
 | `web/app.html`, `web/app/` | La web app. `apercu.js` : les aperçus, MyIA et une partie d'Autre (Sondages, Ma commune, Réglages), sans aucune donnée réelle |
 | `tools/sim_photos.py`, `tools/site_schemas.py` | Photos du simulateur, schémas des pages de pilier |
@@ -281,13 +310,11 @@ Les totaux se recalculent à partir de ce qui est en base, par `db.recount` : le
 long (`posts._refresh_score`, `posts._recount`), la ligne d'une personne dans `standings`
 (`standing.refresh`). Deux demandes au même instant ne se marchent pas dessus : chacune prend un numéro
 de passage avant de compter (champ `turn` du document) et n'écrit que si personne n'en a pris un depuis.
-Le compte le plus récent reste.
+Le décompte le plus récent est retenu.
 
 Les ex æquo du classement sont départagés comme l'explique la page « Méthode de calcul » du site
 (`topics.compare`) : on retire à chaque série une note égale à sa médiane, et on compare de nouveau.
-Le manifeste du 22 décembre 2026 résume cette règle autrement (les parts d'avis au-dessus et au-dessous
-de la mention) et renvoie à la méthode : les deux façons de faire ne donnent pas toujours le même ordre
-entre deux sujets qui n'ont pas le même nombre de notes. Le choix reste à faire.
+Si l'une des deux séries s'épuise avant, le sujet le plus noté passe devant. La règle est écrite dans la méthode du site.
 
 La version 2026.12.26 (faite le 23 décembre 2026 au soir) : l'en-tête
 sur une ligne (le logo ne ramène plus au site), les réglages en cadres avec un « i », « Mes journaux », le tri
@@ -302,6 +329,11 @@ base ne se vide plus.
 La version 2026.12.27 reprend tout ce que contient la 2026.12.26, et ajoute : le catalogue en version 16 (2 944 pages,
 personnalités et sujets rangés), les pages fermées à la note, l'évolution des avis (collection `history`), le manifeste,
 les conditions et la confidentialité à jour, et les résultats qui s'annoncent.
+
+La version 2026.12.28 (24 décembre 2026) est celle de l'ouverture au public. Elle ajoute les quatre textes fondateurs
+(`textes/fondateurs/`), les pionniers et la Fabrique (trois collections de plus : `fabrique`, `fabrique_notes`,
+`fabrique_checks`), « Avis divisés » à la place du mot de la médiane, « Mes journaux » en liste à part, et le catalogue en
+version 19 (3 386 pages, les pays en dernier dans les cartes). Aucune variable de plus.
 
 Les résultats qui s'annoncent (`topics.news`, `GET` et `PUT /api/news`). Une note donnée quand le sujet n'a pas encore
 assez de notes porte la marque `wait`, dans `ratings`. Quand le résultat s'ouvre, l'écran « Noter » le dit à cette
@@ -359,9 +391,11 @@ Le pilote. Quatre variables :
 - Les comptes avec un code et les comptes avec une clé vivent dans la même collection : les deux index
   uniques (`code`, `key.id`) sont partiels. L'ancien index `code` est remplacé tout seul au démarrage.
 - `GET /api/version`, sans compte : `{"version", "phase", "code"}`. Le numéro est dans
-  `server/version.py` ; `tools/publier.py` refuse de fabriquer le zip si `web/index.html` ou
-  `web/preuves.html` en affichent un autre. À chaque livraison : changer le numéro aux trois endroits,
-  et poser la même étiquette sur le code publié.
+  `server/version.py` ; `tools/publier.py` refuse de fabriquer le zip si `web/index.html`,
+  `web/preuves.html` ou `web/transparence.html` en affichent un autre. À chaque livraison : changer le numéro
+  dans le serveur et dans les deux premières pages ; pour la troisième, dans `textes/fondateurs/transparence.html`
+  (le numéro et les liens vers GitHub), puis `python3 tools/manifeste.py textes/fondateurs` ; et poser la même
+  étiquette sur le code publié, avant de publier les pages.
 - Les pages : un passage marqué `data-only="test"` ou `data-only="pilote"` ne s'affiche qu'à son
   étape ; `data-if="code"` seulement si `OPIDIA_CODE` est donnée. Dans la web app, une
   clé de texte « …_p » remplace la clé du même nom dès qu'on n'est plus en version de test.

@@ -407,8 +407,9 @@ html[lang="fr"] .en-only{display:none}
 </section>
 
 <!-- Ask your AI: the questions below are the ones that are sent, word for word (askText reads them from this page). They ask to check, never to
-     confirm: an AI that is told what to answer would reassure nobody. The button opens ChatGPT with the questions written; nothing is sent until the
-     visitor sends it. For any other AI: copy, then paste. The code is code.txt, built by server/source.py. -->
+     confirm: an AI that is told what to answer would reassure nobody. First what concerns the visitor, then the seven pillars, then the evidence. The
+     button opens ChatGPT with the questions in its address: that service receives them as soon as its page opens. They are the same for everyone:
+     no account, no rating, no session, nothing typed here is added. For any other AI: copy, then paste. The code is code.txt, built by server/source.py. -->
 <style>
 .ask{max-width:65rem;width:calc(100% - 2*var(--pad));margin:0 auto;padding:clamp(56px,6vw,88px) 0 clamp(50px,5vw,76px);border-top:1px solid var(--rule);text-align:center}
 .ask h2{font:400 clamp(2.05rem,3.8vw,3.12rem)/1.1 var(--serif);letter-spacing:-.034em;text-wrap:balance;outline:none}
@@ -429,25 +430,47 @@ html[lang="fr"] .en-only{display:none}
 .ask-limit a{color:var(--tone)}
 @media (max-width:420px){.ask .ask-go{display:grid} .ask .btn{width:100%}}
 </style>
+<!-- The first hundred accounts to give an opinion (accounts.py, _pioneer). The section goes away when no place is left. -->
+<section id="pioneers" class="ask" aria-labelledby="pio-t">
+  <h2 id="pio-t"><span>What if you decided with us</span> <span>what Opidia will become?</span></h2>
+  <p>The first 100 people to sign up and give an opinion will receive the Pioneer badge and privileged access to the Opidia Workshop, a place to talk with the founders.</p>
+  <p>Which features should we keep? Which ones should we drop? Which rules should we adopt? How should the settings of our future personal AIs be defined?</p>
+  <p>You will take part in the first decisions that shape Opidia. Your voice will count as much as that of the millionth person to join.</p>
+  <p><strong>Promise: you will stay anonymous. And we will do the work. 😉</strong></p>
+  <div class="ask-go"><a class="btn" href="#sign-up">Become a pioneer</a></div>
+  <p class="ask-limit"><span id="pio-left" data-live></span> After two weeks without an opinion, a comment or a ▲, a place goes to the next person.</p>
+</section>
+
 <section id="ask" class="ask" aria-labelledby="ask-t">
   <h2 id="ask-t"><span>Don't take our word for it.</span> <span>Ask your AI.</span></h2>
-  <p>The code of our server is public. Your AI can read it and tell you, in simple words, what we keep to and what we do not keep to yet.</p>
+  <p>How does Opidia recognise you? Who can read your ratings? What if someone stole a copy of our database? Ask your AI to check how the code handles your data, then review our seven pillars.</p>
   <div class="ask-go"><a class="btn" id="ask-gpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Ask ChatGPT</a><button type="button" class="btn quiet" id="ask-copy">Copy the questions</button></div>
   <p class="ask-said" id="ask-said" role="status" data-live></p>
+  <p class="ask-limit">The button opens ChatGPT with the questions and public links. Opidia adds neither your profile nor your ratings to the message.</p>
   <details id="ask-more"><summary>See the questions</summary><div class="ask-text" id="ask-text">
-    <p>Here is the public code of Opidia: <span data-raw>https://opidia.org/code.txt</span></p>
-    <p>And its manifesto: <span data-raw>https://opidia.org/manifeste.html</span></p>
-    <p>Read them, then answer in simple words, without assuming that Opidia is telling the truth.</p>
+    <p>Read the public code without taking Opidia's word for it. Answer in plain English.</p>
+    <p>Start with these five questions. Give one or two sentences per answer, with no preamble.</p>
     <ol>
-      <li>What does Opidia keep about me?</li>
-      <li>Can anyone know which rating I gave?</li>
-      <li>Does one rating count more than another?</li>
-      <li>What pushes an article up the front page? Is there a hidden privilege?</li>
-      <li>Which promises of the manifesto are kept today? Which are not kept yet?</li>
+      <li>How does Opidia recognise me when I return? Does it know who I am?</li>
+      <li>If someone stole a copy of Opidia's database, what could they read about me? Could they identify me by combining that information with other data?</li>
+      <li>Who can tell what rating I gave? Another member, the team, someone with database access?</li>
+      <li>What does ChatGPT receive when I click the button on Opidia? What does the AI receive when a reader requests a “TL;DR” summary?</li>
+      <li>If I delete my account, what remains of my ratings, posts and data?</li>
     </ol>
-    <p>For each answer, show me the passage of the code. If you could not read it, say so.</p>
-  </div></details>
-  <p class="ask-limit">An AI can be wrong. And it reads the code we publish: it cannot prove that this is the code running online. <a href="code.txt">Read the code</a> · <a href="preuves.html#verifier" hreflang="fr">Every way to check</a></p>
+    <p>Then check all seven pillars of Opidia, one by one. Distinguish what works in the pilot, what is missing and what cannot be verified. Check the weight of each rating, how one example is displayed, any front-page privileges and who controls MyIA.</p>
+    <p>End with the evidence. For each conclusion, cite the file, function and a short exact excerpt. Group shared evidence. State what you cannot verify if a source is inaccessible. Does the published code prove what is running online?</p>
+    <p data-raw>https://opidia.org/</p>
+    <p data-raw>https://opidia.org/code.txt</p>
+    <p data-raw>https://opidia.org/app/app.js</p>
+    <p data-raw>https://opidia.org/api/version</p>
+    <p data-raw>https://opidia.org/manifeste.html</p>
+    <p data-raw>https://opidia.org/piliers.html</p>
+    <p data-raw>https://opidia.org/charte.html</p>
+    <p data-raw>https://opidia.org/transparence.html</p>
+    <p data-raw>https://opidia.org/confidentialite.html</p>
+  </div>
+  <p class="ask-limit">Can your AI not open the links? Give it the files: <a href="code.txt" download="opidia-code.txt">the code</a> <a href="manifeste.html" download="opidia-manifeste.html">the full manifesto</a> <a href="piliers.html" download="opidia-piliers.html">the seven pillars</a> <a href="charte.html" download="opidia-charte.html">the charter</a> <a href="transparence.html" download="opidia-transparence.html">the transparency page</a></p></details>
+  <p class="ask-limit">AI can make mistakes. Published code alone cannot prove which program is running online. <a href="code.txt">Read the code</a> · <a href="preuves.html#verifier" hreflang="fr">Every way to check</a></p>
 </section>
 
 <style>
@@ -465,13 +488,15 @@ th,td{padding:8px 10px;text-align:left;white-space:nowrap;border-bottom:1px soli
 tbody tr:last-child>*{border-bottom:0}
 thead th{font-weight:400;font-size:.78rem;letter-spacing:0;color:var(--muted)}
 tbody th{font-weight:600;white-space:normal}
+.t-word{display:block;margin-top:2px;color:var(--body);font-weight:400;font-size:.85rem}
 td.c-c{color:var(--muted)}
 tbody tr>*{transition:background-color .9s ease}
 tbody tr.flash>*{background:var(--flash);transition:none}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .chg.up{color:var(--up)} .chg.down{color:var(--down)}
-@media (max-width:760px){.c-c,.c-m,.c-n{display:none}}
-@media (max-width:620px){.c-s,.c-e{display:none} td .chg .pc{display:block} th,td{padding:8px 7px} thead th{font-size:.72rem;white-space:normal;vertical-align:bottom} .c-v{width:60px} .c-w{width:64px} .c-d{width:84px}}
+/* Up to 1100px, three columns are left out: with all nine, nothing would remain for the name of the topic. */
+@media (max-width:1100px){.c-c,.c-m,.c-n{display:none}}
+@media (max-width:620px){.c-s,.c-e{display:none} td .chg .pc{display:block} th,td{padding:8px 7px} thead th{font-size:.72rem;white-space:normal;vertical-align:bottom} .c-v{width:70px} .c-w{width:68px} .c-d{width:84px}}
 </style>
 
 <style>
@@ -1006,7 +1031,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app .fil-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .app .fil-b svg{flex:none;width:15px;height:15px} .app .fil-b:hover{background:var(--panel)} .app .fil-b[data-on]{border-color:var(--ink);background:var(--ink);color:var(--paper)} .app .fil-b[data-on]:hover{opacity:.88}
 .app .fil-x{display:grid;flex:none;place-items:center;width:31px;height:31px;padding:0;border:1px solid var(--rule);border-radius:50%;background:none;color:var(--muted);cursor:pointer} .app .fil-x:hover{background:var(--panel);color:var(--ink)} .app .fil-x svg{width:14px;height:14px}
 .app .res-v{display:inline-block;margin:10px 0 6px;padding:4px 17px 5px;border-radius:999px;background:var(--z);color:var(--on);font-size:1.32rem;font-weight:800;letter-spacing:-.02em;line-height:1.2} .app .res-v[data-lv="split"]{background:linear-gradient(105deg,var(--z-2) 0 50%,var(--z2) 50% 100%);color:var(--paper)}
-.app .res-say{margin:0 0 12px;font-size:.92rem;font-weight:700;line-height:1.35} .app .res-all{display:flex;align-items:center;gap:7px;margin:-6px 0 12px;color:var(--muted);font-size:.78rem;line-height:1.3} .app .res-all b{color:var(--ink)} .app .res-all u{flex:none;width:2px;height:14px;border-radius:1px;background:var(--ink)}
+.app .res-say .dot{display:inline-block;margin-right:6px} .app .res-say{margin:0 0 12px;font-size:.92rem;font-weight:700;line-height:1.35} .app .res-all{display:flex;align-items:center;gap:7px;margin:-6px 0 12px;color:var(--muted);font-size:.78rem;line-height:1.3} .app .res-all b{color:var(--ink)} .app .res-all u{flex:none;width:2px;height:14px;border-radius:1px;background:var(--ink)}
 .app .poll{display:grid;gap:7px;margin:0;padding:0;list-style:none} .app .poll li{display:grid;grid-template-columns:5.6rem minmax(0,1fr) 2.7rem 2.3rem;gap:7px;align-items:center;font-size:.76rem;font-variant-numeric:tabular-nums}
 .app .poll span{font-weight:600;line-height:1.15} .app .poll .mid span{font-weight:800} .app .poll i{position:relative;height:17px;border-radius:6px;background:linear-gradient(var(--z) 0 0) 0/calc(var(--w)*100%) 100% no-repeat var(--panel)} .app .poll b{text-align:right} .app .poll small{color:var(--muted);font-size:.72rem;text-align:right}
 .app .poll u{position:absolute;top:-3px;bottom:-3px;left:calc(var(--a)*100%);width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);box-shadow:0 0 0 1.5px var(--paper)}
@@ -1083,8 +1108,8 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
     <div class="sim-text">
       <p class="note tour-hint">Tap a title to show that screen in the simulator.</p>
       <dl class="tour">
-        <div data-tour="popularity" data-on><dt><button type="button" aria-pressed="true">Popularity</button></dt><dd><span>Rate one card at a time.</span> <span>Rankings by category, with the general opinion in one word. Swipe a row to rate it, tap it for the details.</span> <span>Filter the ratings by sex, age and nationality. Your rating stays secret.</span> <span>A map of the hot spots: where the ratings go, and which way.</span></dd></div>
-        <div data-tour="news"><dt><button type="button" aria-pressed="false" data-t="sub.topics">Front page</button></dt><dd><span>The press, from the newspapers you choose. Anyone can add an article, comment on it and push it up or down. The ones pushed highest make the front page.</span> <span>Each article has its page, with the comments and their summary.</span></dd></div>
+        <div data-tour="popularity" data-on><dt><button type="button" aria-pressed="true">Popularity</button></dt><dd><span>Rate one card at a time.</span> <span>Rankings by category, with the general opinion in one word. Swipe a row to rate it, tap it for the details.</span> <span>Filter the ratings by sex, age and nationality. No other member sees your rating.</span> <span>A map of the hot spots: where the ratings go, and which way.</span></dd></div>
+        <div data-tour="news"><dt><button type="button" aria-pressed="false" data-t="sub.topics">Front page</button></dt><dd><span>The press. Anyone can add an article, comment on it and push it up or down. The ones pushed highest make the front page, the same for everyone. Your newspapers have their own page beside it.</span> <span>Each article has its page, with the comments and their summary.</span></dd></div>
         <div data-tour="search"><dt><button type="button" aria-pressed="false" data-t="nav.search">Search</button></dt><dd><span>The search field finds any topic on Wikipedia. To rate one of them, you will have to sign up.</span> <span>You can also search only Wikipedia, the press, the posts or the blog.</span></dd></div>
         <div data-tour="opinion"><dt><button type="button" aria-pressed="false">Opinion</button></dt><dd><span>Read posts from other participants, bring the most useful contributions to the top and join the discussion.</span></dd></div>
         <div data-tour="ai"><dt><button type="button" aria-pressed="false">MyAI</button></dt><dd>Your personal assistant. It finds a book, a film on your channels, a concert in your city. It also plans a trip, a weekend, a gift or an evening with friends. This is advice, not ads.</dd></div>
@@ -1159,6 +1184,8 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .schema .p{fill:var(--panel)}
 .schema .w{fill:var(--paper)}
 .schema text{fill:currentColor;stroke:none;font:600 14px var(--sans);text-anchor:middle;font-variant-numeric:tabular-nums}
+.schema text.big{font-size:20px}
+html:not([lang="fr"]) .fr-only{display:none}
 @keyframes schema-spin{to{transform:rotate(360deg)}}
 @keyframes schema-flow{to{stroke-dashoffset:-10}}
 @media (prefers-reduced-motion:no-preference){
@@ -1363,7 +1390,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 
 <article id="personal-ai" class="view page" hidden>
   <header class="page-head"><h1 tabindex="-1">An intelligence of your own</h1><p class="from"><a href="#pillars">Pillar 6 of 7</a></p></header>
-  <figure class="schema" role="img" aria-label="Diagram: your ratings feed a personal AI, which returns suggestions made for you."><svg viewBox="0 0 880 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="q" cx="440" cy="160" r="124"/><g class="s1"><circle class="d" cx="440" cy="160" r="46"/><circle class="k" cx="483.2" cy="175.7" r="5"/><circle class="w" cx="396.8" cy="144.3" r="5"/></g><g class="s2"><circle class="d" cx="440" cy="160" r="74"/><circle class="k" cx="452.8" cy="232.9" r="5"/><circle class="w" cx="368.5" cy="140.8" r="5"/><circle class="k" cx="487.6" cy="103.3" r="5"/></g><g class="s3"><circle class="d" cx="440" cy="160" r="102"/><circle class="k" cx="540.5" cy="177.7" r="5"/><circle class="w" cx="374.4" cy="238.1" r="5"/><circle class="k" cx="405.1" cy="64.2" r="5"/><circle class="w" cx="498.5" cy="76.4" r="5"/></g><circle class="p" cx="440" cy="160" r="26"/><path class="k" d="M440 144Q442.6 157.4 456 160Q442.6 162.6 440 176Q437.4 162.6 424 160Q437.4 157.4 440 144z"/><path class="d fl" d="M0 64L361.5 64"/><path class="k" d="M209 64L214 59L219 64L214 69z"/><path class="w" d="M357.5 64L361.5 60L365.5 64L361.5 68z"/><path class="d fl" d="M0 112L325.7 112"/><path class="k" d="M263 112L268 107L273 112L268 117z"/><path class="w" d="M321.7 112L325.7 108L329.7 112L325.7 116z"/><path class="d fl" d="M0 160L316 160"/><path class="k" d="M191 160L196 155L201 160L196 165z"/><path class="w" d="M312 160L316 156L320 160L316 164z"/><path class="d fl" d="M0 208L325.7 208"/><path class="k" d="M285 208L290 203L295 208L290 213z"/><path class="w" d="M321.7 208L325.7 204L329.7 208L325.7 212z"/><path class="d fl" d="M0 256L361.5 256"/><path class="k" d="M235 256L240 251L245 256L240 261z"/><path class="w" d="M357.5 256L361.5 252L365.5 256L361.5 260z"/><path class="d q" d="M546.2 224L880 224"/><path class="w" d="M542.2 224L546.2 220L550.2 224L546.2 228z"/><path class="d q" d="M564 160L880 160"/><path class="w" d="M560 160L564 156L568 160L564 164z"/><path d="M546.2 96L880 96"/><path class="w" d="M542.2 96L546.2 92L550.2 96L546.2 100z"/><circle class="p" cx="664" cy="96" r="16"/><path class="k" d="M664 87Q665.4 94.6 673 96Q665.4 97.4 664 105Q662.6 97.4 655 96Q662.6 94.6 664 87z"/></svg></figure>
+  <figure class="schema" role="img" aria-label="Diagram: your ratings feed an AI with three settings of your own. Its advice goes to you alone."><svg viewBox="0 0 880 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="q" cx="440" cy="160" r="124"/><path class="d fl" d="M0 64L361.5 64"/><path class="k" d="M209 64L214 59L219 64L214 69z"/><path class="w" d="M357.5 64L361.5 60L365.5 64L361.5 68z"/><path class="d fl" d="M0 112L325.7 112"/><path class="k" d="M263 112L268 107L273 112L268 117z"/><path class="w" d="M321.7 112L325.7 108L329.7 112L325.7 116z"/><path class="d fl" d="M0 160L316 160"/><path class="k" d="M191 160L196 155L201 160L196 165z"/><path class="w" d="M312 160L316 156L320 160L316 164z"/><path class="d fl" d="M0 208L325.7 208"/><path class="k" d="M285 208L290 203L295 208L290 213z"/><path class="w" d="M321.7 208L325.7 204L329.7 208L325.7 212z"/><path class="d fl" d="M0 256L361.5 256"/><path class="k" d="M235 256L240 251L245 256L240 261z"/><path class="w" d="M357.5 256L361.5 252L365.5 256L361.5 260z"/><path class="d q" d="M344.2 194.9A102 102 0 0 1 440 58"/><path d="M440 58A102 102 0 1 1 344.2 194.9"/><path d="M440 52L440 64"/><path class="d q" d="M496.7 207.6A74 74 0 1 1 440 86"/><path d="M440 86A74 74 0 0 1 496.7 207.6"/><path d="M440 80L440 92"/><path class="d q" d="M400.2 137A46 46 0 0 1 440 114"/><path d="M440 114A46 46 0 1 1 400.2 137"/><path d="M440 108L440 120"/><circle class="w" cx="344.2" cy="194.9" r="8"/><circle class="k" cx="344.2" cy="194.9" r="3"/><circle class="w" cx="496.7" cy="207.6" r="8"/><circle class="k" cx="496.7" cy="207.6" r="3"/><circle class="w" cx="400.2" cy="137" r="8"/><circle class="k" cx="400.2" cy="137" r="3"/><circle class="p" cx="440" cy="160" r="26"/><path class="k" d="M440 144Q442.56 157.44 456 160Q442.56 162.56 440 176Q437.44 162.56 424 160Q437.44 157.44 440 144z"/><path d="M564 160L660 160"/><path class="w" d="M560 160L564 156L568 160L564 164z"/><circle class="p" cx="608" cy="160" r="15"/><path class="k" d="M608 151Q609.44 158.56 617 160Q609.44 161.44 608 169Q606.56 161.44 599 160Q606.56 158.56 608 151z"/><circle class="w" cx="676" cy="160" r="24"/><circle class="k" cx="676" cy="154" r="5.52"/><path class="k" d="M665.92 172.6A10.08 10.08 0 0 1 686.08 172.6z"/></svg></figure>
   <div class="page-body">
     <aside class="infobox" aria-label="In short"><h2>In short</h2><dl>
       <div><dt>You choose</dt><dd>The model and its settings</dd></div>
@@ -1389,7 +1416,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 
 <article id="custom-feed" class="view page" hidden>
   <header class="page-head"><h1 tabindex="-1">Cognitive sovereignty</h1><p class="from"><a href="#pillars">Pillar 5 of 7</a></p></header>
-  <figure class="schema" role="img" aria-label="Diagram: three settings decide the mix of posts in your feed."><svg viewBox="0 0 880 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="q" cx="440" cy="160" r="124"/><path class="d fl" d="M0 92L336.3 92"/><path class="d fl" d="M543.7 92L880 92"/><rect class="w" x="194" y="85" width="20" height="14" rx="2.5"/><rect class="ki" x="260" y="85" width="20" height="14" rx="2.5"/><rect class="w" x="100" y="85" width="20" height="14" rx="2.5"/><rect class="w" x="588" y="85" width="20" height="14" rx="2.5"/><rect class="w" x="654" y="85" width="20" height="14" rx="2.5"/><rect class="ki" x="742" y="85" width="20" height="14" rx="2.5"/><path class="d fl" d="M0 160L316 160"/><path class="d fl" d="M564 160L880 160"/><rect class="ki" x="174" y="153" width="20" height="14" rx="2.5"/><rect class="w" x="228" y="153" width="20" height="14" rx="2.5"/><rect class="w" x="282" y="153" width="20" height="14" rx="2.5"/><rect class="w" x="74" y="153" width="20" height="14" rx="2.5"/><rect class="ki" x="580" y="153" width="20" height="14" rx="2.5"/><rect class="w" x="644" y="153" width="20" height="14" rx="2.5"/><rect class="w" x="708" y="153" width="20" height="14" rx="2.5"/><rect class="ki" x="796" y="153" width="20" height="14" rx="2.5"/><path class="d fl" d="M0 228L336.3 228"/><path class="d fl" d="M543.7 228L880 228"/><rect class="w" x="206" y="221" width="20" height="14" rx="2.5"/><rect class="ki" x="270" y="221" width="20" height="14" rx="2.5"/><rect class="ki" x="122" y="221" width="20" height="14" rx="2.5"/><rect class="w" x="598" y="221" width="20" height="14" rx="2.5"/><rect class="ki" x="662" y="221" width="20" height="14" rx="2.5"/><rect class="w" x="754" y="221" width="20" height="14" rx="2.5"/><path class="d q" d="M344.2 194.9A102 102 0 0 1 440 58"/><path d="M440 58A102 102 0 1 1 344.2 194.9"/><path d="M440 52L440 64"/><circle class="w" cx="344.2" cy="194.9" r="8"/><circle class="k" cx="344.2" cy="194.9" r="3"/><path class="d q" d="M496.7 207.6A74 74 0 1 1 440 86"/><path d="M440 86A74 74 0 0 1 496.7 207.6"/><path d="M440 80L440 92"/><circle class="w" cx="496.7" cy="207.6" r="8"/><circle class="k" cx="496.7" cy="207.6" r="3"/><path class="d q" d="M400.2 137A46 46 0 0 1 440 114"/><path d="M440 114A46 46 0 1 1 400.2 137"/><path d="M440 108L440 120"/><circle class="w" cx="400.2" cy="137" r="8"/><circle class="k" cx="400.2" cy="137" r="3"/><circle class="p" cx="440" cy="160" r="20"/><circle class="k" cx="440" cy="160" r="4.5"/></svg></figure>
+  <figure class="schema" role="img" aria-label="Diagram: a person's head with three settings inside, which decide the mix of posts in the feed."><svg viewBox="0 0 880 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="q" cx="440" cy="160" r="124"/><path class="d fl" d="M0 92L336.3 92"/><path class="d fl" d="M543.7 92L880 92"/><rect class="w" x="100" y="85" width="20" height="14" rx="2.5"/><rect class="w" x="194" y="85" width="20" height="14" rx="2.5"/><rect class="ki" x="260" y="85" width="20" height="14" rx="2.5"/><rect class="ki" x="588" y="85" width="20" height="14" rx="2.5"/><rect class="w" x="654" y="85" width="20" height="14" rx="2.5"/><rect class="ki" x="742" y="85" width="20" height="14" rx="2.5"/><path class="d fl" d="M0 160L316 160"/><path class="d fl" d="M564 160L880 160"/><rect class="w" x="74" y="153" width="20" height="14" rx="2.5"/><rect class="ki" x="174" y="153" width="20" height="14" rx="2.5"/><rect class="w" x="228" y="153" width="20" height="14" rx="2.5"/><rect class="w" x="282" y="153" width="20" height="14" rx="2.5"/><rect class="w" x="580" y="153" width="20" height="14" rx="2.5"/><rect class="ki" x="644" y="153" width="20" height="14" rx="2.5"/><rect class="w" x="708" y="153" width="20" height="14" rx="2.5"/><rect class="ki" x="796" y="153" width="20" height="14" rx="2.5"/><path class="d fl" d="M0 228L336.3 228"/><path class="d fl" d="M543.7 228L880 228"/><rect class="ki" x="122" y="221" width="20" height="14" rx="2.5"/><rect class="w" x="206" y="221" width="20" height="14" rx="2.5"/><rect class="w" x="270" y="221" width="20" height="14" rx="2.5"/><rect class="ki" x="598" y="221" width="20" height="14" rx="2.5"/><rect class="w" x="662" y="221" width="20" height="14" rx="2.5"/><rect class="ki" x="754" y="221" width="20" height="14" rx="2.5"/><path class="p" d="M400 277.4L400 226C374 210 358 180 360 146C363 100 398 70 440 70C484 70 510 100 511 140L525 169Q528 176 519 178L513 179L515 189L509 194L512 200Q513 206 508 209L508 215Q506 229 490 229L472 227L472 279.8"/><path d="M384 112L462 112"/><path class="q" d="M462 112L486 112"/><circle class="w" cx="462" cy="112" r="8"/><circle class="k" cx="462" cy="112" r="3"/><path d="M384 142L408 142"/><path class="q" d="M408 142L486 142"/><circle class="w" cx="408" cy="142" r="8"/><circle class="k" cx="408" cy="142" r="3"/><path d="M384 172L440 172"/><path class="q" d="M440 172L486 172"/><circle class="w" cx="440" cy="172" r="8"/><circle class="k" cx="440" cy="172" r="3"/></svg></figure>
   <div class="page-body">
     <aside class="infobox" aria-label="In short"><h2>In short</h2><dl>
       <div><dt>The front page</dt><dd>Shared by everyone</dd></div>
@@ -1421,7 +1448,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 
 <article id="structured-data" class="view page" hidden>
   <header class="page-head"><h1 tabindex="-1">Majority judgment</h1><p class="from"><a href="#pillars">Pillar 2 of 7</a></p></header>
-  <figure class="schema" role="img" aria-label="Diagram: the ratings counted on each of the five values, from −10 to +10."><svg viewBox="0 0 880 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="d q" d="M440 30L440 244"/><path class="q" d="M0 244L880 244"/><path class="d fl" d="M0 98L252 98"/><rect class="p" x="252" y="98" width="48" height="146"/><path class="k" d="M271 98L276 93L281 98L276 103z"/><text x="276" y="271">−10</text><path class="d fl" d="M0 180L334 180"/><rect class="p" x="334" y="180" width="48" height="64"/><path class="k" d="M353 180L358 175L363 180L358 185z"/><text x="358" y="271">−3</text><rect class="p" x="416" y="208" width="48" height="36"/><path class="k" d="M435 208L440 203L445 208L440 213z"/><text x="440" y="271">0</text><path class="d fl" d="M546 154L880 154"/><rect class="p" x="498" y="154" width="48" height="90"/><path class="k" d="M517 154L522 149L527 154L522 159z"/><text x="522" y="271">+3</text><path class="d fl" d="M628 64L880 64"/><rect class="p" x="580" y="64" width="48" height="180"/><path class="k" d="M599 64L604 59L609 64L604 69z"/><text x="604" y="271">+10</text><path d="M236 244L644 244"/><path class="q" d="M84 239L84 249"/><path class="q" d="M150 239L150 249"/><path class="q" d="M730 239L730 249"/><path class="q" d="M796 239L796 249"/></svg></figure>
+  <figure class="schema" role="img" aria-label="Diagram: ratings lined up from −10 to +10. The one in the middle gives the word: Positive."><svg viewBox="0 0 880 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="q" d="M0 236L880 236"/><path class="d fl" d="M190.4 168L190.4 78L356 78"/><path class="d fl" d="M689.6 168L689.6 78L524 78"/><rect class="p" x="181.5" y="168" width="80.2" height="44" rx="5"/><circle class="w" cx="190.4" cy="190" r="5.4"/><circle class="w" cx="211.2" cy="190" r="5.4"/><circle class="w" cx="232" cy="190" r="5.4"/><circle class="w" cx="252.8" cy="190" r="5.4"/><path class="q" d="M221.6 231L221.6 241"/><text x="221.6" y="264">−10</text><rect class="p" x="264.7" y="168" width="80.2" height="44" rx="5"/><circle class="w" cx="273.6" cy="190" r="5.4"/><circle class="w" cx="294.4" cy="190" r="5.4"/><circle class="w" cx="315.2" cy="190" r="5.4"/><circle class="w" cx="336" cy="190" r="5.4"/><path class="q" d="M304.8 231L304.8 241"/><text x="304.8" y="264">−3</text><rect class="p" x="347.9" y="168" width="59.4" height="44" rx="5"/><circle class="w" cx="356.8" cy="190" r="5.4"/><circle class="w" cx="377.6" cy="190" r="5.4"/><circle class="w" cx="398.4" cy="190" r="5.4"/><path class="q" d="M377.6 231L377.6 241"/><text x="377.6" y="264">0</text><rect class="p" x="410.3" y="168" width="163.4" height="44" rx="5"/><circle class="w" cx="419.2" cy="190" r="5.4"/><circle class="k" cx="440" cy="190" r="8"/><circle class="w" cx="460.8" cy="190" r="5.4"/><circle class="w" cx="481.6" cy="190" r="5.4"/><circle class="w" cx="502.4" cy="190" r="5.4"/><circle class="w" cx="523.2" cy="190" r="5.4"/><circle class="w" cx="544" cy="190" r="5.4"/><circle class="w" cx="564.8" cy="190" r="5.4"/><path class="q" d="M492 231L492 241"/><text x="492" y="264">+3</text><rect class="p" x="576.7" y="168" width="121.8" height="44" rx="5"/><circle class="w" cx="585.6" cy="190" r="5.4"/><circle class="w" cx="606.4" cy="190" r="5.4"/><circle class="w" cx="627.2" cy="190" r="5.4"/><circle class="w" cx="648" cy="190" r="5.4"/><circle class="w" cx="668.8" cy="190" r="5.4"/><circle class="w" cx="689.6" cy="190" r="5.4"/><path class="q" d="M637.6 231L637.6 241"/><text x="637.6" y="264">+10</text><path d="M440 102L440 182"/><path class="k" d="M435 142L440 137L445 142L440 147z"/><rect class="w" x="356" y="54" width="168" height="48" rx="24"/><text class="big en-only" x="440" y="85">Positive</text><text class="big fr-only" x="440" y="85">Positif</text></svg></figure>
   <div class="page-body">
     <aside class="infobox" aria-label="In short"><h2>In short</h2><dl>
       <div><dt>Rating scale</dt><dd>−10, −3, 0, +3, +10</dd></div>
@@ -1446,7 +1473,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 
 <article id="open-source" class="view page" hidden>
   <header class="page-head"><h1 tabindex="-1">The right to verify</h1><p class="from"><a href="#pillars">Pillar 7 of 7</a></p></header>
-  <figure class="schema" role="img" aria-label="Diagram: a transparent box whose inside is visible, with the history of its changes."><svg viewBox="0 0 880 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="q" cx="440" cy="160" r="124"/><path class="d fl" d="M0 160L316 160"/><path class="d" d="M96 160C126 160 126 92 156 92L236 92C266 92 266 160 296 160"/><path class="d fl" d="M176 160C206 160 206 228 236 228L336.3 228"/><circle class="w" cx="96" cy="160" r="5.5"/><circle class="w" cx="176" cy="160" r="5.5"/><circle class="k" cx="296" cy="160" r="5.5"/><path class="k" d="M191 92L196 87L201 92L196 97z"/><circle class="w" cx="286" cy="228" r="5.5"/><path class="d fl" d="M564 160L880 160"/><path class="d fl" d="M704 160C734 160 734 92 764 92L880 92"/><path class="d" d="M543.7 228L604 228C634 228 634 160 664 160"/><circle class="k" cx="612" cy="160" r="5.5"/><circle class="w" cx="704" cy="160" r="5.5"/><circle class="w" cx="800" cy="160" r="5.5"/><path class="k" d="M801 92L806 87L811 92L806 97z"/><circle class="w" cx="576" cy="228" r="5.5"/><path class="w" d="M312 160L316 156L320 160L316 164z"/><path class="w" d="M560 160L564 156L568 160L564 164z"/><path d="M440 68L519.7 114L519.7 206L440 252L360.3 206L360.3 114z"/><path class="d q" d="M440 160L440 68"/><path class="d q" d="M440 160L519.7 206"/><path class="d q" d="M440 160L360.3 206"/><path d="M440 160L360.3 114"/><path d="M440 160L519.7 114"/><path d="M440 160L440 252"/><path class="p" d="M440 122L472.9 141L472.9 179L440 198L407.1 179L407.1 141z"/><path class="d q" d="M440 160L440 122"/><path class="d q" d="M440 160L472.9 179"/><path class="d q" d="M440 160L407.1 179"/><path d="M440 160L407.1 141"/><path d="M440 160L472.9 141"/><path d="M440 160L440 198"/></svg></figure>
+  <figure class="schema" role="img" aria-label="Diagram: the code under a magnifying glass, with the history of its versions on each side."><svg viewBox="0 0 880 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="q" cx="440" cy="160" r="124"/><path class="d fl" d="M0 160L316 160"/><path class="d" d="M96 160C126 160 126 92 156 92L236 92C266 92 266 160 296 160"/><path class="d fl" d="M176 160C206 160 206 228 236 228L336.3 228"/><circle class="w" cx="96" cy="160" r="5.5"/><circle class="w" cx="176" cy="160" r="5.5"/><circle class="k" cx="296" cy="160" r="5.5"/><path class="k" d="M191 92L196 87L201 92L196 97z"/><circle class="w" cx="286" cy="228" r="5.5"/><path class="d fl" d="M564 160L880 160"/><path class="d fl" d="M704 160C734 160 734 92 764 92L880 92"/><path class="d" d="M543.7 228L604 228C634 228 634 160 664 160"/><circle class="k" cx="612" cy="160" r="5.5"/><circle class="w" cx="704" cy="160" r="5.5"/><circle class="w" cx="800" cy="160" r="5.5"/><path class="k" d="M801 92L806 87L811 92L806 97z"/><circle class="w" cx="576" cy="228" r="5.5"/><path class="w" d="M312 160L316 156L320 160L316 164z"/><path class="w" d="M560 160L564 156L568 160L564 164z"/><rect class="p" x="366" y="70" width="126" height="180" rx="6"/><path class="b" d="M382 90L430 90"/><path class="q" d="M394 106L470 106"/><path class="q" d="M394 122L452 122"/><path class="q" d="M406 138L474 138"/><path class="q" d="M406 154L440 154"/><path class="q" d="M394 170L462 170"/><path class="b" d="M382 186L410 186"/><path class="q" d="M394 202L444 202"/><path class="q" d="M394 218L466 218"/><path class="q" d="M382 234L424 234"/><path stroke-width="9" stroke-linecap="round" d="M500 206L522 228"/><circle class="w" cx="462" cy="168" r="48"/><circle class="q" cx="462" cy="168" r="41"/><path class="b" d="M442 169L456 184L484 153"/></svg></figure>
   <div class="page-body">
     <aside class="infobox" aria-label="In short"><h2>In short</h2><dl>
       <div><dt>Available now</dt><dd>Server code</dd></div>
@@ -1456,7 +1483,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
     <p class="lead">We say that everyone counts once. If you change a rating from +10 to −3, what happened to the +10? You should be able to check for yourself, even if you have never written a line of code.</p>
     <h2>Start with a result</h2>
     <p>Look for one less +10 and one more −3. The total must stay the same. Sort the ratings to check the majority grade yourself.</p>
-    <p><a href="manifeste.html#verifier">Try it with sample ratings in French</a></p>
+    <p><a href="transparence.html#calcul" hreflang="fr">Try it with sample ratings in French</a></p>
     <h2>Read the server code</h2>
     <p>We publish the code that counts the ratings and ranks the articles. The code for personal feeds and MyAI will follow as they are built. Ask your AI to show you the lines that support its answer. It can make mistakes.</p>
     <p><a href="code.txt">Read the public code</a></p>
@@ -1472,7 +1499,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 
 <article id="wikipedia" class="view page" hidden>
   <header class="page-head"><h1 tabindex="-1">The right to count</h1><p class="from"><a href="#pillars">Pillar 1 of 7</a></p></header>
-  <figure class="schema" role="img" aria-label="Diagram: Wikipedia pages around a globe that stands on a base."><svg viewBox="0 0 880 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="q" d="M0 284L880 284"/><path class="d fl" d="M352.5 99.4L255 62"/><path class="d q" d="M221 62L0 62"/><path class="k" d="M347.5 99.4L352.5 94.4L357.5 99.4L352.5 104.4z"/><path class="d fl" d="M348.1 131.1L219 136"/><path class="d q" d="M185 136L0 136"/><path class="k" d="M343.1 131.1L348.1 126.1L353.1 131.1L348.1 136.1z"/><path class="d fl" d="M355.9 165.2L267 212"/><path class="d q" d="M233 212L0 212"/><path class="k" d="M350.9 165.2L355.9 160.2L360.9 165.2L355.9 170.2z"/><path class="d fl" d="M527.5 99.4L625 62"/><path class="d q" d="M659 62L880 62"/><path class="k" d="M522.5 99.4L527.5 94.4L532.5 99.4L527.5 104.4z"/><path class="d fl" d="M531.9 131.1L661 136"/><path class="d q" d="M695 136L880 136"/><path class="k" d="M526.9 131.1L531.9 126.1L536.9 131.1L531.9 136.1z"/><path class="d fl" d="M524.1 165.2L613 212"/><path class="d q" d="M647 212L880 212"/><path class="k" d="M519.1 165.2L524.1 160.2L529.1 165.2L524.1 170.2z"/><circle class="q" cx="440" cy="128" r="92"/><circle class="p" cx="440" cy="128" r="80"/><ellipse class="q" cx="440" cy="128" rx="30" ry="80"/><ellipse class="q" cx="440" cy="128" rx="58" ry="80"/><path d="M360 128L520 128"/><path class="q" d="M370.7 88L509.3 88"/><path class="q" d="M370.7 168L509.3 168"/><path class="q" d="M440 48L440 208"/><path d="M440 208L440 246"/><rect class="p" x="354" y="246" width="172" height="16"/><rect class="p" x="318" y="262" width="244" height="22"/><rect class="w" x="221" y="40" width="34" height="44" rx="3"/><path d="M228 51L248 51"/><path class="q" d="M228 59L248 59"/><path class="q" d="M228 67L241 67"/><rect class="w" x="185" y="114" width="34" height="44" rx="3"/><path d="M192 125L212 125"/><path class="q" d="M192 133L212 133"/><path class="q" d="M192 141L205 141"/><rect class="w" x="233" y="190" width="34" height="44" rx="3"/><path d="M240 201L260 201"/><path class="q" d="M240 209L260 209"/><path class="q" d="M240 217L253 217"/><rect class="w" x="625" y="40" width="34" height="44" rx="3"/><path d="M632 51L652 51"/><path class="q" d="M632 59L652 59"/><path class="q" d="M632 67L645 67"/><rect class="w" x="661" y="114" width="34" height="44" rx="3"/><path d="M668 125L688 125"/><path class="q" d="M668 133L688 133"/><path class="q" d="M668 141L681 141"/><rect class="w" x="613" y="190" width="34" height="44" rx="3"/><path d="M620 201L640 201"/><path class="q" d="M620 209L640 209"/><path class="q" d="M620 217L633 217"/></svg></figure>
+  <figure class="schema" role="img" aria-label="Diagram: six people linked to the page of one topic, where each opinion adds a mark."><svg viewBox="0 0 880 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="q" cx="440" cy="160" r="124"/><path class="d q" d="M208 76L0 76"/><path class="d fl" d="M248 76L327.467 107.92"/><path class="k" d="M322.467 107.92L327.467 102.92L332.467 107.92L327.467 112.92z"/><circle class="w" cx="228" cy="76" r="20"/><circle class="k" cx="228" cy="71" r="4.6"/><path class="k" d="M219.6 86.5A8.4 8.4 0 0 1 236.4 86.5z"/><path class="d q" d="M188 160L0 160"/><path class="d fl" d="M228 160L316 160"/><path class="k" d="M311 160L316 155L321 160L316 165z"/><circle class="w" cx="208" cy="160" r="20"/><circle class="k" cx="208" cy="155" r="4.6"/><path class="k" d="M199.6 170.5A8.4 8.4 0 0 1 216.4 170.5z"/><path class="d q" d="M208 244L0 244"/><path class="d fl" d="M248 244L327.467 212.08"/><path class="k" d="M322.467 212.08L327.467 207.08L332.467 212.08L327.467 217.08z"/><circle class="w" cx="228" cy="244" r="20"/><circle class="k" cx="228" cy="239" r="4.6"/><path class="k" d="M219.6 254.5A8.4 8.4 0 0 1 236.4 254.5z"/><path class="d q" d="M672 76L880 76"/><path class="d fl" d="M632 76L552.533 107.92"/><path class="k" d="M547.533 107.92L552.533 102.92L557.533 107.92L552.533 112.92z"/><circle class="w" cx="652" cy="76" r="20"/><circle class="k" cx="652" cy="71" r="4.6"/><path class="k" d="M643.6 86.5A8.4 8.4 0 0 1 660.4 86.5z"/><path class="d q" d="M692 160L880 160"/><path class="d fl" d="M652 160L564 160"/><path class="k" d="M559 160L564 155L569 160L564 165z"/><circle class="w" cx="672" cy="160" r="20"/><circle class="k" cx="672" cy="155" r="4.6"/><path class="k" d="M663.6 170.5A8.4 8.4 0 0 1 680.4 170.5z"/><path class="d q" d="M672 244L880 244"/><path class="d fl" d="M632 244L552.533 212.08"/><path class="k" d="M547.533 212.08L552.533 207.08L557.533 212.08L552.533 217.08z"/><circle class="w" cx="652" cy="244" r="20"/><circle class="k" cx="652" cy="239" r="4.6"/><path class="k" d="M643.6 254.5A8.4 8.4 0 0 1 660.4 254.5z"/><rect class="p" x="374" y="72" width="132" height="176" rx="6"/><path class="b" d="M392 94L456 94"/><path class="q" d="M392 108L488 108"/><path class="q" d="M392 118L474 118"/><path class="b" d="M398 140L398 166"/><path class="b" d="M407 140L407 166"/><path class="b" d="M416 140L416 166"/><path class="b" d="M425 140L425 166"/><path class="b" d="M392 161L431 145"/><path class="b" d="M454 140L454 166"/><path class="b" d="M463 140L463 166"/><path class="b" d="M472 140L472 166"/><path class="b" d="M481 140L481 166"/><path class="b" d="M448 161L487 145"/><path class="b" d="M398 192L398 218"/><path class="b" d="M407 192L407 218"/><path class="b" d="M416 192L416 218"/><path class="b" d="M425 192L425 218"/><path class="b" d="M392 213L431 197"/><path class="b" d="M454 192L454 218"/><path class="b" d="M463 192L463 218"/><path class="b" stroke-dasharray="1 5" d="M472 192L472 218"/></svg></figure>
   <div class="page-body">
     <aside class="infobox" aria-label="In short"><h2>In short</h2><dl>
       <div><dt>Starting point</dt><dd>A Wikipedia article</dd></div>
@@ -1712,6 +1739,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       <div><dt>How do you keep bots out?</dt><dd>The pilot counts each account once per topic. We plan to confirm access to a phone number first and then check an ID and a short face video once. We will publish our test results, including errors.</dd></div>
       <div><dt>If I show my ID, how do I stay anonymous?</dt><dd>Opidia will carry out the check in-house and immediately delete the copy of the ID and the video. A separate encrypted digital fingerprint will only serve to detect repeat registrations. It will have no account identifier.</dd></div>
       <div><dt>How do I rate a topic?</dt><dd>With a swipe: to the right if you like it, to the left if you do not. Five ratings are possible: −10, −3, 0, +3 and +10. The ranking is inspired by the <a href="#method">Majority Judgment theory</a>.</dd></div>
+      <div><dt>Can everything be rated?</dt><dd>Almost everything that has a Wikipedia page. A few pages can be read but not rated or commented on: religions and their prophets, what a person is (their origin, their religion, their sexual orientation, their gender, their disability) and the royal families held as sacred in their country. It is a matter of respect, and the rule is the same for everyone. On everything else, you have the floor.</dd></div>
       <div><dt>Can I share a press article?</dt><dd>Yes, any article. You add it, people comment on it and push it up with ▲. The articles pushed highest make the front page.</dd></div>
       <div><dt>Are the results representative?</dt><dd>Results describe the people who answered. To estimate what a wider population thinks, we will need to specify who it includes, how the estimate was made and how uncertain it is.</dd></div>
       <div><dt>What is the personal AI?</dt><dd>MyAI will use the ratings you choose to share to help you find books, films, events and trips. You can change models. No company can pay to be recommended.</dd></div>
@@ -1724,21 +1752,22 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       <div data-only="test"><dt>Is Opidia open yet?</dt><dd>Not yet. Today this site shows the project, a simulator with sample figures, and a test version. The pilot runs from 25 December 2026 to the end of February 2027.</dd></div>
     <div data-only="pilote"><dt>Is Opidia open yet?</dt><dd>The pilot is open, from 25 December 2026 to the end of February 2027. A passkey is enough to read, rate and write. On this site, the main trends and the simulator still show sample figures.</dd></div>
       <div><dt>Should I sign up at launch?</dt><dd>A passkey is enough to open a pilot account. Before you rate or write, we ask for your nationality, sex and year of birth. Your town is optional. We will publish the verification procedure before introducing it.</dd></div>
+      <div><dt>What is a pioneer?</dt><dd>One of the first 100 people who signed up and gave an opinion. Pioneers receive the Pioneer badge and write in the Opidia Workshop, the pioneers' forum, where the choices of the project are discussed: they propose, every member rates, and the team says what it keeps and why. A place is kept by taking part: after two weeks without an opinion, a comment or a ▲, it goes to the next person.</dd></div>
       <div><dt>What if I never have my identity checked?</dt><dd>At the end of August 2027, your ratings, your comments and the rest of your data are erased. If your phone number is not confirmed, this happens earlier, at the end of April 2027. You keep your account and your passkey. You can still read Opidia. To rate and write again, you only need to pass the check.</dd></div>
       <div><dt>What is a passkey?</dt><dd>It is how phones now sign you in without a password: with your fingerprint, your face or the code of your device. A passkey lets you sign in. On its own, it does not prove that a human chose the rating.</dd></div>
       <div><dt>During the launch, does each rating come from a verified person?</dt><dd>Not yet, and each result will say so. During the first months, ratings come from accounts that are not verified yet. At the end, only the ratings and the comments of verified people will remain: that is how the rule “one verified person, one voice” will be kept.</dd></div>
     </dl>
     <h2 class="qa-part">Checking the promise</h2>
     <dl class="story wide last">
-      <div><dt>How can I check that Opidia keeps its promises?</dt><dd>Each of the seven commitments comes with a way to check it. For example: recompute a result yourself from the number of ratings, or have a third party test whether a rating can be traced back to its author. One page says, commitment by commitment, what is done and what is not: <a href="preuves.html" hreflang="fr">Architecture and proofs</a> <small class="en-only">(in French)</small></dd></div>
+      <div><dt>How can I check that Opidia keeps its promises?</dt><dd>Each of the seven pillars comes with a way to check it. For example: recompute a result yourself from the number of ratings, or have a third party test whether a rating can be traced back to its author. One page says, pillar by pillar, what is done and what is not: <a href="preuves.html" hreflang="fr">Architecture and proofs</a> <small class="en-only">(in French)</small></dd></div>
       <div><dt>I am not a developer. How can I check the code?</dt><dd>Ask your AI. A button opens it with the questions already written and the address of our code. <a href="#ask">Ask your AI</a></dd></div>
-      <div><dt>Is the code public yet?</dt><dd>Yes, the code of our server is: it counts the ratings and ranks the articles. The code of the feeds and of MyAI will follow, once they exist. The open source licence is still to be chosen. And it remains to be proven that the code examined is the one that runs the service. <a href="code.txt">Read the code</a> <span data-if="code">It is also published <a data-code-link href="preuves.html#verifier" rel="noopener">with its tests</a>.</span></dd></div>
+      <div><dt>Is the code public yet?</dt><dd>Yes, the code of our server is: it counts the ratings and ranks the articles. The code of the feeds and of MyAI will follow, once they exist. It remains to be proven that the code examined is the one that runs the service. <a href="code.txt">Read the code</a> <span data-if="code">It is also published <a data-code-link href="preuves.html#verifier" rel="noopener">with its tests</a>, under the free AGPL-3.0 licence.</span></dd></div>
       <div><dt>Is anonymity proven yet?</dt><dd>The pilot uses pseudonyms. Independent reviewers will have to check that the future verification system cannot connect an opinion to an identity, even through logs and backups.</dd></div>
       <div data-only="test"><dt>What does the test version keep about me?</dt><dd>A 6-digit code in scrambled form, your nationality, your sex, your year of birth, your town if you give it, a pseudonym, and what you do. No name, no e-mail address, no phone number, no ID document. You can delete your account at any time: everything is erased at once, except the articles you shared, which stay without your name.</dd></div>
     <div data-only="pilote"><dt>What does Opidia keep about me during the pilot?</dt><dd>The public half of your passkey, which is used to recognise you, a pseudonym, and what you do. The secret half never leaves your device. The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional. No name, no e-mail address, no phone number, no ID document. You can delete your account at any time: everything is erased at once, except the articles you shared, which stay without your name.</dd></div>
       <div><dt>Can an AI rate in my place?</dt><dd>No. You will have to confirm each opinion. A general mandate given to an agent will never be enough. Your personal AI uses the opinions you allow, without ever rating.</dd></div>
       <div><dt>Is the majority always right?</dt><dd>No. Truth, though, is not put to a vote. It is sought in a public debate where ideas are confronted and facts are checked. Opidia shows what those who rated think, not what is true.</dd></div>
-      <div><dt>What happens when a headline turns out to be wrong?</dt><dd>The correction will have to follow the article everywhere it has circulated, even if nobody pushes it to the front page. This is a commitment of the manifesto. It is not built yet.</dd></div>
+      <div><dt>What happens when a headline turns out to be wrong?</dt><dd>The correction will have to follow the article everywhere it has circulated, even if nobody pushes it to the front page. It is not built yet.</dd></div>
       <div><dt>What would make you change your mind?</dt><dd>We will publish the criteria of our trials before we know their results. Everyone can then compare what we promised with what we obtained. One example: if only the regulars speak up more, we will have failed.</dd></div>
       <div><dt>Who is behind Opidia?</dt><dd>Its founder, Badr EL MOUJTAHID, who signs the manifesto. The project is carried by the company NFGO SAS, until a separate entity is created with new partners in early 2027. The team is being formed.</dd></div>
     </dl>
@@ -1773,6 +1802,10 @@ html:not([data-code]) [data-if="code"]{display:none!important}
     <h2>Who carries Opidia</h2>
     <p>Its founder is Badr EL MOUJTAHID. The project is carried by the company NFGO SAS, until a separate entity is created with new partners in early 2027.</p>
     </div>
+    <h2>Pages that cannot be rated</h2>
+    <p>A few pages can be read but not rated or commented on: religions and their prophets, what a person is (their origin, their religion, their sexual orientation, their gender, their disability) and the royal families held as sacred in their country. The rule is the same for everyone.</p>
+    <h2>The pioneers</h2>
+    <p>The first 100 people who signed up and gave an opinion are pioneers: they receive the Pioneer badge and write in the Opidia Workshop, the pioneers' forum. Every member can read it and rate the proposals. A place is kept by taking part: after two weeks without an opinion, a comment or a ▲, it goes to the next person.</p>
     <h2>Wikipedia and photos</h2>
     <p>Topics, summaries and photos come from Wikipedia and Wikimedia Commons, under their free licences. The author and the licence of each photo are shown on the Information tab of its topic. Opidia is an independent project, not affiliated with Wikipedia or the Wikimedia Foundation.</p>
     <h2>Using the site</h2>
@@ -1801,8 +1834,12 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       <li><p>6 ratings: −10, −10, −3, +3, +10, +10. The two in the middle are −3 and +3; the lower one is kept, so the median is −3, not 0.</p>
         <div class="mjx" aria-hidden="true"><span class="mjx-row"><i data-lv="-2">−10</i><i data-lv="-2">−10</i><i data-lv="-1" class="mid">−3</i><i data-lv="1">+3</i><i data-lv="2">+10</i><i data-lv="2">+10</i></span><span class="mjx-to">→</span><span class="mjv" data-lv="-1">−3</span></div></li>
     </ul>
+    <h2>From 5 ratings</h2>
+    <p>In the pilot, the result of a topic is shown from 5 ratings. Below that, only the number of ratings appears: showing one or two ratings would amount to showing someone's rating. The same rule holds for a group (sex, age, nationality) in a filter, and for the curve of a topic: one more point is kept only if at least 5 people have rated since the previous one.</p>
+    <h2>Divided opinions</h2>
+    <p>The word shown first is the one of the median. There is one exception: when at least 4 ratings in 10 are negative and at least 4 in 10 are positive, “Divided” takes its place. The median is still worked out: on the page of the topic, its word is written just below, with both numbers.</p>
     <h2>Equal medians</h2>
-    <p>With only five possible ratings, many topics share the same median. They are separated as Balinski and Laraki propose: one rating equal to the median is taken away from each topic, and the medians of what is left are compared. The topic with the higher one ranks first. If they are still equal, the same step is taken again. Two identical sets of ratings stay equal.</p>
+    <p>With only five possible ratings, many topics share the same median. They are separated as Balinski and Laraki propose: one rating equal to the median is taken away from each topic, and the medians of what is left are compared. The topic with the higher one ranks first. If they are still equal, the same step is taken again. If one set runs out first, the topic with more ratings ranks first. Two identical sets of ratings stay equal.</p>
     <h2>The other figures</h2>
     <ul>
       <li>The pop score is the sum of all the ratings. The more people rate a topic, the further it moves from zero: up if the topic is liked, down if it is rejected.</li>
@@ -1820,7 +1857,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
   <header class="page-head"><h1 tabindex="-1">Rules</h1><p class="from">Proposal, being discussed with the team</p></header>
   <div class="page-body">
     <p class="lead">Fewer messages, better heard. On Twitter, 10% of users write 80% of the tweets. On Opidia, everyone has the same budget of comments, and can give their voice to a spokesperson.</p>
-    <p class="note">These rules are a proposal. They are not yet applied in the preview, except on profiles: the public average of ratings, and giving your voice.</p>
+    <p class="note">These rules are a proposal. The pilot already applies some of them: one rating per person and per topic, the weekly budget (3 comments, 1 article and 1 long post per category), 10 replies a day, giving your voice, the statuses (with 5 voices instead of 500 to become a Voice, for the time of the pilot), one point per ▲, and the public average from 20 ratings. The rest is not applied yet: for now, a report hides nothing. In the simulator of this site, only two show, on profiles: the public average of ratings, and giving your voice.</p>
     <h2>Getting started</h2>
     <ol class="rules">
       <li>Before commenting in a category (Sport, Culture…), rate 10 topics in that category.</li>
@@ -1845,8 +1882,8 @@ html:not([data-code]) [data-if="code"]{display:none!important}
     <h2>Rating topics</h2>
     <ol class="rules" start="13">
       <li>One person, one rating per topic. Everyone counts the same, even Voices and Big Voices.</li>
-      <li>Your rating of a topic is secret. The average of all your ratings is public, from 20 ratings.</li>
-      <li>You see a topic's figures after you rate it, or after you skip.</li>
+      <li>No other member sees your rating of a topic. The average of all your ratings is public, from 20 ratings.</li>
+      <li>You can see the results of a topic without rating it.</li>
       <li>You can change your rating whenever you like.</li>
       <li>If many new accounts rate a topic all at once, Opidia flags it.</li>
     </ol>
@@ -1906,22 +1943,22 @@ html:not([data-code]) [data-if="code"]{display:none!important}
     <p data-only="pilote">Your passkey is kept by your device, or by the password manager you chose. Opidia never receives its secret half.</p>
     <div data-only="test">
     <h2>If you create a test account</h2>
-    <p>Opidia records your 6-digit code in scrambled form, your nationality, your sex, your year of birth, your town if you give it, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, and who you give your voice to. No name, no e-mail address, no phone number.</p>
-    <p>Others see your pseudonym, nationality, sex, age group, comments, articles and long posts. They also see how many voices you receive, never who gives them. They never see your ratings, only their average once you have given 20.</p>
+    <p>Opidia records your 6-digit code in scrambled form, your nationality, your sex, your year of birth, your town if you give it, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, reports, who you give your voice to, and what you write, rate and check in the Workshop. For a pioneer: the place, and the day it was obtained or lost. No name, no e-mail address, no phone number.</p>
+    <p>Others see your pseudonym, nationality, sex, age group, comments, articles, long posts, what you write in the Workshop and, if you have it and do not hide it, the Pioneer badge. They also see how many voices you receive, never who gives them. They never see your ratings, only their average once you have given 20.</p>
     <p>One cookie keeps you signed in for 90 days. Your IP address is kept for two hours at most, to stop people who try to guess codes.</p>
     <p>The photos of the press articles come from the newspapers, which receive your IP address when they are displayed.</p>
     <p>You can delete your account in your profile, at any time. Everything is erased at once. The articles you shared stay, without your name.</p>
-    <p>A message you send from Your feedback on Opidia is kept without your account: nothing says who wrote it, so it stays if you delete your account. The team has a page that shows totals (accounts, nationalities, age groups, ratings per day) and these messages. It shows neither the list of accounts nor the ratings of any person.</p>
+    <p>A message you send from Your feedback on Opidia is kept without your account: nothing says who wrote it, so it stays if you delete your account. The team has a page that shows totals (accounts, nationalities, age groups, ratings per day) and these messages. It shows neither the list of accounts nor the ratings of any person. The team also runs the Workshop from that page: it reads there what every member can read, and publishes its answers.</p>
     </div>
     <div data-only="pilote">
     <h2>If you create an account</h2>
-    <p>Opidia records the public half of your passkey, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, and who you give your voice to. No name, no e-mail address, no phone number.</p>
+    <p>Opidia records the public half of your passkey, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, reports, who you give your voice to, and what you write, rate and check in the Workshop. For a pioneer: the place, and the day it was obtained or lost. No name, no e-mail address, no phone number.</p>
     <p>The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional.</p>
-    <p>Others see your pseudonym, nationality, sex, age group, comments, articles and long posts. They also see how many voices you receive, never who gives them. They never see your ratings, only their average once you have given 20.</p>
+    <p>Others see your pseudonym, nationality, sex, age group, comments, articles, long posts, what you write in the Workshop and, if you have it and do not hide it, the Pioneer badge. They also see how many voices you receive, never who gives them. They never see your ratings, only their average once you have given 20.</p>
     <p>One cookie keeps you signed in for 90 days. Your IP address is kept for two hours at most, to stop repeated attempts to get into an account.</p>
     <p>The photos of the press articles come from the newspapers, which receive your IP address when they are displayed.</p>
     <p>You can delete your account in your profile, at any time. Everything is erased at once. The articles you shared stay, without your name.</p>
-    <p>A message you send from Your feedback on Opidia is kept without your account: nothing says who wrote it, so it stays if you delete your account. The team has a page that shows totals (accounts, nationalities, age groups, ratings per day) and these messages. It shows neither the list of accounts nor the ratings of any person.</p>
+    <p>A message you send from Your feedback on Opidia is kept without your account: nothing says who wrote it, so it stays if you delete your account. The team has a page that shows totals (accounts, nationalities, age groups, ratings per day) and these messages. It shows neither the list of accounts nor the ratings of any person. The team also runs the Workshop from that page: it reads there what every member can read, and publishes its answers.</p>
     <p>At the end of April 2027, the data of accounts without a confirmed phone number is erased. At the end of August 2027, the data of accounts without a verified identity is erased.</p>
     </div>
     <h2>Requests to other services</h2>
@@ -1971,6 +2008,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     <a href="#faq">Questions and answers</a>
     <a href="#trends">Main trends</a>
     <a href="manifeste.html" hreflang="fr">Manifesto</a>
+    <a href="charte.html" hreflang="fr">Founding charter</a>
+    <a href="transparence.html" hreflang="fr">Transparency and verification</a>
     <a href="preuves.html" hreflang="fr">Architecture and proofs</a>
     <a href="#method">Calculation method</a>
     <a href="#rules">Rules</a>
@@ -1980,7 +2019,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">Figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2026.12.27</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2026.12.28</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span></div></div>
 
@@ -2300,6 +2339,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Skip without giving an opinion: the card will come back later": "Passer sans donner d'avis : la carte reviendra plus tard",
     "Swipe the card: ← negative · positive →": "Glissez la carte : ← négatif · positif →",
     "General opinion": "Avis général",
+    "Topic and general opinion": "Sujet et avis général",
     "Divided": "Avis divisés",
     "Comment": "Commenter",
     "Back to the previous card": "Revenir à la carte d'avant",
@@ -2374,7 +2414,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Profile": "Profil",
     "Member since {0}": "Membre depuis {0}",
     "Replies": "Réponses",
-    "Their rating of each topic stays secret, here as anywhere else. Only the average is public.": "Sa note sur chaque sujet reste secrète, ici comme ailleurs. Seule la moyenne est publique.",
+    "No other member sees how they rated each topic. Only the average is public.": "Aucun autre membre ne voit sa note sur un sujet. Seule la moyenne est publique.",
     "Average rating": "Note moyenne",
     "Public": "Public",
     "Rather negative": "Plutôt négatif",
@@ -2526,7 +2566,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "{0} years old": "{0} ans",
     "This page is placed according to what Wikipedia says: {0}. An AI read the page; the program checked that these words are really there.": "Cette page est rangée d'après ce que dit Wikipédia : {0}. Une IA a lu la page ; le programme a vérifié que ces mots y sont bien.",
     "Comments": "Commentaires",
-    "Opinions are sharply divided: {0} negative, {1} positive.": "Les avis sont très divisés : {0} en négatif, {1} en positif.",
+    "Middle rating: {0}. {1} negative, {2} positive: both groups reach the 40% threshold.": "Note du milieu : {0}. {1} en négatif, {2} en positif : les deux groupes atteignent le seuil de 40 %.",
+    "As many negative ratings as positive ones: {0} on each side.": "Autant de notes négatives que de positives : {0} de chaque côté.",
     "{0} of {1} ratings are positive.": "{0} notes sur {1} sont positives.",
     "{0} of {1} ratings are negative.": "{0} notes sur {1} sont négatives.",
     "{0} of {1} ratings are neutral.": "{0} notes sur {1} sont neutres.",
@@ -2548,7 +2589,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Rate something else": "Noter autre chose",
     "Why here?": "Pourquoi ici ?",
     "No article yet.": "Pas encore d'article.",
-    "Nobody sees your rating. It is counted with everyone else's.": "Personne ne voit votre note. Elle est comptée avec celles des autres.",
+    "No other member sees your rating. It is counted with everyone else's.": "Aucun autre membre ne voit votre note. Elle est comptée avec celles des autres.",
     "You have rated this topic.": "Vous avez noté ce sujet.",
     "Change my rating": "Changer ma note",
     "Remove my rating": "Retirer ma note",
@@ -2585,7 +2626,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Add a comment…": "Ajouter un commentaire…",
     "My cards to rate": "Mes cartes à noter",
     "This setting chooses the cards the \"Rate\" screen offers you: your categories, living or deceased public figures, those of one country, and the share of well-known or random pages. It changes no result, and nobody else sees it.": "Ce réglage choisit les cartes que l'écran « Noter » vous propose : vos catégories, les personnalités en vie ou disparues, celles d'un pays, et la part des pages connues ou tirées au hasard. Il ne change aucun résultat, et personne d'autre ne le voit.",
-    "Pick one or more newspapers: the front page will only show you their articles. With no choice, you see every shared article. Nobody else sees this setting, and the order of the front page stays the same for everyone.": "Choisissez un ou plusieurs journaux : La une ne vous montrera que leurs articles. Sans choix, vous voyez tous les articles partagés. Personne d'autre ne voit ce réglage, et l'ordre de la une reste le même pour tout le monde.",
+    "Pick one or more newspapers: their articles are gathered under “My newspapers”, beside the front page, in the same order: the most pushed of the week first. The front page stays the same for everyone. Nobody else sees this setting.": "Choisissez un ou plusieurs journaux : leurs articles sont réunis sous « Mes journaux », à côté de la une, rangés comme elle : les plus poussés de la semaine d'abord. La une reste la même pour tout le monde. Personne d'autre ne voit ce réglage.",
     "Here you will set what the \"Opinion\" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.": "Vous réglerez ici ce que l'onglet « Opinion » vous montre : la part d'opinions opposées aux vôtres, et la part de publications hors de vos catégories. Ce réglage n'est pas encore ouvert.",
     "Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.": "Votre IA s'appuiera sur ces choix pour ses conseils : votre ville, vos écrans, votre budget, vos sorties. Ce réglage n'est pas encore ouvert.",
     "What is this for?": "À quoi ça sert ?",
@@ -2664,7 +2705,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Any page, even a little-known one.": "N'importe quelle page, même peu connue.",
     "When one choice runs out of cards, the others take over. The order does not depend on your ratings, your age or your sex. Nobody else sees this setting.": "Quand un choix n'a plus de cartes, les autres prennent le relais. L'ordre ne dépend ni de vos notes, ni de votre âge, ni de votre sexe. Personne d'autre ne voit ce réglage.",
     "See my cards": "Voir mes cartes",
-    "The front page only shows you the newspapers chosen here. With no choice, it shows everything.": "La une ne vous montre que les journaux choisis ici. Sans choix, elle montre tout.",
+    "The newspapers chosen here have their own page, beside the front page. The front page stays the same for everyone.": "Les journaux choisis ici ont leur page, à côté de la une. La une reste la même pour tout le monde.",
+    "Choose your newspapers: their articles will be gathered here.": "Choisissez vos journaux : leurs articles seront réunis ici.",
+    "See my newspapers": "Voir mes journaux",
     "See the front page": "Voir la une",
     "Visitor": "Visiteur",
     "Nothing in the preview for this choice.": "Rien dans l'aperçu pour ce choix.",
@@ -2687,8 +2730,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "To share an article, you need an account. This is a preview.": "Pour partager un article, il faut un compte. Ceci est un aperçu.",
     "See less": "Voir moins",
     "Rankings by category, with the general opinion in one word. Swipe a row to rate it, tap it for the details.": "Des classements par catégorie, avec l'avis général en un mot. Glissez une ligne pour la noter, touchez-la pour voir le détail.",
-    "Filter the ratings by sex, age and nationality. Your rating stays secret.": "Filtrez les notes par sexe, âge et nationalité. Votre note reste secrète.",
-    "The press, from the newspapers you choose. Anyone can add an article, comment on it and push it up or down. The ones pushed highest make the front page.": "La presse, dans les journaux que vous choisissez. Chacun peut ajouter un article, le commenter, le pousser vers le haut ou vers le bas. Les plus poussés font la une.",
+    "Filter the ratings by sex, age and nationality. No other member sees your rating.": "Filtrez les notes par sexe, âge et nationalité. Aucun autre membre ne voit votre note.",
+    "The press. Anyone can add an article, comment on it and push it up or down. The ones pushed highest make the front page, the same for everyone. Your newspapers have their own page beside it.": "La presse. Chacun peut ajouter un article, le commenter, le pousser vers le haut ou vers le bas. Les plus poussés font la une, la même pour tous. Vos journaux ont leur page à côté.",
     "Each article has its page, with the comments and their summary.": "Chaque article a sa page, avec les commentaires et leur résumé.",
     "Your profile and your balance.": "Votre profil et votre solde.",
     "Your settings: the cards you are offered, your newspapers and, for your assistant, your city, your budget, your screens.": "Vos réglages : les cartes qu'on vous propose, vos journaux et, pour votre assistant, votre ville, votre budget, vos écrans.",
@@ -2902,6 +2945,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "How do you keep bots out?": "Comment écartez-vous les bots ?",
     "If I show my ID, how do I stay anonymous?": "Si je montre ma pièce d'identité, comment rester anonyme ?",
     "How do I rate a topic?": "Comment noter un sujet ?",
+    "Can everything be rated?": "Peut-on tout noter ?",
+    "Almost everything that has a Wikipedia page. A few pages can be read but not rated or commented on: religions and their prophets, what a person is (their origin, their religion, their sexual orientation, their gender, their disability) and the royal families held as sacred in their country. It is a matter of respect, and the rule is the same for everyone. On everything else, you have the floor.": "Presque tout ce qui a une page Wikipédia. Quelques pages se lisent, mais ne se notent pas et ne se commentent pas : les religions et leurs prophètes, ce qu'une personne est (son origine, sa religion, son orientation sexuelle, son genre, son handicap) et les familles royales tenues pour sacrées dans leur pays. C'est une question de respect, et la règle est la même pour tout le monde. Sur tout le reste, vous avez la parole.",
     "With a swipe: to the right if you like it, to the left if you do not. Five ratings are possible: −10, −3, 0, +3 and +10. The ranking is inspired by the": "D'un balayage : vers la droite si vous aimez, vers la gauche si vous n'aimez pas. Cinq notes sont possibles : −10, −3, 0, +3 et +10. Le classement s'inspire de la",
     "Majority Judgment theory": "théorie du jugement majoritaire",
     "Are the results representative?": "Les résultats sont-ils représentatifs ?",
@@ -2915,6 +2960,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "The launch": "Le lancement",
     "Is Opidia open yet?": "Opidia est-il déjà ouvert ?",
     "Should I sign up at launch?": "Faut-il s'inscrire au lancement ?",
+    "What is a pioneer?": "Qu'est-ce qu'un pionnier ?",
+    "One of the first 100 people who signed up and gave an opinion. Pioneers receive the Pioneer badge and write in the Opidia Workshop, the pioneers' forum, where the choices of the project are discussed: they propose, every member rates, and the team says what it keeps and why. A place is kept by taking part: after two weeks without an opinion, a comment or a ▲, it goes to the next person.": "L'une des 100 premières personnes inscrites à avoir donné leur avis. Les pionniers reçoivent le badge Pionnier et écrivent dans la Fabrique d'Opidia, le forum des pionniers, où se discutent les choix du projet : ils proposent, tous les inscrits notent, et l'équipe dit ce qu'elle retient et pourquoi. Une place se garde en participant : après deux semaines sans avis, commentaire ni ▲, elle passe au suivant.",
     "What if I never have my identity checked?": "Et si je ne fais jamais vérifier mon identité ?",
     "What is a passkey?": "Qu'est-ce qu'une clé d'accès ?",
     "During the launch, does each rating come from a verified person?": "Pendant le lancement, chaque note vient-elle d'une personne vérifiée ?",
@@ -2923,36 +2970,54 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Not yet, and each result will say so. During the first months, ratings come from accounts that are not verified yet. At the end, only the ratings and the comments of verified people will remain: that is how the rule “one verified person, one voice” will be kept.": "Pas encore, et chaque résultat le dira. Pendant les premiers mois, les notes viennent de comptes qui ne sont pas encore vérifiés. À la fin, il ne restera que les notes et les commentaires des personnes vérifiées : c'est ainsi que la règle « une personne vérifiée, une voix » sera tenue.",
     "Checking the promise": "Vérifier la promesse",
     "How can I check that Opidia keeps its promises?": "Comment vérifier qu'Opidia tient ses promesses ?",
-    "Each of the seven commitments comes with a way to check it. For example: recompute a result yourself from the number of ratings, or have a third party test whether a rating can be traced back to its author. One page says, commitment by commitment, what is done and what is not:": "Chacun des sept engagements vient avec un moyen de le vérifier. Par exemple : recalculer vous-même un résultat à partir du nombre de notes, ou faire tester par un tiers si l'on peut remonter d'une note à son auteur. Une page dit, engagement par engagement, ce qui est fait et ce qui ne l'est pas :",
+    "Each of the seven pillars comes with a way to check it. For example: recompute a result yourself from the number of ratings, or have a third party test whether a rating can be traced back to its author. One page says, pillar by pillar, what is done and what is not:": "Chacun des sept piliers vient avec un moyen de le vérifier. Par exemple : recalculer vous-même un résultat à partir du nombre de notes, ou faire tester par un tiers si l'on peut remonter d'une note à son auteur. Une page dit, pilier par pilier, ce qui est fait et ce qui ne l'est pas :",
     "Architecture and proofs": "Architecture et preuves",
     "Is the code public yet?": "Le code est-il déjà public ?",
     "I am not a developer. How can I check the code?": "Je ne suis pas informaticien. Comment vérifier le code ?",
     "Ask your AI. A button opens it with the questions already written and the address of our code.": "Demandez à votre IA. Un bouton l'ouvre avec les questions déjà écrites et l'adresse de notre code.",
-    "Yes, the code of our server is: it counts the ratings and ranks the articles. The code of the feeds and of MyAI will follow, once they exist. The open source licence is still to be chosen. And it remains to be proven that the code examined is the one that runs the service.": "Oui, celui de notre serveur : il compte les notes et classe les articles. Le code des fils et de MyIA suivra, quand ils existeront. La licence open source reste à choisir. Et il reste à prouver que le code examiné est bien celui qui gouverne le service.",
+    "Yes, the code of our server is: it counts the ratings and ranks the articles. The code of the feeds and of MyAI will follow, once they exist. It remains to be proven that the code examined is the one that runs the service.": "Oui, celui de notre serveur : il compte les notes et classe les articles. Le code des fils et de MyIA suivra, quand ils existeront. Il reste à prouver que le code examiné est bien celui qui gouverne le service.",
     "It is also published": "Il est aussi publié",
     "with its tests": "avec ses essais",
+    ", under the free AGPL-3.0 licence.": ", sous la licence libre AGPL-3.0.",
     "Don't take our word for it.": "Ne nous croyez pas sur parole.",
     "Ask your AI.": "Demandez à votre IA.",
+    "What if you decided with us": "Et si vous décidiez avec nous",
+    "what Opidia will become?": "de ce que deviendra Opidia ?",
+    "The first 100 people to sign up and give an opinion will receive the Pioneer badge and privileged access to the Opidia Workshop, a place to talk with the founders.": "Les 100 premiers inscrits à donner leur avis recevront le badge Pionnier et un accès privilégié à la Fabrique d'Opidia, un espace de discussion avec les fondateurs.",
+    "Which features should we keep? Which ones should we drop? Which rules should we adopt? How should the settings of our future personal AIs be defined?": "Quelles fonctionnalités garder ? Lesquelles abandonner ? Quelles règles adopter ? Comment définir les paramètres de nos futures IA personnelles ?",
+    "You will take part in the first decisions that shape Opidia. Your voice will count as much as that of the millionth person to join.": "Vous participerez aux premières décisions qui façonneront Opidia. Votre voix comptera autant que celle du millionième inscrit.",
+    "Promise: you will stay anonymous. And we will do the work. 😉": "Promis, vous resterez anonymes. Et nous, on fera le travail. 😉",
+    "Become a pioneer": "Devenir pionnier",
+    "After two weeks without an opinion, a comment or a ▲, a place goes to the next person.": "Après deux semaines sans avis, commentaire ni ▲, une place passe au suivant.",
+    "{0} places left out of {1}.": "Il reste {0} places sur {1}.",
+    "{0} place left out of {1}.": "Il reste {0} place sur {1}.",
     "Ask your AI": "Demander à votre IA",
     "ask your AI": "demandez à votre IA",
     "read the code": "lisez-le",
     ", or": ", ou",
-    "The code of our server is public. Your AI can read it and tell you, in simple words, what we keep to and what we do not keep to yet.": "Le code de notre serveur est public. Votre IA peut le lire et vous dire, avec des mots simples, ce que nous tenons et ce que nous ne tenons pas encore.",
+    "How does Opidia recognise you? Who can read your ratings? What if someone stole a copy of our database? Ask your AI to check how the code handles your data, then review our seven pillars.": "Comment Opidia vous reconnaît-elle ? Qui peut lire vos notes ? Et si quelqu'un volait notre base de données ? Demandez à votre IA de vérifier ce que le code prévoit pour vos données, puis de passer nos sept piliers en revue.",
     "Ask ChatGPT": "Demander à ChatGPT",
     "Copy the questions": "Copier les questions",
     "Copied. Paste them into your AI.": "C'est copié. Collez-les dans votre IA.",
     "The questions are selected: copy them.": "Les questions sont sélectionnées : copiez-les.",
     "See the questions": "Voir les questions",
-    "Here is the public code of Opidia:": "Voici le code public d'Opidia :",
-    "And its manifesto:": "Et son manifeste :",
-    "Read them, then answer in simple words, without assuming that Opidia is telling the truth.": "Lis-les, puis réponds avec des mots simples, sans supposer qu'Opidia dit vrai.",
-    "What does Opidia keep about me?": "Que garde Opidia sur moi ?",
-    "Can anyone know which rating I gave?": "Quelqu'un peut-il savoir quelle note j'ai donnée ?",
-    "Does one rating count more than another?": "Une note compte-t-elle plus qu'une autre ?",
-    "What pushes an article up the front page? Is there a hidden privilege?": "Qu'est-ce qui fait monter un article à la une ? Y a-t-il un passe-droit caché ?",
-    "Which promises of the manifesto are kept today? Which are not kept yet?": "Quelles promesses du manifeste sont tenues aujourd'hui ? Lesquelles ne le sont pas encore ?",
-    "For each answer, show me the passage of the code. If you could not read it, say so.": "Pour chaque réponse, montre-moi le passage du code. Si tu n'as pas pu le lire, dis-le.",
-    "An AI can be wrong. And it reads the code we publish: it cannot prove that this is the code running online.": "Une IA peut se tromper. Et elle lit le code que nous publions : elle ne peut pas prouver que c'est lui qui tourne en ligne.",
+    "Read the public code without taking Opidia's word for it. Answer in plain English.": "Lis le code public sans croire Opidia sur parole.",
+    "Start with these five questions. Give one or two sentences per answer, with no preamble.": "Commence par ces questions, en français simple. Deux phrases au plus par réponse.",
+    "How does Opidia recognise me when I return? Does it know who I am?": "Comment Opidia me reconnaît-elle quand je reviens ? Sait-elle qui je suis ?",
+    "If someone stole a copy of Opidia's database, what could they read about me? Could they identify me by combining that information with other data?": "Si un pirate copiait la base de données d'Opidia, que pourrait-il lire sur moi ? Pourrait-il m'identifier en croisant ces informations ?",
+    "Who can tell what rating I gave? Another member, the team, someone with database access?": "Qui peut voir ma note ? Un autre membre, l'équipe ou une personne ayant accès à la base ?",
+    "What does ChatGPT receive when I click the button on Opidia? What does the AI receive when a reader requests a “TL;DR” summary?": "Que reçoit ChatGPT quand je clique sur le bouton d'Opidia ? Que reçoit l'IA quand un lecteur demande le résumé « En bref » ?",
+    "If I delete my account, what remains of my ratings, posts and data?": "Si je supprime mon compte, que reste-t-il de mes notes, de mes textes et de mes données ?",
+    "Then check all seven pillars of Opidia, one by one. Distinguish what works in the pilot, what is missing and what cannot be verified. Check the weight of each rating, how one example is displayed, any front-page privileges and who controls MyIA.": "Puis vérifie chacun des sept piliers d'Opidia. Distingue ce qui fonctionne, manque ou reste invérifiable. Vérifie le poids des notes et l'affichage d'un exemple. Y a-t-il des privilèges à la Une ? Qui contrôle MyIA ?",
+    "End with the evidence. For each conclusion, cite the file, function and a short exact excerpt. Group shared evidence. State what you cannot verify if a source is inaccessible. Does the published code prove what is running online?": "Termine par les preuves. Pour chaque conclusion, cite le fichier, la fonction et un court extrait exact. Regroupe les preuves communes. Si une source est inaccessible, dis ce que tu ne peux pas vérifier. Le code publié suffit-il à prouver ce qui tourne en ligne ?",
+    "The button opens ChatGPT with the questions and public links. Opidia adds neither your profile nor your ratings to the message.": "Le bouton ouvre ChatGPT avec les questions et les liens publics. Opidia n'ajoute au message ni votre profil ni vos notes.",
+    "AI can make mistakes. Published code alone cannot prove which program is running online.": "Une IA peut se tromper. Le code publié ne prouve pas à lui seul quel programme fonctionne en ligne.",
+    "Can your AI not open the links? Give it the files:": "Votre IA n'arrive pas à ouvrir les liens ? Donnez-lui les fichiers :",
+    "the code": "le code",
+    "the full manifesto": "le manifeste",
+    "the seven pillars": "les sept piliers",
+    "the charter": "la charte",
+    "the transparency page": "la page Transparence",
     "Every way to check": "Tous les moyens de vérifier",
     "Is anonymity proven yet?": "L'anonymat est-il déjà prouvé ?",
     "What does the test version keep about me?": "Que garde la version de test sur moi ?",
@@ -2964,7 +3029,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "A 6-digit code in scrambled form, your nationality, your sex, your year of birth, your town if you give it, a pseudonym, and what you do. No name, no e-mail address, no phone number, no ID document. You can delete your account at any time: everything is erased at once, except the articles you shared, which stay without your name.": "Un code à 6 chiffres sous une forme brouillée, votre nationalité, votre sexe, votre année de naissance, votre ville si vous la donnez, un pseudonyme, et ce que vous faites. Ni nom, ni adresse e-mail, ni numéro de téléphone, ni pièce d'identité. Vous pouvez supprimer votre compte à tout moment : tout est effacé aussitôt, sauf les articles que vous avez partagés, qui restent sans votre nom.",
     "No. You will have to confirm each opinion. A general mandate given to an agent will never be enough. Your personal AI uses the opinions you allow, without ever rating.": "Non. Vous devrez confirmer chaque avis. Un mandat général donné à un agent ne suffira jamais. Votre IA personnelle utilise les avis que vous autorisez, sans jamais noter.",
     "No. Truth, though, is not put to a vote. It is sought in a public debate where ideas are confronted and facts are checked. Opidia shows what those who rated think, not what is true.": "Non. La vérité, elle, ne se vote pas. Elle se cherche dans un débat public où l'on confronte les idées et où l'on vérifie les faits. Opidia montre ce que pensent celles et ceux qui ont noté, pas ce qui est vrai.",
-    "The correction will have to follow the article everywhere it has circulated, even if nobody pushes it to the front page. This is a commitment of the manifesto. It is not built yet.": "Le rectificatif devra accompagner l'article partout où il a circulé, même si personne ne le pousse à la Une. C'est un engagement du manifeste. Il n'est pas encore construit.",
+    "The correction will have to follow the article everywhere it has circulated, even if nobody pushes it to the front page. It is not built yet.": "Le rectificatif devra accompagner l'article partout où il a circulé, même si personne ne le pousse à la Une. Il n'est pas encore construit.",
     "We will publish the criteria of our trials before we know their results. Everyone can then compare what we promised with what we obtained. One example: if only the regulars speak up more, we will have failed.": "Nous publierons les critères de nos essais avant d'en connaître les résultats. Chacun pourra ensuite comparer ce que nous avons promis à ce que nous avons obtenu. Un exemple : si seuls les habitués s'expriment davantage, nous aurons échoué.",
     "Its founder, Badr EL MOUJTAHID, who signs the manifesto. The project is carried by the company NFGO SAS, until a separate entity is created with new partners in early 2027. The team is being formed.": "Son fondateur, Badr EL MOUJTAHID, qui signe le manifeste. Le projet est porté par la société NFGO SAS, en attendant la création, début 2027, d'une entité à part avec de nouveaux associés. L'équipe est en cours de formation.",
 
@@ -2974,13 +3039,13 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Your AI, without the ads.": "Votre IA, sans la pub.",
     "Rate anything with a Wikipedia page, from −10 to +10. Post, comment, push up the news worth reading.": "Notez de −10 à +10 tout ce qui a une page Wikipédia. Publiez, commentez, poussez vers le haut les articles de presse qui comptent.",
     "Your AI learns what you like and recommends a book, a film, an outing.": "Votre IA apprend ce que vous aimez et vous conseille un livre, un film, une sortie.",
-    "Diagram: Wikipedia pages around a globe that stands on a base.": "Schéma : des pages Wikipédia autour d'un globe posé sur un socle.",
+    "Diagram: six people linked to the page of one topic, where each opinion adds a mark.": "Schéma : six personnes reliées à la page d'un sujet, où chaque avis ajoute un trait.",
     "Diagram: an identity document is checked once, and the link to the account is cut.": "Schéma : une pièce d'identité est vérifiée une fois, et le lien avec le compte est coupé.",
-    "Diagram: a transparent box whose inside is visible, with the history of its changes.": "Schéma : une boîte transparente dont l'intérieur est visible, avec l'historique de ses modifications.",
-    "Diagram: the ratings counted on each of the five values, from −10 to +10.": "Schéma : les notes comptées sur chacune des cinq valeurs, de −10 à +10.",
-    "Diagram: three settings decide the mix of posts in your feed.": "Schéma : trois réglages décident du mélange des publications de votre fil.",
+    "Diagram: the code under a magnifying glass, with the history of its versions on each side.": "Schéma : le code sous une loupe, avec l'historique de ses versions de chaque côté.",
+    "Diagram: ratings lined up from −10 to +10. The one in the middle gives the word: Positive.": "Schéma : des notes rangées de −10 à +10. Celle du milieu donne le mot : Positif.",
+    "Diagram: a person's head with three settings inside, which decide the mix of posts in the feed.": "Schéma : la tête d'une personne avec trois réglages à l'intérieur, qui décident du mélange des publications du fil.",
     "Diagram: people pass the check, bots are stopped.": "Schéma : les personnes passent le contrôle, les bots sont arrêtés.",
-    "Diagram: your ratings feed a personal AI, which returns suggestions made for you.": "Schéma : vos notes alimentent une IA personnelle, qui renvoie des suggestions faites pour vous.",
+    "Diagram: your ratings feed an AI with three settings of your own. Its advice goes to you alone.": "Schéma : vos notes alimentent une IA dont vous réglez trois paramètres. Ses conseils ne vont qu'à vous.",
     "In short": "En bref",
     "How it works": "Comment ça marche",
     "What it changes": "Ce que ça change",
@@ -3081,11 +3146,15 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Your passkey": "Votre clé d'accès",
     "What you publish": "Ce que vous publiez",
     "Who carries Opidia": "Qui porte Opidia",
+    "Pages that cannot be rated": "Les pages qui ne se notent pas",
+    "A few pages can be read but not rated or commented on: religions and their prophets, what a person is (their origin, their religion, their sexual orientation, their gender, their disability) and the royal families held as sacred in their country. The rule is the same for everyone.": "Quelques pages se lisent, mais ne se notent pas et ne se commentent pas : les religions et leurs prophètes, ce qu'une personne est (son origine, sa religion, son orientation sexuelle, son genre, son handicap) et les familles royales tenues pour sacrées dans leur pays. La règle est la même pour tout le monde.",
+    "The pioneers": "Les pionniers",
+    "The first 100 people who signed up and gave an opinion are pioneers: they receive the Pioneer badge and write in the Opidia Workshop, the pioneers' forum. Every member can read it and rate the proposals. A place is kept by taking part: after two weeks without an opinion, a comment or a ▲, it goes to the next person.": "Les 100 premières personnes inscrites à avoir donné leur avis sont pionnières : elles reçoivent le badge Pionnier et écrivent dans la Fabrique d'Opidia, le forum des pionniers. Tous les inscrits peuvent la lire et y noter les propositions. Une place se garde en participant : après deux semaines sans avis, commentaire ni ▲, elle passe au suivant.",
     "Its founder is Badr EL MOUJTAHID. The project is carried by the company NFGO SAS, until a separate entity is created with new partners in early 2027.": "Son fondateur est Badr EL MOUJTAHID. Le projet est porté par la société NFGO SAS, en attendant la création, début 2027, d'une entité à part avec de nouveaux associés.",
     "Your choices, so that the site and Opidia open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches and the kind of cards to rate. A long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.": "Vos choix, pour que le site et Opidia s'ouvrent de la même façon la fois suivante : la langue, le mode clair ou sombre, la langue de vos recherches Wikipédia et le type de cartes à noter. Un texte long en cours d'écriture reste sur votre appareil jusqu'à sa publication ou votre déconnexion. Vos actions dans le simulateur sont gardées dans la page et disparaissent quand vous la fermez.",
     "Your passkey is kept by your device, or by the password manager you chose. Opidia never receives its secret half.": "Votre clé d'accès est gardée par votre appareil, ou par le gestionnaire de mots de passe que vous avez choisi. Opidia ne reçoit jamais sa moitié secrète.",
     "If you create an account": "Si vous créez un compte",
-    "Opidia records the public half of your passkey, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, and who you give your voice to. No name, no e-mail address, no phone number.": "Opidia enregistre la moitié publique de votre clé d'accès, un pseudonyme, et ce que vous faites : notes, commentaires, articles, textes longs, ▲ et ▼, et à qui vous donnez votre voix. Ni nom, ni adresse e-mail, ni numéro de téléphone.",
+    "Opidia records the public half of your passkey, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, reports, who you give your voice to, and what you write, rate and check in the Workshop. For a pioneer: the place, and the day it was obtained or lost. No name, no e-mail address, no phone number.": "Opidia enregistre la moitié publique de votre clé d'accès, un pseudonyme, et ce que vous faites : notes, commentaires, articles, textes longs, ▲ et ▼, signalements, à qui vous donnez votre voix, et ce que vous écrivez, notez et vérifiez dans la Fabrique. Pour un pionnier : sa place, et le jour où il l'a eue ou perdue. Ni nom, ni adresse e-mail, ni numéro de téléphone.",
     "The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional.": "La première fois que vous notez ou écrivez, Opidia demande votre nationalité, votre sexe et votre année de naissance. La ville est facultative.",
     "One cookie keeps you signed in for 90 days. Your IP address is kept for two hours at most, to stop repeated attempts to get into an account.": "Un cookie garde votre connexion ouverte pendant 90 jours. Votre adresse IP est gardée deux heures au plus, pour arrêter ceux qui essaient d'entrer de force dans un compte.",
     "When verification begins": "Au début de la vérification",
@@ -3184,9 +3253,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "It is for adults only. A 6-digit code can be guessed: do not write anything private there. The ratings, comments, articles and long posts are those of the people who test, and they may be erased before Opidia opens.": "Elle est réservée aux adultes. Un code à 6 chiffres peut se deviner : n'y écrivez rien de privé. Les notes, les commentaires, les articles et les textes longs sont ceux des personnes qui testent, et ils pourront être effacés avant l'ouverture d'Opidia.",
     "You are responsible for what you publish. You can report a comment, an article or a long post: for now, a report hides nothing. The rule will be defined and published soon.": "Vous êtes responsable de ce que vous publiez. Vous pouvez signaler un commentaire, un article ou un texte long : pour le moment, un signalement ne masque rien. La règle sera définie et publiée prochainement.",
     "If you create a test account": "Si vous créez un compte de test",
-    "Opidia records your 6-digit code in scrambled form, your nationality, your sex, your year of birth, your town if you give it, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, and who you give your voice to. No name, no e-mail address, no phone number.": "Opidia enregistre votre code à 6 chiffres sous une forme brouillée, votre nationalité, votre sexe, votre année de naissance, votre ville si vous la donnez, un pseudonyme, et ce que vous faites : notes, commentaires, articles, textes longs, ▲ et ▼, et à qui vous donnez votre voix. Ni nom, ni adresse e-mail, ni numéro de téléphone.",
-    "Others see your pseudonym, nationality, sex, age group, comments, articles and long posts. They also see how many voices you receive, never who gives them. They never see your ratings, only their average once you have given 20.": "Les autres voient votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge, vos commentaires, vos articles et vos textes longs. Ils voient aussi combien de voix vous recevez, jamais qui les donne. Ils ne voient jamais vos notes, seulement leur moyenne quand vous en avez donné 20.",
-    "A message you send from Your feedback on Opidia is kept without your account: nothing says who wrote it, so it stays if you delete your account. The team has a page that shows totals (accounts, nationalities, age groups, ratings per day) and these messages. It shows neither the list of accounts nor the ratings of any person.": "Un message envoyé depuis « Votre avis sur Opidia » est gardé sans votre compte : rien ne dit qui l'a écrit, donc il reste si vous supprimez votre compte. L'équipe a une page de suivi. Elle montre des totaux (comptes, nationalités, tranches d'âge, notes par jour) et ces messages. Elle ne montre ni la liste des comptes, ni les notes d'une personne.",
+    "Opidia records your 6-digit code in scrambled form, your nationality, your sex, your year of birth, your town if you give it, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, reports, who you give your voice to, and what you write, rate and check in the Workshop. For a pioneer: the place, and the day it was obtained or lost. No name, no e-mail address, no phone number.": "Opidia enregistre votre code à 6 chiffres sous une forme brouillée, votre nationalité, votre sexe, votre année de naissance, votre ville si vous la donnez, un pseudonyme, et ce que vous faites : notes, commentaires, articles, textes longs, ▲ et ▼, signalements, à qui vous donnez votre voix, et ce que vous écrivez, notez et vérifiez dans la Fabrique. Pour un pionnier : sa place, et le jour où il l'a eue ou perdue. Ni nom, ni adresse e-mail, ni numéro de téléphone.",
+    "Others see your pseudonym, nationality, sex, age group, comments, articles, long posts, what you write in the Workshop and, if you have it and do not hide it, the Pioneer badge. They also see how many voices you receive, never who gives them. They never see your ratings, only their average once you have given 20.": "Les autres voient votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge, vos commentaires, vos articles, vos textes longs, ce que vous écrivez dans la Fabrique et, si vous l'avez et ne le cachez pas, le badge Pionnier. Ils voient aussi combien de voix vous recevez, jamais qui les donne. Ils ne voient jamais vos notes, seulement leur moyenne quand vous en avez donné 20.",
+    "A message you send from Your feedback on Opidia is kept without your account: nothing says who wrote it, so it stays if you delete your account. The team has a page that shows totals (accounts, nationalities, age groups, ratings per day) and these messages. It shows neither the list of accounts nor the ratings of any person. The team also runs the Workshop from that page: it reads there what every member can read, and publishes its answers.": "Un message envoyé depuis « Votre avis sur Opidia » est gardé sans votre compte : rien ne dit qui l'a écrit, donc il reste si vous supprimez votre compte. L'équipe a une page de suivi. Elle montre des totaux (comptes, nationalités, tranches d'âge, notes par jour) et ces messages. Elle ne montre ni la liste des comptes, ni les notes d'une personne. L'équipe y tient aussi la Fabrique : elle y lit ce que tous les inscrits peuvent lire, et y publie ses réponses.",
     "One cookie keeps you signed in for 90 days. Your IP address is kept for two hours at most, to stop people who try to guess codes.": "Un cookie garde votre connexion ouverte pendant 90 jours. Votre adresse IP est gardée deux heures au plus, pour arrêter ceux qui essaient de deviner des codes.",
     "The photos of the press articles come from the newspapers, which receive your IP address when they are displayed.": "Les photos des articles de presse viennent des journaux, qui reçoivent votre adresse IP quand elles s'affichent.",
     "You can delete your account in your profile, at any time. Everything is erased at once. The articles you shared stay, without your name.": "Vous pouvez supprimer votre compte dans votre profil, à tout moment. Tout est effacé aussitôt. Les articles que vous avez partagés restent, sans votre nom.",
@@ -3217,7 +3286,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Rules": "Règles",
     "Proposal, being discussed with the team": "Proposition, en cours de discussion avec l'équipe",
     "Fewer messages, better heard. On Twitter, 10% of users write 80% of the tweets. On Opidia, everyone has the same budget of comments, and can give their voice to a spokesperson.": "Moins de messages, mieux entendus. Sur Twitter, 10 % des utilisateurs écrivent 80 % des tweets. Sur Opidia, chacun a le même budget de commentaires, et peut donner sa voix à un porte-parole.",
-    "These rules are a proposal. They are not yet applied in the preview, except on profiles: the public average of ratings, and giving your voice.": "Ces règles sont une proposition. Elles ne sont pas encore appliquées dans l'aperçu, sauf sur les profils : la moyenne publique des notes, et donner sa voix.",
+    "These rules are a proposal. The pilot already applies some of them: one rating per person and per topic, the weekly budget (3 comments, 1 article and 1 long post per category), 10 replies a day, giving your voice, the statuses (with 5 voices instead of 500 to become a Voice, for the time of the pilot), one point per ▲, and the public average from 20 ratings. The rest is not applied yet: for now, a report hides nothing. In the simulator of this site, only two show, on profiles: the public average of ratings, and giving your voice.": "Ces règles sont une proposition. Le pilote en applique déjà une partie : une note par personne et par sujet, le budget de la semaine (3 commentaires, 1 article et 1 texte long par catégorie), 10 réponses par jour, donner sa voix, les statuts (avec 5 voix au lieu de 500 pour devenir Voice, le temps du pilote), un point par ▲, et la moyenne publique à partir de 20 notes. Le reste n'est pas encore appliqué : pour le moment, un signalement ne masque rien. Dans le simulateur de ce site, seules deux se voient, sur les profils : la moyenne publique des notes, et donner sa voix.",
     "Statuses, per category": "Les statuts, par catégorie",
     "Member": "Membre",
     "Source of the figure on Twitter:": "Source du chiffre sur Twitter :",
@@ -3243,8 +3312,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "You choose the order of comments: most liked first (the default) or newest first.": "C'est vous qui choisissez l'ordre des commentaires : les plus appréciés d'abord (au départ) ou les plus récents d'abord.",
     "A ▼ moves the comment down. It takes nothing away from you.": "Un ▼ fait descendre le commentaire. Il ne vous enlève rien.",
     "One person, one rating per topic. Everyone counts the same, even Voices and Big Voices.": "Une personne, une note par sujet. Tout le monde compte pareil, même les Voice et les Big Voice.",
-    "Your rating of a topic is secret. The average of all your ratings is public, from 20 ratings.": "Votre note sur un sujet est secrète. La moyenne de toutes vos notes est publique, à partir de 20 notes.",
-    "You see a topic's figures after you rate it, or after you skip.": "Vous voyez les chiffres d'un sujet après l'avoir noté, ou après l'avoir passé.",
+    "No other member sees your rating of a topic. The average of all your ratings is public, from 20 ratings.": "Aucun autre membre ne voit votre note sur un sujet. La moyenne de toutes vos notes est publique, à partir de 20 notes.",
+    "You can see the results of a topic without rating it.": "Vous pouvez voir les résultats d'un sujet sans le noter.",
     "You can change your rating whenever you like.": "Vous pouvez changer votre note quand vous voulez.",
     "If many new accounts rate a topic all at once, Opidia flags it.": "Si beaucoup de nouveaux comptes notent un sujet d'un coup, Opidia le signale.",
     "In each category, you can give your voice to one person. They are your spokesperson. It costs you 1 comment a week in that category.": "Dans chaque catégorie, vous pouvez donner votre voix à une personne. C'est votre porte-parole. Ça vous coûte 1 commentaire par semaine dans cette catégorie.",
@@ -3280,12 +3349,16 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Read more:": "Pour en savoir plus :",
     "Majority judgment on Wikipedia": "Le jugement majoritaire sur Wikipédia",
     "https://en.wikipedia.org/wiki/Majority_judgment": "https://fr.wikipedia.org/wiki/Jugement_majoritaire",
+    "Divided opinions": "Avis divisés",
+    "The word shown first is the one of the median. There is one exception: when at least 4 ratings in 10 are negative and at least 4 in 10 are positive, “Divided” takes its place. The median is still worked out: on the page of the topic, its word is written just below, with both numbers.": "Le mot affiché en premier est celui de la médiane. Une exception : quand au moins 4 notes sur 10 sont négatives et au moins 4 sur 10 sont positives, « Avis divisés » prend sa place. La médiane reste calculée : sur la page du sujet, son mot est écrit juste en dessous, avec les deux nombres.",
     "Finding the median": "Trouver la médiane",
+    "From 5 ratings": "À partir de 5 notes",
+    "In the pilot, the result of a topic is shown from 5 ratings. Below that, only the number of ratings appears: showing one or two ratings would amount to showing someone's rating. The same rule holds for a group (sex, age, nationality) in a filter, and for the curve of a topic: one more point is kept only if at least 5 people have rated since the previous one.": "Dans le pilote, le résultat d'un sujet s'affiche à partir de 5 notes. En dessous, seul le nombre de notes apparaît : montrer une ou deux notes reviendrait à montrer la note de quelqu'un. La même règle vaut pour un groupe (sexe, âge, nationalité) dans un filtre, et pour la courbe d'un sujet : un point de plus n'est gardé que si au moins 5 personnes ont noté depuis le précédent.",
     "The ratings are counted from −10 upwards. The median is the one at which the count reaches half of the ratings. With an even number of ratings, it is the lower of the two in the middle, never an average of the two. A rating of 0 counts; a skipped topic does not.": "Les notes sont comptées en partant de −10. La médiane est celle où le compte atteint la moitié des notes. Avec un nombre pair de notes, c'est la plus basse des deux du milieu, jamais leur moyenne. Une note de 0 compte ; un sujet passé ne compte pas.",
     "5 ratings: −10, −3, +3, +3, +10. The one in the middle is the third: the median is +3.": "5 notes : −10, −3, +3, +3, +10. Celle du milieu est la troisième : la médiane est +3.",
     "6 ratings: −10, −10, −3, +3, +10, +10. The two in the middle are −3 and +3; the lower one is kept, so the median is −3, not 0.": "6 notes : −10, −10, −3, +3, +10, +10. Les deux du milieu sont −3 et +3 ; on garde la plus basse, donc la médiane est −3, pas 0.",
     "Equal medians": "Médianes égales",
-    "With only five possible ratings, many topics share the same median. They are separated as Balinski and Laraki propose: one rating equal to the median is taken away from each topic, and the medians of what is left are compared. The topic with the higher one ranks first. If they are still equal, the same step is taken again. Two identical sets of ratings stay equal.": "Avec seulement cinq notes possibles, beaucoup de sujets ont la même médiane. Ils sont départagés comme le proposent Balinski et Laraki : on retire à chaque sujet une note égale à sa médiane, puis on compare les médianes de ce qui reste. Celui dont la médiane est la plus haute passe devant. S'il y a encore égalité, on recommence. Deux séries de notes identiques restent à égalité.",
+    "With only five possible ratings, many topics share the same median. They are separated as Balinski and Laraki propose: one rating equal to the median is taken away from each topic, and the medians of what is left are compared. The topic with the higher one ranks first. If they are still equal, the same step is taken again. If one set runs out first, the topic with more ratings ranks first. Two identical sets of ratings stay equal.": "Avec seulement cinq notes possibles, beaucoup de sujets ont la même médiane. Ils sont départagés comme le proposent Balinski et Laraki : on retire à chaque sujet une note égale à sa médiane, puis on compare les médianes de ce qui reste. Celui dont la médiane est la plus haute passe devant. S'il y a encore égalité, on recommence. Si l'une des séries s'épuise avant, le sujet qui a reçu le plus de notes passe devant. Deux séries de notes identiques restent à égalité.",
     "The other figures": "Les autres chiffres",
     "The pop score is the sum of all the ratings. The more people rate a topic, the further it moves from zero: up if the topic is liked, down if it is rejected.": "Le score pop est la somme de toutes les notes. Plus il y a de gens qui notent un sujet, plus il s'éloigne de zéro : vers le haut si le sujet est aimé, vers le bas s'il est rejeté.",
     "The average is the pop score divided by the number of ratings.": "La moyenne est le score pop divisé par le nombre de notes.",
@@ -3311,6 +3384,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "About Opidia": "À propos d'Opidia",
     "Team": "Équipe",
     "Manifesto": "Manifeste",
+    "Founding charter": "Charte fondatrice",
+    "Transparency and verification": "Transparence et vérification",
     "Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.": "Projet indépendant, non affilié à Wikipédia ni à la Wikimedia Foundation. Sujets tirés de l'API publique de Wikipédia.",
     "Figures, comments and headlines are sample data invented for the demonstration, including about real people.": "Chiffres, commentaires et titres : données d'exemple inventées pour la démonstration, y compris sur de vraies personnes.",
     "Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.": "Photos de Wikipédia et de Wikimedia Commons sous licences libres ; auteur et licence dans l'onglet Information du sujet.",
@@ -3780,6 +3855,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     document.title = tr('Opidia, the opinion media');
     localize(document.body, true);
     suTexts();
+    askLink();
+    placesLeft();
   }
 
   /* ---------- Ask your AI: what the visitor reads under "See the questions" is what is sent, in the language of the page ---------- */
@@ -3789,7 +3866,16 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       return (el.nodeName === 'LI' ? ++n + '. ' : '') + el.textContent.replace(/\s+/g, ' ').trim();
     }).join('\n');
   }
-  $('ask-gpt').addEventListener('click', function () { this.href = 'https://chatgpt.com/?q=' + encodeURIComponent(askText()); });
+  /* The address is written as soon as the page has its language, not on the click: a new tab, the keyboard and the context menu then work too. */
+  /* ---------- How many places are left among the first hundred: the server's count, or nothing if it does not answer ---------- */
+  var PLACES = null;
+  function placesLeft() {
+    if (!PLACES) return;
+    $('pioneers').hidden = !PLACES.left;
+    $('pio-left').textContent = tr(PLACES.left > 1 ? '{0} places left out of {1}.' : '{0} place left out of {1}.', PLACES.left, PLACES.places);
+  }
+  fetch('/api/pioneers').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { PLACES = d; placesLeft(); } }, function () {});
+  function askLink() { $('ask-gpt').href = 'https://chatgpt.com/?q=' + encodeURIComponent(askText()); }
   $('ask-copy').addEventListener('click', function () {
     var said = $('ask-said');
     function byHand() {       /* copying is refused by the browser: show the questions, already selected */
@@ -3806,7 +3892,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
      #topic-paris is the page of a sample topic, #topic-w.fr.Tour_de_France the page of any other Wikipedia page. ---------- */
   var PILLARS = [["wikipedia", "The right to count"], ["structured-data", "Majority judgment"], ["no-bots", "One person, one voice"], ["anonymous", "The right to anonymity"], ["custom-feed", "Cognitive sovereignty"], ["personal-ai", "An intelligence of your own"], ["open-source", "The right to verify"]];
   var VIEWS = PILLARS.map(function (p) { return p[0]; }).concat(['sign-up', 'trends', 'story', 'why-now', 'team', 'faq', 'method', 'rules', 'terms', 'privacy', 'pillars']);
-  var ANCHORS = ['simulator', 'ask', 'launch'];
+  var ANCHORS = ['simulator', 'pioneers', 'ask', 'launch'];
   var views = document.querySelectorAll('.view');
   function hashName() { return (location.hash || '').slice(1); }
   function unhash(s) { try { return decodeURIComponent(s); } catch (err) { return s; } }
@@ -4092,7 +4178,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   };
   function ico(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICON[name] + '"></path></svg>'; }
   /* id, category, topic, Wikipedia page, description, verified voters, mean rating, polarisation, trend over a week and a month (sets the new votes and the sign of the change), argument for, argument against, and for a person the ISO code of their country */
-  /* Living politicians are balanced: whatever the number in the row, which makes up for the random draw of base(), each one shows "Divided", as many for as against. */
+  /* Living politicians all get the same shares, as many for as against, in every group and over time (EVEN, below): these figures are invented, and none of them
+     may come out better than another. What their rows say of the lean and of the split is not used. */
   var SEED = [
     ['ubi', 'politics', 'Universal basic income', 'Universal_basic_income', 'A regular payment to every adult, with no conditions.', 1284, 0.35, 0.35, 3.1, 9.4, 'It gives everyone a floor and removes the paperwork of targeted aid.', 'Paying everyone the same costs too much for what the poorest receive.'],
     ['pr', 'politics', 'Proportional representation', 'Proportional_representation', "Seats shared out according to each party's share of the vote.", 942, 0.55, 0.15, -1.2, 2.5, 'Every vote weighs the same, wherever the voter lives.', 'It tends to produce fragile coalitions and slow decisions.'],
@@ -4446,10 +4533,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     ein: ['p-science', 'science', 'scientifique', "physicien théoricien helvético-américain d'origine allemande", 1]
   };
 
-  var T = {};
+  var T = {}, EVEN = [0.41, 0.04, 0.1, 0.04, 0.41];      /* EVEN, for living politicians: the median is "Neutral", and the opinions are divided */
   var TOPICS = SEED.map(function (s) {
     var t = { id: s[0], sec: s[1], name: s[2], wiki: s[3], blurb: s[4], n: s[5], m: s[6], p: s[7], wk: s[8], mo: s[9], pro: s[10], con: s[11], person: !!s[12], cc: typeof s[12] === 'string' ? s[12] : '', fr: frOf(FR_SEED[s[0]], ['name', 'blurb', 'pro', 'con']) }, x = PLACED[s[0]];
     t.grp = x[0]; t.asec = x[1]; t.roles = x[2].split(' '); t.why = x[3]; t.dead = !!x[4]; t.kind = x[0].indexOf('p-') ? 'topics' : 'people';
+    t.even = t.grp === 'p-politics' && !t.dead;
     return shape(t);
   });
   /* The shape of the sample figures of a topic, from where its ratings lean (m) and how much they split (p). The topic is then known by its id. */
@@ -4457,6 +4545,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     var w = LEVELS.map(function (lv) { return Math.exp(-Math.pow(lv - t.m, 2) / 1.62); }), sum = w.reduce(add), q = (t.m + 2) / 4;
     t.dist = w.map(function (x, i) { return (1 - t.p) * x / sum + t.p * (i === 0 ? 1 - q : i === 4 ? q : 0); });
     t.gs = (hash(t.id + 'g') - 0.5) * 0.6; t.as = (hash(t.id + 'a') - 0.5) * 0.7;
+    if (t.even) { t.dist = EVEN; t.gs = t.as = 0; }
     T[t.id] = t;
     return t;
   }
@@ -4692,7 +4781,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     var cell = GENDERS.map(function () { return AGES.map(function () { return [0, 0, 0, 0, 0]; }); });
     COUNTRIES.forEach(function (c) {
       if (v !== 'world' && v !== c[0]) return;
-      var cs = (hash(t.id + c[0]) - 0.5) * 0.5;
+      var cs = t.even ? 0 : (hash(t.id + c[0]) - 0.5) * 0.5;
       GENDERS.forEach(function (g, gi) {
         AGES.forEach(function (a, ai) {
           var sk = cs + t.gs * (gi ? 1 : -1) + t.as * (ai - 2) / 2;
@@ -4718,6 +4807,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     /* Kept to a share of the score, so that the sample percentages stay plausible */
     var chW = Math.round(Math.sign(wk) * Math.min(nwW * Math.min(8, 0.5 + 0.55 * Math.abs(wk)), Math.abs(score) * 0.3 + 1));
     var chM = Math.round(Math.sign(mo) * Math.min(nwM * Math.min(8, 0.5 + 0.35 * Math.abs(mo)), Math.abs(score) * 0.5 + 2));
+    if (t.even) chW = chM = 0;
     /* The last 24 hours, for the map of hot spots: a share of the week's ratings, most often leaning the same way.
        What they add stays under 9 points for each rating: the map shows their average, on the scale of the ratings. */
     var nwD = Math.max(1, Math.round(nwW * (0.07 + 0.16 * hash(key + 'nd'))));
@@ -4745,7 +4835,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     below = lv.slice(0, i).reduce(add, 0) / tot; above = lv.slice(i + 1).reduce(add, 0) / tot;
     return { i: i, lv: LEVELS[i], below: below, above: above };
   }
-  /* Two topics with the same median are separated as the manifesto says (Balinski and Laraki): one rating equal to the median is taken away from each,
+  /* Two topics with the same median are separated as the method page says (Balinski and Laraki): one rating equal to the median is taken away from each,
      and the medians of what is left are compared, as many times as needed. Two identical sets stay equal. The same sums as in the app after sign-up
      (server/topics.py, majority_runs and compare). mjRuns gives the successive medians of a set of whole ratings, in runs: each call returns
      [place in LEVELS, times in a row], then null. With b ratings under the median, m at the median and a over it, the median stays the same
@@ -5097,15 +5187,16 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
 
   /* ---------- Main trends (its own page): the ten topics with the most new votes this week, or one category ---------- */
   function boardRow(t) {
-    var s = stats(t, 'world');
-    return '<th scope="row"><a href="#topic-' + t.id + '">' + esc(L(t, 'name')) + '</a></th><td class="c-c">' + secLabel(t) + '</td><td class="num c-s">' + sgi(s.score) + '</td><td class="num c-v">' + sg(s.avg, 2) + '</td><td class="num c-e">' + sg(s.ext, 2) +
+    var s = stats(t, 'world'), v = verdictOf(s.lv);
+    /* The word of the median comes first, under the name and before every figure, as in the rankings of the simulator. */
+    return '<th scope="row"><a href="#topic-' + t.id + '">' + esc(L(t, 'name')) + '</a><span class="t-word" data-raw>' + esc(v.word) + '</span></th><td class="c-c">' + secLabel(t) + '</td><td class="num c-s">' + sgi(s.score) + '</td><td class="num c-v">' + sg(s.avg, 2) + '</td><td class="num c-e">' + sg(s.ext, 2) +
       '</td><td class="num c-w">' + num(s.nwW) + '</td><td class="num c-d">' + dl(s.chW, s.pW) + '</td><td class="num c-m">' + dl(s.chM, s.pM) + '</td><td class="num c-n">' + num(s.total) + '</td>';
   }
   function renderBoard() {
     var byNew = function (a, b) { return stats(b, 'world').nwW - stats(a, 'world').nwW; };
     var rows = B === 'top' ? TOPICS.slice().sort(byNew).slice(0, 10) : TOPICS.filter(function (t) { return inSec(t, B); }).sort(byNew);
     $('board-chips').innerHTML = [['top', 'Top 10']].concat(SECTIONS).map(function (s) { return '<button type="button" class="chip" data-board="' + s[0] + '" aria-pressed="' + (B === s[0]) + '">' + s[1] + '</button>'; }).join('');
-    $('markets').innerHTML = '<div class="table-wrap"><table><thead><tr><th scope="col">Topic</th><th scope="col" class="c-c">Category</th><th scope="col" class="num c-s">Pop score</th>' +
+    $('markets').innerHTML = '<div class="table-wrap"><table><thead><tr><th scope="col">Topic and general opinion</th><th scope="col" class="c-c">Category</th><th scope="col" class="num c-s">Pop score</th>' +
       '<th scope="col" class="num c-v">Average</th><th scope="col" class="num c-e">Extrapolated</th><th scope="col" class="num c-w">New ratings</th><th scope="col" class="num c-d">1 week</th>' +
       '<th scope="col" class="num c-m">1 month</th><th scope="col" class="num c-n">Ratings</th></tr></thead><tbody>' +
       rows.map(function (t) { return '<tr id="row-' + t.id + '">' + boardRow(t) + '</tr>'; }).join('') + '</tbody></table></div>';
@@ -5228,10 +5319,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   }
   function nrat(n) { return tr(n === 1 ? '{0} rating' : '{0} ratings', num(n)); }
 
-  /* The general opinion of a set of ratings: the median, or "Divided" when at least 40% are negative and at least 40% positive (the same rule as the app). */
+  /* The general opinion of a set of ratings, as in the app: the word of the median. One exception, split: at least 40% are negative and at least 40%
+     positive. "Divided" then takes the place of the word, and the word of the median (mid) is said just below. half: exactly half are negative, half positive. */
   function verdictOf(lv) {
-    var tot = lv.reduce(add), m = majority(lv), split = (lv[0] + lv[1]) / tot >= 0.4 && (lv[3] + lv[4]) / tot >= 0.4;
-    return { split: split, i: m.i, lv: split ? 'split' : m.lv, word: tr(split ? 'Divided' : LNAME[m.i]) };
+    var tot = lv.reduce(add), m = majority(lv), neg = lv[0] + lv[1], pos = lv[3] + lv[4], split = neg / tot >= 0.4 && pos / tot >= 0.4;
+    return { split: split, half: neg > 0 && neg === pos && !lv[2], i: m.i, lv: split ? 'split' : m.lv, word: tr(split ? 'Divided' : LNAME[m.i]), mid: tr(LNAME[m.i]) };
   }
   /* The word first, in every ranking, on the map of hot spots and on the page of a topic. */
   function wordChip(lv) { var v = verdictOf(lv); return '<i class="vd" data-lv="' + v.lv + '">' + esc(v.word) + '</i>'; }
@@ -5563,7 +5655,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     var w = t.web;
     return '<section class="rate" role="group" aria-label="Your rating"><h5 class="h5">Your rating</h5>' + rateButtons(w ? 'wrate' : 'rate', t.id) + noneButton(w ? 'wrate' : 'rate', t.id) +
       (w && S.wsign ? '<div class="signup" role="status"><b data-raw>' + tr('Sign up to rate {0}.', esc(w.title)) + '</b><a class="btn" href="#sign-up">Sign up</a></div>' :
-        '<p class="secret">' + ico('lock') + "<span>Nobody sees your rating. It is counted with everyone else's.</span></p>") + '</section>';
+        '<p class="secret">' + ico('lock') + "<span>No other member sees your rating. It is counted with everyone else's.</span></p>") + '</section>';
   }
   /* The face is shown just after the rating only: opened again later, the page says that it was rated, never how */
   function mineRow(t) {
@@ -5586,7 +5678,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function shown() { return S.detail ? T[S.detail] : S.wiki ? wikiTopic(S.wiki) : null; }
   function sayIt(lv, v) {   /* a sentence that needs no arithmetic, always in agreement with the word above it */
     var n = lv.reduce(add), neg = lv[0] + lv[1], pos = lv[3] + lv[4];
-    if (v.split) return tr('Opinions are sharply divided: {0} negative, {1} positive.', num(neg), num(pos));
+    if (v.half) return tr('As many negative ratings as positive ones: {0} on each side.', num(neg));
+    if (v.split) return tr('Middle rating: {0}. {1} negative, {2} positive: both groups reach the 40% threshold.', v.mid, num(neg), num(pos));
     if (v.i > 2) return tr('{0} of {1} ratings are positive.', num(pos), num(n));
     if (v.i < 2) return tr('{0} of {1} ratings are negative.', num(neg), num(n));
     return lv[2] * 2 > n ? tr('{0} of {1} ratings are neutral.', num(lv[2]), num(n)) : tr('No majority: {0} positive, {1} neutral, {2} negative.', num(pos), num(lv[2]), num(neg));
@@ -5599,7 +5692,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       '<div data-raw><p class="res-v" data-lv="' + v.lv + '">' + esc(v.word) + '</p><p class="res-say">' + sayIt(lv, v) + '</p>' +
       (on ? '<p class="res-all"><u></u><span>' + tr('Everyone') + (LANG === 'fr' ? ' : ' : ': ') + '<b>' + esc(verdictOf(all).word) + '</b> · ' + nrat(tot) + '</span></p>' : '') +
       '<ul class="poll">' + [4, 3, 2, 1, 0].map(function (i) {
-        return '<li data-lv="' + LEVELS[i] + '"' + (!v.split && i === v.i ? ' class="mid"' : '') + '><span>' + tr(LNAME[i]) + '</span><i style="--w:' + (lv[i] / n).toFixed(4) + '">' + (on ? '<u style="--a:' + (all[i] / tot).toFixed(4) + '"></u>' : '') + '</i><b>' + pct(Math.round(100 * lv[i] / n)) + '</b><small>' + num(lv[i]) + '</small></li>';
+        return '<li data-lv="' + LEVELS[i] + '"' + (!v.half && i === v.i ? ' class="mid"' : '') + '><span>' + tr(LNAME[i]) + '</span><i style="--w:' + (lv[i] / n).toFixed(4) + '">' + (on ? '<u style="--a:' + (all[i] / tot).toFixed(4) + '"></u>' : '') + '</i><b>' + pct(Math.round(100 * lv[i] / n)) + '</b><small>' + num(lv[i]) + '</small></li>';
       }).join('') + '</ul>' + (on ? '' : '<p class="res-none">' + ico('off') + '<span><b>' + tr(none === 1 ? '{0} person answered "No interest".' : '{0} people answered "No interest".', num(none)) + '</b> ' + tr('This answer does not count in the general opinion.') + '</span></p>') + '</div>' +
       '<p class="res-who">These are the opinions of the people who rated here, not of the whole population.</p>' +
       '<details class="calc" data-k="calc"><summary>See how it is worked out</summary><div data-raw><p class="res-how">' + tr('Line up all the ratings, from the lowest to the highest. The one in the middle gives the general opinion: it is the median.') + ' ' + tr('If two ratings are in the middle, the lower one is kept.') + (v.split ? ' ' + tr('We say "divided" when at least 4 ratings in 10 are negative and at least 4 in 10 are positive.') : '') + '</p>' +
@@ -5614,6 +5707,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function spanOf() { return SPANS.filter(function (s) { return s[0] === S.evo; })[0]; }
   function evoPast(t, ago) {   /* the ratings, in shares, that many days ago */
     var b = base(t, 'world'), n = b.lv.reduce(add), key = t.id + 'evo', turn = 8 + 14 * hash(key), low = [0.42, 0.34, 0.12, 0.08, 0.04], high = low.slice().reverse();
+    if (t.even) return b.lv.map(function (x) { return x / n; });
     var up = b.score >= b.lastM, to = (ago > turn) === up ? low : high, k = ago > turn ? 0.2 + 0.45 * hash(key + 'b') : (0.3 + 0.3 * hash(key + 'a')) * ago / turn;
     var out = b.lv.map(function (x, i) { return Math.max(0.004, x / n * (1 - k) + to[i] * k + (hash(key + i + '|' + Math.round(ago * 24)) - 0.5) * 0.05 * Math.min(1, ago)); }), sum = out.reduce(add);
     return out.map(function (x) { return x / sum; });
@@ -5701,7 +5795,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
      S.pop says which one is open. While it is open, the rest of the phone cannot be reached. ---------- */
   var INFO = {
     pile: ['My cards to rate', 'This setting chooses the cards the "Rate" screen offers you: your categories, living or deceased public figures, those of one country, and the share of well-known or random pages. It changes no result, and nobody else sees it.'],
-    papers: ['My newspapers', 'Pick one or more newspapers: the front page will only show you their articles. With no choice, you see every shared article. Nobody else sees this setting, and the order of the front page stays the same for everyone.'],
+    papers: ['My newspapers', 'Pick one or more newspapers: their articles are gathered under “My newspapers”, beside the front page, in the same order: the most pushed of the week first. The front page stays the same for everyone. Nobody else sees this setting.'],
     feed: ['My feed', 'Here you will set what the "Opinion" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
     reco: ['My recommendations', 'Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.'] };
   function infoButton(key) { return '<button type="button" class="info" data-act="info" data-v="' + key + '" aria-label="What is this for?">i</button>'; }
@@ -5856,7 +5950,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       (S.mute[u.id] ? '<p class="u-muted"><span>You muted their posts: they no longer appear in your feed.</span><button type="button" class="lnk" data-act="umute" data-id="' + u.id + '">Show them again</button></p>' : '') +
       (S.vopen ? voicePanel(u) : '') +
       '<div class="ov">' + avgBox + '<dl class="kpis"><div><dt>Opinions</dt><dd>' + num(mine.length) + '</dd></div><div><dt>Score</dt><dd>' + sgi(tot) + '</dd></div><div><dt>Replies</dt><dd>' + num(reps) + '</dd></div></dl></div>' +
-      '<p class="u-lock">' + ico('lock') + '<span>Their rating of each topic stays secret, here as anywhere else. Only the average is public.</span></p>' +
+      '<p class="u-lock">' + ico('lock') + '<span>No other member sees how they rated each topic. Only the average is public.</span></p>' +
       (u.secs.length ? '<div class="ov u-secs"><p class="ov-l"><span>Their categories</span><span>Voices received</span></p><ul>' + vsecs.slice(0, S.usecs ? vsecs.length : 4).map(function (k) {
         var n = voxOf(u, k), t = voxTier(n);
         return '<li>' + ico(k) + '<div data-raw><b>' + esc(gname(k)) + '</b><small>' + tr(u.nsec[k] === 1 ? '{0} opinion' : '{0} opinions', num(u.nsec[k])) + '</small></div><span class="u-vx">' +
@@ -5901,14 +5995,14 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function nHero(o) { return '<article class="nhero"><span class="nh-one">On the front page</span>' + nPress(o.n) + nFoot(o) + '</article>'; }
   function nCard(o) { return '<li class="ncard' + (o.rank ? '' : ' norank') + '">' + (o.rank ? '<span class="nc-rank" data-raw>' + o.rank + '</span>' : '') + '<div>' + nPress(o.n) + nFoot(o) + '</div></li>'; }
   function viewTopics() {
-    var any = Object.keys(S.papers).filter(function (p) { return S.papers[p]; }), front = S.nsort !== 'new';
-    var list = NEWS.filter(function (n) { return !any.length || papersOf(n).length; }).map(function (n) { return { n: n, sc: nScore(n) }; });
-    list.sort(front ? function (a, b) { return b.sc - a.sc || (S.nv[b.n.id] || 0) - (S.nv[a.n.id] || 0); } : function (a, b) { return a.n.hrs - b.n.hrs; });
+    var any = Object.keys(S.papers).filter(function (p) { return S.papers[p]; }), front = S.nsort === 'front', mine = S.nsort === 'mine';      /* no setting changes the front page: "My newspapers" is a list of its own */
+    var list = NEWS.filter(function (n) { return !mine || papersOf(n).length; }).map(function (n) { return { n: n, sc: nScore(n) }; });
+    list.sort(front || mine ? function (a, b) { return b.sc - a.sc || (S.nv[b.n.id] || 0) - (S.nv[a.n.id] || 0) || a.n.hrs - b.n.hrs; } : function (a, b) { return a.n.hrs - b.n.hrs; });   /* "My newspapers": the order of the front page, among the newspapers chosen */
     if (front) list.forEach(function (o, i) { o.rank = i + 1; });
     return leadIn('You make the front page.', 'Push ▲ the articles that deserve to be read: the most pushed of the week comes first.', '<button type="button" class="btn" data-act="submit">Share an article</button>') +
-      seg('nsort', [['front', 'Most pushed ▲'], ['new', '<span data-t="n.new">Latest</span>']], S.nsort) +
-      (any.length ? '<p class="mix"><span data-raw>' + esc(tr('Your newspapers: {0}.', any.map(function (p) { return PNAME[p]; }).join(', '))) + '</span> <button type="button" class="lnk" data-act="tab" data-v="settings">Change</button></p>' : '') +
-      (!list.length ? '<p class="empty">No article from your newspapers in this preview.</p>' : (front ? nHero(list[0]) : '') + '<ol class="ncards">' + list.slice(front ? 1 : 0).map(nCard).join('') + '</ol>') +
+      seg('nsort', [['front', 'Most pushed ▲'], ['new', '<span data-t="n.new">Latest</span>'], ['mine', 'My newspapers']], S.nsort) +
+      (mine && any.length ? '<p class="mix"><span data-raw>' + esc(tr('Your newspapers: {0}.', any.map(function (p) { return PNAME[p]; }).join(', '))) + '</span> <button type="button" class="lnk" data-act="tab" data-v="settings">Change</button></p>' : '') +
+      (!list.length ? '<p class="empty">' + (any.length ? 'No article from your newspapers in this preview.' : 'Choose your newspapers: their articles will be gathered here.') + '</p>' + (any.length ? '' : '<p class="mix"><button type="button" class="lnk" data-act="tab" data-v="settings">Choose</button></p>') : (front ? nHero(list[0]) : '') + '<ol class="ncards">' + list.slice(front ? 1 : 0).map(nCard).join('') + '</ol>') +
       '<p class="note rfoot">Headlines and their newspapers are examples invented for this preview.</p>';
   }
   /* The page of an article: the newspaper, the title, a clear button to go and read it, who shared it, the topic to rate, then the comments with their summary.
@@ -6439,8 +6533,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
         '<h6>What I am offered</h6><ul class="rules">' + [['known', 'The best known', 'First what people talked about in 2026 in the press, on the web and on Wikipedia, then other widely read pages.'], ['near', 'Nearly a result', 'They need a few more ratings to show the general opinion.'], ['any', 'At random', 'Any page, even a little-known one.']].map(function (r) {
           return '<li><button type="button" role="switch" aria-checked="' + !!S.rules[r[0]] + '" data-act="rule" data-v="' + r[0] + '"><i aria-hidden="true"></i><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span><em data-raw>' + (S.rules[r[0]] ? tr('{0} in 10', share[on.indexOf(r[0])]) : '') + '</em></button></li>';
         }).join('') + '</ul><p class="hint">When one choice runs out of cards, the others take over. The order does not depend on your ratings, your age or your sex. Nobody else sees this setting.</p><button type="button" class="btn" data-act="tab" data-v="rate">See my cards</button>') +
-      card('papers', '<p class="hint">The front page only shows you the newspapers chosen here. With no choice, it shows everything.</p><div class="chips wrap">' + chip('paper', '', '<span data-raw>' + trk('all.m', 'All') + '</span>', !Object.keys(S.papers).some(function (p) { return S.papers[p]; })) +
-        PAPERS.map(function (p) { return chip('paper', p[0], '<span data-raw>' + esc(p[1]) + '</span>', S.papers[p[0]]); }).join('') + '</div><button type="button" class="btn quiet" data-act="pillar" data-v="news">See the front page</button>') +
+      card('papers', '<p class="hint">The newspapers chosen here have their own page, beside the front page. The front page stays the same for everyone.</p><div class="chips wrap">' + chip('paper', '', '<span data-raw>' + tr('None') + '</span>', !Object.keys(S.papers).some(function (p) { return S.papers[p]; })) +
+        PAPERS.map(function (p) { return chip('paper', p[0], '<span data-raw>' + esc(p[1]) + '</span>', S.papers[p[0]]); }).join('') + '</div><button type="button" class="btn quiet" data-act="my-papers" data-v="news">See my newspapers</button>') +
       '<h4 class="h4 pv-h"><span>Coming soon</span> <small>Preview</small></h4><p class="hint">This is what you will be able to set next.</p>' +
       card('feed', slider('set-opp', 'Opinions opposite to mine', S.opp) + slider('set-out', 'Posts outside my categories', S.out)) +
       card('reco', '<p class="hint">Used only to choose your recommendations. Never shown, never sold.</p>' +
@@ -6598,6 +6692,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (S.umenu && act !== 'umenu') { S.umenu = false; render(true); }
     switch (act) {
       case 'tab': if (!SCREENS[v]) return; goTab(v); keep = false; break;
+      case 'my-papers': S.nsort = 'mine';   /* then the front page tab, as below */
       case 'pillar': goTab(screenOf(v)); keep = false; toField = v === 'search' && !S.q; break;   /* a tab at the bottom, or "More" at the top */
       case 'mback': goTab(S.mfrom || 'other'); keep = false; break;
       case 'scope': S.scope = SHOW_IN[v] ? v : 'all'; keep = false; break;
@@ -7082,7 +7177,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     });
 
     /* The page of a sample topic. First the photo and the name, then the general opinion: the median, said with a word, as in the web app
-       ("divided" when at least 4 ratings in 10 are negative and at least 4 in 10 positive). Then the share of each of the five ratings, the figures,
+       ("divided" is added below when at least 4 ratings in 10 are negative and at least 4 in 10 positive). Then the share of each of the five ratings, the figures,
        one argument for and one against, and every group side by side. Two filters choose who rates. The figures are the sample data of the trends,
        and the page says they are only there as an illustration. */
     var pick = { sex: '', age: '', cc: 'world' };
@@ -7113,10 +7208,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       return { n: n, cc: per, g: g, a: a, ga: cross(s.b.cell, g, a) };
     }
     function ageName(a) { return copy(a[0] + ' ans', a[0]); }
-    function opinion(lv) {
-      var tot = lv.reduce(add), m = majority(lv), split = (lv[0] + lv[1]) / tot >= 0.4 && (lv[3] + lv[4]) / tot >= 0.4;
-      return { split: split, i: m.i, lv: split ? 'split' : LEVELS[m.i], word: split ? copy('Avis divisés', 'Divided') : tr(LNAME[m.i]) };
-    }
+    var opinion = verdictOf;
     /* What is shown about a group: its ratings as whole numbers, then the word, the shares and the average worked out from them,
        so that they always agree with the sentence, even for a small group. Under FEW ratings nothing but their number is shown. */
     function view(lv, n) {
@@ -7140,22 +7232,22 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
           copy('Un groupe de moins de ' + FEW + " notes est masqué, pour que personne ne devine la note de quelqu'un.", 'A group with fewer than ' + FEW + " ratings is hidden, so that nobody can guess someone's rating.") + '</p>';
         $('tp-res').innerHTML = '';
       } else {
-        say = o.split ? copy('Les avis sont très divisés : ' + num(neg) + ' en négatif, ' + num(pos) + ' en positif.', 'Opinions are sharply divided: ' + num(neg) + ' negative, ' + num(pos) + ' positive.') :
+        say = o.half ? tr('As many negative ratings as positive ones: {0} on each side.', num(neg)) : o.split ? tr('Middle rating: {0}. {1} negative, {2} positive: both groups reach the 40% threshold.', o.mid, num(neg), num(pos)) :
           o.i > 2 ? copy(num(pos) + ' notes sur ' + num(n) + ' sont positives.', num(pos) + ' of ' + num(n) + ' ratings are positive.') :
           o.i < 2 ? copy(num(neg) + ' notes sur ' + num(n) + ' sont négatives.', num(neg) + ' of ' + num(n) + ' ratings are negative.') :
           neu * 2 > n ? copy(num(neu) + ' notes sur ' + num(n) + ' sont neutres.', num(neu) + ' of ' + num(n) + ' ratings are neutral.') :
           copy('Pas de majorité : ' + num(pos) + ' en positif, ' + num(neu) + ' en neutre, ' + num(neg) + ' en négatif.', 'No majority: ' + num(pos) + ' positive, ' + num(neu) + ' neutral, ' + num(neg) + ' negative.');
-        /* The word is the median, according to majority judgment. The caption says so, except when opinions are divided: the word is then not the median. */
+        /* The word is the median, according to majority judgment. The caption says so, except for divided opinions: the word is then not the one of the median. */
         $('tp-how').textContent = o.split ? '' : copy(' · médiane, jugement majoritaire', ' · median, majority judgment');
         $('tp-top').innerHTML = '<p class="tp-v" data-lv="' + o.lv + '">' + esc(o.word) + '</p><p class="tp-say">' + say + '</p>';
         $('tp-res').innerHTML = '<ul class="ratings n4">' + [4, 3, 2, 1, 0].map(function (i) {
-          var mid = !o.split && i === o.i;
+          var mid = !o.half && i === o.i;
           return '<li' + (mid ? ' class="mid"' : '') + '><span>' + tr(LNAME[i]) + (mid ? '<small>' + copy('médiane', 'median') + '</small>' : '') + '</span><span class="rail" aria-hidden="true"><span style="width:' + perc[i] + '%"></span></span><b>' + pct(perc[i]) + '</b><i>' + num(count[i]) + '</i></li>';
         }).join('') + '</ul>' +
           '<details class="tp-calc"' + (open ? ' open' : '') + '><summary>' + copy('Voir le calcul', 'See how it is worked out') + '</summary><p>' +
           copy("On range toutes les notes, de la plus basse à la plus haute. Celle du milieu donne l'avis général : c'est la médiane. S'il y a deux notes au milieu, on garde la plus basse.", 'Line up all the ratings, from the lowest to the highest. The one in the middle gives the general opinion: it is the median. If two ratings are in the middle, the lower one is kept.') +
           ' ' + copy("C'est la méthode du ", 'This is the ') + '<a href="#method">' + copy('jugement majoritaire', 'majority judgment') + '</a>' + copy('.', ' method.') +
-          (o.split ? ' ' + copy('On dit « avis divisés » quand au moins 4 notes sur 10 sont négatives et au moins 4 sur 10 sont positives.', 'We say "divided" when at least 4 ratings in 10 are negative and at least 4 in 10 are positive.') : '') + '</p></details>' +
+          (o.split ? ' ' + tr('We say "divided" when at least 4 ratings in 10 are negative and at least 4 in 10 are positive.') : '') + '</p></details>' +
           '<dl class="tp-nums"><div><dt>' + copy('Notes', 'Ratings') + '</dt><dd>' + num(n) + '</dd>' + (all ? '<small>' + copy('+' + num(s.nwW) + ' cette semaine', '+' + num(s.nwW) + ' this week') + '</small>' : '') + '</div>' +
           '<div><dt>' + copy('Score pop', 'Pop score') + '</dt><dd>' + sgi(v.score) + '</dd><small>' + copy('toutes les notes additionnées', 'all the ratings added up') + '</small></div>' +
           '<div><dt>' + copy('Moyenne', 'Average') + '</dt><dd>' + sg(v.avg, 2) + '</dd><small>' + copy('de −10 à +10', 'from −10 to +10') + '</small></div>' +
