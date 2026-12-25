@@ -4,7 +4,7 @@
   A-LIRE-EN-PREMIER.md   la notice, pas à pas
   site/                  les pages, pour Amplify (dont code.txt, le code du serveur que chacun peut lire)
   opidia-api.zip         l'API, pour AWS Lambda (à envoyer tel quel, sans le décompresser)
-  code/                  le code complet, pour l'équipe
+  code/                  le code complet, celui qui est publié. La notice n'y est pas
 
 Rien de ce qui est dans data/ (base, clé secrète), outils/ (MongoDB) ou archive/ ne part.
 """
@@ -49,8 +49,7 @@ p{margin:0}a{color:inherit;font-weight:700}
 """
 
 CODE = ("server", "tests", "textes", "tools", "web", "run.py", "Lancer Opidia.command", "LISEZ-MOI.md",
-        "PROPOSITION-REGLES.md", "requirements.txt", ".gitignore",
-        "publication/A-LIRE-EN-PREMIER.md")
+        "PROPOSITION-REGLES.md", "requirements.txt", ".gitignore")
 SKIP = ("__pycache__", ".DS_Store", ".pyc")
 
 

@@ -1,6 +1,6 @@
 # Les personnalités dont on parle le plus sur X (posts en français sur sept jours, comptés les 23 et 24 décembre 2026), les plus citées d'abord.
 # Liste établie le 24 décembre 2026. Elle se mêle à pile_premiers.txt : une page de l'une, une page de l'autre
-# (tools/pile_premiers.py). Même format. Laissées de côté : des personnes connues d'abord comme victimes (NEVER, server/pile.py).
+# (tools/pile_premiers.py). Même format. Sans les pages jamais proposées (NEVER, server/pile.py).
 Q3018298 | David Lisnard
 Q12927 | Marine Le Pen
 Q82637284 | Sarah Knafo

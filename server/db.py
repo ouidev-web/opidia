@@ -119,6 +119,7 @@ def ensure_indexes(db) -> None:
     db.comments.create_index("account")
     db.pushes.create_index([("account", ASCENDING), ("item", ASCENDING)], unique=True)
     db.pushes.create_index("item")
+    db.pushes.create_index([("at", DESCENDING)])       # la Une : les ▲ et les ▼ des derniers jours
     db.reports.create_index([("account", ASCENDING), ("item", ASCENDING)], unique=True)
     db.voices.create_index([("account", ASCENDING), ("section", ASCENDING)], unique=True)
     db.voices.create_index([("to", ASCENDING), ("section", ASCENDING)])

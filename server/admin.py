@@ -187,7 +187,7 @@ def stats(db, lang: str) -> dict:
         label = accounts.age_range(year) if year else None
         ages[label] = ages.get(label, 0) + n
     order = [label for _, label in accounts.AGES] + [None]
-    topics = db.topics.find({"stats.n": {"$gt": 0}, "closed": None}, {"titles": 1, "stats.n": 1}).sort([("stats.n", -1), ("_id", 1)]).limit(10)
+    topics = db.topics.find({"stats.n": {"$gt": 0}, "closed": None}, {"titles": 1, "name": 1, "stats.n": 1}).sort([("stats.n", -1), ("_id", 1)]).limit(10)
     return {
         "at": iso(moment), "phase": accounts.PHASE, "version": VERSION, "days_shown": DAYS,
         "accounts": {"total": db.accounts.count_documents({}),
@@ -201,7 +201,7 @@ def stats(db, lang: str) -> dict:
                  "ratings": _per_day(db.events, "at", since, "$new")},
         "activity": _activity(db, day, week),
         "topics": [{"id": t["_id"], "n": t["stats"]["n"],
-                    "title": t["titles"].get(lang) or t["titles"].get("fr") or next(iter(t["titles"].values()), t["_id"])}
+                    "title": t["titles"].get(lang) or t["titles"].get("fr") or t.get("name") or next(iter(t["titles"].values()), t["_id"])}
                    for t in topics],
         "feedback": {"total": db.feedback.count_documents({}),
                      "todo": db.feedback.count_documents({"done": False})},

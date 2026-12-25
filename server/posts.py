@@ -1,7 +1,7 @@
 """Ce que les gens écrivent et partagent : commentaires, articles de presse, textes longs, ▲ et ▼.
 
 Transparence : « Ce classement est distinct de la note d'un sujet. » Un ▲ sur un article (push) le fait monter ; une note (topics.py)
-dit ce qu'on pense du sujet. Le reste est l'ordre de la une (links).
+dit ce qu'on pense du sujet. L'ordre de la Une est dans une.py.
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import unicodedata
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, fabrique, ia, press, standing, topics
+from . import accounts, fabrique, ia, press, standing, topics, une
 from .db import ApiError, clean_text, hit, iso, now, recount
 
 MAX_TEXT = 1000
@@ -20,7 +20,6 @@ MAX_BLOG = 10000        # un texte long : dix fois la place d'un commentaire
 MAX_BLOG_TITLE = 120
 START = 280             # dans la liste, on ne montre que le début d'un texte long
 PAGE = 30
-FRONT_DAYS = 7          # la une se fait avec les articles de la semaine
 
 MAX_POSTS_PER_HOUR = 60
 MAX_PAPERS = 40         # « Mes journaux » : autant qu'on en choisit raisonnablement
@@ -161,7 +160,7 @@ def summary(db, account: dict, kind, target, lang: str) -> dict:
     gardé tant que le fil ne change pas : une seule demande à l'IA par état du fil et par langue."""
     if kind == "topic":
         topic = topics.opened(db, target)
-        title = topic["titles"].get(lang) or next(iter(topic["titles"].values()), "")
+        title = topic["titles"].get(lang) or topic.get("name") or next(iter(topic["titles"].values()), "")
     elif kind in ("link", "blog"):
         title = _visible(db, kind, target)["title"]
     else:
@@ -259,11 +258,11 @@ def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
 def link_views(db, account: dict, items, lang: str) -> list:
     authors, pushes = _authors(db, items), _my_pushes(db, account, items)
     titles = _topic_titles(db, [i["topic"] for i in items], lang)
-    levels = standing.levels(db, authors)
+    levels, recent = standing.levels(db, authors), une.recent(db, [i["_id"] for i in items])
     return [dict(_common(i, account, authors, pushes, levels), type="link", title=i["title"], url=i["url"],
                  typed=bool(i.get("typed")),       # le titre vient de la personne qui partage, pas du journal
                  image=i.get("image", ""), source=i["source"], comments=i["comments"], topic=titles.get(i["topic"]),
-                 up=i.get("up", 0), down=i.get("down", 0))
+                 up=i.get("up", 0), down=i.get("down", 0), une=une.place(*recent.get(i["_id"], (0, 0))))
             for i in items]
 
 
@@ -297,32 +296,24 @@ def set_papers(db, account: dict, value) -> dict:
 
 
 def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page: int = 0) -> dict:
-    """La une, ou les articles d'un sujet.
+    """La Une, ou les articles d'un sujet.
 
-    Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » C'est sort="top" : la semaine d'abord, puis le score,
-    puis la date. Aucun réglage de la personne n'y entre : la une est la même pour tous. « Mes journaux » est une autre liste,
-    sort="mine" : le même ordre, parmi les seuls journaux que la personne a choisis. Transparence : « À score égal, le plus récent
-    passe devant. » Et sort="recent" donne les articles dans leur ordre d'arrivée : aucun soutien n'y compte, un article que
-    personne n'a poussé s'y trouve aussi."""
-    query = {"hidden": False}
-    mine = list(account.get("papers") or [])
+    Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » C'est sort="top", rangée par une.py. Aucun réglage de la
+    personne n'y entre : la Une est la même pour tous. « Mes journaux » est une autre liste, sort="mine" : le même classement, parmi les
+    seuls journaux que la personne a choisis. Et sort="recent" donne les articles dans leur ordre d'arrivée : aucun soutien n'y compte.
+    `ranked` : le nombre d'articles au classement. Tant qu'il est petit, l'app dit que la Une se construit."""
+    mine, more, out = list(account.get("papers") or []), {}, {}
     if topic:
-        query["topic"] = topic
+        found = une.of_topic(db, topic, page, PAGE)
+    elif sort == "recent":
+        found = list(db.links.find({"hidden": False}).sort("at", -1).skip(page * PAGE).limit(PAGE + 1))
     elif sort == "mine":
-        query["source"] = {"$in": mine}
-    order = [("at", -1)] if sort == "recent" else [("score", -1), ("at", -1)]
-    if sort == "recent" or topic:
-        found = list(db.links.find(query).sort(order).skip(page * PAGE).limit(PAGE + 1))
+        found = une.among(db, {"source": {"$in": mine}}, page, PAGE)
     else:
-        # La une, et « Mes journaux » : les articles les plus poussés de la semaine d'abord, les plus anciens après.
-        since = now() - datetime.timedelta(days=FRONT_DAYS)
-        fresh, old = dict(query, at={"$gte": since}), dict(query, at={"$lt": since})
-        skip, first = page * PAGE, db.links.count_documents(fresh)
-        found = list(db.links.find(fresh).sort(order).skip(skip).limit(PAGE + 1))
-        if len(found) <= PAGE:
-            found += list(db.links.find(old).sort(order).skip(max(0, skip - first))
-                          .limit(PAGE + 1 - len(found)))
-    return {"items": link_views(db, account, found[:PAGE], lang), "more": len(found) > PAGE, "papers": mine}
+        front = une.front(db, page, PAGE)
+        found, more, out = front["items"], front["more"], {"ranked": front["ranked"]}
+    items = [dict(x, **more.get(x["id"], {})) for x in link_views(db, account, found[:PAGE], lang)]
+    return dict(out, items=items, more=len(found) > PAGE, papers=mine)
 
 
 def link(db, account: dict, item_id: str, lang: str) -> dict:
@@ -436,15 +427,17 @@ def push(db, account: dict, kind, item_id, value) -> dict:
     counts = _refresh_score(db, kind, item["_id"])
     if kind != "link":                 # les ▲ et les ▼ comptent pour devenir Voice
         standing.refresh(db, item.get("account"), item["section"])
+    if kind == "link":                 # la fenêtre du solde dit aussi où en est l'article pour la Une
+        counts = dict(counts, une=une.place(*une.recent(db, [item["_id"]]).get(item["_id"], (0, 0))))
     return dict(counts, my=value)
 
 
 def _refresh_score(db, kind: str, item_id: str) -> dict:
     """Recompte les ▲ et les ▼ d'un élément. Deux ▲ au même instant : le décompte le plus récent est retenu.
     Transparence : « Dans le code examiné, le calcul du score d'un article compte chaque soutien une fois. » Un ▲ vaut un point, le
-    statut n'est pas lu ici. C'est le seul classement qui existe : si les soutiens des porte-parole comptent un jour davantage,
+    statut n'est pas lu ici. C'est le seul décompte qui existe : si les soutiens des porte-parole comptent un jour davantage,
     celui-ci devra rester à côté.
-    La page d'un article montre les trois : les ▲, les ▼ et leur différence, qui est le score."""
+    Ce nombre est celui qu'on lit entre les deux flèches. La Une se range autrement, avec les ▲ et les ▼ récents (une.py)."""
     def score() -> dict:
         up = db.pushes.count_documents({"item": item_id, "value": 1})
         down = db.pushes.count_documents({"item": item_id, "value": -1})

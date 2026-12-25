@@ -201,6 +201,10 @@ class ApiTest(unittest.TestCase):
     def error(self, expected, answer):
         self.assertEqual((answer[0], answer[1].get("error")), expected)
 
+    def counted(self, qid, dist):
+        self.db.topics.update_one({"_id": qid}, {"$set": {"stats": {
+            "n": sum(dist), "sum": sum(n * v for n, v in zip(dist, (-10, -3, 0, 3, 10))), "dist": dist, "none": 0}}})
+
 
 class Accounts(ApiTest):
     def test_create_then_describe_yourself_then_come_back(self):
@@ -600,7 +604,9 @@ class Ratings(ApiTest):
         found = someone.ok("GET", "/api/deck?kind=people&group=p-politics")
         self.assertEqual(found["left"], with_it - 1)
         self.assertNotIn(qid, [c["id"] for c in found["cards"]])
-        self.assertEqual(someone.ok("GET", "/api/topics/" + qid)["id"], qid)
+        page = someone.ok("GET", "/api/topics/" + qid)
+        self.assertEqual((page["id"], page["closed"]), (qid, None))              # pas proposée, mais pas fermée : elle se note
+        self.assertTrue(self.rate(someone, 3, qid)["rated"])
 
     def test_skipping_a_card_records_nothing(self):
         someone = self.person()
@@ -634,8 +640,8 @@ class Ratings(ApiTest):
         # Personne d'autre ne le voit
         name = one.ok("GET", "/api/me")["account"]["pseudo"]
         self.assertNotIn("p-music", json.dumps(two.ok("GET", "/api/people/" + name)))
-        # Toutes les catégories et les trois règles : c'est le réglage de départ, rien n'est gardé
-        one.ok("PUT", "/api/pile", {"groups": rules["known"]["people"], "rules": ["any", "near", "known"]})
+        # Toutes les catégories et l'ordre « Suggestions » : c'est le réglage de départ, rien n'est gardé
+        one.ok("PUT", "/api/pile", {"groups": rules["known"]["people"], "order": "suggest", "rules": ["any", "near", "known"]})
         self.assertEqual(self.db.accounts.count_documents({"pile": {"$exists": True}}), 0)
         for bad in ({}, {"groups": [], "rules": []}, {"groups": ["x"], "rules": ["any"]}, {"groups": [], "rules": ["y"]},
                     {"groups": [{"$ne": 1}], "rules": ["any"]}, {"groups": "p-music", "rules": ["any"]}):
@@ -649,6 +655,7 @@ class Ratings(ApiTest):
         self.rate(two, 3, "Q641")
         with mock.patch.object(topics, "MIN_NOTES", 5):
             three = self.person()
+            three.ok("PUT", "/api/pile", {"groups": [], "order": "mix", "rules": ["known", "near", "any"]})
             cards = three.ok("GET", "/api/deck?kind=things")["cards"]
             self.assertEqual(len({c["id"] for c in cards}), 20)                         # jamais deux fois la même
             near = [c["id"] for c in cards if c["why"] == "near"]
@@ -656,16 +663,130 @@ class Ratings(ApiTest):
             self.assertEqual(near[0], "Q90" if cards[0]["id"] == "Q641" else "Q641")
             self.assertIn("Q90", [c["id"] for c in cards])
             self.assertEqual(cards[0]["why"], "known")
-            # Une règle qui n'a plus rien : la pile continue au lieu de s'arrêter
+            # Un ordre qui n'a plus rien : la pile s'arrête, elle ne tire pas au hasard sans qu'on l'ait demandé
             three.ok("PUT", "/api/pile", {"groups": [], "rules": ["near"]})
             alone = three.ok("GET", "/api/deck?kind=things")
-            self.assertEqual([c["why"] for c in alone["cards"][:3]], ["near", "near", "any"])
-            self.assertEqual((alone["cards"][0]["id"], len(alone["cards"])), ("Q641", 20))
+            self.assertEqual([(c["id"], c["why"]) for c in alone["cards"]], [("Q641", "near"), ("Q90", "near")])
+            self.rate(three, 3, "Q641")
+            self.rate(three, 3, "Q90")
+            alone = three.ok("GET", "/api/deck?kind=things")
+            self.assertEqual((alone["cards"], alone["left"], alone["order"]), ([], 66, "mix"))      # il reste des cartes : l'écran propose un autre ordre
         # Les parts promises, sur dix cartes, quand chaque règle a de quoi faire
-        with mock.patch.object(pile, "_draw", lambda db, query, rule: [{"_id": rule + str(i)} for i in range(60)]):
+        with mock.patch.object(pile, "_draw", lambda found, rule, salt: [{"_id": rule + str(i)} for i in range(60)]):
             for rules, shares in pile.SHARES.items():
-                drawn = [rule for _, rule in pile._mix(None, {}, rules)][:10]
+                drawn = [rule for _, rule in pile._mix([], rules, "")][:10]
                 self.assertEqual(tuple(drawn.count(r) for r in rules), shares)
+
+    def test_suggestions_start_with_the_most_rated(self):
+        """42, 18, 12, 8, 4 et 3 avis : Suggestions donne 42, 18, 12, 4, 8 ; « Les plus notées », 42, 18, 12, 8, 4."""
+        from server import topics
+        someone = self.person()
+        want = ["/api/deck?kind=people", {"skip": []}]
+        with mock.patch.object(topics, "MIN_NOTES", 5):
+            # Un catalogue neuf : la sélection de départ, tirée pour chaque compte entre pages de rang voisin, sans deux cartes du même genre à la suite
+            new = someone.ok("POST", *want)["cards"]
+            ranks = [t["_id"] for t in self.db.topics.find({"category": {"$in": list(topics.PEOPLE)}, "closed": None}).sort("seed", 1)]
+            self.assertEqual({c["say"] for c in new}, {"start"})
+            first = {self.person().ok("POST", *want)["cards"][0]["id"] for _ in range(12)}
+            self.assertTrue(first <= set(ranks[:12]) and len(first) > 2, first)          # personne n'est en tête pour tout le monde
+            self.assertTrue(all(a["group"] != b["group"] for a, b in zip(new, new[1:10])))
+            self.assertEqual([c["id"] for c in new], [c["id"] for c in someone.ok("POST", *want)["cards"]])      # le même ordre à chaque demande
+            ids = [t["_id"] for t in self.db.topics.find({"category": {"$in": list(topics.PEOPLE)}}).sort("seed", -1).limit(6)]
+            for qid, n in zip(ids, (42, 18, 12, 8, 4, 3)):          # la plus notée n'a que des −10 : cela ne change rien
+                self.counted(qid, [42, 0, 0, 0, 0] if n == 42 else [0, 0, 0, n, 0])
+            cards = someone.ok("POST", *want)["cards"]
+            self.assertEqual([c["n"] for c in cards[:7]], [42, 18, 12, 4, 8, 3, 0])
+            self.assertEqual([c["say"] for c in cards[:7]], ["n", "n", "n", "near", "n", "near", "start"])
+            self.assertTrue(all(c["median"] is None for c in cards if c["n"] < 5))       # l'avis général ne se devine pas
+            someone.ok("PUT", "/api/pile", {"groups": [], "roles": [], "order": "most", "rules": ["known", "near", "any"], "life": "", "country": ""})
+            self.assertEqual([c["n"] for c in someone.ok("POST", *want)["cards"][:7]], [42, 18, 12, 8, 4, 3, 0])
+            # À égalité : le rang de départ, puis l'identifiant
+            self.counted(ids[1], [0, 0, 42, 0, 0])
+            self.assertEqual([c["id"] for c in someone.ok("POST", *want)["cards"][:2]], [ids[1], ids[0]])
+            for page in (0, 1):           # une page venue de la recherche n'a pas de rang : après les autres, les plus petits identifiants d'abord
+                self.db.topics.insert_one(dict({k: v for k, v in self.db.topics.find_one({"_id": ids[0]}).items() if k != "seed"}, _id=("Q900", "Q8000")[page]))
+            self.assertEqual([c["id"] for c in someone.ok("POST", *want)["cards"][:4]], [ids[1], ids[0], "Q900", "Q8000"])
+
+    def test_a_saved_order_is_kept(self):
+        """Un réglage d'avant l'ordre « Suggestions » : la combinaison choisie reste ; qui n'avait rien choisi passe aux suggestions."""
+        one = self.person()
+        account = self.db.accounts.find_one({"pseudo": one.pseudo})["_id"]
+        for rules, order in ((["near", "any"], "mix"), (["known"], "mix"), (["known", "near", "any"], "suggest")):
+            self.db.accounts.update_one({"_id": account}, {"$set": {"pile": {"groups": ["p-sport"], "rules": rules, "life": "", "country": ""}}})
+            seen = one.ok("GET", "/api/pile")
+            self.assertEqual((seen["order"], seen["rules"], seen["groups"]), (order, rules, ["p-sport"]))
+        # Les trois règles choisies ensemble, cette fois exprès : elles sont gardées
+        one.ok("PUT", "/api/pile", {"groups": [], "roles": [], "order": "mix", "rules": ["known", "near", "any"], "life": "", "country": ""})
+        self.assertEqual(one.ok("GET", "/api/pile")["order"], "mix")
+        # Une page ouverte depuis l'ancienne version n'envoie ni l'ordre ni les rôles : ils ne se perdent pas
+        one.ok("PUT", "/api/pile", {"groups": ["p-media"], "roles": ["commentateur"], "order": "most", "rules": ["known", "near", "any"], "life": "", "country": ""})
+        old = one.ok("PUT", "/api/pile", {"groups": ["p-media"], "rules": ["known", "near", "any"], "life": "dead", "country": ""})
+        self.assertEqual((old["order"], old["roles"], old["life"]), ("most", ["commentateur"], "dead"))
+        # Un rôle qui n'est plus dans les catégories choisies s'en va ; un filtre inconnu est refusé
+        self.assertEqual(one.ok("PUT", "/api/pile", {"groups": ["p-sport"], "roles": ["commentateur", "tennis"], "order": "most", "rules": ["any"]})["roles"], ["tennis"])
+        for bad in ({"order": "au pif"}, {"order": ["most"]}, {"roles": ["inconnu"]}, {"roles": "tennis"}, {"roles": [{"$ne": 1}]}):
+            self.error((400, "pile"), one.call("PUT", "/api/pile", dict({"groups": [], "rules": ["any"], "order": "most"}, **bad)))
+        self.assertEqual(one.ok("GET", "/api/pile")["roles"], ["tennis"])
+
+    def test_skipped_cards_stay_away_even_by_the_hundreds(self):
+        """Plus de 500 cartes passées : la pile se lit par lots, sans se répéter, et sa fin est exacte."""
+        someone = self.person()
+        there = self.db.topics.find_one({"_id": "Q90"})
+        more = ["Q%d" % (7000000 + i) for i in range(1200)]
+        self.db.topics.insert_many([dict(there, _id=q, seed=5000 + i) for i, q in enumerate(more)])
+        every = [t["_id"] for t in self.db.topics.find({"section": "places", "closed": None}).sort("seed", 1)]
+        path = "/api/deck?kind=things&group=places"
+        self.assertEqual(someone.ok("GET", path)["left"], len(every))
+
+        def next_cards(skip):          # ce que fait le navigateur (deckGet, web/app/app.js)
+            asked, at = 1, 0
+            while at is not None:
+                lot = someone.ok("POST", path, {"skip": sorted(skip)[:500], "scan": at})
+                asked, at = asked + 1, lot["next"]
+                self.assertLessEqual(len(lot["ids"]), 500)
+                fresh = [q for q in lot["ids"] if q not in skip]
+                if fresh:
+                    return [c["id"] for c in someone.ok("POST", path, {"only": fresh[:20]})["cards"]], asked
+            return [], asked
+        skip = set(every[:-25])
+        cards, asked = next_cards(skip)
+        self.assertEqual((len(set(cards)), set(cards) <= set(every[-25:]), asked <= 5), (20, True, True))
+        skip |= set(cards)
+        self.assertEqual(set(next_cards(skip)[0]), set(every[-25:]) - set(cards))
+        skip |= set(every[-25:])
+        self.assertEqual(next_cards(skip)[0], [])                                     # tout est passé : la fin, et rien ne revient
+        seen = someone.ok("POST", path, {"only": sorted(skip)[:500]})               # « Revoir les cartes passées » : celles de la sélection seulement
+        self.assertEqual((seen["left"], len(seen["cards"])), (500, 20))
+        self.assertEqual(someone.ok("POST", "/api/deck?kind=things&group=culture", {"only": sorted(skip)[:500]})["left"], 0)
+        self.rate(someone, 3, seen["cards"][0]["id"])                               # une carte notée quitte celles à revoir
+        self.assertEqual(someone.ok("POST", path, {"only": sorted(skip)[:500]})["left"], 499)
+        self.assertEqual(someone.ok("POST", path, {"only": "Q90"})["left"], 0)      # une liste mal faite ne donne jamais tout
+        for bad in (-1, "0", True, 1.5):
+            self.error((400, "pile"), someone.call("POST", path, {"scan": bad}))
+        self.assertEqual(self.db.ratings.count_documents({}), 1)
+        kept = json.dumps([list(self.db[name].find({}, {"_id": 0}).limit(5)) for name in ("accounts", "events", "meta", "limits")], default=str)
+        self.assertEqual(set(re.findall(r"Q7\d{6}", kept)) - {seen["cards"][0]["id"]}, set())      # hors la page notée, le serveur n'a rien gardé des cartes passées
+
+    def test_neutral_ratings_are_counted(self):
+        from server import topics
+        with mock.patch.object(topics, "MIN_NOTES", 5):
+            people = [self.person() for _ in range(5)]
+            for i, who in enumerate(people[:4]):
+                seen = self.rate(who, 0)
+                self.assertEqual((seen["n"], seen["need"], seen["open"], seen["dist"], seen["median"]), (i + 1, 4 - i, False, None, None))
+            seen = self.rate(people[4], 0)
+            self.assertEqual((seen["n"], seen["open"], seen["dist"], seen["median"], seen["split"]), (5, True, [0, 0, 5, 0, 0], 0, False))
+            # Deux avis positifs, deux négatifs, puis un neutre
+            for who, value in zip(people, (10, 3, -3, -10, 0)):
+                seen = self.rate(who, value, "Q641")
+            self.assertEqual((seen["n"], seen["median"], seen["split"]), (5, 0, True))
+            # La même personne passe de +3 à 0, puis à « Aucun intérêt »
+            self.assertEqual(self.rate(people[1], 0, "Q641")["n"], 5)
+            self.assertEqual(self.db.topics.find_one({"_id": "Q641"})["stats"]["dist"], [1, 1, 2, 0, 1])
+            seen = self.rate(people[1], "none", "Q641")
+            stats = self.db.topics.find_one({"_id": "Q641"})["stats"]
+            self.assertEqual((seen["n"], seen["open"], stats["dist"], stats["none"]), (4, False, [1, 1, 1, 0, 1], 1))
+            self.assertEqual(self.db.ratings.count_documents({"topic": "Q641"}), 5)
 
     def test_nobody_reviews_ratings_anymore(self):
         """« Revoir mes notes » est retiré : les adresses n'existent plus,
@@ -682,8 +803,9 @@ class Ratings(ApiTest):
         self.db.topics.update_one({"_id": "Q26932598"}, {"$set": {"countries": ["MA", "ES"]}})          # Achraf Hakimi
         self.db.topics.update_one({"_id": "Q1299"}, {"$set": {"countries": ["GB"], "died": 1970}})      # pour l'essai : une page « disparue »
         seen = one.ok("GET", "/api/pile")
-        self.assertEqual((seen["life"], seen["country"]), ("", ""))
+        self.assertEqual((seen["life"], seen["country"], seen["from"]), ("", "FR", "profile"))      # sa nationalité, tant qu'elle n'a rien choisi
         self.assertEqual({c["id"]: c["n"] for c in seen["countries"]}, {"FR": 1, "DZ": 1, "MA": 1, "ES": 1, "GB": 1})
+        self.db.topics.update_one({"_id": "Q26932598"}, {"$set": {"human": True, "died": None}})
         changed = one.ok("PUT", "/api/pile", {"groups": [], "rules": ["any"], "life": "alive", "country": "MA"})
         self.assertEqual((changed["life"], changed["country"]), ("alive", "MA"))
         deck = one.ok("GET", "/api/deck?kind=people")
@@ -695,11 +817,125 @@ class Ratings(ApiTest):
         self.assertEqual([c["id"] for c in one.ok("GET", "/api/deck?kind=people")["cards"]], ["Q1299"])
         one.ok("PUT", "/api/pile", {"groups": [], "rules": ["any"], "life": "dead", "country": "FR"})
         self.assertEqual(one.ok("GET", "/api/deck?kind=people")["left"], 0)
-        self.assertEqual(two.ok("GET", "/api/deck?kind=people")["left"], 35)            # son réglage n'est qu'à lui
+        self.assertEqual(two.ok("GET", "/api/deck?kind=people")["left"], 1)             # son réglage n'est qu'à lui
         for bad in ({"life": "zombie"}, {"country": "XX"}, {"country": {"$ne": ""}}, {"life": ["alive"]}):
             self.error((400, "pile"), one.call("PUT", "/api/pile", dict({"groups": [], "rules": ["any"]}, **bad)))
-        one.ok("PUT", "/api/pile", {"groups": [], "rules": ["any", "near", "known"], "life": "", "country": ""})
+        one.ok("PUT", "/api/pile", {"groups": [], "roles": [], "order": "suggest", "rules": ["any", "near", "known"], "life": "", "country": ""})
         self.assertEqual(self.db.accounts.count_documents({"pile": {"$exists": True}}), 0)      # le réglage de départ : rien n'est gardé
+
+    def test_the_first_country_is_shown_and_can_be_changed(self):
+        """Rien de choisi : le pays de la nationalité déclarée. « Tous les pays » est un choix, et il tient."""
+        moroccan, belgian, new = self.person(country="MA"), self.person(country="BE"), Person("10.9.9.1")
+        for qid, lands in (("Q1835", ["FR", "DZ"]), ("Q26932598", ["MA", "ES"]), ("Q1299", ["GB"])):
+            self.db.topics.update_one({"_id": qid}, {"$set": {"countries": lands}})
+        start = {"groups": [], "roles": [], "order": "suggest", "rules": ["known", "near", "any"], "life": "", "country": ""}
+
+        def deck(who, **asked):
+            seen = who.ok("POST", "/api/deck?kind=people", asked)
+            return [c["id"] for c in seen["cards"]], seen["left"], seen["country"], seen["from"]
+        self.assertEqual(deck(moroccan), (["Q26932598"], 1, "MA", "profile"))
+        self.assertEqual(deck(belgian)[1:], (35, "", "empty"))                 # personne de ce pays : tous, et l'écran le dit
+        new.ok("POST", "/api/account", {"code": "987654"})                    # un compte qui n'a encore rien dit de lui
+        self.assertEqual(deck(new)[1:], (35, "", "ask"))
+        moroccan.ok("PUT", "/api/pile", dict(start, country="all"))
+        self.assertEqual(deck(moroccan)[1:], (35, "", "choice"))
+        moroccan.ok("DELETE", "/api/session")
+        moroccan.ok("POST", "/api/session", {"code": moroccan.code})
+        self.assertEqual(deck(moroccan)[1:], (35, "", "choice"))               # « Tous les pays » survit à la reconnexion
+        moroccan.ok("PUT", "/api/pile", dict(start, country="DZ"))
+        self.assertEqual(deck(moroccan), (["Q1835"], 1, "DZ", "choice"))         # deux nationalités : dans les deux pays…
+        both = deck(moroccan, country="all")
+        self.assertEqual((both[0].count("Q1835") <= 1, both[1:]), (True, (35, "", "visit")))      # … et une seule fois dans tous
+        self.assertEqual(deck(moroccan)[2], "DZ")                               # élargir le temps d'une visite ne change pas le réglage
+        moroccan.ok("PUT", "/api/pile", start)
+        self.assertEqual(deck(moroccan)[2:], ("MA", "profile"))                 # « Réinitialiser » : comme au premier jour
+        self.assertEqual(moroccan.ok("GET", "/api/me")["account"]["country"], "MA")
+        self.error((400, "pile"), moroccan.call("POST", "/api/deck?kind=people", {"country": "XX"}))
+        self.error((400, "pile"), moroccan.call("GET", "/api/deck?kind=people&group=inconnu"))
+        things = moroccan.ok("GET", "/api/deck?kind=things")
+        self.assertEqual((things["left"], things["country"], things["from"]), (68, "", ""))
+
+    def test_the_list_of_a_country_comes_first_in_its_cards_only(self):
+        """La liste d'un pays (tools/pile_pays_*.txt) agit sur les cartes de ce pays. Elle ne dit rien de la nationalité de quelqu'un."""
+        moroccan, french = self.person(country="MA"), self.person(country="FR")
+        people = [t["_id"] for t in self.db.topics.find({"category": "p-sport"}).sort("seed", 1)][:5]
+        for qid, found in zip(people, ({"countries": ["MA"]}, {"countries": ["FR"], "home": {"MA": 1}}, {"countries": ["FR", "MA"], "home": {"MA": 0}},
+                                       {"countries": ["FR"]}, {"countries": []})):
+            self.db.topics.update_one({"_id": qid}, {"$set": found})
+
+        def deck(who):
+            return [c["id"] for c in who.ok("GET", "/api/deck?kind=people")["cards"]]
+        with mock.patch("server.pile.SPREAD", 1):               # sans tirage au sort : l'ordre exact des rangs
+            self.assertEqual(sorted(deck(moroccan)), sorted(people[:3]))
+            moroccan.ok("PUT", "/api/pile", {"groups": [], "order": "most", "rules": ["known", "near", "any"], "life": "", "country": ""})
+            self.assertEqual(deck(moroccan), [people[2], people[1], people[0]])         # la liste dans son ordre, puis les autres pages du pays
+            french.ok("PUT", "/api/pile", {"groups": [], "order": "most", "rules": ["known", "near", "any"], "life": "", "country": ""})
+            self.assertEqual(deck(french), people[1:4])                                 # ailleurs, cette liste ne change rien
+        seen = moroccan.ok("GET", "/api/pile")
+        self.assertEqual({c["id"]: c["n"] for c in seen["countries"]}, {"MA": 3, "FR": 3})      # le nombre annoncé est celui des cartes
+        self.assertEqual(moroccan.ok("POST", "/api/pile", dict(seen, kind="people", country="MA"))["n"], 3)
+        for qid in people[:4]:
+            self.rate(moroccan, 3, qid)
+        ranked = moroccan.ok("GET", "/api/rank?kind=people&person_country=MA")
+        self.assertEqual({c["id"]: c["n"] for c in ranked["countries"]}, {"MA": 2, "FR": 3})      # un classement s'en tient à la page Wikipédia
+        self.assertEqual(moroccan.ok("GET", "/api/topics/" + people[1])["countries"], ["FR"])
+
+    def test_a_page_without_french_keeps_a_name_everyone_can_read(self):
+        from server import topics
+        one = self.person()
+        page = {"title": "زينة الداودية", "desc": "مغنية مغربية", "extract": "مغنية شعبية مغربية", "image": "", "file": "", "url": "https://ar.wikipedia.org/"}
+        self.db.topics.update_one({"_id": "Q1835"}, {"$set": {"titles": {"ar": page["title"]}, "pages": {"ar": page}, "name": "Zina Daoudia", "about": "chanteuse de chaâbi"}})
+        seen = one.ok("GET", "/api/topics/Q1835?lang=fr")
+        self.assertEqual((seen["title"], seen["desc"], seen["page_lang"]), ("Zina Daoudia", "chanteuse de chaâbi", "ar"))
+        self.assertEqual(one.ok("GET", "/api/topics/Q1835?lang=en")["title"], "Zina Daoudia")
+        row = topics.row_view(self.db.topics.find_one({"_id": "Q1835"}), "en")
+        self.assertEqual((row["title"], row["desc"]), ("Zina Daoudia", ""))               # des mots en français : pas dans l'app en anglais
+
+    def test_filters_add_up_and_say_what_is_left(self):
+        from server import pile
+        someone = self.person()
+        people = [t["_id"] for t in self.db.topics.find({"category": "p-sport"}).sort("seed", 1)]
+        for qid, found in zip(people[:5], ({"roles": ["commentateur", "footballeur"], "died": None, "human": True, "countries": ["FR", "MA"]},
+                                           {"roles": ["commentateur"], "category": "p-media", "died": 1990, "human": True, "countries": ["FR"]},
+                                           {"roles": ["journaliste"], "category": "p-media", "died": None, "human": True, "countries": ["FR"]},
+                                           {"roles": ["commentateur"], "category": "p-media", "died": None, "human": True, "countries": ["GB"]},
+                                           {"roles": ["commentateur"], "category": "p-media", "human": True, "countries": ["FR"]})):      # rien sur son décès
+            self.db.topics.update_one({"_id": qid}, {"$set": found})
+        want = {"kind": "people", "groups": ["p-media"], "roles": ["commentateur"], "order": "suggest", "rules": ["known", "near", "any"],
+                "life": "alive", "country": "FR"}
+        seen = someone.ok("POST", "/api/pile", want)
+        self.assertEqual((seen["n"], seen["country"], seen["everywhere"]), (1, "FR", 2))
+        self.assertEqual(seen["roles"], [{"id": "journaliste", "n": 1}, {"id": "commentateur", "n": 1}])
+        self.assertEqual(seen["life"], {"": 3, "alive": 1, "dead": 1})
+        self.assertEqual(seen["countries"], [{"id": "FR", "n": 1}, {"id": "GB", "n": 1}, {"id": "MA", "n": 1}])
+        self.assertEqual(self.db.accounts.count_documents({"pile": {"$exists": True}}), 0)      # compter n'enregistre rien
+        self.assertEqual(someone.ok("POST", "/api/pile", dict(want, skip=[people[0]]))["n"], 0)
+        # Ce que le compteur annonce, la pile le donne : c'est la même règle de filtrage
+        someone.ok("PUT", "/api/pile", want)
+        deck = someone.ok("GET", "/api/deck?kind=people")
+        self.assertEqual(([c["id"] for c in deck["cards"]], deck["left"], deck["total"]), ([people[0]], 1, 1))      # une carte sans aucune note
+        self.rate(someone, 0, people[0])
+        deck = someone.ok("GET", "/api/deck?kind=people")
+        self.assertEqual((deck["cards"], deck["left"], deck["total"]), ([], 0, 1))               # sélection épuisée : il y en avait
+        someone.ok("PUT", "/api/pile", dict(want, country="BE"))
+        self.assertEqual(someone.ok("GET", "/api/deck?kind=people")["total"], 0)                 # sélection vide : il n'y en a jamais eu
+        # Les filtres de personnes ne touchent pas les sujets, et les pages écartées ne se comptent pas
+        self.assertEqual(someone.ok("GET", "/api/deck?kind=things")["left"], 68)
+        things = someone.ok("POST", "/api/pile", dict(want, kind="things"))
+        self.assertEqual((things["n"], things["roles_kept"], things["life"], things["countries"]), (68, [], {}, []))
+        self.db.topics.update_one({"_id": people[2]}, {"$set": {"closed": "foi"}})
+        with mock.patch.object(pile, "NEVER", (people[1],)):
+            self.assertEqual(someone.ok("POST", "/api/pile", dict(want, roles=[], life=""))["n"], 1)
+        self.error((400, "pile"), someone.call("POST", "/api/pile", dict(want, kind="autre")))
+
+    def test_the_browser_drawer_tells_nothing(self):
+        """Le navigateur range les cartes passées dans un tiroir à part pour chaque compte ; son nom ne dit pas lequel."""
+        one, two = self.person(), self.person()
+        mine, other = (who.ok("GET", "/api/me")["account"]["shelf"] for who in (one, two))
+        self.assertRegex(mine, r"^[0-9a-f]{16}$")
+        self.assertNotEqual(mine, other)
+        self.assertEqual(mine, one.ok("GET", "/api/me")["account"]["shelf"])
+        self.assertNotIn(mine, self.db.accounts.find_one({"pseudo": one.pseudo})["_id"])
 
     def test_divided_opinions_are_told_apart(self):
         from server.topics import shown
@@ -1352,11 +1588,12 @@ class Posts(ApiTest):
         self.assertEqual(kept["mine"], ["lefigaro.fr"])
         front = self.bob.ok("GET", "/api/links?sort=mine")
         self.assertEqual(([x["id"] for x in front["items"]], front["papers"]), ([two], ["lefigaro.fr"]))
-        # « Mes journaux » se range comme la une, parmi les journaux choisis : le plus poussé d'abord, puis le plus récent
+        # « Mes journaux » se range comme la une, parmi les journaux choisis : le classement d'abord, puis les plus récents
         eve = self.person()
         three = eve.ok("POST", "/api/links", {"url": "https://www.lefigaro.fr/article/trois.html", "title": "Un autre article du Figaro", "topic": "Q7889"})["id"]
         self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=mine")["items"]], [three, two])
-        self.ana.ok("PUT", "/api/push", {"kind": "link", "id": two, "value": 1})
+        for who in [self.ana] + [self.person() for _ in range(4)]:
+            who.ok("PUT", "/api/push", {"kind": "link", "id": two, "value": 1})
         self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=mine")["items"]], [two, three])
         self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=top")["items"]][0], two)
         self.ana.ok("PUT", "/api/push", {"kind": "link", "id": two, "value": 0})
@@ -1553,26 +1790,119 @@ class Posts(ApiTest):
         self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?topic=Q90")["items"]], [item])
         self.assertEqual(self.ana.ok("PUT", "/api/links/" + item, {"topic": "Q7889"})["topic"]["title"], "Paris")      # une seule fois
 
-    def test_links_are_sorted_by_push(self):
-        ids = [self.ana.ok("POST", "/api/links", {"url": "https://a.fr/%d" % i, "title": "T%d" % i,
-                                                  "section": s})["id"]
-               for i, s in enumerate(("sports", "culture", "health"))]
-        self.bob.ok("PUT", "/api/push", {"kind": "link", "id": ids[0], "value": 1})
-        titles = lambda q: [i["title"] for i in self.bob.ok("GET", "/api/links?sort=" + q)["items"]]  # noqa
-        self.assertEqual(titles("top"), ["T0", "T2", "T1"])
-        self.assertEqual(titles("recent"), ["T2", "T1", "T0"])
+    def article(self, n, up=0, down=0, source="a%d.fr", title="Titre numéro %d", ago=0, pushed=0):
+        """Un article partagé il y a `ago` heures, avec ses ▲ et ses ▼ donnés il y a `pushed` heures (par des comptes qui n'existent pas)."""
+        clock = datetime.datetime.now(datetime.timezone.utc)
+        item = "%024x" % n
+        self.db.links.insert_one({"_id": item, "key": "k%d" % n, "url": "https://a.fr/%d" % n, "title": title % n if "%" in title else title,
+                                  "source": source % n if "%" in source else source, "topic": None, "section": "sports", "account": None,
+                                  "at": clock - datetime.timedelta(hours=ago, seconds=n), "up": up, "down": down, "score": up - down, "comments": 0,
+                                  "hidden": False})
+        if up + down:
+            self.db.pushes.insert_many([{"account": "x%d" % k, "item": item, "value": 1 if k < up else -1,
+                                         "at": clock - datetime.timedelta(hours=pushed)} for k in range(up + down)])
+        return item
 
-    def test_the_front_page_is_made_with_the_articles_of_the_week(self):
-        ids = [self.ana.ok("POST", "/api/links", {"url": "https://a.fr/%d" % i, "title": "T%d" % i,
-                                                  "section": s})["id"]
-               for i, s in enumerate(("sports", "culture", "health"))]
-        self.bob.ok("PUT", "/api/push", {"kind": "link", "id": ids[0], "value": 1})
-        old = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=9)
-        self.db.links.update_one({"_id": ids[0]}, {"$set": {"at": old}})      # très poussé, mais ancien
-        front = self.bob.ok("GET", "/api/links?sort=top")
-        self.assertEqual(([i["title"] for i in front["items"]], front["more"]), (["T2", "T1", "T0"], False))
-        self.db.links.update_many({}, {"$set": {"at": old}})                # une semaine sans article
-        self.assertEqual(self.bob.ok("GET", "/api/links?sort=top")["items"][0]["title"], "T0")
+    def front(self, who=None, sort="top", page=0):
+        return (who or self.bob).ok("GET", "/api/links?sort=%s&page=%d" % (sort, page))
+
+    def test_the_front_page_ranks_by_support_and_not_by_audience(self):
+        a, b, c, d = (self.article(n, up, down) for n, (up, down) in enumerate(((100, 40), (45, 5), (5, 0), (500, 400)), 1))
+        front = self.front()
+        self.assertEqual([(x["id"], x["une"]["score"], x["rank"], x["score"]) for x in front["items"]],
+                         [(b, 67, 1, 40), (a, 40, 2, 60), (c, 33, 3, 5), (d, 11, 4, 100)])
+        self.assertEqual(front["ranked"], 4)
+        self.assertEqual((front["items"][0]["up"], front["items"][0]["down"]), (45, 5))            # le solde se lit en entier
+        self.assertEqual(front["items"][0]["une"], {"up": 45, "down": 5, "score": 67, "in": True})
+        self.assertEqual([x["id"] for x in self.front(self.ana)["items"]], [b, a, c, d])            # la même pour tous
+        self.assertEqual(self.bob.ok("GET", "/api/balance")["rules"]["une"],                        # les règles que l'app écrit
+                         {"hours": 72, "enough": 5, "weight": 10, "first": 5, "per_paper": 2, "one_in": 5})
+
+    def test_five_people_and_more_support_than_not_to_enter_the_front_page(self):
+        four, even, against = self.article(1, 4), self.article(2, 3, 3), self.article(3, 2, 5)
+        self.assertEqual(([x["id"] for x in self.front()["items"]], self.front()["ranked"]), ([four], 0))          # pas encore de classement : les récents
+        self.assertIsNone(self.front()["items"][0]["rank"])
+        self.assertEqual({x["id"] for x in self.front(sort="recent")["items"]}, {four, even, against})             # rien ne disparaît
+        seen = self.bob.ok("PUT", "/api/push", {"kind": "link", "id": four, "value": 1})
+        self.assertEqual((seen["score"], seen["une"]), (5, {"up": 5, "down": 0, "score": 33, "in": True}))
+        self.assertEqual((self.front()["items"][0]["rank"], self.front()["ranked"]), (1, 1))
+        self.bob.ok("PUT", "/api/push", {"kind": "link", "id": four, "value": 0})                                   # il annule : l'article ressort
+        self.assertEqual(self.front()["ranked"], 0)
+        self.bob.ok("PUT", "/api/push", {"kind": "link", "id": four, "value": -1})                                  # un ▼ compte comme participant
+        self.assertEqual(self.front()["items"][0]["une"], {"up": 4, "down": 1, "score": 20, "in": True})
+
+    def test_only_the_last_three_days_count_on_the_front_page(self):
+        before, now_ = self.article(1, 50, pushed=73), self.article(2, 5, ago=400)
+        front = self.front()["items"]
+        self.assertEqual([(x["id"], x["rank"]) for x in front], [(now_, 1), (before, None)])       # un vieil article redevient lu ; l'autre a fait son temps
+        self.assertEqual((front[1]["score"], front[1]["une"]["up"]), (50, 0))                      # son solde, lui, ne bouge pas
+
+    def test_a_newspaper_takes_two_of_the_five_first_places(self):
+        same = [self.article(n, 30 - n, source="lemonde.fr") for n in range(1, 5)]
+        other = [self.article(n, 10, source="b%d.fr") for n in range(5, 8)]
+        front = [x["id"] for x in self.front()["items"]]
+        self.assertEqual(front, same[:2] + other + same[2:])
+        self.assertEqual([x["rank"] for x in self.front()["items"]], [1, 2, 3, 4, 5, 6, 7])
+        self.db.links.delete_many({"_id": {"$in": other}})                                          # un seul journal : la place n'est pas perdue
+        self.assertEqual([x["id"] for x in self.front()["items"]], same)
+
+    def test_one_place_in_five_goes_to_an_article_nobody_has_seen(self):
+        from server import une
+        ranked = [self.article(n, 40 - n) for n in range(1, 13)]
+        fresh = [self.article(n, ago=10) for n in range(20, 30)]
+        self.article(40, ago=80), self.article(41, 3, 3, ago=10)                                    # trop ancien ; déjà jugé
+        front = self.front()["items"]
+        found = [i for i, x in enumerate(front) if x["found"]]
+        self.assertEqual(found, [4, 9, 14, 19])
+        self.assertTrue({front[i]["id"] for i in found} <= set(fresh))
+        self.assertEqual([x["id"] for x in front if x["rank"]], ranked)
+        self.assertEqual(len({x["id"] for x in front}), len(front))                                 # jamais deux fois le même
+        self.assertEqual([x["id"] for x in front], [x["id"] for x in self.front(self.ana)["items"]])
+        items = [{"_id": "%d" % n, "at": une.now(), "up": 0, "down": 0} for n in range(40)]
+        real, firsts = une.now, set()
+        try:
+            for hour in range(30):
+                une.now = lambda: real() + datetime.timedelta(hours=hour)      # noqa: B023
+                firsts.add(une.draw(items)[0]["_id"])
+        finally:
+            une.now = real
+        self.assertGreater(len(firsts), 10)                                                         # d'heure en heure, le tirage change
+
+    def test_the_same_event_in_two_newspapers_is_one_story(self):
+        title = "Le Sénat adopte la réforme des transports publics"
+        main = self.article(1, 12, source="lemonde.fr", title=title)
+        copy = self.article(2, 6, source="lefigaro.fr", title="Réforme des transports publics : le Sénat adopte le texte")
+        late = self.article(3, source="liberation.fr", title=title + ", selon l'AFP", ago=5)
+        apart = [self.article(4, source="ouest-france.fr", title="Le Sénat rejette la réforme des transports publics"),
+                 self.article(5, source="lesechos.fr", title="Le Sénat n'adopte pas la réforme des transports publics"),
+                 self.article(6, source="lemonde.fr", title=title + " en première lecture"), self.article(7, source="la-croix.com", title=title, ago=90)]
+        front = self.front()["items"]
+        self.assertEqual(front[0]["id"], main)
+        self.assertEqual({x["source"] for x in front[0]["also"]}, {"liberation.fr", "lefigaro.fr"})
+        self.assertNotIn(copy, [x["id"] for x in front])
+        self.assertNotIn(late, [x["id"] for x in front])
+        self.assertTrue(set(apart) <= {x["id"] for x in front})
+        self.assertIn(late, [x["id"] for x in self.front(sort="recent")["items"]])                  # il garde sa place ailleurs
+
+    def test_the_front_page_goes_on_with_the_older_articles(self):
+        from server import une
+        real, une.LATEST = une.LATEST, 20
+        try:
+            ranked = [self.article(n, 9, ago=200) for n in range(1, 4)]
+            for n in range(10, 80):
+                self.article(n, ago=n)
+            pages = [self.front(page=p) for p in range(4)]
+        finally:
+            une.LATEST = real
+        ids = [x["id"] for p in pages for x in p["items"]]
+        self.assertEqual((len(ids), len(set(ids)), [p["more"] for p in pages]), (73, 73, [True, True, False, False]))
+        self.assertEqual(ids[:3], ranked)
+
+    def test_the_articles_of_a_topic_follow_the_same_score(self):
+        for n, (up, down) in enumerate(((100, 40), (45, 5), (0, 0), (0, 4)), 1):
+            self.article(n, up, down, pushed=900)
+        self.db.links.update_many({}, {"$set": {"topic": "Q90"}})
+        self.assertEqual([x["id"][-1] for x in self.bob.ok("GET", "/api/links?topic=Q90")["items"]], ["2", "1", "3", "4"])
 
     def test_a_report_is_kept_and_hides_nothing(self):
         """Pas de masquage après un signalement pour le moment."""
@@ -2495,6 +2825,7 @@ class Delivery(unittest.TestCase):
         from tools import publier
         self.assertNotIn("SITE-HANDOFF.md", publier.CODE)
         self.assertNotIn("PROMESSE-ET-PRODUIT.md", publier.CODE)
+        self.assertFalse([part for part in publier.CODE if part.startswith("publication")])      # la notice accompagne le zip, pas le code
         said = re.compile(r"(demande|décision|décidé|idée|retour|choix|mots|consigne|fournie?s?)(s|es)? (du|par le) fondateur|the founder( asked|'s (request|decision|words|choice)|, [0-9])"
                           r"|l'associé a (dit|décrit|demandé|voulu)|ajoutée?s? à (la|sa) demande", re.I)
         told = re.compile(r"(j'ai|on m'a|tu m'as|tu as) (demandé|décidé|voulu|dit)\b", re.I)         # pas dans les pages : quelqu'un peut y parler
@@ -2560,9 +2891,9 @@ class Delivery(unittest.TestCase):
 
     def test_the_pile_offered_at_the_start(self):
         """La vraie liste (tools/pile_topics.py) : assez longue, rangée, avec des photos, sans ce qu'on a écarté.
-        Les listes à part (tools/pile_premiers.txt, pile_sujets.txt) passent avant ces deux règles : prises telles quelles."""
+        Les listes à part (tools/pile_premiers.txt, pile_sujets.txt, pile_pays_*.txt) passent avant ces deux règles : prises telles quelles."""
         from server import topics
-        from tools import pile_premiers, pile_topics
+        from tools import pile_pays, pile_premiers, pile_topics
         with open(pile_topics.SEED, encoding="utf-8") as handle:
             self.assertRegex(handle.read(40), r'"version": \d+')
             handle.seek(0)
@@ -2573,8 +2904,9 @@ class Delivery(unittest.TestCase):
         self.assertTrue(set(seed["base"]) <= set(found))
         out = set(pile_topics.lines(pile_topics.OUT))
         first = dict(pile_premiers.wanted(), **pile_premiers.wanted(pile_premiers.THINGS))
+        first.update((qid, name) for rows in pile_pays.lists().values() for qid, name, _ in rows)
         for qid, t in found.items():
-            page = t["pages"].get("fr") or t["pages"]["en"]
+            page = topics._ai_page(t)
             self.assertIn(topics.group_of(t), topics.GROUPS[topics.kind_of(t)], page["title"])
             if qid not in seed["base"] and qid not in first:
                 self.assertNotIn(page["title"], out)
@@ -3365,10 +3697,8 @@ class Roles(ApiTest):
             someone = self.person()
             status, data = someone.call("PUT", "/api/topics/%s/rating" % qid, {"value": 3})
             self.assertEqual((status, data["error"]), (403, "closed"))
-            for query in ("kind=things&group=society", "kind=things&group=society&role=" + rubric):
-                found = someone.ok("GET", "/api/rank?" + query)
-                self.assertNotIn(qid, [r["id"] for r in found["rows"]])
-                self.assertEqual(found["role"], "")
+            self.assertNotIn(qid, [r["id"] for r in someone.ok("GET", "/api/rank?kind=things&group=society")["rows"]])
+            self.error((400, "rank"), someone.call("GET", "/api/rank?kind=things&group=society&role=" + rubric))
 
     def test_a_rubric_without_its_words_in_the_page_is_refused(self):
         from server import ia
@@ -3427,6 +3757,9 @@ class Roles(ApiTest):
                              ([], "mathématicienne britannique"), ("GB", "mathématicienne britannique"), (None, None)):
             self.assertEqual(country(pays, preuve), {"countries": [], "where": ""}, (pays, preuve))
         self.assertEqual(ia.check_country("pas une réponse", card), {"countries": [], "where": ""})
+        arabic = {"titre": "زينة الداودية", "description": "مغنية مغربية", "debut": ""}                # la preuve se vérifie dans tous les alphabets
+        self.assertEqual(ia.check_country({"pays": ["MA"], "preuve_pays": "مغنية مغربية"}, arabic)["countries"], ["MA"])
+        self.assertEqual(ia.check_country({"pays": ["MA"], "preuve_pays": "ممثل مغربي"}, arabic)["countries"], [])
 
     def test_the_country_the_ai_read_is_kept_and_shown_with_its_words(self):
         self.reply = dict(self.reply, pays=["GB"], preuve_pays="description fr")
@@ -3499,8 +3832,58 @@ class Roles(ApiTest):
         self.assertEqual(self.ranked(someone, "kind=people&group=p-art&role=acteur"), ["Q3874799"])
         self.assertEqual({r["id"]: r["n"] for r in heads["rows"]}["Q3874799"], 1)
         self.assertEqual(someone.ok("GET", "/api/rank?kind=people&group=p-art")["chips"], [])      # un seul acteur noté
-        for wrong in ("acteur", "inconnu", "movies"):           # un rôle d'une autre catégorie : ignoré
-            self.assertEqual(someone.ok("GET", "/api/rank?kind=people&group=p-politics&role=" + wrong)["role"], "")
+        for wrong in ("role=acteur", "role=inconnu", "role=movies", "life=autre", "person_country=XX", "start=-1", "start=x"):
+            self.error((400, "rank"), someone.call("GET", "/api/rank?kind=people&group=p-politics&" + wrong))      # jamais une liste plus large que demandé
+        for wrong in ("kind=people&group=places", "kind=autre", "kind=people&role=acteur"):
+            self.error((400, "rank"), someone.call("GET", "/api/rank?" + wrong))
+
+    def test_a_ranking_compares_what_can_be_compared(self):
+        """Une catégorie est donnée par rôles ; le pays et le statut trient la même sélection, avant tout le reste."""
+        from server import topics
+        someone, other = self.person(), self.person(country="GB")
+        pages = [t["_id"] for t in self.db.topics.find({"category": "p-politics"}).sort("seed", 1).limit(6)]
+        for i, (qid, found) in enumerate(zip(pages, (
+                {"category": "p-media", "roles": ["commentateur", "intellectuel"], "countries": ["FR"], "died": None},
+                {"category": "p-media", "roles": ["commentateur"], "countries": ["FR", "GB"], "died": None},
+                {"category": "p-science", "roles": ["intellectuel", "commentateur"], "countries": ["FR"], "died": None},
+                {"category": "p-media", "roles": ["commentateur"], "countries": ["FR"], "died": 1990},
+                {"category": "p-media", "roles": ["journaliste"], "countries": ["GB"], "died": None},
+                {"category": "p-media", "roles": [], "countries": ["FR"], "died": None}))):
+            self.db.topics.update_one({"_id": qid}, {"$set": dict(found, human=True)})
+            self.counted(qid, [0, 0, 6 - i, i, 0])
+        self.counted(pages[1], [0, 0, 0, 3, 0])                 # trois notes : en attente
+        path = "/api/rank?kind=people&by=role&person_country="
+        with mock.patch.object(topics, "MIN_NOTES", 5):
+            whole = someone.ok("GET", path + "auto&group=p-media")
+            self.assertEqual((whole["country"], len(whole["sets"])), ("FR", 1))
+            self.assertEqual([(s["id"], s["total"], s["results"]) for s in whole["sets"][0]["sets"]], [("commentateur", 4, 3), ("", 1, 1)])
+            one = someone.ok("GET", path + "auto&group=p-media&role=commentateur&life=alive")
+            self.assertEqual(([r["id"] for r in one["rows"]], one["total"], one["results"]), ([pages[2], pages[0], pages[1]], 3, 2))
+            self.assertEqual([(r["open"], r["median"]) for r in one["rows"]][-1], (False, None))      # sous le seuil : ni rang, ni indice
+            self.assertEqual(one["countries"], [{"id": "FR", "n": 3}, {"id": "GB", "n": 1}])
+            # La même fiche dans son autre rôle, avec les mêmes notes
+            thinkers = someone.ok("GET", path + "FR&group=p-science&role=intellectuel")["rows"]
+            self.assertEqual({r["id"]: r["n"] for r in thinkers}, {pages[0]: 6, pages[2]: 6})
+            self.assertEqual([r["id"] for r in other.ok("GET", path + "auto&group=p-media&role=commentateur")["rows"]], [pages[1]])
+            home = someone.ok("GET", path + "all")
+            self.assertEqual({g["group"]: [s["id"] for s in g["sets"]] for g in home["sets"]},
+                             {"p-media": ["journaliste", "commentateur", ""], "p-science": ["intellectuel"]})
+            self.assertEqual(someone.ok("GET", "/api/rank?kind=people&group=p-media")["total"], 5)       # une page de l'ancienne version : tous les pays
+        someone.ok("PUT", "/api/pile", {"groups": [], "roles": [], "order": "suggest", "rules": ["any"], "life": "", "country": "GB"})
+        self.assertEqual(someone.ok("GET", path + "auto")["country"], "GB")                         # le pays choisi pour les cartes
+
+    def test_a_ranking_covers_every_page(self):
+        """Plus de mille pages notées : la mieux jugée est en tête, même si elle est la moins notée de toutes."""
+        someone = self.person()
+        there = dict(self.db.topics.find_one({"_id": "Q22686"}), roles=["chef_etat"])
+        self.db.topics.insert_many([dict(there, _id="Q%d" % (8000000 + i), stats={"n": 9, "sum": 0, "dist": [0, 0, 9, 0, 0], "none": 0}) for i in range(1100)])
+        self.db.topics.insert_one(dict(there, _id="Q8999999", stats={"n": 5, "sum": 50, "dist": [0, 0, 0, 0, 5], "none": 0}))
+        path = "/api/rank?kind=people&group=p-politics&role=chef_etat&by=role"
+        first = someone.ok("GET", path)
+        self.assertEqual((first["rows"][0]["id"], first["total"], len(first["rows"])), ("Q8999999", 1101, 50))
+        after = someone.ok("GET", path + "&start=50")
+        self.assertFalse({r["id"] for r in first["rows"]} & {r["id"] for r in after["rows"]})
+        self.assertEqual((len(after["rows"]), after["start"], someone.ok("GET", path + "&start=1100")["rows"][0]["open"]), (50, 50, True))
 
     def test_topics_are_narrowed_by_the_rubrics_of_their_section(self):
         someone = self.person()
@@ -3514,17 +3897,20 @@ class Roles(ApiTest):
         whole = someone.ok("GET", "/api/rank?kind=things&group=culture")
         self.assertEqual(whole["chips"], [{"id": "film", "n": 3}, {"id": "jeu", "n": 3}])
         self.assertEqual(sorted(self.ranked(someone, "kind=things&group=culture&role=film")), sorted(films))
-        self.assertEqual(someone.ok("GET", "/api/rank?kind=things&group=culture&role=ville")["role"], "")      # d'une autre catégorie
-        self.assertEqual(someone.ok("GET", "/api/rank?kind=things&group=culture&role=p-art")["role"], "")
+        for wrong in ("ville", "p-art"):                        # d'une autre catégorie
+            self.error((400, "rank"), someone.call("GET", "/api/rank?kind=things&group=culture&role=" + wrong))
+        parts = someone.ok("GET", "/api/rank?kind=things&group=culture&by=role")["sets"][0]["sets"]
+        self.assertEqual([(s["id"], s["total"]) for s in parts], [("film", 3), ("jeu", 3)])                      # films et jeux séparés
 
     def test_living_and_deceased_come_from_the_date_of_death(self):
         someone = self.person()
         for qid, died in (("Q22686", None), ("Q7747", 1953), ("Q15031", 0)):
-            self.db.topics.update_one({"_id": qid}, {"$set": {"died": died}})
+            self.db.topics.update_one({"_id": qid}, {"$set": {"died": died, "human": True}})
             someone.ok("PUT", "/api/topics/%s/rating" % qid, {"value": 3})
+        someone.ok("PUT", "/api/topics/Q1058/rating", {"value": 3})             # une page dont on ne sait rien : ni en vie, ni disparue
         self.assertEqual(self.ranked(someone, "kind=people&group=p-politics&life=alive"), ["Q22686"])
         self.assertEqual(sorted(self.ranked(someone, "kind=people&group=p-politics&life=dead")), ["Q15031", "Q7747"])
-        self.assertEqual(len(self.ranked(someone, "kind=people&group=p-politics&life=autre")), 3)
+        self.assertEqual(len(self.ranked(someone, "kind=people&group=p-politics")), 4)
 
     def test_the_year_of_death_is_read_from_wikidata(self):
         from server import wiki
@@ -3653,6 +4039,22 @@ class StartingList(unittest.TestCase):
             self.assertEqual(topic["human"], q in people, topic["titles"])
             if q not in ("Q124138", "Q2834400"):                            # deux métiers sans rôle à nous (roles.BY_HAND)
                 self.assertTrue(topic["roles"] or topic["closed"], topic["titles"])
+
+    def test_the_list_of_each_country_is_applied(self):
+        from server import pile
+        from tools import pile_pays
+        by_id, lists = {t["_id"]: t for t in self.topics}, pile_pays.lists()
+        self.assertIn("MA", lists)
+        for code, rows in lists.items():
+            ids = [q for q, _, _ in rows]
+            there = sorted((t for t in self.topics if code in (t.get("home") or {})), key=lambda t: t["home"][code])
+            self.assertEqual([t["_id"] for t in there], ids)
+            self.assertFalse(set(ids) & set(pile.NEVER))
+            for qid, name, _ in rows:
+                topic = by_id[qid]
+                self.assertTrue(topic["human"] and topic["roles"] and not topic["closed"], name)
+                self.assertTrue("fr" in topic["pages"] or (topic["name"] and topic["about"]), name)
+            self.assertGreaterEqual(len({t["category"] for t in there[:36]}), 6)             # les premières cartes sont variées
 
     def test_countries_are_open_and_come_last(self):
         from server import categories

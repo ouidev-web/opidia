@@ -31,7 +31,7 @@ wiki.TIMEOUT = 30       # secondes : vingt fiches à la fois, c'est parfois long
 FIRST = os.path.join(ROOT, "tools", "pile_premiers.txt")        # des personnes
 THINGS = os.path.join(ROOT, "tools", "pile_sujets.txt")         # tout le reste
 MONTHS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
-BORN = re.compile(r"\bn[ée]e?\b[^()]{0,60}?(?:\b(\d{1,2})(?:er)? (%s) )?((?:19|20)\d\d)\b" % "|".join(MONTHS))
+BORN = re.compile(r"\bn[ée]e?\b[^().]{0,60}?(?:\b(\d{1,2})(?:er)? (%s) )?((?:19|20)\d\d)\b" % "|".join(MONTHS))
 
 
 def minor(text: str) -> bool:

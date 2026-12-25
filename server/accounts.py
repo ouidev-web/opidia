@@ -358,6 +358,12 @@ def _turn(account: dict):
     return None if not changed or seen and seen >= changed else "in" if account.get("pioneer") else "out"
 
 
+def shelf(account: dict) -> str:
+    """Le nom du tiroir où le navigateur range ce qu'il garde pour ce compte : les cartes passées. Il ne dit pas de quel compte il s'agit,
+    et un autre compte sur le même appareil a le sien."""
+    return hmac.new(_secret(), b"tiroir|" + str(account["_id"]).encode("utf-8"), hashlib.sha256).hexdigest()[:16]
+
+
 def private_view(account: dict) -> dict:
     """Ce que la personne voit de son propre compte. Jamais le code, ni la clé."""
     return {"pseudo": account["pseudo"], "complete": is_complete(account),
@@ -366,6 +372,7 @@ def private_view(account: dict) -> dict:
             "town": account.get("town"),
             "pioneer": account.get("pioneer"), "badge": not account.get("badge_off"), "turn": _turn(account),
             "workshop": bool(account.get("fabrique_at")),          # déjà venue à la Fabrique
+            "shelf": shelf(account),                         # où le navigateur range les cartes passées
             "welcomed": bool(account.get("welcomed")),       # l'accueil d'après l'inscription a été vu (server/admin.py)
             "papers": list(account.get("papers") or [])}     # « Mes journaux », à côté de la une (server/posts.py)
 

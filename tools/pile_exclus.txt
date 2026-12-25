@@ -1,131 +1,118 @@
-# Les pages qu'Opidia ne propose pas dans la pile de cartes. Une page par ligne ; relu à la main le 21 décembre 2026.
-# Elles existent toujours sur Opidia : on peut les chercher et les noter. On ne les met simplement pas sous les yeux des gens.
+# Les pages que la pile de cartes ne propose pas d'elle-même, une par ligne, par ordre alphabétique.
+# Elles existent sur Opidia : on peut les chercher, les noter et les commenter.
 # La liste tools/pile_premiers.txt passe avant celle-ci : une page des deux listes est proposée.
 # Les pays, et les personnes de moins de 18 ans, sont écartés par le programme (tools/pile_topics.py).
 
-# Pages pratiques, doublons, listes : il n'y a rien à noter
-Cookie (informatique)
 .xxx
-Accueil
-Wiki
-Département français
-États des États-Unis
-Signe du zodiaque
-Anniversaire de mariage
-Arobase
-Tableau périodique des éléments
-Six-seven
 6-7 (mème)
-Bloqueur (navigation)
-Salle de concert
-Français
-Canard d'Eaton
-Club des 27
-Box-office France 2026
-Archive d'Anna
+Accueil
+Adam Shulman
+Adolf Hitler
+Ali Khamenei
 Anna's Archive
-Cléopâtre
-Ulysse
-El Niño
-Canicules de 2026 en Europe
-Détroit d'Ormuz
+Anniversaire de mariage
+Archive d'Anna
+Arobase
+Astrologie populaire
+Barron Trump
+Bataille de Bir Hakeim
+Benito Mussolini
+Bertrand Cantat
+Bloqueur (navigation)
+Box-office France 2026
+Brazzers
+Canard d'Eaton
 Candidatures à l'élection présidentielle française de 2027
-Grève des joueurs français lors de la Coupe du monde de football 2010
-Équipe de France de football à la Coupe du monde 2010
-Équipe de France de football à la Coupe du monde 2018
+Canicules de 2026 en Europe
+Catastrophe nucléaire de Tchernobyl
+Ceslaw Bojarski
+Ceuta
+Clara Morgane
+Cléopâtre
+Club des 27
+Cookie (informatique)
+Corinne Luchaire
+Coupe d'Afrique des nations de football 2027
+Coupe du monde de biathlon 2025-2026
 Coupe du monde de football 2010
 Coupe du monde de football 2022
-Famille Jackson
-Ceuta
-
-# Pages pour adultes
-XNXX
-XVideos
-Brazzers
-Mia Khalifa
-Clara Morgane
-Film pornographique
-Position sexuelle
-Rapport sexuel
-Sexe
-Vulve humaine
-
-# Par respect pour des victimes et leurs proches
-Mort de Quentin Deranque
-Federico Martín Aramburú
-Gisèle Pelicot
-
-# Pages sensibles : justice
-Jeffrey Epstein
-Ghislaine Maxwell
-Lizzie Borden
-Jeffrey Dahmer
-Theodore Kaczynski
-Ed Gein
-Ted Bundy
-Guy Georges
-François Vérove
-Jacques Mesrine
-Pablo Escobar
-DZ Mafia
-Oussama ben Laden
-Houthis
-Bertrand Cantat
-Elizabeth Holmes
-Sean Combs
-Gabriel Matzneff
-Olivier Duhamel
-Dominique Strauss-Kahn
-Ceslaw Bojarski
-Alain Soral
-Dieudonné
-
-# Pages sensibles : histoire et conflits
-Adolf Hitler
-Hermann Göring
-Klaus Barbie
-Otto Abetz
-Jean Luchaire
-Corinne Luchaire
-Philippe Pétain
-François Darlan
-Fernand Bonnier de La Chapelle
-Joseph Staline
-Benito Mussolini
-Mao Zedong
-Mobutu Sese Seko
-Rouhollah Khomeini
-Ali Khamenei
-Shoah
-Seconde Guerre mondiale
-Première Guerre mondiale
-Guerre du Vietnam
-Guerre d'Iran de 2026
-Procès de Nuremberg
-Bataille de Bir Hakeim
-Catastrophe nucléaire de Tchernobyl
-Fascisme
-Franc-maçonnerie
-Nouvel ordre mondial (théorie du complot)
-
-# Proches de personnes connues, très jeunes ou sans vie publique à eux
-Barron Trump
-Monroe (chanteuse)
-Adam Shulman
-Katherine Jackson
-Joseph Jackson
-Paris Jackson
-Maria Carolina de Bourbon des Deux-Siciles
-Kim Jong-un
-# En double avec un autre sujet de la liste, ou une saison parmi d'autres
-Scrutin proportionnel plurinominal
-Éolienne
-Astrologie populaire
 Croisière
+Département français
+Détroit d'Ormuz
+Dieudonné
+Dominique Strauss-Kahn
+DZ Mafia
+Ed Gein
+El Niño
+Elizabeth Holmes
+Éolienne
+Équipe de France de football à la Coupe du monde 2010
+Équipe de France de football à la Coupe du monde 2018
+États des États-Unis
 Exploration du système martien
+Famille Jackson
+Fascisme
+Federico Martín Aramburú
+Fernand Bonnier de La Chapelle
+Film pornographique
+Franc-maçonnerie
+Français
+François Darlan
+François Vérove
+Gabriel Matzneff
+Ghislaine Maxwell
+Gisèle Pelicot
+Grève des joueurs français lors de la Coupe du monde de football 2010
+Guerre d'Iran de 2026
+Guerre du Vietnam
+Guy Georges
+Hermann Göring
+Houthis
+Jacques Mesrine
+Jean Luchaire
+Jeffrey Dahmer
+Jeffrey Epstein
+Joseph Jackson
+Joseph Staline
+Katherine Jackson
+Kim Jong-un
+Klaus Barbie
 Ligue des champions de l'UEFA 2025-2026
 Ligue des champions de l'UEFA 2026-2027
 Ligue des nations de l'UEFA 2026-2027
 Ligue Europa 2026-2027
-Coupe du monde de biathlon 2025-2026
-Coupe d'Afrique des nations de football 2027
+Lizzie Borden
+Mao Zedong
+Maria Carolina de Bourbon des Deux-Siciles
+Mia Khalifa
+Mobutu Sese Seko
+Monroe (chanteuse)
+Mort de Quentin Deranque
+Nouvel ordre mondial (théorie du complot)
+Olivier Duhamel
+Otto Abetz
+Oussama ben Laden
+Pablo Escobar
+Paris Jackson
+Philippe Pétain
+Position sexuelle
+Première Guerre mondiale
+Procès de Nuremberg
+Rapport sexuel
+Rouhollah Khomeini
+Salle de concert
+Scrutin proportionnel plurinominal
+Sean Combs
+Seconde Guerre mondiale
+Sexe
+Shoah
+Signe du zodiaque
+Six-seven
+Tableau périodique des éléments
+Ted Bundy
+Theodore Kaczynski
+Ulysse
+Vulve humaine
+Wiki
+XNXX
+XVideos

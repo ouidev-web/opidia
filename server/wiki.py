@@ -137,7 +137,7 @@ def _claim_ids(entity: dict, prop: str) -> list:
 
 
 def _year(entity: dict, prop: str):
-    """L'année d'une date (décès : P570), ou None si la fiche n'en a pas. 0 : la date existe, Wikidata ne la connaît pas.
+    """L'année d'une date (décès : P570 ; naissance : P569), ou None si la fiche n'en a pas. 0 : la date existe, Wikidata ne la connaît pas.
     Une ligne retirée par Wikidata (« deprecated ») ou qui dit « aucune valeur » ne compte pas."""
     for claim in (entity.get("claims") or {}).get(prop) or []:
         snak = claim.get("mainsnak") or {}
@@ -181,6 +181,7 @@ def entities(qids) -> dict:
                 "family": _claim_ids(entity, "P53"),
                 "dead": bool((entity.get("claims") or {}).get("P570")),
                 "died": _year(entity, "P570"),
+                "born": _year(entity, "P569"),
             },
             "titles": {lang: links[lang + "wiki"]["title"] for lang in LANGS
                        if (links.get(lang + "wiki") or {}).get("title")},

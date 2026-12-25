@@ -1,0 +1,500 @@
+# Les personnalités proposées d'abord aux membres marocains (tools/pile_pays.py). Relu le 25 décembre 2026.
+# Des Marocains et des personnes de la diaspora. Être dans cette liste ne dit rien de la nationalité de quelqu'un : le pays affiché
+# sur sa page est celui que donne Wikipédia.
+# L'ordre : une personne à découvrir, puis deux des plus lues sur Wikipédia en français et en arabe à la fois, et on recommence.
+# identifiant | nom | quelques mots en français, seulement quand la page n'existe pas dans cette langue
+Q12211975 | Dounia Boutazout
+Q26932598 | Achraf Hakimi
+Q3067221 | Fatima Ezzahra El Mansouri
+Q26393298 | Soufiane El Bakkali
+Q3052128 | Walid Regragui
+Q130301496 | Yassir Zabiri
+Q16128009 | Zina Daoudia | chanteuse de chaâbi et de raï, aussi connue sous le nom de Cheba Zina
+Q462779 | Medhi Benatia
+Q122971833 | Ayyoub Bouaddi
+Q89418979 | Radouane Ramdani | journaliste et animateur de l'émission d'entretiens Bidoun Loghat Khachab sur Med Radio
+Q3571952 | Yassine Bounou
+Q26973015 | Brahim Díaz
+Q4120071 | Merieme Chadid
+Q578416 | Samira Saïd
+Q109327842 | Ez Abde
+Q22928722 | Amine Raghib | vidéaste marocain qui vulgarise l'informatique sur sa chaîne Almohtarif
+Q19365724 | Fouzi Lekjaa
+Q318991 | Gad Elmaleh
+Q98546014 | Ibtissam Jraidi
+Q510292 | Mehdi Ben Barka
+Q16146620 | Dizzy DROS | rappeur de Casablanca révélé par « Cazafonia »
+Q327456 | Hakim Ziyech
+Q312661 | Jamel Debbouze
+Q16654658 | Leila Ghandi
+Q82637284 | Sarah Knafo
+Q268529 | Najat Vallaud-Belkacem
+Q16467690 | Rachid Allali
+Q3141246 | Houcine Ammouta
+Q18720168 | Nora Fatehi
+Q28715890 | Asmaa Boujibar
+Q55600213 | Youssef Boughanem
+Q202650 | Abdelkrim el-Khattabi
+Q97275926 | Chef Moha
+Q1909 | Adil Rami
+Q26036628 | Nasser Bourita
+Q3736142 | Asmaa Lamnawar
+Q350616 | Adel Taarabt
+Q7279515 | Rachid Yazami
+Q116884317 | Hicham Dguig
+Q98784065 | Ismael Saibari
+Q2821281 | Abderrazak Hamed-Allah
+Q12208957 | Hanane El Fadili
+Q16729820 | Omar Hilale
+Q27182 | Rachida Dati
+Q80137406 | Omar Radi
+Q26262219 | Youssef En-Nesyri
+Q3039499 | Driss El Azami El Idrissi
+Q939444 | Fatima Tabaamrant
+Q374523 | Nordin Amrabat
+Q19630169 | Saad Lamjarred
+Q729728 | Ahmed Assid
+Q3318734 | Mohamed Nabil Benabdallah
+Q348266 | Younès Belhanda
+Q26267520 | Khadija Mardi
+Q20973387 | Mohamed Ouahbi
+Q18428483 | Sofyan Amrabat
+Q3218483 | Latifa Raâfat
+Q28872567 | Nayef Aguerd
+Q64355021 | Jaouad Badda | commentateur de football sur beIN Sports en arabe, notamment pour le derby Wydad-Raja
+Q56281603 | Faouzia
+Q1638114 | Aziz Akhannouch
+Q1766736 | Fouad Laroui
+Q705607 | Driss Basri
+Q18173445 | Leïla Slimani
+Q15293951 | Khadija Ryadi
+Q26034345 | Amine Harit
+Q23874818 | Sakina Karchaoui
+Q26266244 | Noussair Mazraoui
+Q108841948 | Ryad Mezzour
+Q30753002 | Zineb El Adaoui
+Q20065264 | Achraf Bencharki
+Q44656 | Ahmed Kantari
+Q2821003 | Abdelaziz Stati
+Q373034 | Saïd Taghmaoui
+Q441033 | Nadia Farès
+Q20961736 | Omar Balafrej
+Q137899 | Noureddine Naybet
+Q107745867 | Neil El Aynaoui
+Q112040749 | Bouchra Karboubi
+Q42010 | Marouane Chamakh
+Q2836115 | Ali Baddou
+Q54877823 | Najib El Mokhtari | ingénieur et vidéaste marocain qui vulgarise les sciences en darija sur YouTube
+Q462256 | Lubna Azabal
+Q334989 | Tahar Ben Jelloun
+Q81120980 | Hamid El Kasri | Maâlem de musique gnaoua originaire de Ksar El Kébir
+Q264657 | Badou Zaki
+Q64166522 | Nisrin Erradi
+Q1455261 | French Montana
+Q3325540 | Moulay Hafid Elalamy
+Q19976007 | Hassan Hajjaj
+Q108109586 | Azzedine Ounahi
+Q290564 | Malika Oufkir
+Q126741129 | Fatima Ezzahra El Idrissi
+Q3357605 | Othman Benjelloun
+Q311344 | Mustapha Hadji
+Q20424608 | Nezha Hayat
+Q454911 | Sofia Essaïdi
+Q21621180 | Issa Diop
+Q3318521 | Mohamed El Jem
+Q368711 | Badr Hari
+Q18637185 | Sofiane Boufal
+Q307921 | Abdelilah Benkirane
+Q21409355 | Loubna Abidar
+Q2861469 | Arié Elmaleh
+Q308119 | Abdeslam Ouaddou
+Q391974 | Roschdy Zem
+Q2837662 | Allal El Fassi
+Q105955374 | Bilal El Khannouss
+Q95509326 | Soulaimane Raissouni
+Q56247602 | Soufiane Rahimi
+Q2827642 | Ahmed Rahhou
+Q609626 | Larbi Ben Barek
+Q3572828 | Younes Megri
+Q30308949 | Abdelouafi Laftit
+Q15714038 | Patrick Drahi
+Q111087062 | Rayane Bounida
+Q66586702 | Amine Adli
+Q65499406 | Mohamed Mehdi Bensaid
+Q330609 | Abraham Serfaty
+Q96758677 | Abdellatif Ouahbi
+Q113506942 | Eliesse Ben Seghir
+Q507526 | Mohammed Ziane
+Q2866995 | Assaâd Bouab
+Q2910406 | Booder
+Q3334717 | Nabila Mounib
+Q3328929 | Mustapha El Atrassi
+Q10544544 | Khalid Boutaïb
+Q83905 | Hicham El Guerrouj
+Q335436 | Mohamed Choukri
+Q562410 | Nizar Baraka
+Q41796280 | Myriam L'Aouffir
+Q11956778 | Abdellatif Jouahri
+Q56033749 | Sofiane Diop
+Q43388492 | Manal
+Q42948040 | Ayoub El Kaabi
+Q3320433 | Moncef Belkhayat
+Q15963931 | Munir El Haddadi
+Q107453223 | ElGrandeToto
+Q2723552 | Youssef Chippo
+Q21854985 | Charafat Afilal
+Q3334874 | Nadia Kounda
+Q28716111 | Taoufik Bouachrine
+Q958831 | Gérard Darmon
+Q3430481 | Richard Attias
+Q2388301 | Nabil Ayouch
+Q55392509 | Salahdine Parnasse
+Q2033385 | Saad Dine El Otmani
+Q2821209 | Abdelwahab Doukkali
+Q118582849 | Abdelhamid Aït Boudlal
+Q41559810 | Badr Benoun
+Q100300095 | Ilias Akhomach
+Q60616722 | Achraf Dari
+Q3319151 | Mohsine Moutouali
+Q107269417 | Ghizlane Chebbak
+Q5302279 | Dounia Batma
+Q2821151 | Abdellatif Loudiyi
+Q470946 | Abderrahman el-Youssoufi
+Q55315533 | Fatima Benomar
+Q30059154 | Zineb Triki
+Q3328944 | Mustapha El Khalfi
+Q937391 | Michel Qissi
+Q305956 | Abbas El Fassi
+Q3128133 | Hassan El Fad
+Q114841915 | Amine Sbaï
+Q323470 | RedOne
+Q537464 | Youssouf Hadji
+Q1753931 | Abdallah Laroui
+Q401238 | Ahmed Faras
+Q108639388 | Amine El Ouazzani
+Q18668572 | Mohamed Bastaoui
+Q58801738 | Kays Ruiz-Atil
+Q138007309 | Ino Casablanca
+Q2821299 | Abdessamad Kayouh
+Q43575897 | Amine El Khatmi
+Q2821766 | Aboubakr Jamaï
+Q19958635 | Younes Bouab
+Q317670 | Driss Jettou
+Q456482 | Youssef El-Arabi
+Q3314458 | Miloud Chaâbi
+Q307596 | Abdallah Ibrahim
+Q106860340 | Amir Richardson
+Q22689875 | Miriem Bensaleh-Chaqroun
+Q119960944 | Hamza Igamane
+Q7530002 | Abderrahim Bouabid
+Q19606359 | Amina Bouayach
+Q452016 | Laïla Marrakchi
+Q350721 | Houssine Kharja
+Q19818452 | Salwa Idrissi
+Q3440768 | Romain Saïss
+Q2535190 | Aziz Bouderbala
+Q3214273 | Larbi Batma
+Q3318432 | Mohamed Bensaïd Aït Idder
+Q3143052 | Mohamed Abed Al-Jabri
+Q2016818 | Chaïbia Talal
+Q717587 | Salaheddine Bassir
+Q108846334 | Leïla Benali
+Q56257819 | Zakaria Aboukhlal
+Q2821028 | Douzi
+Q3453614 | Ruth Elkrief
+Q30064664 | Nasser Zefzafi
+Q2642478 | Mohammed Khaïr-Eddine
+Q239993 | Nawal El Moutawakel
+Q108699304 | Nabila Rmili
+Q6801589 | Sanaa Akroud
+Q135616172 | Samir El Mourabet
+Q360273 | Chakib Benmoussa
+Q542225 | Choumicha
+Q17198792 | Mostafa Terrab
+Q242376 | Fatima Mernissi
+Q6959660 | Naïma Samih
+Q20424884 | Nouamane Lahlou
+Q1384960 | Hassan El Glaoui
+Q114456342 | Ilyes Housni
+Q28856040 | Jawad El Yamiq
+Q106291673 | Lamia El Aaraje
+Q3533951 | Touria Chaoui
+Q1643878 | Rachid El Ouali
+Q570109 | Mbark Boussoufa
+Q2845478 | Anas Sefrioui
+Q2377693 | Rachid Benzine
+Q18844221 | Zineb El Rhazoui
+Q3318714 | Mohamed Miftah
+Q206209 | Salaheddine Mezouar
+Q12215222 | Samia Akariou
+Q3351862 | Omar Hejira
+Q1150479 | Driss Benhima
+Q3318585 | Mohamed Hassan Bensalah
+Q72875314 | Hajar Raissouni
+Q1152188 | Abdelatif Benazzi
+Q555376 | Mohammed Ouzzine
+Q79351303 | Nadia Fettah Alaoui
+Q361676 | Younès El Aynaoui
+Q55956238 | Pokimane
+Q2821160 | Abdellatif Laâbi
+Q2585447 | Taïeb Fassi-Fihri
+Q2845479 | Anas Zniti
+Q6814356 | Abdellah Ferkous
+Q88965331 | Moncef Slaoui
+Q108839644 | Younes Sekkouri
+Q6127532 | Jamal Ben Saddik
+Q116446754 | Poupette Kenza
+Q75223030 | Fatima Ouassak
+Q32310482 | Adnane Remmal
+Q12236233 | Kamal Kadimi
+Q3474818 | Saïd Naciri
+Q2631733 | Najat Aâtabou
+Q21706309 | Ilyas El Omari
+Q50587732 | Maryam Touzani
+Q3326116 | Mourad Zaoui
+Q80020069 | Yahia Attiat-Allah
+Q64747459 | Tarik Khbabez
+Q105434508 | Nesrine Slaoui
+Q311364 | Saïd Aouita
+Q56318183 | Othman Nasrou
+Q2821052 | Abdelhamid Chabat
+Q17393966 | Niro
+Q15292961 | Mbarka Bouaida
+Q131677643 | Mohamed Saad Berrada
+Q2824442 | Adil Douiri
+Q444193 | Morjana Alaoui
+Q652253 | Ahmed Sefrioui
+Q2444800 | Abdelmajid Dolmy
+Q16648075 | Karim Rissouli
+Q2821002 | Abdelaziz Rabbah
+Q22003119 | Selim Amallah
+Q3318420 | Mohamed Benchaâboun
+Q20011526 | Lartiste
+Q3216356 | Laila Ghofran
+Q122983711 | Nora Bussigny
+Q266254 | Najoua Belyzel
+Q3473148 | Saphia Azzeddine
+Q3474825 | Saïd Senhaji
+Q3571915 | Yasmina Baddou
+Q307988 | Abdellah Taïa
+Q3325946 | Mouna Fettou
+Q669038 | Mohamed Rouicha
+Q12216919 | Samira Sitaïl
+Q981253 | Mohamed Timoumi
+Q3128131 | Hassan Derham
+Q17619499 | Myriam El Khomri
+Q22212297 | Mohamed Ounajem
+Q3039503 | Driss el-Yazami
+Q12216571 | Salma Rachid
+Q29512820 | Leila Hadioui
+Q40289093 | Farida Amrani
+Q727417 | Nabil Dirar
+Q379960 | Driss Chraïbi
+Q3128286 | Hatim Ammor
+Q131675555 | Meryem Benoua
+Q33406175 | Hamid El Mahdaoui
+Q96758942 | Mustapha Baïtas
+Q99232255 | Rachid M'Barki
+Q117288501 | Adam Aznou
+Q6792171 | Rafik Boubker
+Q136310427 | Amine Tahraoui
+Q111541337 | Zamdane
+Q96758989 | Fatima Saadi
+Q24285964 | Ibtissame Lachgar
+Q122809324 | Bilal Nadir
+Q3017419 | David Assouline
+Q3571949 | Yassine Belattar
+Q3125794 | Haja El Hamdaouia
+Q13534653 | OUM
+Q3039498 | Driss Lachgar
+Q63256581 | Myriem Akheddiou
+Q2843405 | Amine
+Q3336239 | Nasser Larguet
+Q100283756 | Ayoub Lakhal
+Q3416205 | Rachid Talbi Alami
+Q47500608 | Yahya Jabrane
+Q89497869 | Amal El Fallah Seghrouchni
+Q132195596 | Rania Kissi
+Q2773385 | Leila Abouzeid
+Q28105164 | Mounir Mahjoubi
+Q22689013 | Fatima Zahra Bennacer
+Q3316975 | Mister You
+Q69580745 | Walid Cheddira
+Q383612 | Hicham Arazi
+Q130867514 | TheKairi78
+Q2845477 | Anas El Baz
+Q27514756 | Yassine Bouzrou
+Q3067714 | Faïçal Laraïchi
+Q3334726 | Nabyla Maan
+Q2821286 | Abdeslam Ahizoune
+Q3328910 | Mustapha Bakkoury
+Q3050104 | Mustapha Ramid
+Q12248732 | Naïma Lamcharki
+Q3533948 | Touria Alaoui
+Q19951780 | Amal Ayouch
+Q308064 | Abderrahim Tounsi
+Q552347 | Mehdi Carcela
+Q30729443 | Nassira El Moaddem
+Q1362093 | Mehdi Bennani
+Q4119610 | Sanaa Hamri
+Q111496463 | Sayyid El Alami
+Q3277719 | Mahi Binebine
+Q3282080 | Malika El Fassi
+Q23055070 | Fouad Abdelmoumni
+Q22083293 | Leïla Alaoui
+Q12207875 | Mohamed Hassan El Joundi | comédien marocain du théâtre, de la radio et du cinéma historique
+Q3218451 | Latefa Ahrar
+Q3109563 | Rachid Niny
+Q2735733 | Karim Ghellab
+Q12198465 | Bouchra Hraich
+Q3035728 | Don Bigg
+Q23021430 | Danièle Henkel
+Q2827654 | Ahmed Réda Benchemsi
+Q3039489 | Driss Benzekri
+Q21074944 | Mohamed Boudrika
+Q237770 | Nezha Bidouane
+Q3318902 | Mohamed El Kettani
+Q95742944 | Hind Benjbara
+Q7063877 | Nour-Eddine Lakhmari
+Q19668852 | Asma Lamrabet
+Q2359343 | Abdelkébir Khatibi
+Q59277163 | Bouchra Baibanou
+Q98545481 | Khadija Er-Rmichi
+Q108842763 | Fatim-Zahra Ammor
+Q113246 | Karim El Ahmadi
+Q3461575 | Saïda Fikri
+Q3091386 | Mohamed Berrada
+Q124289981 | Jason Brokerss
+Q2843371 | Amina Benkhadra
+Q19544801 | Latifa Ibn Ziaten
+Q403486 | Aïcha Chenna
+Q2821237 | Abderrahim Souiri
+Q16666831 | Noureddine Ayouch
+Q3739450 | Faouzi Bensaïdi
+Q12210300 | Khadija Assad
+Q463514 | Hindi Zahra
+Q107269784 | Fatima Zahra Tagnaout
+Q15021103 | Ali Anouzla
+Q117311595 | Dystinct
+Q1942639 | Mohamed Zafzaf
+Q94418957 | Fatna El Bouih
+Q2836273 | Ali Lmrabet
+Q5644582 | Hamid Bouchnak
+Q3516560 | Taïro
+Q15240977 | Chawki
+Q107282700 | Nouhaila Benzina
+Q19947657 | Rajaâ Cherkaoui El Moursli
+Q35368678 | Meryem Zaïmi | actrice marocaine des séries Bnat Lalla Mennana, L'Maktoub et Dar Nsa
+Q3066863 | Farid Belkahia
+Q107212107 | Moha K
+Q95922561 | Meryem Aboulouafa
+Q2842431 | Ahmed Soultan
+Q3318860 | Mohamed Tozy
+Q3011270 | DJ Abdel
+Q23017706 | Rosella Ayane
+Q16028615 | Hicham Lasri
+Q21033242 | Mohamed Rabii
+Q38458637 | Ilham Kadri
+Q102046632 | Sanaâ Mssoudy
+Q3860086 | Mohamed Abderrahman Tazi
+Q19842431 | Anissa Lahmari
+Q16028736 | Narjiss Nejjar
+Q3318591 | Mohamed Horani
+Q102046640 | Soufiane El Mesrar
+Q53774210 | Meryem Benm'Barek
+Q15754733 | Maâti Monjib
+Q56825216 | Fatima Tihihit
+Q12223626 | Abdellah Didane | acteur marocain des séries Al Madi La Yamout et Bghit Hyatek
+Q12213113 | Rabie Kati | acteur marocain à l'affiche de La Route vers Kaboul et de L'Maktoub
+Q3237501 | Lhaj Belaïd
+Q12248726 | Naïma Ilyas | actrice marocaine de cinéma et de séries télévisées
+Q19839389 | Abdelkebir Ouaddar
+Q106739515 | Aminux | chanteur de R&B de Tanger, de son vrai nom Amine Temri
+Q12230698 | Farida Benlyazid
+Q87742077 | Aïcha Tachinouite
+Q96336833 | Imane Saoud
+Q2875148 | Aziz Daouda
+Q22688834 | Aziz Dadas | acteur marocain de La Route vers Kaboul et de la série Hadidan à Guéliz
+Q553368 | Karim Alami
+Q108574242 | Zineb Redouani
+Q132469306 | Ilyas El Maliki
+Q2821133 | Abdellah Daoudi | chanteur de chaâbi originaire du quartier de Sbata à Casablanca
+Q12242988 | Muslim | rappeur de Tanger, de son vrai nom Mohamed El Hadi El Mazouri
+Q110897722 | Zineb Mekouar
+Q12188378 | Saâdia Azgoun | actrice marocaine de la série Bnat Lalla Mennana
+Q3345301 | Nouzha Skalli
+Q1806963 | Latifa Jbabdi
+Q18612455 | Ibtissam Tiskat | chanteuse et actrice révélée par Arab Idol et Star Academy
+Q64355483 | Achraf Ben Ayad | journaliste sportif marocain connu pour sa couverture du FC Barcelone en arabe
+Q109773385 | Asmae El Moudir
+Q138613710 | Fadwa Taleb | comédienne marocaine formée à Casablanca, connue pour ses rôles humoristiques
+Q107061356 | Khalid Jamaï | journaliste et analyste politique, ancien rédacteur en chef de L'Opinion
+Q111248664 | Lamia Boumehdi
+Q40378759 | Rajae Belmir | chanteuse marocaine qui forme un duo pop avec son frère Omar Belmir
+Q55978592 | Khadija El Bidaouia
+Q3039493 | Driss Ksikes
+Q108880781 | Enaam Mayara
+Q16119174 | Abdellah Hammoudi
+Q1165426 | Laila Lalami
+Q20424557 | Mariam Saïd | présentatrice marocaine qui a débuté sur 2M dans l'émission Sihati Kol Yawm
+Q12223214 | Abdelkader Moutaa | acteur marocain du film Le Tatouage (Washma)
+Q91880857 | Saïda Charaf | chanteuse marocaine passée du journalisme à la scène, interprète de l'album « Amani »
+Q54869322 | 7liwa
+Q76215289 | Driss Chahtane | journaliste et dirigeant du groupe qui édite Chouf TV, directeur de publication d'Al Michaâl
+Q12206405 | Jaouad Sayeh | acteur et humoriste marocain connu pour ses rôles comiques à la télévision et au théâtre
+Q37530768 | Hicham Masrar | animateur marocain de Jazirat Al Kanz et de Ki Kenti Ki Weliti sur 2M
+Q112791100 | Nesryne El Chad
+Q12222819 | Abderrahim El Meniari | acteur de la série Moudawala et du film Les Oubliés de l'histoire
+Q12222937 | Abdessamad Nacir | journaliste marocain et ancien présentateur des journaux télévisés d'Al Jazeera
+Q12239700 | Mohamed El Khiari | humoriste et acteur marocain de la sitcom Sir Hta Tji et du film Burnout
+Q12230172 | Fatima Khair | actrice et animatrice marocaine, élue députée en 2021 dans la région de Casablanca-Settat
+Q3399811 | Zakya Daoud
+Q110183106 | Simo Life
+Q3325949 | Mouna Hachim
+Q3783608 | Hassan Benjelloun
+Q49998900 | Ismahane Elouafi
+Q12208011 | Hassan Foulane | comédien marocain de théâtre, de cinéma et de télévision
+Q107612197 | Ramzi Boukhiam
+Q80129725 | Mustapha Alaoui | journaliste et fondateur de l'hebdomadaire arabophone Al Ousboue Assahafi
+Q55978723 | Nawfal Alawamleh | journaliste sportif maroco-jordanien ayant dirigé la rédaction sportive de Medi 1 TV
+Q962659 | Abdeslam Radi
+Q109649898 | Aziz El Fadili | comédien et présentateur de la météo à la télévision marocaine dans les années 1980
+Q3277803 | Mahmoud Guinia
+Q3433238 | Rita El Khayat
+Q131450517 | Kamal Lahlou
+Q77353829 | Mohamed Melehi | peintre associé à l'école de Casablanca, connu pour ses motifs de vagues
+Q105946284 | Sofia Alaoui
+Q20382575 | Atik Benchiguer | animateur de Massar sur 2M, émission consacrée aux parcours de personnalités marocaines
+Q105687901 | Younes Boumehdi
+Q107742155 | Small X
+Q22278280 | Ihab Amir | chanteur et compositeur de Safi révélé par Star Academy Arabia
+Q54861921 | Fatima El Ifriqi | journaliste et productrice de télévision, chroniqueuse du quotidien Akhbar Al Yaoum
+Q6959927 | Najat El Garaa
+Q64744015 | Ilias Ennahachi
+Q39524524 | Omar Belmir | chanteur marocain connu pour ses duos avec sa sœur Rajae Belmir
+Q6959929 | Najat Kaanache
+Q142436429 | Najwa Koukouss
+Q64691587 | Yasmine Chami
+Q2875165 | Aziz Sahmaoui
+Q65645609 | Haytham Miftah | humoriste marocain qui joue Lahbib aux côtés de Hassan El Fad dans Kabour et Lahbib
+Q93355616 | Hicham El Jebbari | réalisateur marocain des séries Salamat Abou Al Banat et Al Madi La Yamout
+Q16258289 | Fatima Sadiqi
+Q108330487 | Salah Bensalah
+Q239975 | Hasna Benhassi
+Q3135184 | Hicham Lahlou
+Q3335296 | Najia Mehadji
+Q111211614 | Shobee
+Q66984541 | Oumaïma Bel Ahbib
+Q3128141 | Hassan Hakmoun
+Q120442238 | Meryem Cherkaoui
+Q3049693 | El Amin Chentouf
+Q100376295 | Touria Hadraoui
+Q55511599 | Oumaima El Bouchti
+Q129881151 | Jamal Berraoui | éditorialiste et chroniqueur politique des débats de MFM Radio
+Q115925335 | Loubna Serraj
+Q109767362 | Hassan Baraka | nageur marocain en eau libre qui a traversé le lac Baïkal en 2021
+Q108405582 | Ayoub Sadni | athlète marocain, champion paralympique du 400 m T47 à Tokyo
+Q106594393 | Meryem Alaoui | écrivaine marocaine, autrice du roman La Vérité sort de la bouche du cheval
+Q111210138 | Lbenj | rappeur et chanteur de Casablanca, interprète de « T-Max 530 »
+Q118934344 | Stormy | rappeur de Rabat, auteur de l'album « Iceberg »
+Q111772528 | Mohamed Bassou | humoriste marocain, lauréat de Comedia en 2009 et comédien dans Nhar Mabrouk

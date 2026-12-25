@@ -142,10 +142,11 @@ def _schema() -> dict:
 
 
 def _plain(text) -> str:
-    """Sans accents, sans ponctuation, en minuscules : pour chercher une citation sans buter sur un détail."""
+    """Sans accents, sans ponctuation, en minuscules : pour chercher une citation sans buter sur un détail. Les lettres de tous
+    les alphabets comptent : la fiche d'une page qui n'existe qu'en arabe se vérifie comme une autre."""
     text = unicodedata.normalize("NFD", (text or "").lower())
     text = "".join(c for c in text if unicodedata.category(c) != "Mn")
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", text).split())
+    return " ".join("".join(c if c.isalnum() else " " for c in text).split())
 
 
 def _quoted(proof, sent: dict) -> bool:

@@ -289,12 +289,47 @@ BY_HAND = {
     "Q3149092": ("mesure",),                 # Immigration en France : avec les mesures et les débats publics
     "Q345321": ("mesure",),                  # Abstention : avec le vote obligatoire
     "Q203324": ("sante",),                  # Sieste : avec le sommeil
+    "Q239975": ("athletisme",),  # Hasna Benhassi
+    "Q311364": ("athletisme",),  # Saïd Aouita
+    "Q239993": ("athletisme", "responsable_politique",),  # Nawal El Moutawakel
+    "Q108405582": ("athletisme",),  # Ayoub Sadni
+    "Q126741129": ("athletisme",),  # Fatima Ezzahra El Idrissi
+    "Q6959927": ("athletisme",),  # Najat El Garaa
+    "Q2875148": ("entraineur",),  # Aziz Daouda
+    "Q368711": ("sport_combat",),  # Badr Hari
+    "Q64744015": ("sport_combat",),  # Ilias Ennahachi
+    "Q55511599": ("sport_combat",),  # Oumaima El Bouchti
+    "Q135616172": ("footballeur",),  # Samir El Mourabet
+    "Q47500608": ("footballeur",),  # Yahya Jabrane
+    "Q462779": ("footballeur", "entraineur",),  # Medhi Benatia
+    "Q21074944": ("entraineur", "responsable_politique",),  # Mohamed Boudrika
+    "Q19365724": ("responsable_politique", "entraineur",),  # Fouzi Lekjaa
+    "Q2827642": ("responsable_politique", "dirigeant",),  # Ahmed Rahhou
+    "Q2821147": ("responsable_politique",),  # Abdellatif Hammouchi
+    "Q2735733": ("responsable_politique",),  # Karim Ghellab
+    "Q307921": ("chef_etat", "responsable_politique",),  # Abdelilah Benkirane
+    "Q16195662": ("dirigeant",),  # Mounir Majidi
+    "Q41796280": ("dirigeant",),  # Myriam L'Aouffir
+    "Q23021430": ("dirigeant", "animateur",),  # Danièle Henkel
+    "Q110183106": ("createur_web", "dirigeant",),  # Simo Life
+    "Q542225": ("animateur", "cuisinier",),  # Choumicha
+    "Q12216919": ("journaliste", "responsable_politique",),  # Samira Sitaïl
+    "Q3533951": ("militant",),  # Touria Chaoui
+    "Q3282080": ("militant", "ecrivain",),  # Malika El Fassi
+    "Q15754733": ("militant", "intellectuel",),  # Maâti Monjib
+    "Q132195596": ("militant", "responsable_politique",),  # Rania Kissi
+    "Q379960": ("ecrivain",),  # Driss Chraïbi
+    "Q19947657": ("scientifique",),  # Rajaâ Cherkaoui El Moursli
+    "Q3571949": ("humoriste", "animateur",),  # Yassine Belattar
+    "Q131675555": ("humoriste",),  # Meryem Benoua
 }
 
 # ------------------------------------------------- le pays, corrigé à la main
 #
 # Le pays d'une personnalité vient de sa fiche, lue par l'IA et vérifié (server/ia.py, check_country). Cette liste
-# passe avant : pour une page rangée à la main (l'IA ne la lit pas en ligne) ou pour corriger une erreur.
+# passe avant : pour une page rangée à la main (l'IA ne la lit pas en ligne), pour un groupe ou un duo (Wikidata ne les donne pas
+# pour des personnes, l'IA ne les lit donc pas) ou pour corriger une erreur. Le pays est celui que donne la page Wikipédia. Sans pays
+# évident (un pays d'aujourd'hui ne convient pas à Cléopâtre), on n'en met pas : la page paraît dans « Tous les pays ».
 
 COUNTRIES_BY_HAND = {
     "Q775989": ("FR",),         # Raphaël Enthoven
@@ -304,6 +339,35 @@ COUNTRIES_BY_HAND = {
     "Q164111": ("IR",),  # Farah Pahlavi
     "Q7244714": ("IT",),  # Maria Carolina de Bourbon des Deux-Siciles
     "Q1850305": ("IT",),  # Charles de Bourbon des Deux-Siciles
+    "Q853781": ("MC",),  # Charlotte Casiraghi
+    "Q334871": ("IR",),  # Reza Pahlavi
+    "Q28614": ("RU",),  # Garry Kasparov
+    "Q20666368": ("FR",),  # Bigflo et Oli
+    "Q1122583": ("FR",),  # Indochine
+    "Q329178": ("FR",),  # Justice
+    "Q502328": ("FR",),  # L5
+    "Q3577106": ("FR",),  # Ärsenik
+    "Q171262": ("FR",),  # Les Enfoirés
+    "Q584735": ("FR",),  # Les Rita Mitsouko
+    "Q55129708": ("FR",),  # Mcfly et Carlito
+    "Q12920": ("FR",),  # Igor et Grichka Bogdanoff
+    "Q21426156": ("FR",),  # Feu! Chatterton
+    "Q43267": ("US",),  # The Jackson Five
+    "Q45165": ("US",),  # System of a Down
+    "Q136591": ("US",),  # ZZ Top
+    "Q261": ("US",),  # Linkin Park
+    "Q42482": ("GB",),  # Iron Maiden
+    "Q484427": ("GB",),  # The Cure
+    "Q1299": ("GB",),  # The Beatles
+    "Q13580495": ("KR",),  # BTS
+    "Q138112351": ("CA",),  # Angine de Poitrine
+    "Q391974": ("FR", "MA",),  # Roschdy Zem
+    "Q27182": ("FR", "MA",),  # Rachida Dati
+    "Q3453614": ("FR", "MA",),  # Ruth Elkrief
+    "Q23874818": ("FR", "MA",),  # Sakina Karchaoui
+    "Q28105164": ("FR", "MA",),  # Mounir Mahjoubi
+    "Q1165426": ("MA", "US",),  # Laila Lalami
+    "Q609626": ("MA", "FR",),  # Larbi Ben Barek
 }
 
 # ------------------------------------------------- pages fermées, à la main

@@ -37,6 +37,7 @@ PERIODS = {"day": 1, "week": WEEK, "month": 30}     # les périodes des points c
 HOT_GROUPS, HOT_EACH = 6, 3                         # sur la carte : catégories, et sujets par catégorie
 SORTS = ("median", "low", "new", "score", "n")
 TOP, LIST = 3, 50               # premiers d'une catégorie, lignes d'un classement
+NO_EXTRACT = {"pages.%s.extract" % lang: 0 for lang in wiki.LANGS}      # une liste n'affiche pas les résumés : inutile de les lire
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEED = os.path.join(HERE, "seed.json")
 
@@ -81,6 +82,38 @@ def scope(kind: str, group="") -> dict:
     query = {"category": {"$nin": list(PEOPLE)}, "closed": None}        # closed : une page fermée n'est jamais proposée
     if wanted:
         query["section"] = {"$in": wanted}
+    return query
+
+
+# « En vie » : une personne dont la fiche a été lue sur Wikidata, et qui n'y a pas de date de décès. « Disparues » : une date, même
+# sans année connue (0). Une page dont on ne sait rien (le champ manque), ou un groupe de musique, n'est ni dans l'une ni dans l'autre.
+LIVES = {"alive": {"human": True, "died": {"$type": "null"}}, "dead": {"died": {"$type": "number"}}}
+OLDEST = 120            # personne n'a dépassé cet âge : une fiche sans date de décès, mais née avant, est celle d'une personne disparue
+
+
+def finer(kind: str, group: str) -> list:
+    """Les rôles (personnalités) ou les rubriques (sujets) d'une catégorie."""
+    return roles.of_category(group) if kind == "people" else roles.of_categories(SECTIONS[group].split())
+
+
+def narrow(kind: str, groups=(), found=(), life: str = "", country: str = "", offered: bool = False) -> dict:
+    """La recherche en base d'une sélection. C'est la seule règle de filtrage : les cartes à noter, les choix encore possibles (pile.py)
+    et les classements (ranking) passent tous par ici.
+
+    groups : des catégories, réunies. found : des rôles ou des rubriques, réunis ; ils remplacent alors la catégorie, parce qu'une
+    personnalité garde sa place dans son deuxième rôle même si sa grande catégorie est une autre.
+    life, country : pour les personnalités seulement. Une page sans pays connu ne sort pas quand on en choisit un.
+    offered : pour les cartes à noter, la liste proposée dans ce pays (`home`, tools/pile_pays.py) s'ajoute aux personnes dont la
+    page Wikipédia donne ce pays. Un classement ne la prend pas : il ne dit d'une personne que ce que sa page en dit."""
+    query = scope(kind) if found else scope(kind, groups)
+    if found:
+        query["roles"] = {"$in": list(found)}
+    if kind == "people":
+        query.update(LIVES.get(life) or {})
+        if country and offered:
+            query["$or"] = [{"countries": country}, {"home." + country: {"$exists": True}}]
+        elif country:
+            query["countries"] = country
     return query
 
 
@@ -136,13 +169,13 @@ AI_PER_DAY = max(0, int(os.environ.get("OPIDIA_AI_PER_DAY") or 2000))      # pag
 
 def classify(db, qid: str, facts: dict, description: str) -> dict:
     """La grande catégorie d'une page, et les faits qui viennent de Wikidata : est-ce une personne (human),
-    l'année de son décès (died : None si elle est en vie, 0 si l'année n'est pas connue). Un groupe de musique
+    l'année de son décès (died : None s'il n'y en a pas, 0 si l'année n'est pas connue). Un groupe de musique
     reçoit ici son rôle, par règle. closed : le motif qui ferme la page à la note, ou None (categories.closed)."""
     parents = _parents(db, categories.start_classes(qid, facts))
     result = categories.classify(qid, facts, parents, description)
     human = bool(result.get("human"))
     died = facts.get("died") if human else None
-    if human and died is None and facts.get("dead"):
+    if human and died is None and (facts.get("dead") or (facts.get("born") or now().year) < now().year - OLDEST):
         died = 0
     shut = roles.CLOSED_BY_HAND[qid] if qid in roles.CLOSED_BY_HAND else categories.closed(qid, facts, parents)
     out = {"category": result["category"], "section": _SECTION_OF[result["category"]],
@@ -303,7 +336,7 @@ def complete(db, topic: dict, lang: str) -> dict:
 
 
 SEED_KEEPS = ("category", "section", "class_version", "human", "died", "closed", "roles", "why", "role_by",
-              "role_version", "countries", "where")
+              "role_version", "countries", "where", "name", "about", "home")
 
 
 def _close_known(db) -> None:
@@ -345,6 +378,8 @@ def load_seed(db) -> int:
     # Le rangement des sujets de départ a été relu à la main : pour eux, la liste fait foi, même déjà en base.
     db.topics.bulk_write([UpdateOne({"_id": t["_id"]}, {"$set": {k: t[k] for k in SEED_KEEPS if k in t}})
                           for t in seed["topics"]])
+    db.topics.update_many({"home": {"$exists": True}, "_id": {"$nin": [t["_id"] for t in seed["topics"] if t.get("home")]}},
+                          {"$unset": {"home": ""}})          # sortis de la liste d'un pays
     _close_known(db)
     db.meta.update_one({"_id": "seed"}, {"$set": {"version": seed["version"]}}, upsert=True)
     return len(seed["topics"])
@@ -772,12 +807,13 @@ def page_lang(topic: dict, lang: str) -> str:
 
 
 def row_view(topic: dict, lang: str, rated=False) -> dict:
-    """Une ligne de liste."""
+    """Une ligne de liste. name, about : le nom en lettres latines et quelques mots en français, écrits dans la liste de départ pour
+    une page qui n'existe pas en français (tools/pile_pays_*.txt)."""
     pages = topic["pages"]
     page = pages[page_lang(topic, lang)]
     s = shown([0] * len(VALUES) if topic.get("closed") else topic["stats"]["dist"])     # fermée : aucun chiffre
-    return {"id": topic["_id"], "closed": topic.get("closed"), "title": topic["titles"].get(lang) or page["title"],
-            "desc": page["desc"] if pages.get(lang) else "", "image": page["image"],
+    return {"id": topic["_id"], "closed": topic.get("closed"), "title": topic["titles"].get(lang) or topic.get("name") or page["title"],
+            "desc": page["desc"] if pages.get(lang) else topic.get("about", "") if lang == "fr" else "", "image": page["image"],
             "section": topic["section"], "kind": kind_of(topic), "group": group_of(topic),
             "roles": roles.clean(topic.get("roles")),
             "n": s["n"], "score": s["score"], "avg": s["avg"], "median": s["median"],
@@ -794,7 +830,7 @@ def full_view(db, topic: dict, lang: str, account: dict) -> dict:
     rated = not shut and db.ratings.count_documents({"account": account["_id"], "topic": topic["_id"]}, limit=1)
     row, none = row_view(topic, lang, bool(rated)), 0 if shut else topic["stats"].get("none", 0)
     groups, cross = breakdown(db, topic["_id"]) if row["open"] else (None, None)
-    return dict(row, desc=page["desc"], extract=page["extract"],
+    return dict(row, desc=row["desc"] or page["desc"], extract=page["extract"],
                 url=page["url"], file=page["file"], page_lang=shown_lang,
                 category=topic["category"], why=topic.get("why") or [], role_by=topic.get("role_by"),
                 countries=topic.get("countries") or [], where=topic.get("where") or "",
@@ -821,21 +857,12 @@ def _moved(db) -> dict:
         {"$group": {"_id": "$topic", "new": {"$sum": "$new"}}}])}
 
 
-LIVES = {"alive": {"died": None}, "dead": {"died": {"$ne": None}}}      # died vient de Wikidata (classify)
-
-
-def _finer(kind: str, group: str) -> list:
-    """Les rôles (personnalités) ou les rubriques (sujets) d'une catégorie."""
-    return roles.of_category(group) if kind == "people" else roles.of_categories(SECTIONS[group].split())
-
-
 def chips(db, kind: str, group: str) -> list:
     """Les classements plus fins proposés dans une catégorie : pour les personnalités, les rôles de cette
     catégorie ; pour les sujets, les rubriques de la catégorie (« Films », « Desserts »…). Voir server/roles.py.
     Un classement n'est proposé que s'il compte au moins roles.MIN_PAGES pages notées, et s'il y en a deux."""
-    listed = {"stats.n": {"$gt": 0}, "closed": None}
-    order = _finer(kind, group)
-    rows = db.topics.aggregate([{"$match": dict(listed, roles={"$in": order})}, {"$unwind": "$roles"},
+    order = finer(kind, group)
+    rows = db.topics.aggregate([{"$match": dict(narrow(kind, found=order), **{"stats.n": {"$gt": 0}})}, {"$unwind": "$roles"},
                                 {"$match": {"roles": {"$in": order}}},
                                 {"$group": {"_id": "$roles", "n": {"$sum": 1}}}])
     counts = {row["_id"]: row["n"] for row in rows}
@@ -843,33 +870,8 @@ def chips(db, kind: str, group: str) -> list:
     return found if len(found) > 1 else []
 
 
-def ranking(db, account: dict, lang: str, kind: str = "people", group: str = "",
-            sort: str = "median", role: str = "", life: str = "") -> dict:
-    """Le classement des sujets notés, personnalités et sujets à part.
-
-    role : dans une catégorie, un classement plus fin (voir chips). Une personnalité qui a deux rôles paraît dans
-    les deux, avec les mêmes notes ; elle y paraît même si sa grande catégorie est une autre.
-    life : « alive » ou « dead », pour les personnalités seulement (l'année du décès vient de Wikidata).
-
-    Sans catégorie : les premiers de chaque catégorie. Avec une catégorie : tout son classement.
-    Tris : médiane (jugement majoritaire, ex æquo départagés par compare) dans un sens ou dans l'autre, nouvelles notes de
-    la semaine, score pop, nombre de notes. Les sujets qui n'ont pas encore MIN_NOTES notes ne sont
-    pas classés : ils viennent après, ceux qui en sont le plus près d'abord.
-    """
-    kind = kind if kind in KINDS else "people"
-    sort = sort if sort in SORTS else "median"
-    moved = _moved(db)
-    query = scope(kind, group)
-    if group not in GROUPS[kind]:
-        role = ""
-    elif role in _finer(kind, group):
-        query = {"roles": role, "closed": None}
-    else:
-        role = ""
-    life = life if kind == "people" and life in LIVES else ""
-    query.update(LIVES.get(life, {}))
-    found = list(db.topics.find(dict(query, **{"stats.n": {"$gt": 0}}))
-                 .sort("stats.n", -1).limit(1000))
+def _order(found: list, sort: str, moved: dict) -> list:
+    """Les pages notées, dans l'ordre d'un classement : celles qui ont un résultat, puis celles qui attendent encore des notes, sans rang."""
     def best(x, y, way=1):        # la série qui passe devant, puis le sujet le plus noté
         return way * compare(x["stats"]["dist"], y["stats"]["dist"]) \
             or (x["stats"]["n"] > y["stats"]["n"]) - (x["stats"]["n"] < y["stats"]["n"])
@@ -881,22 +883,79 @@ def ranking(db, account: dict, lang: str, kind: str = "people", group: str = "",
         "score": lambda t: (t["stats"]["sum"], t["stats"]["n"]),
         "n": lambda t: (t["stats"]["n"], t["stats"]["sum"]),
     }
-    ranked = sorted((t for t in found if t["stats"]["n"] >= MIN_NOTES), key=keys[sort], reverse=True)
-    found = ranked + [t for t in found if t["stats"]["n"] < MIN_NOTES]
-    done = rated_ids(db, account, [t["_id"] for t in found])
+    waiting = sorted((t for t in found if t["stats"]["n"] < MIN_NOTES), key=lambda t: (-t["stats"]["n"], t["_id"]))
+    return sorted((t for t in found if t["stats"]["n"] >= MIN_NOTES), key=keys[sort], reverse=True) + waiting
 
-    def view(topic):
-        return dict(row_view(topic, lang, topic["_id"] in done), new=max(0, moved.get(topic["_id"], 0)))
 
-    out = {"kind": kind, "sort": sort, "known": groups_there(db, kind), "min_notes": MIN_NOTES, "life": life}
-    if group in GROUPS[kind]:
-        return dict(out, group=group, role=role, chips=chips(db, kind, group), total=len(found),
-                    rows=[view(t) for t in found[:LIST]])
-    by = {}
-    for topic in found:
-        by.setdefault(group_of(topic), []).append(topic)
-    return dict(out, groups=[{"group": g, "total": len(by[g]), "rows": [view(t) for t in by[g][:TOP]]}
-                             for g in GROUPS[kind] if g in by])
+def ranking(db, account: dict, lang: str, kind: str = "people", group: str = "", sort: str = "median", role: str = "", life: str = "",
+            country: str = "", sets: bool = False, start: int = 0) -> dict:
+    """Le classement des sujets notés, personnalités et sujets à part.
+
+    Un classement répond à une question : « Quels commentateurs français en vie sont les mieux jugés par les participants ? » On compare
+    donc dans un rôle ou une rubrique (« Commentateurs », « Films ») ; les grandes catégories servent à y entrer.
+    role : ce classement-là. Une personnalité qui a deux rôles paraît dans les deux, avec les mêmes notes : elles portent sur la
+    personne entière, pas sur l'un de ses métiers. Elle y paraît même si sa grande catégorie est une autre.
+    life, country : pour les personnalités seulement (« alive » ou « dead » ; le pays de la personnalité, pas celui des participants).
+    sets : les grandes catégories sont données par rôles ou rubriques, avec les trois premiers de chacun. Sans lui (une page ouverte
+    depuis une version plus ancienne), une catégorie donne une seule liste.
+    start : le rang de la première ligne, pour lire la suite.
+
+    Tris : médiane (jugement majoritaire, ex æquo départagés par compare) dans un sens ou dans l'autre, nouvelles notes de
+    la semaine, score pop, nombre de notes. Toutes les pages de la sélection sont comparées avant d'en montrer une partie. Celles qui
+    n'ont pas encore MIN_NOTES notes ne sont pas classées : elles viennent après, sans rang, celles qui en sont le plus près d'abord.
+    """
+    kind = kind if kind in KINDS else "people"
+    sort = sort if sort in SORTS else "median"
+    group = group if group in GROUPS[kind] else ""
+    role = role if group and role in finer(kind, group) else ""
+    life, country = (life if life in LIVES else "", country) if kind == "people" else ("", "")
+    moved = _moved(db)
+    noted = {"stats.n": {"$gt": 0}}
+    light = {"stats": 1, "roles": 1, "category": 1, "section": 1}      # de quoi classer ; les lignes montrées sont lues ensuite
+    found = _order(list(db.topics.find(dict(narrow(kind, [group] if group else (), [role] if role else (), life, country), **noted), light)), sort, moved)
+    out = {"kind": kind, "sort": sort, "known": groups_there(db, kind), "min_notes": MIN_NOTES, "life": life, "country": country}
+    if kind == "people":
+        out["countries"] = sorted(({"id": c["_id"], "n": c["n"]} for c in db.topics.aggregate(
+            [{"$match": dict(narrow(kind, [group] if group else (), [role] if role else (), life), **noted)}, {"$unwind": "$countries"},
+             {"$group": {"_id": "$countries", "n": {"$sum": 1}}}])), key=lambda c: (-c["n"], c["id"]))
+
+    def views(lists):          # les lignes montrées, lues en une fois
+        ids = {t["_id"] for rows in lists for t in rows}
+        pages = {t["_id"]: t for t in db.topics.find({"_id": {"$in": list(ids)}}, NO_EXTRACT)}
+        done = rated_ids(db, account, ids)
+        return [[dict(row_view(pages[t["_id"]], lang, t["_id"] in done), new=max(0, moved.get(t["_id"], 0)))
+                 for t in rows if t["_id"] in pages] for rows in lists]
+
+    def size(rows):          # combien ont un résultat, sur combien de notées
+        return {"total": len(rows), "results": sum(1 for t in rows if t["stats"]["n"] >= MIN_NOTES)}
+    if group and (role or not sets):
+        rows = views([found[start:start + LIST]])[0]
+        return dict(out, group=group, role=role, chips=[] if sets else chips(db, kind, group), rows=rows, start=start,
+                    **size(found))
+    if not sets:
+        by = {}
+        for topic in found:
+            by.setdefault(group_of(topic), []).append(topic)
+        tops = views([by[g][:TOP] for g in GROUPS[kind] if g in by])
+        return dict(out, groups=[{"group": g, "total": len(by[g]), "rows": rows} for g, rows in zip([g for g in GROUPS[kind] if g in by], tops)])
+    # Une grande catégorie, ou toutes : ses rôles ou ses rubriques, chacun avec son propre classement. Un rôle secondaire compte :
+    # on relit donc la sélection sans la catégorie. Les pages qui n'ont pas de rôle viennent à la fin, sans classement.
+    wide = found if not group else _order(list(db.topics.find(dict(narrow(kind, (), finer(kind, group), life, country), **noted), light)), sort, moved)
+    parts = []
+    for g in [group] if group else GROUPS[kind]:
+        here = finer(kind, g)
+        for r in here:
+            rows = [t for t in wide if r in (t.get("roles") or ())]
+            if rows:
+                parts.append((g, r, rows))
+        rest = [t for t in found if group_of(t) == g and not set(t.get("roles") or ()) & set(here)]
+        if rest:
+            parts.append((g, "", rest))
+    tops = views([rows[:TOP] for _, _, rows in parts])
+    blocks = {}
+    for (g, r, rows), top in zip(parts, tops):
+        blocks.setdefault(g, []).append(dict(size(rows), id=r, rows=top))
+    return dict(out, group=group, role="", sets=[{"group": g, "sets": blocks[g]} for g in GROUPS[kind] if g in blocks])
 
 
 def _clear(n: int, counts: dict) -> set:

@@ -20,7 +20,7 @@ import datetime
 from pymongo import UpdateOne
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, press
+from . import accounts, press, une
 from .db import ApiError, iso, now, recount
 from .topics import SECTIONS
 
@@ -125,7 +125,9 @@ def balance(db, account: dict) -> dict:
             "reset": iso(week_start() + datetime.timedelta(days=7)),
             "rules": {"comments": LEVELS["member"][0], "articles": LEVELS["member"][1],
                       "blogs": LEVELS["member"][2],
-                      "replies": REPLIES, "voice": VOICE, "big_voice": BIG_VOICE}}
+                      "replies": REPLIES, "voice": VOICE, "big_voice": BIG_VOICE,
+                      "une": {"hours": une.HOURS, "enough": une.ENOUGH, "weight": une.WEIGHT, "first": une.FIRST,
+                              "per_paper": une.PER_PAPER, "one_in": une.ONE_IN}}}          # l'app les écrit telles quelles
 
 
 def _left(maximum: int, used: int) -> dict:

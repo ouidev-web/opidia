@@ -1001,10 +1001,10 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app-top .logo{flex:none;padding:4px 0;border:0;background:none;color:inherit;font-family:var(--logo);cursor:pointer}
 .app-top.has-sub .logo span{display:none} .app-top.has-sub .logo svg{width:25px;height:25px;margin:0}
 .app-top .sub-nav{flex:1 1 auto;min-width:0;margin:0} .app-top .sub-nav[hidden]{display:none} .app-top .sub-nav button{padding:7px 4px;overflow:hidden;font-size:.82rem;text-overflow:ellipsis}
-.app .app-more{display:inline-flex;flex:none;align-items:center;gap:5px;width:auto;height:auto;margin:0;padding:3px 10px 3px 3px;border:1px solid var(--rule);border-radius:999px;font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
-.app .app-more:hover,.app .app-more[aria-current]{border-color:var(--muted)} .app-more .av.u.sm{width:28px;height:28px;font-size:.78rem;cursor:inherit} .app-left{display:inline-flex;align-items:center;gap:4px} .app .app-left svg{width:15px;height:15px}
+.app .app-more{display:inline-flex;flex:none;align-items:center;gap:5px;width:auto;height:auto;margin:0;padding:3px 3px 3px 10px;border:1px solid var(--rule);border-radius:999px;font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.app .app-more:hover,.app .app-more[aria-current]{border-color:var(--muted)} .app-more .plus{display:grid;place-items:center;width:28px;height:28px} .app .app-more .plus svg{width:20px;height:20px;stroke-width:2.8} .app-left{display:inline-flex;align-items:center;gap:4px} .app .app-left svg{width:15px;height:15px}
 .app-top.has-sub .app-left{display:none} .app-top.has-sub .app-more{padding:3px}
-.app .bar{display:flex;align-items:center;gap:8px;margin:0 0 11px} .app .bar .seg{flex:none;margin:0} .app .bar .seg button{padding:7px 11px}
+.app .bar{display:flex;align-items:center;gap:8px;margin:0 0 11px} .app .bar .seg{flex:none;grid-auto-columns:auto;margin:0} .app .bar .seg button{padding:7px 11px}
 .app .pick{min-width:0;max-width:100%;height:34px;margin-left:auto;padding:0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);font-size:.8rem;font-weight:600;text-overflow:ellipsis} .app .pick~.pick{margin-left:0}
 .app .note-l{margin:-4px 0 9px;color:var(--muted);font-size:.76rem;line-height:1.4} .app .note-l .lnk{margin-left:3px;font-size:inherit}
 .app .back{display:inline-block;margin:0 0 9px;padding:3px 0;text-decoration:none} .app .back:hover{text-decoration:underline}
@@ -1013,6 +1013,10 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app .how{margin:0 0 7px} .app .how summary{color:var(--muted);font-size:.74rem;font-weight:600;cursor:pointer} .app .how p{margin:7px 0 4px;padding:9px 12px;border-radius:11px;background:var(--panel);color:var(--muted);font-size:.78rem;line-height:1.45}
 .face-tag{max-width:calc(100% - 64px);padding:4px 11px;border-radius:13px;line-height:1.3} .face-tag small{display:block;font-size:.66rem;font-weight:500;opacity:.9}
 /* The ranking */
+/* The filters of the cards and of the rankings: one line that slides when it is too long */
+.app .bar .fil-b{margin-left:auto;min-height:34px} .app .bar .fil-b b{font-variant-numeric:tabular-nums} .app .pf-row{display:flex;gap:6px;margin:0 -14px 9px;padding:0 14px;overflow-x:auto;scrollbar-width:none} .app .pf-row::-webkit-scrollbar{display:none} .app .pf-row>*{flex:none}
+.app .pf-row .pick{height:32px;max-width:9.6rem;margin:0;padding:0 5px 0 8px;border-radius:999px;font-size:.76rem;field-sizing:content} .app .pf-on{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:3px 8px 3px 11px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font-size:.76rem;font-weight:600;white-space:nowrap;cursor:pointer} .app .pf-on svg{width:13px;height:13px}
+.app .dk-go{display:flex;flex-wrap:wrap;justify-content:center;gap:7px} .app .dk-go .btn{margin:0} .app .rk-g h6{margin:8px 0 0;color:var(--muted);font-size:.76rem;font-weight:700} .app .rk-g .chips{margin:6px 0 2px} .app .rk-g .chips small{color:var(--muted);font-weight:600}
 .app .grp-sec .h5{margin:18px 0 2px;font-size:.98rem;font-weight:800} .app .grp-sec .h5 button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .app .grp-sec .h5 small{color:var(--muted);font-size:.74rem;font-weight:600;white-space:nowrap} .app .grp-sec button:hover small{color:var(--ink)}
 .app .row-main{-webkit-user-select:none;user-select:none} .app .row-main.ranked{grid-template-columns:15px auto minmax(0,1fr) auto;gap:9px} .app .row-rank{color:var(--muted);font-size:.8rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
@@ -1064,6 +1068,11 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app .press{display:block;width:100%;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer} .app .press small{display:block;margin:0 0 3px;color:var(--muted);font:700 .78rem/1.2 var(--logo)} .app .press b{display:block;font-size:.94rem;font-weight:700;line-height:1.28;overflow-wrap:anywhere} .app .press:hover b{text-decoration:underline}
 .app .n-on{display:inline-block;max-width:100%;margin:8px 0 0;padding:4px 11px;overflow:hidden;border:0;border-radius:999px;background:var(--panel);color:var(--ink);font-size:.74rem;font-weight:600;text-overflow:ellipsis;white-space:nowrap;cursor:pointer} .app .n-on:hover{background:var(--rule)} .app .n-on small{color:var(--muted);font-size:.95em}
 .app .n-by{margin:9px 0 0;color:var(--muted);font-size:.76rem;line-height:1.4} .app .n-by button{padding:0;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer} .app .n-by button:hover{text-decoration:underline}
+.app .votes .sum{width:auto;min-width:32px;padding:0 2px} .app .votes .sum b{text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.28em} .votes .sum+button::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--rule)} .votes[data-on] .sum+button::before{background:currentColor;opacity:.35}
+.app .nc-found{display:inline-block;margin:0 0 5px;padding:1px 8px;border:1px solid var(--rule);border-radius:999px;color:var(--muted);font-size:.66rem;font-weight:700} .app .how{display:flex;align-items:center;gap:7px;margin-top:3px} .app .how .lnk,.app .art-n .lnk{padding:2px 0} .app .how .info,.app .art-n .info{width:22px;height:22px;font-size:.78rem} .app .art-n{display:flex;align-items:center;gap:7px;margin:7px 0 0}
+.app .share-go{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 9px} .app .share-go small{color:var(--muted);font-size:.7rem}
+.app .tally{margin:4px 0 9px;font-variant-numeric:tabular-nums} .app .tally div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule)} .app .tally dt,.app .tally dd{margin:0} .app .tally dd{font-weight:700;white-space:nowrap} .app .tally i{font-style:normal} .app .tally .all,.app .tally .all dd{font-weight:800}
+.app .arrows{margin:10px 0 12px} .app .arrows div{display:grid;grid-template-columns:38px 1fr;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid var(--rule)} .app .arrows dt{margin:0;font-weight:800} .app .arrows .void{color:var(--muted);font-size:.78rem;font-weight:600} .app .arrows dd{margin:0;line-height:1.35} .app .una{margin:9px 0;padding:0 0 0 1.05em} .app .una li{margin:0 0 5px;line-height:1.4}
 .app .nhero{margin:2px 0 4px;padding:13px 14px 13px} .app .nh-one{display:inline-block;margin:0 0 9px;padding:3px 10px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.68rem;font-weight:700} .app .nhero .press b{font:700 1.32rem/1.16 var(--logo)} .app .nhero .press small{margin-bottom:5px;font-size:.84rem}
 .app .ncard{display:grid;grid-template-columns:18px minmax(0,1fr);gap:9px;padding:14px 0} .app .ncard.norank{grid-template-columns:minmax(0,1fr)}
 .app .art-src{margin:4px 0 5px;color:var(--muted);font:700 .84rem/1.2 var(--logo)} .app .art-t{margin:0;font-size:1.18rem;font-weight:800;line-height:1.22;letter-spacing:-.015em;overflow-wrap:anywhere} .app .art-go{margin:13px 0 0} .app .art-go .btn{display:block;width:100%;margin:0;padding:.7em 1.2em;text-align:center}
@@ -1096,6 +1105,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app .wl-list{display:grid;gap:5px;margin:10px 0 9px} .app .wl-list label{display:flex;align-items:flex-start;gap:9px;padding:8px 11px;border:1px solid var(--rule);border-radius:11px;font-size:.82rem;line-height:1.3;cursor:pointer} .app .wl-list input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--ink)} .app .wl-list label:has(:checked){border-color:var(--ink);background:var(--panel)}
 .app .wl-like{margin:9px 0 2px;padding:9px 12px;border-radius:11px;background:var(--panel);font-size:.82rem} .app .wl-bars{margin:8px 0 10px;padding:0;list-style:none} .app .wl-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 11px;padding:6px 0;font-size:.79rem;line-height:1.3} .app .wl-bars b{font-variant-numeric:tabular-nums} .app .wl-bars li:not(.me) b{color:var(--muted);font-weight:600}
 .app .wl-bars i{grid-column:1/-1;height:6px;border-radius:999px;background:linear-gradient(var(--muted),var(--muted)) 0/var(--v) 100% no-repeat var(--panel);animation:sim-grow .7s var(--d) cubic-bezier(.2,.8,.3,1) both} .app .wl-bars .me i{background-image:linear-gradient(var(--up),var(--up))} .app .wl-bars .me span{font-weight:700} .app .wl-bars small{margin-left:3px;padding:1px 7px;border-radius:999px;background:var(--up);color:#06140c;font-size:.64rem;font-weight:700} @keyframes sim-grow{from{background-size:0 100%}}
+@media (max-width:400px){.app-top .sub-nav button{padding:7px 2px;font-size:.78rem}}
 @media (max-width:350px){.app-top .sub-nav button{padding:7px 2px;font-size:.74rem} .app .bar .seg button{padding:7px 8px} .app .poll li{grid-template-columns:4.9rem minmax(0,1fr) 2.5rem 2.1rem;gap:5px}}
 </style>
 <section id="simulator" class="band" aria-label="Simulator">
@@ -1109,7 +1119,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
       <p class="note tour-hint">Tap a title to show that screen in the simulator.</p>
       <dl class="tour">
         <div data-tour="popularity" data-on><dt><button type="button" aria-pressed="true">Popularity</button></dt><dd><span>Rate one card at a time.</span> <span>Rankings by category, with the general opinion in one word. Swipe a row to rate it, tap it for the details.</span> <span>Filter the ratings by sex, age and nationality. No other member sees your rating.</span> <span>A map of the hot spots: where the ratings go, and which way.</span></dd></div>
-        <div data-tour="news"><dt><button type="button" aria-pressed="false" data-t="sub.topics">Front page</button></dt><dd><span>The press. Anyone can add an article, comment on it and push it up or down. The ones pushed highest make the front page, the same for everyone. Your newspapers have their own page beside it.</span> <span>Each article has its page, with the comments and their summary.</span></dd></div>
+        <div data-tour="news"><dt><button type="button" aria-pressed="false" data-t="sub.topics">Front page</button></dt><dd><span>The press. Anyone can add an article, comment on it and push it up or down. The ones readers support most make the front page, the same for everyone. Your newspapers have their own page beside it.</span> <span>Each article has its page, with the comments and their summary.</span></dd></div>
         <div data-tour="search"><dt><button type="button" aria-pressed="false" data-t="nav.search">Search</button></dt><dd><span>The search field finds any topic on Wikipedia. To rate one of them, you will have to sign up.</span> <span>You can also search only Wikipedia, the press, the posts or the blog.</span></dd></div>
         <div data-tour="opinion"><dt><button type="button" aria-pressed="false">Opinion</button></dt><dd><span>Read posts from other participants, bring the most useful contributions to the top and join the discussion.</span></dd></div>
         <div data-tour="ai"><dt><button type="button" aria-pressed="false">MyAI</button></dt><dd>Your personal assistant. It finds a book, a film on your channels, a concert in your city. It also plans a trip, a weekend, a gift or an evening with friends. This is advice, not ads.</dd></div>
@@ -1740,7 +1750,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       <div><dt>If I show my ID, how do I stay anonymous?</dt><dd>Opidia will carry out the check in-house and immediately delete the copy of the ID and the video. A separate encrypted digital fingerprint will only serve to detect repeat registrations. It will have no account identifier.</dd></div>
       <div><dt>How do I rate a topic?</dt><dd>With a swipe: to the right if you like it, to the left if you do not. Five ratings are possible: −10, −3, 0, +3 and +10. The ranking is inspired by the <a href="#method">Majority Judgment theory</a>.</dd></div>
       <div><dt>Can everything be rated?</dt><dd>Almost everything that has a Wikipedia page. A few pages can be read but not rated or commented on: religions and their prophets, what a person is (their origin, their religion, their sexual orientation, their gender, their disability) and the royal families held as sacred in their country. It is a matter of respect, and the rule is the same for everyone. On everything else, you have the floor.</dd></div>
-      <div><dt>Can I share a press article?</dt><dd>Yes, any article. You add it, people comment on it and push it up with ▲. The articles pushed highest make the front page.</dd></div>
+      <div><dt>Can I share a press article?</dt><dd>Yes, any article. You add it, people comment on it and push it up with ▲. The articles readers support most make the front page.</dd></div>
       <div><dt>Are the results representative?</dt><dd>Results describe the people who answered. To estimate what a wider population thinks, we will need to specify who it includes, how the estimate was made and how uncertain it is.</dd></div>
       <div><dt>What is the personal AI?</dt><dd>MyAI will use the ratings you choose to share to help you find books, films, events and trips. You can change models. No company can pay to be recommended.</dd></div>
       <div><dt>Who decides what I see?</dt><dd>Readers choose the front page. On your personal feed, you will choose your sources and how much space to leave for opposing views. The slider illustrates this choice.</dd></div>
@@ -1938,8 +1948,9 @@ html:not([data-code]) [data-if="code"]{display:none!important}
   <div class="page-body">
     <p class="lead">Nothing is asked of you to read this site: no name, no e-mail address, no account. It measures no audience. Like any website, the server that hosts it receives your IP address when you load a page.</p>
     <h2>What stays in your browser</h2>
-    <p data-only="test">Your choices, so that the site and the test version open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches and the kind of cards to rate. In the test version, a long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.</p>
-    <p data-only="pilote">Your choices, so that the site and Opidia open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches and the kind of cards to rate. A long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.</p>
+    <p data-only="test">Your choices, so that the site and the test version open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches, the kind of cards to rate and the explanations already read. In the test version, a long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.</p>
+    <p data-only="pilote">Your choices, so that the site and Opidia open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches, the kind of cards to rate and the explanations already read. A long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.</p>
+    <p>The cards you skip are remembered by this browser only, for your account. The list is erased when you sign out, or if the browser deletes the data of the site. Opidia receives it with each request for cards, to leave them out, and does not record it.</p>
     <p data-only="pilote">Your passkey is kept by your device, or by the password manager you chose. Opidia never receives its secret half.</p>
     <div data-only="test">
     <h2>If you create a test account</h2>
@@ -1953,7 +1964,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
     <div data-only="pilote">
     <h2>If you create an account</h2>
     <p>Opidia records the public half of your passkey, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, reports, who you give your voice to, and what you write, rate and check in the Workshop. For a pioneer: the place, and the day it was obtained or lost. No name, no e-mail address, no phone number.</p>
-    <p>The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional.</p>
+    <p>The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional. Your nationality also chooses the starting country of your cards and of the ranking. You can pick another one, or all countries.</p>
     <p>Others see your pseudonym, nationality, sex, age group, comments, articles, long posts, what you write in the Workshop and, if you have it and do not hide it, the Pioneer badge. They also see how many voices you receive, never who gives them. They never see your ratings, only their average once you have given 20.</p>
     <p>One cookie keeps you signed in for 90 days. Your IP address is kept for two hours at most, to stop repeated attempts to get into an account.</p>
     <p>The photos of the press articles come from the newspapers, which receive your IP address when they are displayed.</p>
@@ -2019,7 +2030,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">Figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2026.12.28</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2026.12.29</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span></div></div>
 
@@ -2331,24 +2342,65 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Size: number of ratings": "Taille : nombre de notes",
     "Colour: the general opinion over the period, in five degrees (majority judgment). Figure: the average of the ratings. Tap a box for the details.": "Couleur : l'avis général sur la période, en cinq degrés (jugement majoritaire). Chiffre : la moyenne des notes. Touchez une case pour le détail.",
     "{0}: {1} ratings, {2}, average {3}": "{0} : {1} notes, {2}, moyenne {3}",
-    "sub.topics": "La une",
+    "sub.topics": "La Une",
     "Blog": "Blogue",
     "Rate one card at a time.": "Notez une carte à la fois.",
+    "Best judged": "Les mieux jugées",
+    "Worst judged": "Les moins bien jugées",
+    "Best judged.m": "Les mieux jugés",
+    "Worst judged.m": "Les moins bien jugés",
+    "Most rated.m": "Les plus notés",
+    "For each topic, the ratings are lined up from the lowest to the highest. The one in the middle gives the general opinion; if two are in the middle, the lower one is kept. \"Best judged\" ranks pages by that opinion. When two are tied, one middle rating is taken away from each and they are compared again, as many times as needed; then the number of ratings decides. A topic needs at least {0} ratings to be ranked.": "Pour chaque sujet, on range les notes de la plus basse à la plus haute. Celle du milieu donne l'avis général ; s'il y en a deux au milieu, on garde la plus basse. « Les mieux jugées » classe les pages selon cet avis. À égalité, on retire à chacun une note du milieu et on compare de nouveau, autant de fois qu'il le faut ; puis on regarde le nombre de notes. Il faut au moins {0} notes pour être classé.",
+    "Ratings are about the whole person, not about one of their jobs: someone with two roles appears in both rankings, with the same ratings.": "Les notes portent sur la personne entière, pas sur l'un de ses métiers : une personnalité qui a deux rôles paraît dans les deux classements, avec les mêmes notes.",
+    "To rate a row, swipe a little for 0, further for ±3 or ±10. Right is positive, left is negative.": "Pour noter une ligne, glissez un peu pour 0, plus loin pour ±3 ou ±10. À droite positif, à gauche négatif.",
+    "Swipe a little for 0, further for ±3 or ±10.": "Glissez un peu pour 0, plus loin pour ±3 ou ±10.",
+    "Opinions of all participants who rated each public figure.": "Avis de tous les participants ayant noté chaque personnalité.",
+    "Opinions of all participants who rated each topic.": "Avis de tous les participants ayant noté chaque sujet.",
+    "Not enough results yet to make a ranking.": "Pas encore assez de résultats pour établir un classement.",
+    "Widen to all countries": "Élargir à tous les pays",
+    "Choose a ranking": "Choisir un classement",
+    "All subcategories": "Toutes les sous-catégories",
+    "Explore": "Explorer",
+    "Other pages": "Autres pages",
+    "Suggestions": "Suggestions",
+    "Order of the cards": "Ordre des cartes",
+    "Three cards among those that received the most ratings, then one that needs only a few more to show a result.": "Trois cartes parmi celles qui ont reçu le plus d'avis, puis une à qui il en manque peu pour montrer un résultat.",
+    "From the highest number of ratings to the lowest.": "Du plus grand nombre d'avis au plus petit.",
+    "Remove the filter: {0}": "Retirer le filtre : {0}",
+    "Skipped cards in this selection": "Cartes passées de cette sélection",
+    "Back to my cards": "Revenir à mes cartes",
+    "You have gone through the skipped cards in this selection.": "Vous avez revu les cartes passées de cette sélection.",
+    "No card with these filters.": "Aucune carte avec ces filtres.",
+    "Change my filters": "Modifier mes filtres",
+    "In this preview, every page already has its result.": "Dans cet aperçu, toutes les pages ont déjà leur résultat.",
+    "Switch to Suggestions": "Passer aux Suggestions",
+    "You have been through this whole selection.": "Vous avez fait le tour de cette sélection.",
+    "See the skipped cards again ({0})": "Revoir les cartes passées ({0})",
+    "Skipping gives no rating.": "Passer ne donne aucune note.",
+    "Skipping gives no rating. You can see this card again.": "Passer ne donne aucune note. Vous pourrez revoir cette carte.",
+    "Filter my cards": "Filtrer mes cartes",
+    "Subcategory": "Sous-catégorie",
+    "{0} card to rate": "{0} carte à noter",
+    "{0} cards to rate": "{0} cartes à noter",
+    "Cleared. The cards are back.": "Effacées. Les cartes reviennent.",
+    "The country comes from the person's Wikipedia page: with no known country, they appear only under “All countries”. “Living” means Wikidata gives no date of death; when we do not know, they appear only under “All”.": "Le pays vient de la page Wikipédia de la personne : sans pays connu, elle ne paraît que dans « Tous les pays ». « En vie » veut dire que Wikidata ne donne pas de date de décès ; quand on ne sait pas, elle ne paraît que dans « Toutes ».",
+    "We count the ratings without looking at what they say: the order of the cards tells nothing about the result. It does not depend on your ratings, your age or your sex. Nobody else sees this setting.": "On compte les avis sans regarder ce qu'ils disent : l'ordre des cartes n'apprend rien sur le résultat. Il ne dépend ni de vos notes, ni de votre âge, ni de votre sexe. Personne d'autre ne voit ce réglage.",
+    "Skipped cards": "Cartes passées",
+    "No skipped card.": "Aucune carte passée.",
+    "{0} skipped card.": "{0} carte passée.",
+    "{0} skipped cards.": "{0} cartes passées.",
+    "Clear the skipped cards": "Effacer les cartes passées",
+    "In the app, only your browser remembers them. This memory is erased when you sign out, or if the browser deletes the data of the site.": "Dans l'application, seul votre navigateur s'en souvient. Cette mémoire s'efface quand vous vous déconnectez, ou si le navigateur supprime les données du site.",
+    "This setting chooses the cards the \"Rate\" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.": "Ce réglage choisit les cartes que l'écran « Noter » vous propose, et leur ordre. Les filtres au-dessus des cartes sont les mêmes. Il ne change aucun résultat, et personne d'autre ne le voit.",
+    "apply.cards": "Appliquer",
     "No interest": "Aucun intérêt",
     "Skip": "Passer",
-    "Skip without giving an opinion: the card will come back later": "Passer sans donner d'avis : la carte reviendra plus tard",
-    "Swipe the card: ← negative · positive →": "Glissez la carte : ← négatif · positif →",
     "General opinion": "Avis général",
     "Topic and general opinion": "Sujet et avis général",
     "Divided": "Avis divisés",
     "Comment": "Commenter",
     "Back to the previous card": "Revenir à la carte d'avant",
-    "You have rated everything here!": "Vous avez tout noté ici !",
-    "Pick another category, or go and see what others think.": "Changez de catégorie, ou allez voir ce que les autres en pensent.",
     "See the ranking": "Voir le classement",
-    "You have seen every card here.": "Vous avez vu toutes les cartes ici.",
-    "See the skipped card again": "Revoir la carte passée",
-    "See the {0} skipped cards again": "Revoir les {0} cartes passées",
     "App preview": "Aperçu de l'application",
     "Search": "Rechercher",
     "Close": "Fermer",
@@ -2407,7 +2459,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Push up": "Pousser vers le haut",
     "Push down": "Pousser vers le bas",
     "Type": "Type",
-    "Categories": "Catégories",
     "Share": "Partager",
     "{0} h": "{0} h",
     "{0} d": "{0} j",
@@ -2427,7 +2478,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Opinion copied, ready to share.": "Opinion copiée, prête à être partagée.",
     "Sharing is not part of this preview.": "Le partage ne fait pas partie de cet aperçu.",
     "on Opidia, about {0}": "sur Opidia, à propos de {0}",
-    "Front page": "À la une",
+    "Front page": "À la Une",
     "New": "Récents",
     "Share an article": "Partager un article",
     "What are you looking for?": "Que cherchez-vous ?",
@@ -2549,20 +2600,13 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Deceased": "Disparues",
     "{0} rating": "{0} note",
     "{0} ratings": "{0} notes",
-    "Best rated": "Les mieux notés",
-    "Worst rated": "Les moins bien notés",
     "Trending now": "En ce moment",
-    "Most rated": "Les plus notés",
-    "Swipe a row to rate it: right is positive, left is negative.": "Glissez une ligne pour la noter : à droite positif, à gauche négatif.",
+    "Most rated": "Les plus notées",
     "How is this ranking made?": "Comment est fait ce classement ?",
     "Sort": "Trier",
-    "Narrow the ranking": "Affiner le classement",
     "Living or deceased": "En vie ou disparues",
     "Among the best known": "Parmi les plus connues",
     "At random": "Au hasard",
-    "My picks": "Mes choix",
-    "Your categories are finished. You can add more.": "Vos catégories sont terminées. Vous pouvez en ajouter.",
-    "Set up my cards": "Régler mes cartes",
     "{0} years old": "{0} ans",
     "This page is placed according to what Wikipedia says: {0}. An AI read the page; the program checked that these words are really there.": "Cette page est rangée d'après ce que dit Wikipédia : {0}. Une IA a lu la page ; le programme a vérifié que ces mots y sont bien.",
     "Comments": "Commentaires",
@@ -2625,8 +2669,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "The AI is reading the comments…": "L'IA lit les commentaires…",
     "Add a comment…": "Ajouter un commentaire…",
     "My cards to rate": "Mes cartes à noter",
-    "This setting chooses the cards the \"Rate\" screen offers you: your categories, living or deceased public figures, those of one country, and the share of well-known or random pages. It changes no result, and nobody else sees it.": "Ce réglage choisit les cartes que l'écran « Noter » vous propose : vos catégories, les personnalités en vie ou disparues, celles d'un pays, et la part des pages connues ou tirées au hasard. Il ne change aucun résultat, et personne d'autre ne le voit.",
-    "Pick one or more newspapers: their articles are gathered under “My newspapers”, beside the front page, in the same order: the most pushed of the week first. The front page stays the same for everyone. Nobody else sees this setting.": "Choisissez un ou plusieurs journaux : leurs articles sont réunis sous « Mes journaux », à côté de la une, rangés comme elle : les plus poussés de la semaine d'abord. La une reste la même pour tout le monde. Personne d'autre ne voit ce réglage.",
+    "Pick one or more newspapers: their articles are gathered under “My newspapers”, beside the front page, ranked with the same score. The front page stays the same for everyone. Nobody else sees this setting.": "Choisissez un ou plusieurs journaux : leurs articles sont réunis sous « Mes journaux », à côté de la Une, rangés avec le même score. La Une reste la même pour tout le monde. Personne d'autre ne voit ce réglage.",
     "Here you will set what the \"Opinion\" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.": "Vous réglerez ici ce que l'onglet « Opinion » vous montre : la part d'opinions opposées aux vôtres, et la part de publications hors de vos catégories. Ce réglage n'est pas encore ouvert.",
     "Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.": "Votre IA s'appuiera sur ces choix pour ses conseils : votre ville, vos écrans, votre budget, vos sorties. Ce réglage n'est pas encore ouvert.",
     "What is this for?": "À quoi ça sert ?",
@@ -2665,8 +2708,40 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Most pushed ▲": "Les plus poussés ▲",
     "Read on {0}": "Lire sur {0}",
     "Shared by": "Partagé par",
-    "You make the front page.": "C'est vous qui faites la une.",
-    "Push ▲ the articles that deserve to be read: the most pushed of the week comes first.": "Poussez ▲ les articles qui méritent d'être lus : le plus poussé de la semaine passe en premier.",
+    "You make the front page.": "C'est vous qui faites la Une.",
+    "You can disagree with an article and put it on the front page.": "Vous pouvez être en désaccord avec un article et le mettre à la Une.",
+    "How is the front page made?": "Comment se fait la Une ?",
+    "What are ▲ and ▼ for?": "À quoi servent ▲ et ▼ ?",
+    "{0} left this week": "Encore {0} cette semaine",
+    "▲ or ▼?": "▲ ou ▼ ?",
+    "This article deserves to be seen more.": "Cet article mérite davantage de visibilité.",
+    "This article deserves to be seen less.": "Cet article mérite moins de visibilité.",
+    "Neither": "Rien",
+    "I am not saying either way.": "Je ne me prononce pas.",
+    "Your {0} is counted. Tap it again to cancel it.": "Votre {0} est compté. Touchez-le de nouveau pour l'annuler.",
+    "See how this balance is made": "Voir le détail du solde",
+    "The balance of this article": "Le solde de cet article",
+    "In favour of more visibility": "Favorables à davantage de visibilité",
+    "In favour of less visibility": "Favorables à moins de visibilité",
+    "Balance": "Solde",
+    "Support": "Soutien",
+    "One appraisal per person. Each counts the same, whatever the status or the number of followers.": "Une appréciation par personne. Elle compte pareil, quel que soit le statut ou le nombre d'abonnés.",
+    "Why this rank?": "Pourquoi ce classement ?",
+    "In the last {0} hours: {1} ▲ and {2} ▼.": "Depuis {0} heures : {1} ▲ et {2} ▼.",
+    "Score: {0}.": "Score : {0}.",
+    "{0} more participants are needed to enter the ranking.": "Il manque {0} participants pour entrer au classement.",
+    "{0} more participant is needed to enter the ranking.": "Il manque {0} participant pour entrer au classement.",
+    "More ▲ than ▼ are needed to enter the ranking.": "Il faut plus de ▲ que de ▼ pour entrer au classement.",
+    "Everyone gives one ▲ or one ▼ per article. The calculation is the same for everyone.": "Chacun donne un ▲ ou un ▼ par article. Le calcul est le même pour tout le monde.",
+    "Only the ▲ and ▼ of the last {0} hours count.": "Seuls comptent les ▲ et les ▼ des {0} dernières heures.",
+    "To enter the ranking, an article needs {0} participants, and more ▲ than ▼.": "Pour entrer au classement, il faut {0} participants, et plus de ▲ que de ▼.",
+    "The best score makes the headline. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).": "Le meilleur score fait le grand titre. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).",
+    "{0} ▲ and {1} ▼ give {2}; {3} ▲ and {4} ▼ give {5}.": "{0} ▲ et {1} ▼ donnent {2} ; {3} ▲ et {4} ▼ donnent {5}.",
+    "A newspaper has at most {0} articles among the first {1}.": "Un même journal a au plus {0} articles parmi les {1} premiers.",
+    "One place in {0} goes to a recent article few people have judged, drawn at random: “To discover”.": "Un emplacement sur {0} va à un article récent que peu de gens ont jugé, tiré au sort : « À découvrir ».",
+    "When several newspapers have the same headline, their articles are gathered.": "Quand plusieurs journaux ont le même titre, leurs articles sont réunis.",
+    "To discover": "À découvrir",
+    "What does not count: clicks, reading time, the number of comments, the popularity of the person who shares, the commercial interests of Opidia and your opinions.": "Ce qui ne compte pas : les clics, le temps de lecture, le nombre de commentaires, la popularité de la personne qui partage, les intérêts commerciaux d'Opidia et vos opinions.",
     "Topic to rate": "Sujet à noter",
     "Reply": "Répondre",
     "You have {0} comments left this week.": "Il vous reste {0} commentaires cette semaine.",
@@ -2692,38 +2767,32 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "What you like, what you miss, what does not work…": "Ce qui vous plaît, ce qui vous manque, ce qui ne marche pas…",
     "Your message reaches the Opidia team, without your pseudonym.": "Votre message arrive à l'équipe d'Opidia, sans votre pseudonyme.",
     "All countries": "Tous les pays",
-    "{0} in 10": "{0} sur 10",
     "You decide what Opidia suggests to you.": "Vous décidez de ce qu'Opidia vous propose.",
     "Among public figures": "Chez les personnalités",
     "Country": "Pays",
-    "The country is the one given by the person's Wikipedia page. With no known country, the person is left out when you pick one.": "Le pays est celui que donne la page Wikipédia de la personne. Sans pays connu, elle ne sort pas quand vous en choisissez un.",
-    "What I am offered": "Ce qu'on me propose",
     "The best known": "Les plus connues",
     "First what people talked about in 2026 in the press, on the web and on Wikipedia, then other widely read pages.": "D'abord ce qui a fait parler en 2026 dans la presse, sur le web et sur Wikipédia, puis d'autres pages très lues.",
     "Nearly a result": "Bientôt un résultat",
     "They need a few more ratings to show the general opinion.": "Il leur manque quelques notes pour montrer l'avis général.",
     "Any page, even a little-known one.": "N'importe quelle page, même peu connue.",
-    "When one choice runs out of cards, the others take over. The order does not depend on your ratings, your age or your sex. Nobody else sees this setting.": "Quand un choix n'a plus de cartes, les autres prennent le relais. L'ordre ne dépend ni de vos notes, ni de votre âge, ni de votre sexe. Personne d'autre ne voit ce réglage.",
     "See my cards": "Voir mes cartes",
-    "The newspapers chosen here have their own page, beside the front page. The front page stays the same for everyone.": "Les journaux choisis ici ont leur page, à côté de la une. La une reste la même pour tout le monde.",
+    "The newspapers chosen here have their own page, beside the front page. The front page stays the same for everyone.": "Les journaux choisis ici ont leur page, à côté de la Une. La Une reste la même pour tout le monde.",
     "Choose your newspapers: their articles will be gathered here.": "Choisissez vos journaux : leurs articles seront réunis ici.",
     "See my newspapers": "Voir mes journaux",
-    "See the front page": "Voir la une",
+    "See the front page": "Voir la Une",
     "Visitor": "Visiteur",
-    "Nothing in the preview for this choice.": "Rien dans l'aperçu pour ce choix.",
     "Opinions differ. Some say: {0} Others say: {1}": "Les avis divergent. Pour les uns : {0} Pour les autres : {1}",
     "Here, an example invented for this preview.": "Ici, un exemple inventé pour cet aperçu.",
     "Your mix: {0} opposite to your opinions.": "Votre mélange : {0} d'opinions opposées aux vôtres.",
     "Nothing here yet.": "Rien ici pour l'instant.",
     "Most people advise reading the article to the end, because the last part qualifies the title. Some would have liked to hear the other side.": "La plupart conseillent de lire l'article jusqu'au bout, car la fin nuance le titre. Certains auraient aimé entendre l'autre camp.",
-    "On the front page": "À la une",
+    "On the front page": "À la Une",
     "No article from your newspapers in this preview.": "Aucun article de vos journaux dans cet aperçu.",
     "Comments invented for this preview: only the first ones are shown.": "Commentaires inventés pour cet aperçu : seuls les premiers sont montrés.",
     "This is a preview: your message was not sent. In the app, it reaches the Opidia team.": "Ceci est un aperçu : votre message n'est pas parti. Dans l'app, il arrive à l'équipe d'Opidia.",
     "Coming soon": "Bientôt",
     "Preview": "Aperçu",
     "This is what you will be able to set next.": "Voici ce que vous pourrez régler ensuite.",
-    "Keep at least one choice.": "Gardez au moins un choix.",
     "Rating removed.": "Note retirée.",
     "Write your message first.": "Écrivez d'abord votre message.",
     "To write, you need an account. This is a preview.": "Pour écrire, il faut un compte. Ceci est un aperçu.",
@@ -2731,7 +2800,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "See less": "Voir moins",
     "Rankings by category, with the general opinion in one word. Swipe a row to rate it, tap it for the details.": "Des classements par catégorie, avec l'avis général en un mot. Glissez une ligne pour la noter, touchez-la pour voir le détail.",
     "Filter the ratings by sex, age and nationality. No other member sees your rating.": "Filtrez les notes par sexe, âge et nationalité. Aucun autre membre ne voit votre note.",
-    "The press. Anyone can add an article, comment on it and push it up or down. The ones pushed highest make the front page, the same for everyone. Your newspapers have their own page beside it.": "La presse. Chacun peut ajouter un article, le commenter, le pousser vers le haut ou vers le bas. Les plus poussés font la une, la même pour tous. Vos journaux ont leur page à côté.",
+    "The press. Anyone can add an article, comment on it and push it up or down. The ones readers support most make the front page, the same for everyone. Your newspapers have their own page beside it.": "La presse. Chacun peut ajouter un article, le commenter, le pousser vers le haut ou vers le bas. Ceux que les lecteurs soutiennent le plus font la Une, la même pour tous. Vos journaux ont leur page à côté.",
     "Each article has its page, with the comments and their summary.": "Chaque article a sa page, avec les commentaires et leur résumé.",
     "Your profile and your balance.": "Votre profil et votre solde.",
     "Your settings: the cards you are offered, your newspapers and, for your assistant, your city, your budget, your screens.": "Vos réglages : les cartes qu'on vous propose, vos journaux et, pour votre assistant, votre ville, votre budget, vos écrans.",
@@ -3151,11 +3220,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "The pioneers": "Les pionniers",
     "The first 100 people who signed up and gave an opinion are pioneers: they receive the Pioneer badge and write in the Opidia Workshop, the pioneers' forum. Every member can read it and rate the proposals. A place is kept by taking part: after two weeks without an opinion, a comment or a ▲, it goes to the next person.": "Les 100 premières personnes inscrites à avoir donné leur avis sont pionnières : elles reçoivent le badge Pionnier et écrivent dans la Fabrique d'Opidia, le forum des pionniers. Tous les inscrits peuvent la lire et y noter les propositions. Une place se garde en participant : après deux semaines sans avis, commentaire ni ▲, elle passe au suivant.",
     "Its founder is Badr EL MOUJTAHID. The project is carried by the company NFGO SAS, until a separate entity is created with new partners in early 2027.": "Son fondateur est Badr EL MOUJTAHID. Le projet est porté par la société NFGO SAS, en attendant la création, début 2027, d'une entité à part avec de nouveaux associés.",
-    "Your choices, so that the site and Opidia open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches and the kind of cards to rate. A long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.": "Vos choix, pour que le site et Opidia s'ouvrent de la même façon la fois suivante : la langue, le mode clair ou sombre, la langue de vos recherches Wikipédia et le type de cartes à noter. Un texte long en cours d'écriture reste sur votre appareil jusqu'à sa publication ou votre déconnexion. Vos actions dans le simulateur sont gardées dans la page et disparaissent quand vous la fermez.",
+    "Your choices, so that the site and Opidia open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches, the kind of cards to rate and the explanations already read. A long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.": "Vos choix, pour que le site et Opidia s'ouvrent de la même façon la fois suivante : la langue, le mode clair ou sombre, la langue de vos recherches Wikipédia et le type de cartes à noter. Un texte long en cours d'écriture reste sur votre appareil jusqu'à sa publication ou votre déconnexion. Vos actions dans le simulateur sont gardées dans la page et disparaissent quand vous la fermez.",
     "Your passkey is kept by your device, or by the password manager you chose. Opidia never receives its secret half.": "Votre clé d'accès est gardée par votre appareil, ou par le gestionnaire de mots de passe que vous avez choisi. Opidia ne reçoit jamais sa moitié secrète.",
     "If you create an account": "Si vous créez un compte",
     "Opidia records the public half of your passkey, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, reports, who you give your voice to, and what you write, rate and check in the Workshop. For a pioneer: the place, and the day it was obtained or lost. No name, no e-mail address, no phone number.": "Opidia enregistre la moitié publique de votre clé d'accès, un pseudonyme, et ce que vous faites : notes, commentaires, articles, textes longs, ▲ et ▼, signalements, à qui vous donnez votre voix, et ce que vous écrivez, notez et vérifiez dans la Fabrique. Pour un pionnier : sa place, et le jour où il l'a eue ou perdue. Ni nom, ni adresse e-mail, ni numéro de téléphone.",
-    "The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional.": "La première fois que vous notez ou écrivez, Opidia demande votre nationalité, votre sexe et votre année de naissance. La ville est facultative.",
+    "The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional. Your nationality also chooses the starting country of your cards and of the ranking. You can pick another one, or all countries.": "La première fois que vous notez ou écrivez, Opidia demande votre nationalité, votre sexe et votre année de naissance. La ville est facultative. Votre nationalité sert aussi à choisir le pays de départ de vos cartes et du classement. Vous pouvez en prendre un autre, ou tous les pays.",
     "One cookie keeps you signed in for 90 days. Your IP address is kept for two hours at most, to stop repeated attempts to get into an account.": "Un cookie garde votre connexion ouverte pendant 90 jours. Votre adresse IP est gardée deux heures au plus, pour arrêter ceux qui essaient d'entrer de force dans un compte.",
     "When verification begins": "Au début de la vérification",
     "This calendar may change. If many people join Opidia, we may bring the checks forward, to keep out bots and duplicate accounts sooner. We will announce the new dates in advance.": "Ce calendrier peut évoluer. Si beaucoup de monde rejoint Opidia, nous pourrons avancer les vérifications, pour écarter plus tôt les bots et les doublons. Nous annoncerons les nouvelles dates à l'avance.",
@@ -3369,8 +3438,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     /* Privacy */
     "Privacy": "Confidentialité",
     "Nothing is asked of you to read this site: no name, no e-mail address, no account. It measures no audience. Like any website, the server that hosts it receives your IP address when you load a page.": "Pour lire ce site, on ne vous demande rien : ni nom, ni adresse e-mail, ni compte. Il ne mesure pas l'audience. Comme pour tout site web, le serveur qui l'héberge reçoit votre adresse IP quand vous chargez une page.",
+    "The cards you skip are remembered by this browser only, for your account. The list is erased when you sign out, or if the browser deletes the data of the site. Opidia receives it with each request for cards, to leave them out, and does not record it.": "Les cartes que vous passez ne sont retenues que par ce navigateur, pour votre compte. La liste s'efface quand vous vous déconnectez, ou si le navigateur supprime les données du site. Opidia la reçoit à chaque demande de cartes, pour les écarter, et ne l'enregistre pas.",
     "What stays in your browser": "Ce qui reste dans votre navigateur",
-    "Your choices, so that the site and the test version open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches and the kind of cards to rate. In the test version, a long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.": "Vos choix, pour que le site et la version de test s'ouvrent de la même façon la fois suivante : la langue, le mode clair ou sombre, la langue de vos recherches Wikipédia et le type de cartes à noter. Dans la version de test, un texte long en cours d'écriture reste sur votre appareil jusqu'à sa publication ou votre déconnexion. Vos actions dans le simulateur restent dans la page et disparaissent quand vous la fermez.",
+    "Your choices, so that the site and the test version open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches, the kind of cards to rate and the explanations already read. In the test version, a long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.": "Vos choix, pour que le site et la version de test s'ouvrent de la même façon la fois suivante : la langue, le mode clair ou sombre, la langue de vos recherches Wikipédia et le type de cartes à noter. Dans la version de test, un texte long en cours d'écriture reste sur votre appareil jusqu'à sa publication ou votre déconnexion. Vos actions dans le simulateur restent dans la page et disparaissent quand vous la fermez.",
     "Requests to other services": "Requêtes vers d'autres services",
     "To display the page, your browser contacts three outside services, which receive your IP address as any website does:": "Pour afficher la page, votre navigateur contacte trois services extérieurs, qui reçoivent votre adresse IP comme n'importe quel site :",
     "Google Fonts, for the typefaces.": "Google Fonts, pour les polices de caractères.",
@@ -3574,7 +3644,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Ads": "Publicité",
     "Your name": "Votre nom",
     "Can I share a press article?": "Puis-je partager un article de presse ?",
-    "Yes, any article. You add it, people comment on it and push it up with ▲. The articles pushed highest make the front page.": "Oui, n'importe lequel. Vous l'ajoutez, les gens le commentent et le poussent vers le haut avec ▲. Les articles les plus poussés font la une.",
+    "Yes, any article. You add it, people comment on it and push it up with ▲. The articles readers support most make the front page.": "Oui, n'importe lequel. Vous l'ajoutez, les gens le commentent et le poussent vers le haut avec ▲. Les articles que les lecteurs soutiennent le plus font la Une.",
     "Buy it wherever you like.": "Achetez-le où vous voulez.",
     "Open navigation": "Ouvrir le menu",
     "Close menu": "Fermer le menu",
@@ -3772,7 +3842,10 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "n14": "Un télescope spatial découvre une galaxie plus ancienne que toutes celles déjà observées",
     "n15": "Les plateformes de streaming devront financer davantage de films et séries européens",
     "n16": "Un grand musée prévoit une salle rien que pour son tableau le plus visité",
-    "n17": "Une bibliothèque nationale ouvre sa collection de jeux vidéo au public"
+    "n17": "Une bibliothèque nationale ouvre sa collection de jeux vidéo au public",
+    "n18": "Le collège d'une petite ville raconte comment ses élèves ont dessiné leur uniforme",
+    "n19": "Trois agriculteurs expliquent pourquoi ils ont arrêté les cultures modifiées",
+    "n20": "Un atelier de huit personnes fait le bilan de deux ans à quatre jours par semaine"
   };
 
   /* Sample articles in French, in the order of the English ones: title, summary, paragraphs */
@@ -3992,7 +4065,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     try { if (value === undefined) return sessionStorage.getItem(name) || ''; if (value) sessionStorage.setItem(name, value); else sessionStorage.removeItem(name); } catch (err) {}
     return '';
   }
+  var suShelf = '';          /* où l'application range les cartes passées de ce compte, dans ce navigateur (skipKey, web/app/app.js) */
   function suState(account) {
+    suShelf = account ? account.shelf : '';
     var test = SU.phase === 'test';
     SU.name = account ? account.pseudo : '';
     suTexts();
@@ -4112,7 +4187,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (p.zip && p.state !== 'down' && !code) { suError('su-e2', { error: p.state !== 'ok' ? 'zip' : p.list.length ? 'town' : 'town_none' }); $(p.list.length ? 'su-towns' : 'su-zip').focus(); return; }
     suSend(this, 'su-e2', 'PUT', 'me', { country: $('su-country').value, sex: sex.value, birth: year, town: code ? { zip: p.zip, code: code } : null }, suEnter);
   });
-  $('su-out').addEventListener('click', function () { suApi('DELETE', 'session').then(function () { suState(null); }, function () { suShow('su-off'); }); });
+  $('su-out').addEventListener('click', function () { suApi('DELETE', 'session').then(function () { try { localStorage.removeItem('opidia-passees-' + suShelf); } catch (err) {} suState(null); }, function () { suShow('su-off'); }); });
   $('su-again').addEventListener('click', suCheck);
 
   /* ---------- Custom feed page: one setting to try ---------- */
@@ -4278,18 +4353,18 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     ['haa', 'sports', 'Erling Haaland', 'Erling_Haaland', 'Norwegian footballer.', 2400, 0.8, 0.3, 2.0, 3.5, 'A goal machine unlike anything the league has seen.', 'Disappears from the game when the ball does not reach him.', 'NO'],
     ['alc', 'sports', 'Carlos Alcaraz', 'Carlos_Alcaraz', 'Spanish tennis player.', 1850, 1.1, 0.2, 2.1, 4.0, 'Plays with a joy and variety that bring new fans to tennis.', 'Brilliant, but still loses matches he should win.', 'ES'],
     ['wem', 'sports', 'Victor Wembanyama', 'Victor_Wembanyama', 'French basketball player.', 1900, 1.0, 0.2, 3.3, 6.0, 'His size and skill are changing how the game is played.', 'His body will have to hold up to so much expectation.', 'FR'],
-    ['zid', 'sports', 'Zinedine Zidane', 'Zinedine_Zidane', 'French football coach, head coach of France since 2026.', 2175, 1.35, 0.1, 0.5, 1.8, 'Elegance on the pitch and calm authority on the bench.', 'The legend makes people forget the off days.', 'FR'],
+    ['zid', 'sports', 'Zinedine Zidane', 'Zinedine_Zidane', 'French football coach, head coach of France since 2026.', 3620, 1.35, 0.1, 0.5, 1.8, 'Elegance on the pitch and calm authority on the bench.', 'The legend makes people forget the off days.', 'FR'],
     ['hak', 'sports', 'Achraf Hakimi', 'Achraf_Hakimi', 'Moroccan footballer.', 1680, 1.05, 0.2, 5.1, 9.6, 'One of the best full-backs in the world, and a leader for the national team.', 'Brilliant going forward, less reliable in defence.', 'MA'],
     ['ptl', 'sports', 'Alexia Putellas', 'Alexia_Putellas', 'Spanish footballer, Ballon d\'Or 2026.', 1500, 1.0, 0.25, 4.8, 8.9, 'Came back from a long injury to the top of the game.', 'Her club and her country lean on her too much.', 'ES'],
     ['dem', 'sports', 'Ousmane Dembélé', 'Ousmane_Dembélé', 'French footballer, Ballon d\'Or 2025.', 2200, 0.5, 0.55, -1.2, 2.4, 'Turned years of injuries into a historic season.', 'Brilliant on his day, less reliable over a whole season.', 'FR'],
-    ['tsw', 'culture', 'Taylor Swift', 'Taylor_Swift', 'American singer-songwriter.', 2760, 0.55, 0.55, -2.4, 5.0, 'Writes songs that a whole generation knows by heart.', 'The marketing is now bigger than the music.', 'US'],
+    ['tsw', 'culture', 'Taylor Swift', 'Taylor_Swift', 'American singer-songwriter.', 3560, 0.55, 0.55, -2.4, 5.0, 'Writes songs that a whole generation knows by heart.', 'The marketing is now bigger than the music.', 'US'],
     ['bun', 'culture', 'Bad Bunny', 'Bad_Bunny', 'Puerto Rican singer.', 2500, 0.6, 0.5, 2.8, 7.5, 'Took Spanish-language music to the biggest stages in the world.', 'The image sometimes overshadows the songs.', 'PR'],
     ['zen', 'culture', 'Zendaya', 'Zendaya', 'American actress.', 2100, 1.0, 0.3, 3.9, 8.2, 'Moves from blockbusters to demanding roles with ease.', 'Everywhere at once, at the risk of overexposure.', 'US'],
     ['thu', 'society', 'Greta Thunberg', 'Greta_Thunberg', 'Swedish climate activist.', 2230, 0.1, 0.85, -1.3, -4.9, 'Made a generation care about the climate.', 'Moral lessons do not make an energy policy.', 'SE'],
     ['jhy', 'culture', 'Johnny Hallyday', 'Johnny_Hallyday', 'French singer and actor, who died in 2017.', 2310, 0.95, 0.35, 1.4, 3.6, 'Sixty years on stage, and whole stadiums singing along.', 'His songs owe a lot to American rock.', 'FR'],
     ['blm', 'culture', 'Jean-Paul Belmondo', 'Jean-Paul_Belmondo', 'French actor, who died in 2021.', 1890, 1.3, 0.1, 0.7, 2.4, 'As good in the films of the New Wave as in big popular comedies.', 'Some of his action films all look the same.', 'FR'],
     ['dga', 'politics', 'Charles de Gaulle', 'Charles_de_Gaulle', 'French general and head of state, who died in 1970.', 2420, 1.05, 0.3, 1.1, 3.1, 'He refused defeat in 1940, when almost everyone accepted it.', 'His institutions give one person a great deal of power.', 'FR'],
-    ['ein', 'science', 'Albert Einstein', 'Albert_Einstein', 'Physicist, author of the theory of relativity, who died in 1955.', 2050, 1.45, 0.05, 0.6, 2.0, 'He changed the way we understand time, space and light.', 'His face on posters has almost replaced his ideas.', 'CH']
+    ['ein', 'science', 'Albert Einstein', 'Albert_Einstein', 'Physicist, author of the theory of relativity, who died in 1955.', 3520, 1.45, 0.05, 0.6, 2.0, 'He changed the way we understand time, space and light.', 'His face on posters has almost replaced his ideas.', 'CH']
   ];
   /* id, intent, kind, title, by-line, Wikipedia page, description, rating predicted for you (out of 10), average of followed people, how many of them, close to the sample profile's tastes */
   var RECOS = [
@@ -4374,7 +4449,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     qsa: 'A short concert, perfect after a day at work.',
     clq: 'Your favourite kind of day out: a long walk with a view.'
   };
-  /* Sample headlines: id, topic, headline, hours ago, upvotes, comments, the newspapers that cover it (the first one each person reads is shown) */
+  /* Sample headlines: id, topic, headline, hours ago, ▲, comments, the newspapers that cover it (the first one each person reads is shown). DOWNS: their ▼ */
+  var DOWNS = { n1: 402, n2: 171, n3: 968, n4: 611, n5: 118, n6: 874, n7: 390, n8: 702, n9: 421, n10: 66, n11: 505, n12: 214, n13: 97, n14: 21, n15: 163, n16: 88, n17: 54, n19: 1 };
   var NEWS = [
     ['n1', '4d', 'A large city tests the four-day week in its public services', 3, 1284, 212, ['lemonde', 'echos', 'parisien']],
     ['n2', 'mm', 'A space agency sets a new target date for a crewed mission to Mars', 5, 1283, 340, ['f24', 'lemonde', 'guardian']],
@@ -4392,8 +4468,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     ['n14', 'jwst', 'A space telescope finds a galaxy older than any seen before', 4, 429, 233, ['f24', 'lemonde', 'guardian']],
     ['n15', 'sm', 'Streaming platforms will have to fund more European films and series', 6, 702, 154, ['telerama', 'lemonde', 'echos']],
     ['n16', 'ml', 'A major museum plans a room of its own for its most visited painting', 12, 512, 87, ['telerama', 'figaro', 'guardian']],
-    ['n17', 'vg', 'A national library opens its video game collection to the public', 18, 377, 64, ['telerama', 'f24']]
-  ].map(function (n) { return { id: n[0], t: n[1], title: n[2], hrs: n[3], up: n[4], com: n[5], src: n[6], fr: { title: FR_NEWS[n[0]] } }; });
+    ['n17', 'vg', 'A national library opens its video game collection to the public', 18, 377, 64, ['telerama', 'f24']],
+    ['n18', 'su', 'A small-town school tells how its pupils drew their own uniform', 4, 2, 1, ['ouest']],
+    ['n19', 'gm', 'Three farmers explain why they stopped growing edited crops', 9, 1, 0, ['ouest', 'courrier']],
+    ['n20', '4d', 'An eight-person workshop takes stock after two years of four-day weeks', 13, 0, 0, ['parisien']]
+  ].map(function (n) { return { id: n[0], t: n[1], title: n[2], hrs: n[3], up: n[4], down: DOWNS[n[0]] || 0, com: n[5], src: n[6], fr: { title: FR_NEWS[n[0]] } }; });
   /* The newspapers a person can choose in Settings. No logo: only their names. */
   var PAPERS = [['lemonde', 'Le Monde'], ['figaro', 'Le Figaro'], ['libe', 'Libération'], ['echos', 'Les Échos'], ['f24', 'France 24'], ['telerama', 'Télérama'],
     ['eco', 'The Economist'], ['guardian', 'The Guardian'], ['equipe', "L'Équipe"], ['courrier', 'Courrier international'], ['parisien', 'Le Parisien'], ['ouest', 'Ouest-France']];
@@ -4533,11 +4612,12 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     ein: ['p-science', 'science', 'scientifique', "physicien théoricien helvético-américain d'origine allemande", 1]
   };
 
-  var T = {}, EVEN = [0.41, 0.04, 0.1, 0.04, 0.41];      /* EVEN, for living politicians: the median is "Neutral", and the opinions are divided */
+  var T = {}, EVEN = [0.41, 0.04, 0.1, 0.04, 0.41], EVEN_N = 1900;      /* for living politicians. EVEN: the median is "Neutral", and the opinions are divided. EVEN_N: the same number of ratings, so that no invented figure puts one of them first in the cards */
   var TOPICS = SEED.map(function (s) {
     var t = { id: s[0], sec: s[1], name: s[2], wiki: s[3], blurb: s[4], n: s[5], m: s[6], p: s[7], wk: s[8], mo: s[9], pro: s[10], con: s[11], person: !!s[12], cc: typeof s[12] === 'string' ? s[12] : '', fr: frOf(FR_SEED[s[0]], ['name', 'blurb', 'pro', 'con']) }, x = PLACED[s[0]];
     t.grp = x[0]; t.asec = x[1]; t.roles = x[2].split(' '); t.why = x[3]; t.dead = !!x[4]; t.kind = x[0].indexOf('p-') ? 'topics' : 'people';
     t.even = t.grp === 'p-politics' && !t.dead;
+    if (t.even) t.n = EVEN_N;
     return shape(t);
   });
   /* The shape of the sample figures of a topic, from where its ratings lean (m) and how much they split (p). The topic is then known by its id. */
@@ -4762,7 +4842,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       q: '', scope: 'all', wmore: false, nsort: 'front', fsort: 'you', open: {}, ans: {}, wl: {}, fbk: 'idea', fbt: '', fbs: false,
       rmom: 'all', rsel: null, rback: 0, rover: false, info: false, task: null, tback: 0, trip: { to: 'lis', days: 4, who: 'two', when: 'spring', max: 1000, s: 0, watch: false }, wk: { pace: 'full' }, gift: { who: 'parent', like: 'read', max: 50 }, party: { at: 'home', n: 6 },
       my: { wt: 1, '4d': 2, rw: 1, np: -1, ai: 1, dst: -2, ubi: 1, 'var': -1, ct: 1, zoo: -1, mw: 2 }, sent: {}, pv: {}, nv: {}, seen: {}, trash: {},
-      mine: [], cardLife: '', land: '', rules: { known: true, near: true, any: true }, papers: {}, opp: 25, out: 20, disc: 30,
+      mine: [], fine: [], cardLife: '', land: '', rland: null, order: 'suggest', review: false, seen2: {}, papers: {}, opp: 25, out: 20, disc: 30,
       city: 'Paris', subs: { tv: true, Netflix: true, 'Canal+': true }, budget: { out: 40, week: 100, month: 200 }, go: { who: '', fit: '', mood: '', far: '30' }, remind: {}, mute: {},
       ufol: VOX_TOP.slice(0, 3).reduce(function (o, u) { o[u.id] = true; return o; }, {}),   /* the sample visitor follows the three biggest voices */
       voice: (function () { var o = {}, u = VOX_TOP[1]; if (u) o[u.main] = u.id; return o; })() };   /* and already gave their voice in one category, to the second */
@@ -5220,7 +5300,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   /* ---------- App preview (the simulator of the home page) ---------- */
   var app = $('app'), body = $('app-body');
   /* The same structure and the same words as the app after sign-up (web/app/app.js), brought up to its version of 23 December 2026. Five tabs at the bottom.
-     At the top, one line: the "O" of the logo, the screens of the tab (Popularity and Opinion have several), and the initial of the visitor, which opens "More".
+     At the top, one line: the "O" of the logo, the screens of the tab (Popularity and Opinion have several), and "⋯", which opens "More".
      S.tab is the screen shown; S.home remembers the last screen opened under each tab. */
   var PILLAR = { rate: 'popularity', trends: 'popularity', spots: 'popularity', topics: 'news', search: 'search', posts: 'opinion', blog: 'opinion', reco: 'ai', other: 'more', me: 'more', polls: 'more', town: 'more', settings: 'more', feedback: 'more' };
   var SUBNAV = { popularity: [['rate', 'Rate'], ['trends', 'Ranking'], ['spots', 'Hot spots']], opinion: [['posts', 'Posts'], ['blog', 'Blog']] };
@@ -5236,7 +5316,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (sub.getAttribute('data-k') !== key) {
       sub.setAttribute('data-k', key); sub.setAttribute('aria-label', tabTitle(pil));
       sub.innerHTML = (list || []).map(function (o) { return '<button type="button" data-act="tab" data-v="' + o[0] + '">' + esc(tr(o[1])) + '</button>'; }).join('');
-      me.innerHTML = avatar(visitor(), 'sm') + '<span class="app-left">' + ico('reply') + num(LEFT.comments) + '</span>';
+      me.innerHTML = '<span class="app-left">' + ico('reply') + num(LEFT.comments) + '</span><span class="plus">' + ico('dots') + '</span>';
       me.setAttribute('aria-label', tabTitle('more')); me.title = tabTitle('more');
     }
     sub.hidden = !list; $('app-top').classList.toggle('has-sub', !!list);
@@ -5328,16 +5408,16 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   /* The word first, in every ranking, on the map of hot spots and on the page of a topic. */
   function wordChip(lv) { var v = verdictOf(lv); return '<i class="vd" data-lv="' + v.lv + '">' + esc(v.word) + '</i>'; }
 
-  var SORTS = [['median', 'Best rated'], ['low', 'Worst rated'], ['new', 'Trending now'], ['score', 'Pop score'], ['n', 'Most rated']], ROLE_MIN = 2, MIN_NOTES = 5;
+  var SORTS = [['median', 'Best judged'], ['low', 'Worst judged'], ['new', 'Trending now'], ['score', 'Pop score'], ['n', 'Most rated']], RANKED = 3, MIN_NOTES = 5;   /* RANKED: under three results, a place would mean nothing */
   function ranked(list) {
     return list.map(function (t) { var s = stats(t, 'world'); return { t: t, s: s, c: s.lv.map(Math.round) }; }).sort(
       S.sort === 'score' ? function (a, b) { return b.s.score - a.s.score; } : S.sort === 'new' ? function (a, b) { return b.s.nwW - a.s.nwW; } : S.sort === 'n' ? function (a, b) { return b.s.total - a.s.total; } :
       S.sort === 'low' ? function (a, b) { return mjCompare(a.c, b.c) || b.s.total - a.s.total; } : function (a, b) { return mjCompare(b.c, a.c) || b.s.total - a.s.total; });
   }
-  /* A line of a ranking. place: its place from 0, or -1 in a list with no order (the search). */
+  /* A line of a ranking. place: its place from 0; -1 in a list with no order (the search); -2 in a group too small to give places. */
   function rankRow(o, place) {
-    var t = o.t, side = place < 0 ? nrat(o.s.total) : S.sort === 'score' ? tr('Pop score {0}', sgi(o.s.score)) : S.sort === 'new' ? tr('+{0} this week', num(o.s.nwW)) : nrat(o.s.total);
-    return '<li class="row"><div class="row-rate" aria-hidden="true"></div><button type="button" class="row-main' + (place < 0 ? '' : ' ranked') + '" data-act="open" data-id="' + t.id + '">' + (place < 0 ? '' : '<span class="row-rank" data-raw>' + (place + 1) + '</span>') + thumb(t.wiki, t.person ? 'people' : t.sec, t.person ? 'person' : '') +
+    var t = o.t, side = place === -1 ? nrat(o.s.total) : S.sort === 'score' ? tr('Pop score {0}', sgi(o.s.score)) : S.sort === 'new' ? tr('+{0} this week', num(o.s.nwW)) : nrat(o.s.total);
+    return '<li class="row"><div class="row-rate" aria-hidden="true"></div><button type="button" class="row-main' + (place === -1 ? '' : ' ranked') + '" data-act="open" data-id="' + t.id + '">' + (place === -1 ? '' : '<span class="row-rank" data-raw>' + (place < 0 ? '·' : place + 1) + '</span>') + thumb(t.wiki, t.person ? 'people' : t.sec, t.person ? 'person' : '') +
       '<span class="row-txt" data-raw><b>' + esc(L(t, 'name')) + '</b><small>' + esc(L(t, 'blurb')) + '</small></span><span class="row-num" data-raw>' + wordChip(o.s.lv) + '<small>' + esc(side) + '</small>' + (S.sent[t.id] ? '<small>' + tr('✓ Rated') + '</small>' : '') + '</span></button></li>';
   }
   function trendRows(list) { return '<ol class="rows">' + list.map(function (o) { return rankRow(o, -1); }).join('') + '</ol>'; }
@@ -5347,28 +5427,54 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     var tot = lv.reduce(add);
     return '<span class="mjbar" aria-hidden="true">' + lv.map(function (x, i) { return '<i data-lv="' + LEVELS[i] + '" style="flex:' + (x / tot * 100).toFixed(2) + ' 0 0"></i>'; }).join('') + '</span>';
   }
-  /* The roles of a category that make a useful choice: at least two pages, and not the whole category */
-  function rolesOf(g) {
-    var list = TOPICS.filter(function (t) { return t.grp === g; }), n = {};
-    list.forEach(function (t) { t.roles.forEach(function (r) { n[r] = (n[r] || 0) + 1; }); });
-    return Object.keys(n).filter(function (r) { return n[r] >= ROLE_MIN && n[r] < list.length; }).sort(function (a, b) { return n[b] - n[a]; });
+  /* The category of each role of a public figure, as in the app (ROLE_HOME). A rubric of topics ("Films") belongs to the category of its topics. */
+  var RHOME = { acteur: 'p-art', chanteur: 'p-music', rappeur: 'p-music', groupe: 'p-music', footballeur: 'p-sport', tennis: 'p-sport', basket: 'p-sport', entraineur: 'p-sport', chef_etat: 'p-politics', responsable_politique: 'p-politics', militant: 'p-politics',
+    juriste: 'p-politics', militaire: 'p-politics', journaliste: 'p-media', animateur: 'p-media', dirigeant: 'p-business', scientifique: 'p-science' };
+  TOPICS.forEach(function (t) { if (t.kind === 'topics') t.roles.forEach(function (r) { RHOME[r] = t.grp; }); });
+  function rolesOf(g) { return Object.keys(RHOME).filter(function (r) { return RHOME[r] === g; }); }
+  function livesAs(t, life) { return t.kind !== 'people' || !life || (life === 'dead') === t.dead; }
+  function fromLand(t, land) { return t.kind !== 'people' || !land || t.cc === land; }
+  /* The rankings, as in the app: we compare what can be compared, a role ("Football") or a rubric ("Films"). A category is a way in; it has no places of its own.
+     The country and "living" say who is ranked, not who rates. Changing the country here does not change the cards. */
+  function rankLand() { return S.rland === null ? S.land : S.rland; }
+  function scopeOf(kind, first) { return [first].concat(kind === 'people' ? [rankLand() && cname(rankLand()), S.life && tr(S.life === 'dead' ? 'Deceased' : 'Living')] : []).filter(Boolean).join(' · '); }
+  function setsOf(g, pages) {
+    var here = rolesOf(g), out = here.map(function (r) { return { id: r, rows: pages.filter(function (t) { return t.roles.indexOf(r) > -1; }) }; }).filter(function (x) { return x.rows.length; });
+    var rest = pages.filter(function (t) { return t.grp === g && !t.roles.some(function (r) { return here.indexOf(r) > -1; }); });
+    if (rest.length) out.push({ id: '', rows: rest });
+    out.forEach(function (x) { x.rows = ranked(x.rows); });
+    return out;
   }
-  /* The ranking, as in the app: people or topics, category by category, the first three of each. A category opens on its whole list,
-     with its roles ("Football", "Films") and, for people, living or deceased. The word first, the number of ratings next. */
+  function setRows(x, n) { return '<ol class="rows">' + x.rows.slice(0, n).map(function (o, i) { return rankRow(o, x.id && x.rows.length >= RANKED ? i : -2); }).join('') + '</ol>'; }
+  function noRank() { return '<div class="deck-empty"><p><b>Not enough results yet to make a ranking.</b></p>' + (rankLand() ? '<p><button type="button" class="btn quiet" data-act="rwide">Widen to all countries</button></p>' : '') + '</div>'; }
+  function landPicker(id, cur) {
+    var lands = {};
+    TOPICS.forEach(function (t) { if (t.kind === 'people' && t.cc) lands[t.cc] = (lands[t.cc] || 0) + 1; });
+    return picker(id, 'Country', cur, [['', tr('All countries')]].concat(Object.keys(lands).map(function (c) { return [c, cname(c)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], LANG); })));
+  }
+  function lifePicker(id, cur) { return picker(id, 'Living or deceased', cur, [['', trk('all.f', 'All')], ['alive', tr('Living')], ['dead', tr('Deceased')]]); }
   function viewTrends() {
-    var g = S.rgrp, kind = g ? (g.indexOf('p-') ? 'topics' : 'people') : S.kind, list, roles, h, bar, how;
-    how = '<p class="hint">Swipe a row to rate it: right is positive, left is negative.</p><details class="how" data-k="how"><summary>How is this ranking made?</summary><p data-raw>' + tr('For each topic, the ratings are lined up from the lowest to the highest. The one in the middle gives the general opinion; if two are in the middle, the lower one is kept. "Best rated" sorts the topics by this opinion. When two are equal, one rating is removed from the middle of each and they are compared again, as many times as needed; then the number of ratings decides. A topic needs at least {0} ratings to be ranked.', MIN_NOTES) + '</p></details><p class="hint">Sample figures, invented for this preview.</p>';
-    bar = picker('sim-sort', 'Sort', S.sort, SORTS.map(function (o) { return [o[0], tr(o[1])]; }));
-    if (!g) return '<div class="bar">' + kindSeg() + bar + '</div>' + how + groupsOf(kind).map(function (x) {
-      var all = ranked(TOPICS.filter(function (t) { return t.grp === x; })), more = all.length > 3;
-      return !all.length ? '' : '<section class="grp-sec"><h5 class="h5" data-raw>' + (more ? '<button type="button" data-act="rgrp" data-v="' + x + '"><span>' + esc(gname(x)) + '</span><small>' + tr('See all ({0})', num(all.length)) + ' ›</small></button>' : esc(gname(x))) + '</h5><ol class="rows">' + all.slice(0, 3).map(rankRow).join('') + '</ol></section>';
-    }).join('');
-    list = TOPICS.filter(function (t) { return t.grp === g; }); roles = rolesOf(g);
-    h = '<button type="button" class="lnk back" data-act="rgrp" data-v="">← <span>Ranking</span></button><h4 class="h4" data-raw>' + esc(kname(kind) + ' · ' + gname(g)) + '</h4>' +
-      (roles.length ? '<div class="chips roles-l" role="group" aria-label="Narrow the ranking">' + chip('role', '', '<span data-raw>' + trk('all.m', 'All') + '</span>', !S.role) + roles.map(function (r) { return chip('role', r, '<span data-raw>' + esc(rname(r)) + '</span>', S.role === r); }).join('') + '</div>' : '') +
-      '<div class="bar">' + bar + (kind === 'people' ? picker('sim-life', 'Living or deceased', S.life, [['', tr('Living or not')], ['alive', tr('Living')], ['dead', tr('Deceased')]]) : '') + '</div>' + how;
-    list = list.filter(function (t) { return (!S.role || t.roles.indexOf(S.role) > -1) && (kind !== 'people' || !S.life || (S.life === 'dead') === t.dead); });
-    return h + (list.length ? '<ol class="rows">' + ranked(list).map(rankRow).join('') + '</ol>' : '<p class="empty">Nothing in the preview for this choice.</p>');
+    var g = S.rgrp, kind = g ? (g.indexOf('p-') ? 'topics' : 'people') : S.kind, people = kind === 'people', how, bar, pages, sets, one;
+    pages = TOPICS.filter(function (t) { return t.kind === kind && livesAs(t, S.life) && fromLand(t, rankLand()); });
+    how = '<p class="hint">To rate a row, swipe a little for 0, further for ±3 or ±10. Right is positive, left is negative.</p><details class="how" data-k="how"><summary>How is this ranking made?</summary><p data-raw>' + tr('For each topic, the ratings are lined up from the lowest to the highest. The one in the middle gives the general opinion; if two are in the middle, the lower one is kept. "Best judged" ranks pages by that opinion. When two are tied, one middle rating is taken away from each and they are compared again, as many times as needed; then the number of ratings decides. A topic needs at least {0} ratings to be ranked.', MIN_NOTES) + '</p>' +
+      (people ? '<p>Ratings are about the whole person, not about one of their jobs: someone with two roles appears in both rankings, with the same ratings.</p>' : '') + '</details>';
+    bar = '<div class="pf-row">' + (g ? picker('sim-role', 'Choose a ranking', S.role, [['', tr('All subcategories')]].concat(rolesOf(g).map(function (r) { return [r, rname(r)]; }))) : '') + (people ? landPicker('sim-rland', rankLand()) + lifePicker('sim-life', S.life) : '') +
+      picker('sim-sort', 'Sort', S.sort, SORTS.map(function (o) { return [o[0], !people && o[0] !== 'score' && FR && LANG === 'fr' && FR[o[1] + '.m'] || tr(o[1])]; })) + '</div><p class="hint">' + (people ? 'Opinions of all participants who rated each public figure.' : 'Opinions of all participants who rated each topic.') + '</p>';
+    if (!g) return '<div class="bar">' + kindSeg() + '</div>' + bar + how + (groupsOf(kind).map(function (x) {
+      sets = setsOf(x, pages); if (!sets.length) return '';
+      var roles = sets.filter(function (y) { return y.id; }), best = (roles.length ? roles : sets).slice().sort(function (a, b) { return b.rows.length - a.rows.length; })[0];
+      return '<section class="grp-sec rk-g"><h5 class="h5" data-raw><button type="button" data-act="rgrp" data-v="' + x + '"><span>' + esc(gname(x)) + '</span><small>' + tr('Explore') + ' ›</small></button></h5>' +
+        (roles.length > 1 ? '<div class="chips" data-raw>' + roles.map(function (y) { return '<button type="button" class="chip" data-act="rgrp" data-v="' + x + '" data-r="' + y.id + '">' + esc(rname(y.id)) + ' <small>' + num(y.rows.length) + '</small></button>'; }).join('') + '</div>' : '') +
+        '<h6 data-raw>' + esc(scopeOf(kind, best.id ? rname(best.id) : tr('Other pages'))) + '</h6>' + setRows(best, 3) + '</section>';
+    }).join('') || noRank());
+    sets = setsOf(g, pages);
+    one = S.role && sets.filter(function (x) { return x.id === S.role; })[0];
+    return '<button type="button" class="lnk back" data-act="rgrp" data-v="' + (S.role ? g : '') + '">← <span' + (S.role ? ' data-raw>' + esc(gname(g)) : '>Ranking') + '</span></button><h4 class="h4" data-raw>' + esc(scopeOf(kind, S.role ? rname(S.role) : gname(g))) + '</h4>' + bar +
+      (S.role ? (one && one.rows.length >= RANKED ? '' : noRank()) + (one ? how + setRows(one) : '') :
+        sets.length ? how + sets.map(function (x) {
+          var more = x.id && x.rows.length > 3;
+          return '<section class="grp-sec"><h5 class="h5" data-raw>' + (more ? '<button type="button" data-act="rgrp" data-v="' + g + '" data-r="' + x.id + '"><span>' + esc(rname(x.id)) + '</span><small>' + tr('See all ({0})', num(x.rows.length)) + ' ›</small></button>' : esc(x.id ? rname(x.id) : tr('Other pages'))) + '</h5>' + setRows(x, 3) + '</section>';
+        }).join('') : noRank());
   }
 
   /* ---------- Hot spots, the third screen of Popularity: a map of the topics that received the most new ratings over the period.
@@ -5485,7 +5591,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
 
   /* ---------- Rate, the first screen of Popularity: one card at a time, as in the app after sign-up (web/app/app.js).
      The cards are the sample topics with no rating sent in this visit, the ones with a large photo first.
-     Five faces for the five ratings. "No interest" is an opinion apart, not a rating. "Skip" records nothing: the card comes back later. ---------- */
+     Five faces for the five ratings. "No interest" is an opinion apart, not a rating. "Skip" records nothing: the card comes back only when asked for. ---------- */
   var DOTS = '<circle cx="8.4" cy="9.7" r="1.55"/><circle cx="15.6" cy="9.7" r="1.55"/>';
   var FACES = {
     0: DOTS + '<path d="M7.4 17.5q4.6-4.9 9.2 0M5.7 5.5l4.1 2M18.3 5.5l-4.1 2"/>',
@@ -5496,27 +5602,39 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     none: '<path d="M6.3 10q1.9 1.8 3.8 0M13.2 10q1.9 1.8 3.8 0M10.2 15.6h3.6M17.4 2.5h3.2l-3.2 3.4h3.2"/>'
   };
   function smiley(i) { return '<svg class="fc" viewBox="0 0 24 24" aria-hidden="true">' + FACES[i] + '</svg>'; }
-  /* The first cards of each pile: well-known pages that have a large photo */
+  /* "The best known" starts with these pages, which have a large photo */
   var DECK_LEAD = ['zid', 'tsw', 'ein', 'mbp', 'jhy', 'ml', 'ai', 'jwst', 'vg'];
   function deckRank(t) { var i = DECK_LEAD.indexOf(t.id), p = PHOTOS[t.wiki]; return i >= 0 ? i - DECK_LEAD.length : p ? (p[3] ? 0 : 1) : 2; }
   var DECK = TOPICS.slice().sort(function (a, b) { return deckRank(a) - deckRank(b) || hash(a.id + 'deck') - hash(b.id + 'deck'); });
-  /* Why a card is offered: among the best known, or at random. (In the app, a third rule offers pages that need a few more ratings; the sample pages have plenty.) */
-  function whyCard(t) { return DECK_LEAD.indexOf(t.id) > -1 || hash(t.id + 'why') < 0.85 ? 'known' : 'any'; }
+  /* The order of the cards, as in the app (server/pile.py): "Suggestions" starts with the pages that received the most ratings. We count the ratings and never look at what they say.
+     (In the app, one card in four then needs only a few more ratings to show a result; the sample pages have plenty, so that order is empty here.) */
+  var ORDER = [['suggest', 'Suggestions', 'Three cards among those that received the most ratings, then one that needs only a few more to show a result.'], ['most', 'Most rated', 'From the highest number of ratings to the lowest.'], ['near', 'Nearly a result', 'They need a few more ratings to show the general opinion.'],
+    ['known', 'The best known', 'First what people talked about in 2026 in the press, on the web and on Wikipedia, then other widely read pages.'], ['any', 'At random', 'Any page, even a little-known one.']];
+  function whyCard(t) { return S.order === 'known' || S.order === 'any' ? tr(S.order === 'known' ? 'Among the best known' : 'At random') : nrat(stats(t, 'world').b.total | 0); }
   function myGroups(kind) { return S.mine.filter(function (g) { return (g.indexOf('p-') === 0) === (kind === 'people'); }); }
-  /* The cards allowed by the category chosen above, then by "My cards to rate" in the settings. A rule turned off comes last: the others take over. */
-  function deckList(skipped) {   /* skipped: with the cards passed by "Skip" */
-    var mine = myGroups(S.kind), list = DECK.filter(function (t) {
-      return t.kind === S.kind && (S.grp ? t.grp === S.grp : !mine.length || mine.indexOf(t.grp) > -1) && (S.kind !== 'people' || ((!S.cardLife || (S.cardLife === 'dead') === t.dead) && (!S.land || t.cc === S.land))) &&
-        !S.sent[t.id] && !S.none[t.id] && (skipped || !S.skip[t.id]);
+  function myRoles(kind) { return S.fine.filter(function (r) { return (RHOME[r].indexOf('p-') === 0) === (kind === 'people'); }); }
+  /* The filters above the cards and "My cards to rate" in the settings are the same choice. w: the choice to use, else the one in force. */
+  function allowed(w) {
+    var people = S.kind === 'people', mine = w.mine.filter(function (g) { return (g.indexOf('p-') === 0) === people; }), fine = w.fine.filter(function (r) { return (RHOME[r].indexOf('p-') === 0) === people; });
+    return DECK.filter(function (t) {
+      return t.kind === S.kind && (fine.length ? fine.some(function (r) { return t.roles.indexOf(r) > -1; }) : !mine.length || mine.indexOf(t.grp) > -1) && livesAs(t, w.cardLife) && fromLand(t, w.land);
     });
-    return list.filter(function (t) { return S.rules[whyCard(t)]; }).concat(list.filter(function (t) { return !S.rules[whyCard(t)]; }));
+  }
+  function left(w) { return allowed(w).filter(function (t) { return !S.sent[t.id] && !S.none[t.id]; }); }
+  /* S.skip: the cards passed by "Skip", for this visit. They stay away until "See the skipped cards again" (S.review), which only opens those of the current filters. */
+  function deckList() {
+    var list = left(S).filter(function (t) { return S.review ? S.skip[t.id] && !S.seen2[t.id] : !S.skip[t.id]; });
+    if (S.review) return list;
+    if (S.order === 'near') return [];
+    if (S.order === 'any') return list.sort(function (a, b) { return hash(a.id + 'any') - hash(b.id + 'any'); });
+    return S.order === 'known' ? list : list.sort(function (a, b) { return stats(b, 'world').b.total - stats(a, 'world').b.total || deckRank(a) - deckRank(b); });
   }
   /* The card: the whole photo (never cropped), the category and why it is offered, the name and the description. A topic that only has a small picture shows it small, over a blurred copy. */
   function face(t) {
     var p = photo(t.wiki), src = p && (p[3] || p[0]), img = src ? ' src="' + esc(src) + '" alt="" draggable="false" referrerpolicy="no-referrer" data-wiki="' + esc(t.wiki) + '">' : '';
     return '<button type="button" class="face" data-act="open" data-id="' + t.id + '" style="--h:' + hueOf(t.id) + '">' +
       (src ? '<img class="face-bg"' + img + '<img class="face-pic' + (p[3] ? '' : ' sm') + '"' + img : '<span class="face-no" aria-hidden="true" data-raw>' + esc(Array.from(L(t, 'name'))[0]) + '</span>') +
-      '<span class="face-tag" data-raw>' + esc(gname(t.grp)) + '<small>' + esc(tr(whyCard(t) === 'known' ? 'Among the best known' : 'At random')) + '</small></span><span class="face-txt"><b data-raw>' + esc(L(t, 'name')) + '</b><small data-raw>' + esc(L(t, 'blurb')) + '</small></span><span class="face-i" aria-hidden="true" data-raw>i</span>' +
+      '<span class="face-tag" data-raw>' + esc(gname(t.grp)) + '<small>' + esc(whyCard(t)) + '</small></span><span class="face-txt"><b data-raw>' + esc(L(t, 'name')) + '</b><small data-raw>' + esc(L(t, 'blurb')) + '</small></span><span class="face-i" aria-hidden="true" data-raw>i</span>' +
       '<span class="face-c" data-act="deck-write" title="' + esc(tr('Comment')) + '">' + ico('reply') + '</span><span class="seal" hidden></span></button>';
   }
   function rateButtons(act, id) {
@@ -5525,24 +5643,52 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     }).join('') + '</div>';
   }
   function noneButton(act, id) { return '<p class="none-row"><button type="button" class="none" data-act="' + act + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + ' data-v="none"><i>' + smiley('none') + '</i>No interest</button></p>'; }
+  function filBar() {
+    var people = S.kind === 'people', mine = myGroups(S.kind), fine = myRoles(S.kind), n = mine.length + fine.length,
+      what = fine.length ? (mine.length === 1 ? [gname(mine[0])] : []).concat(rname(fine[0])).join(' · ') + (fine.length > 1 ? ' +' + (fine.length - 1) : '') : n ? gname(mine[0]) + (n > 1 ? ' +' + (n - 1) : '') : '';
+    return '<div class="bar">' + kindSeg() + '<button type="button" class="fil-b" data-act="pf"' + (n ? ' data-on' : '') + ' aria-haspopup="dialog">' + ico('filter') + '<span>Filters</span>' + (n ? '<b data-raw>' + n + '</b>' : '') + '</button></div>' +
+      '<div class="pf-row">' + (people ? landPicker('set-land', S.land) + lifePicker('sim-cardlife', S.cardLife) : '') +
+      (n ? '<button type="button" class="pf-on" data-act="pf-off" data-raw aria-label="' + esc(tr('Remove the filter: {0}', what)) + '"><span>' + esc(what) + '</span>' + ico('x') + '</button>' : '') +
+      picker('sim-order', 'Order of the cards', S.order, ORDER.map(function (o) { return [o[0], tr(o[1])]; })) + '</div>' +
+      (S.review ? '<p class="note-l"><span>Skipped cards in this selection</span> <button type="button" class="lnk" data-act="deck-back">Back to my cards</button></p>' : '');
+  }
+  function skippedHere() { return left(S).filter(function (t) { return S.skip[t.id]; }).length; }
   function viewRate() {
-    var t = deckList()[0], n, undo = S.dlast ? tr('Back to the previous card') : '', mine = myGroups(S.kind), who = S.kind === 'people' ? [S.land && cname(S.land), S.cardLife && tr(S.cardLife === 'dead' ? 'Deceased' : 'Living')].filter(Boolean) : [];
-    var top = '<div class="bar">' + kindSeg() + picker('sim-grp', 'Category', S.grp, [['', tr(mine.length ? 'My picks' : 'Categories')]].concat(groupsOf(S.kind).map(function (g) { return [g, gname(g)]; }))) + '</div>' +
-      (who.length ? '<p class="note-l"><span data-raw>' + esc(who.join(' · ')) + '</span> <button type="button" class="lnk" data-act="tab" data-v="settings">Change</button></p>' : '');
+    var t = deckList()[0], undo = S.dlast ? tr('Back to the previous card') : '', top = filBar(), n, wide, say, go;
+    function b(act, label, quiet) { return '<button type="button" class="btn' + (quiet ? ' quiet' : '') + '" data-act="' + act + '">' + label + '</button>'; }
     if (!t) {
-      n = deckList(true).length;
-      return top + '<div class="deck"><div class="deck-empty">' + (n ?
-        '<p><b>You have seen every card here.</b></p><p><button type="button" class="btn" data-act="deck-again">' + (n === 1 ? 'See the skipped card again' : tr('See the {0} skipped cards again', n)) + '</button></p>' +
-          '<p><button type="button" class="btn quiet" data-act="tab" data-v="trends">See the ranking</button></p>' :
-        mine.length && !S.grp ? '<p><b>You have rated everything here!</b></p><p>Your categories are finished. You can add more.</p><p><button type="button" class="btn" data-act="tab" data-v="settings">Set up my cards</button></p>' :
-        '<p><b>You have rated everything here!</b></p><p>Pick another category, or go and see what others think.</p><p><button type="button" class="btn" data-act="tab" data-v="trends">See the ranking</button></p>') +
-        (undo ? '<p><button type="button" class="lnk" data-act="deck-undo">↩ <span>' + undo + '</span></button></p>' : '') + '</div></div>';
+      n = skippedHere(); wide = S.kind === 'people' && S.land;
+      if (S.review) { say = 'You have gone through the skipped cards in this selection.'; go = b('deck-back', 'Back to my cards'); }
+      else if (!allowed(S).length) { say = 'No card with these filters.'; go = (wide ? b('pf-wide', 'Widen to all countries') : '') + b('pf', 'Change my filters', wide); }
+      else if (S.order === 'near') { say = 'In this preview, every page already has its result.'; go = b('pf-suggest', 'Switch to Suggestions'); }
+      else {
+        say = 'You have been through this whole selection.';
+        go = (wide ? b('pf-wide', 'Widen to all countries') : '') + b('pf', 'Change my filters', wide) + (n ? b('deck-again', '<span data-raw>' + tr('See the skipped cards again ({0})', num(n)) + '</span>', true) : '');
+      }
+      return top + '<div class="deck"><div class="deck-empty"><p><b>' + say + '</b></p><p class="dk-go">' + go + '</p>' + (undo ? '<p><button type="button" class="lnk" data-act="deck-undo">↩ <span>' + undo + '</span></button></p>' : '') + '</div></div>';
     }
     return top + '<div class="deck"><div class="card-rate">' + face(t) + '</div>' + rateButtons('deck-rate') + '<div class="deck-row">' +
       (undo ? '<button type="button" class="undo" data-act="deck-undo" aria-label="' + esc(undo) + '" title="' + esc(undo) + '">' + ico('undo') + '</button>' : '') +
       noneButton('deck-rate') +
-      '<button type="button" class="skip" data-act="deck-skip" title="' + esc(tr('Skip without giving an opinion: the card will come back later')) + '">Skip' + ico('next') + '</button></div>' +
-      '<p class="deck-hint">Swipe the card: ← negative · positive →</p></div>';
+      '<button type="button" class="skip" data-act="deck-skip" title="' + esc(tr('Skipping gives no rating.')) + '">Skip' + ico('next') + '</button></div>' +
+      '<p class="deck-hint">' + (S.dlast && S.dlast.skipped ? 'Skipping gives no rating. You can see this card again.' : 'Swipe a little for 0, further for ±3 or ±10.') + '</p></div>';
+  }
+  /* The window "Filters": a draft of the choice (S.pop.w). Each choice says how many cards it leaves; nothing changes before "Apply". */
+  function popCards() {
+    var w = S.pop.w, people = S.kind === 'people', mine = w.mine.filter(function (g) { return groupsOf(S.kind).indexOf(g) > -1; }), lands = {};
+    function n(change) { return left(Object.assign({}, w, change)).filter(function (t) { return !S.skip[t.id]; }).length; }
+    function one(k, v, label, on, c) { return '<button type="button" class="chip" data-act="pf-pick" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + on + '"><span>' + esc(label) + '</span>' + (c === undefined ? '' : '<small>' + num(c) + '</small>') + '</button>'; }
+    function part(title, list) { return '<h5 class="pop-h">' + title + '</h5><div class="chips wrap" data-raw>' + list.join('') + '</div>'; }
+    var other = w.mine.filter(function (g) { return groupsOf(S.kind).indexOf(g) < 0; }), fine = w.fine.filter(function (r) { return groupsOf(S.kind).indexOf(RHOME[r]) < 0; });
+    var roles = Object.keys(RHOME).filter(function (r) { return groupsOf(S.kind).indexOf(RHOME[r]) > -1 && (!mine.length || mine.indexOf(RHOME[r]) > -1); }).map(function (r) { return [r, n({ fine: fine.concat(r) })]; }).filter(function (x) { return x[1] || w.fine.indexOf(x[0]) > -1; }).sort(function (a, b) { return b[1] - a[1]; });
+    TOPICS.forEach(function (t) { if (t.cc) lands[t.cc] = 1; });
+    return '<h4 id="pop-t">Filter my cards</h4>' +
+      part('Category', [one('mine', '', trk('all.f', 'All'), !mine.length)].concat(groupsOf(S.kind).map(function (g) { return one('mine', g, gname(g), mine.indexOf(g) > -1, n({ mine: other.concat(g), fine: fine })); }))) +
+      (roles.length ? part('Subcategory', roles.map(function (x) { return one('fine', x[0], rname(x[0]), w.fine.indexOf(x[0]) > -1, x[1]); })) : '') +
+      (people ? part('Country', [one('land', '', tr('All countries'), !w.land, n({ land: '' }))].concat(Object.keys(lands).map(function (c) { return [c, n({ land: c })]; }).filter(function (x) { return x[1] || x[0] === w.land; }).sort(function (a, b) { return b[1] - a[1]; }).map(function (x) { return one('land', x[0], cname(x[0]), w.land === x[0], x[1]); }))) +
+        part('Living or deceased', [['', trk('all.f', 'All')], ['alive', tr('Living')], ['dead', tr('Deceased')]].map(function (x) { return one('cardLife', x[0], x[1], w.cardLife === x[0], n({ cardLife: x[0] })); })) : '') +
+      part('Order of the cards', ORDER.map(function (o) { return one('order', o[0], tr(o[1]), w.order === o[0]); })) +
+      '<div class="pop-go"><p class="fil-now" aria-live="polite" data-raw><b>' + esc(tr(n({}) === 1 ? '{0} card to rate' : '{0} cards to rate', num(n({})))) + '</b></p><button type="button" class="btn" data-act="pf-go" data-raw>' + trk('apply.cards', 'Apply') + '</button><button type="button" class="btn quiet" data-act="pf-reset">Reset</button></div>';
   }
   /* The card takes the height left in the phone (the styles do that), and its width follows the photo, which keeps the proportions it has on Wikipedia. */
   var RATIO = {};
@@ -5590,6 +5736,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (!t || !card || DK.busy || S.tab !== 'rate') return;
     DK.busy = true;
     deckKeep(t);
+    S.dlast.was = !!S.skip[t.id]; delete S.skip[t.id];   /* rated: it is no longer a card to see again */
     if (lv === 'none') { S.none[t.id] = true; delete S.my[t.id]; }
     else { S.my[t.id] = lv; S.sent[t.id] = true; toast(tr('Rating sent for {0}. It is counted and never shown again, even to you.', L(t, 'name')), true); }
     flashRow(t);
@@ -5614,10 +5761,10 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       DK.timer = setTimeout(leave, SHOW.read);
     }, SHOW.wait);
   }
-  function deckSkip() {   /* skip: no opinion is recorded, the card will come back */
+  function deckSkip() {   /* skip: no opinion is recorded; the card leaves at once, the animation only shows it */
     var t = deckList()[0], wrap = body.querySelector('.card-rate');
     if (!t || !wrap || DK.busy) return;
-    DK.busy = true; deckKeep(t, true); S.skip[t.id] = true;
+    DK.busy = true; deckKeep(t, true); if (S.review) S.seen2[t.id] = true; else S.skip[t.id] = true;
     wrap.setAttribute('data-out', 'skip');
     DK.timer = setTimeout(function () { render(true); }, SHOW.skip);
   }
@@ -5794,8 +5941,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   /* ---------- The windows of the app, inside the phone: the filter of the results, what a setting is for, and the welcome after the sign-up.
      S.pop says which one is open. While it is open, the rest of the phone cannot be reached. ---------- */
   var INFO = {
-    pile: ['My cards to rate', 'This setting chooses the cards the "Rate" screen offers you: your categories, living or deceased public figures, those of one country, and the share of well-known or random pages. It changes no result, and nobody else sees it.'],
-    papers: ['My newspapers', 'Pick one or more newspapers: their articles are gathered under “My newspapers”, beside the front page, in the same order: the most pushed of the week first. The front page stays the same for everyone. Nobody else sees this setting.'],
+    pile: ['My cards to rate', 'This setting chooses the cards the "Rate" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.'],
+    papers: ['My newspapers', 'Pick one or more newspapers: their articles are gathered under “My newspapers”, beside the front page, ranked with the same score. The front page stays the same for everyone. Nobody else sees this setting.'],
     feed: ['My feed', 'Here you will set what the "Opinion" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
     reco: ['My recommendations', 'Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.'] };
   function infoButton(key) { return '<button type="button" class="info" data-act="info" data-v="' + key + '" aria-label="What is this for?">i</button>'; }
@@ -5836,13 +5983,22 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     for (i = 0; i < rest.length; i++) rest[i].inert = !!p;
     popBox.hidden = !p;
     if (!p) { if (popShown) popBox.innerHTML = popShown = ''; popFrom = null; return; }
-    if (p.k !== 'filter' && key === popShown) return;   /* already on the screen: its animation is not played again */
+    if (p.k !== 'filter' && p.k !== 'cards' && key === popShown) return;   /* already on the screen: its animation is not played again */
     top = key === popShown ? popBox.firstChild.scrollTop : 0;
-    popBox.innerHTML = '<div class="pop' + (p.k === 'filter' ? ' low' : '') + (key === popShown ? ' still' : '') + '" role="dialog" aria-modal="true" aria-labelledby="pop-t" tabindex="-1">' +
-      (p.k === 'filter' ? popFilter() : p.k === 'info' ? '<h4 id="pop-t">' + INFO[p.v][0] + '</h4><p>' + INFO[p.v][1] + '</p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">Got it</button></div>' : popWelcome(p.v)) + '</div>';
+    popBox.innerHTML = '<div class="pop' + (p.k === 'filter' || p.k === 'cards' ? ' low' : '') + (key === popShown ? ' still' : '') + '" role="dialog" aria-modal="true" aria-labelledby="pop-t" tabindex="-1">' +
+      (p.k === 'filter' ? popFilter() : p.k === 'cards' ? popCards() : p.k === 'info' ? '<h4 id="pop-t">' + INFO[p.v][0] + '</h4><p>' + INFO[p.v][1] + '</p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">Got it</button></div>' :
+      p.k === 'une' ? (p.v === 'why' ? nWhy(p.n) : p.v === 'rules' ? nRules() : nArrows(p.n)) + '<div class="pop-go"><button type="button" class="btn" data-act="pop-close">Got it</button></div>' : popWelcome(p.v)) + '</div>';
     localize(popBox, false);
     box = popBox.firstChild; box.scrollTop = top; popShown = key;
   }
+  function popCard(k, v) {
+    var w = S.pop.w, list = w[k];
+    if (Array.isArray(list)) w[k] = !v ? list.filter(function (g) { return groupsOf(S.kind).indexOf(g) < 0; }) : list.indexOf(v) > -1 ? list.filter(function (x) { return x !== v; }) : list.concat(v); else w[k] = v;
+    if (k === 'mine') w.fine = w.fine.filter(function (r) { return fits(w.mine, r); });
+    drawPop();
+  }
+  /* A role goes away with its category */
+  function fits(mine, r) { var side = mine.filter(function (g) { return (g.indexOf('p-') === 0) === (RHOME[r].indexOf('p-') === 0); }); return !side.length || side.indexOf(RHOME[r]) > -1; }
   function openPop(p) {
     if (!popFrom) popFrom = { key: focusKey(document.activeElement), el: document.activeElement };   /* closing the window gives the focus back to what opened it */
     S.pop = p; drawPop(); drawTour(); popBox.firstChild.focus({ preventScroll: true });
@@ -5863,8 +6019,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function ago(h) { return h < 24 ? tr('{0} h', h) : tr('{0} d', Math.floor(h / 24)); }
   /* The pill of a post or of an article: pushed up, or pushed down */
   function pushBox(act, id, v, sc) {
-    return '<span class="votes"' + (v ? ' data-on="' + v + '"' : '') + '><button type="button" data-act="' + act + '" data-id="' + id + '" data-v="1" aria-pressed="' + (v === 1) + '" aria-label="Push up">' + ico('up') + '</button><b>' + sgi(sc).replace('+', '') +
-      '</b><button type="button" data-act="' + act + '" data-id="' + id + '" data-v="-1" aria-pressed="' + (v === -1) + '" aria-label="Push down">' + ico('down') + '</button></span>';
+    return '<span class="votes"' + (v ? ' data-on="' + v + '"' : '') + '><button type="button" data-act="' + act + '" data-id="' + id + '" data-v="1" aria-pressed="' + (v === 1) + '" aria-label="' + (act === 'nv' ? 'This article deserves to be seen more.' : 'Push up') + '">' + ico('up') + '</button>' +
+      (act === 'nv' ? '<button type="button" class="sum" data-act="nwhy" data-id="' + id + '" title="See how this balance is made"><b data-raw>' + sgi(sc) + '</b></button>' : '<b>' + sgi(sc) + '</b>') + '<button type="button" data-act="' + act + '" data-id="' + id + '" data-v="-1" aria-pressed="' + (v === -1) + '" aria-label="' + (act === 'nv' ? 'This article deserves to be seen less.' : 'Push down') + '">' + ico('down') + '</button></span>';
   }
   function byline(u, w, h) {
     return '<div class="op-by"><button type="button" class="av u" style="--h:' + u.h + '" data-act="user" data-id="' + u.id + '" tabindex="-1" aria-hidden="true">' + esc(u.name.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase()) + '</button>' +
@@ -5983,7 +6139,39 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function hueOf(s) { return Math.round(hash(s) * 360); }
   function papersOf(n) { return n.src.filter(function (p) { return S.papers[p]; }); }
   function nMain(n) { return papersOf(n)[0] || n.src[0]; }
-  function nScore(n) { return n.up + (S.nv[n.id] || 0); }
+  function npc(x) { return num(Math.round(x)) + (LANG === 'fr' ? ' %' : '%'); }
+  function nUps(n) { return n.up + (S.nv[n.id] === 1 ? 1 : 0); }
+  function nDowns(n) { return n.down + (S.nv[n.id] === -1 ? 1 : 0); }
+  function nScore(n) { return nUps(n) - nDowns(n); }
+  /* The front page, as in the app (server/une.py). UNE holds its settings. An article enters the ranking with enough participants and more ▲ than ▼; its score is
+     (▲ − ▼) / (▲ + ▼ + weight); a newspaper takes two of the first five places at most; one place in five goes to a recent article few people have judged. */
+  var UNE = { hours: 72, enough: 5, weight: 10, first: 5, paper: 2, one: 5 };
+  function nIn(n) { return nUps(n) + nDowns(n) >= UNE.enough && nScore(n) > 0; }
+  function nRate(up, down) { return (up - down) / (up + down + UNE.weight); }
+  function nOrder(a, b) { return nIn(b.n) - nIn(a.n) || (nIn(a.n) ? nRate(nUps(b.n), nDowns(b.n)) - nRate(nUps(a.n), nDowns(a.n)) : 0) || a.n.hrs - b.n.hrs; }
+  function frontPage(list) {
+    var ranked = list.filter(function (o) { return nIn(o.n); }).sort(nOrder), few = list.filter(function (o) { return nUps(o.n) + nDowns(o.n) < UNE.enough; }).sort(function (a, b) { return hash(a.n.id + 'draw') - hash(b.n.id + 'draw'); }), papers = {}, head = [], later = [], out = [];
+    ranked.forEach(function (o) { var p = o.n.src[0]; if (head.length < UNE.first && (papers[p] || 0) < UNE.paper) { papers[p] = (papers[p] || 0) + 1; head.push(o); } else later.push(o); });
+    head.concat(later).forEach(function (o, i) { o.rank = i + 1; if ((out.length + 1) % UNE.one === 0 && few.length) { few[0].found = true; out.push(few.shift()); } out.push(o); });
+    return out.concat(few);
+  }
+  function nWhy(n) {
+    var up = nUps(n), down = nDowns(n), miss = UNE.enough - up - down;
+    function row(name, value, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><dt>' + name + '</dt><dd data-raw>' + value + '</dd></div>'; }
+    return '<h4 id="pop-t">The balance of this article</h4><dl class="tally">' + row('<i data-raw aria-hidden="true">▲</i> <span>In favour of more visibility</span>', num(up)) + row('<i data-raw aria-hidden="true">▼</i> <span>In favour of less visibility</span>', num(down)) + row('Participants', num(up + down)) + row('Balance', sgi(up - down), 'all') + (up + down ? row('Support', npc(100 * up / (up + down))) : '') + '</dl>' +
+      '<p class="hint">One appraisal per person. Each counts the same, whatever the status or the number of followers.</p><p class="pop-h">Why this rank?</p><p data-raw>' + esc(tr('In the last {0} hours: {1} ▲ and {2} ▼.', UNE.hours, num(up), num(down))) + ' ' + esc(nIn(n) ? tr('Score: {0}.', npc(100 * nRate(up, down))) : miss > 0 ? tr(miss > 1 ? '{0} more participants are needed to enter the ranking.' : '{0} more participant is needed to enter the ranking.', miss) : tr('More ▲ than ▼ are needed to enter the ranking.')) + '</p>' + nHow();
+  }
+  function nHow() { return '<p><button type="button" class="lnk" data-act="une">How is the front page made?</button></p>'; }
+  function nArrows(done) {
+    return '<h4 id="pop-t">▲ or ▼?</h4>' + (done ? '<p data-raw>' + esc(tr('Your {0} is counted. Tap it again to cancel it.', done)) + '</p>' : '') + '<dl class="arrows"><div><dt data-raw>▲</dt><dd>This article deserves to be seen more.</dd></div><div><dt data-raw>▼</dt><dd>This article deserves to be seen less.</dd></div><div><dt class="void">Neither</dt><dd>I am not saying either way.</dd></div></dl><p><b>You can disagree with an article and put it on the front page.</b></p>' + nHow();
+  }
+  function nRules() {
+    return '<h4 id="pop-t">How is the front page made?</h4><p>Everyone gives one ▲ or one ▼ per article. The calculation is the same for everyone.</p><ul class="una"><li data-raw>' + [tr('Only the ▲ and ▼ of the last {0} hours count.', UNE.hours), tr('To enter the ranking, an article needs {0} participants, and more ▲ than ▼.', UNE.enough),
+      tr('The best score makes the headline. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).', UNE.weight) + ' ' + tr('{0} ▲ and {1} ▼ give {2}; {3} ▲ and {4} ▼ give {5}.', 45, 5, npc(100 * nRate(45, 5)), 500, 400, npc(100 * nRate(500, 400))), tr('A newspaper has at most {0} articles among the first {1}.', UNE.paper, UNE.first),
+      tr('One place in {0} goes to a recent article few people have judged, drawn at random: “To discover”.', UNE.one), tr('When several newspapers have the same headline, their articles are gathered.')].map(esc).join('</li><li data-raw>') + '</li></ul>' +
+      '<p class="hint">What does not count: clicks, reading time, the number of comments, the popularity of the person who shares, the commercial interests of Opidia and your opinions.</p>';
+  }
+  function arrowsButton() { return '<button type="button" class="info" data-act="arrows" aria-label="What are ▲ and ▼ for?">i</button>'; }
   function nBy(n) { return author(n.id + 'share', null); }
   function nPress(n) { return '<button type="button" class="press" data-act="nread" data-v="' + nMain(n) + '" data-raw><small>' + esc(PNAME[nMain(n)]) + ' ↗</small><b>' + esc(L(n, 'title')) + '</b></button>'; }
   function nFoot(o) {
@@ -5993,14 +6181,13 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       '<div class="tw-acts">' + pushBox('nv', n.id, S.nv[n.id] || 0, o.sc) + '<button type="button" class="tw-pill" data-act="art" data-id="' + n.id + '" aria-label="' + esc(tr('{0} comments', num(n.com))) + '">' + ico('reply') + num(n.com) + '</button></div>';
   }
   function nHero(o) { return '<article class="nhero"><span class="nh-one">On the front page</span>' + nPress(o.n) + nFoot(o) + '</article>'; }
-  function nCard(o) { return '<li class="ncard' + (o.rank ? '' : ' norank') + '">' + (o.rank ? '<span class="nc-rank" data-raw>' + o.rank + '</span>' : '') + '<div>' + nPress(o.n) + nFoot(o) + '</div></li>'; }
+  function nCard(o) { return '<li class="ncard' + (o.rank || o.found ? '' : ' norank') + '">' + (o.rank || o.found ? '<span class="nc-rank" data-raw>' + (o.rank || '') + '</span>' : '') + '<div>' + (o.found ? '<p class="nc-found">To discover</p>' : '') + nPress(o.n) + nFoot(o) + '</div></li>'; }
   function viewTopics() {
     var any = Object.keys(S.papers).filter(function (p) { return S.papers[p]; }), front = S.nsort === 'front', mine = S.nsort === 'mine';      /* no setting changes the front page: "My newspapers" is a list of its own */
     var list = NEWS.filter(function (n) { return !mine || papersOf(n).length; }).map(function (n) { return { n: n, sc: nScore(n) }; });
-    list.sort(front || mine ? function (a, b) { return b.sc - a.sc || (S.nv[b.n.id] || 0) - (S.nv[a.n.id] || 0) || a.n.hrs - b.n.hrs; } : function (a, b) { return a.n.hrs - b.n.hrs; });   /* "My newspapers": the order of the front page, among the newspapers chosen */
-    if (front) list.forEach(function (o, i) { o.rank = i + 1; });
-    return leadIn('You make the front page.', 'Push ▲ the articles that deserve to be read: the most pushed of the week comes first.', '<button type="button" class="btn" data-act="submit">Share an article</button>') +
-      seg('nsort', [['front', 'Most pushed ▲'], ['new', '<span data-t="n.new">Latest</span>'], ['mine', 'My newspapers']], S.nsort) +
+    if (front) list = frontPage(list); else list.sort(mine ? nOrder : function (a, b) { return a.n.hrs - b.n.hrs; });   /* "My newspapers": the score of the front page, among the newspapers chosen */
+    return leadIn('You make the front page.', 'You can disagree with an article and put it on the front page.</span><span class="how"><button type="button" class="lnk" data-act="une">How is the front page made?</button>' + arrowsButton(), '<div class="share-go"><small data-raw>' + esc(tr('{0} left this week', num(LEFT.articles))) + '</small><button type="button" class="btn" data-act="submit">Share an article</button></div>') +
+      seg('nsort', [['front', '<span data-t="sub.topics">Front page</span>'], ['new', '<span data-t="n.new">Latest</span>'], ['mine', 'My newspapers']], S.nsort) +
       (mine && any.length ? '<p class="mix"><span data-raw>' + esc(tr('Your newspapers: {0}.', any.map(function (p) { return PNAME[p]; }).join(', '))) + '</span> <button type="button" class="lnk" data-act="tab" data-v="settings">Change</button></p>' : '') +
       (!list.length ? '<p class="empty">' + (any.length ? 'No article from your newspapers in this preview.' : 'Choose your newspapers: their articles will be gathered here.') + '</p>' + (any.length ? '' : '<p class="mix"><button type="button" class="lnk" data-act="tab" data-v="settings">Choose</button></p>') : (front ? nHero(list[0]) : '') + '<ol class="ncards">' + list.slice(front ? 1 : 0).map(nCard).join('') + '</ol>') +
       '<p class="note rfoot">Headlines and their newspapers are examples invented for this preview.</p>';
@@ -6013,7 +6200,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     var n = NEWS.filter(function (x) { return x.id === S.art; })[0], t = T[n.t], u = nBy(n), main = nMain(n), used = {};
     used[u.id] = 1;
     return '<button type="button" class="lnk back" data-act="close">← Back</button><article class="art"><p class="art-src" data-raw>' + esc(PNAME[main]) + '</p><h4 class="art-t" data-raw>' + esc(L(n, 'title')) + '</h4><p class="art-go"><button type="button" class="btn" data-act="nread" data-v="' + main + '" data-raw>' + esc(tr('Read on {0}', PNAME[main])) + ' ↗</button></p>' +
-      '<div class="art-meta"><p class="n-by"><span>Shared by</span> <button type="button" data-act="user" data-id="' + u.id + '" data-raw>' + esc(u.name) + '</button> <span data-raw>· ' + esc(ago(n.hrs)) + '</span></p>' + pushBox('nv', n.id, S.nv[n.id] || 0, nScore(n)) + '</div>' +
+      '<div class="art-meta"><p class="n-by"><span>Shared by</span> <button type="button" data-act="user" data-id="' + u.id + '" data-raw>' + esc(u.name) + '</button> <span data-raw>· ' + esc(ago(n.hrs)) + '</span></p>' + pushBox('nv', n.id, S.nv[n.id] || 0, nScore(n)) + '</div><p class="art-n"><button type="button" class="lnk" data-act="nwhy" data-id="' + n.id + '">Why this rank?</button>' + arrowsButton() + '</p>' +
       '<button type="button" class="about-l" data-act="open" data-id="' + t.id + '">' + thumb(t.wiki, t.person ? 'people' : t.sec, t.person ? 'person' : '') + '<span><small>Topic to rate</small><b data-raw>' + esc(L(t, 'name')) + '</b></span><i aria-hidden="true">›</i></button></article>' +
       tldrPart(n.id, n.com, tr('Most people advise reading the article to the end, because the last part qualifies the title. Some would have liked to hear the other side.')) +
       '<ul class="tws">' + SAID.map(function (x, i) {
@@ -6479,7 +6666,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (!all && wiki) return h;      /* Wikipedia only: the topics, and nothing else */
     return h + (more ? more + '<p class="note">These headlines and opinions are examples invented for this preview.</p>' : '<p class="hint">' + (all ? 'No article, post or long post for this search.' : 'Nothing found for this search.') + '</p>');
   }
-  /* More, opened by the initial at the top: what has no tab at the bottom */
+  /* More, opened by "⋯" at the top: what has no tab at the bottom */
   function viewOther() {
     function go(v, pic, title, text) { return '<li><button type="button" data-act="tab" data-v="' + v + '">' + pic + '<span><b>' + title + '</b><small>' + text + '</small></span><i aria-hidden="true">›</i></button></li>'; }
     return '<ul class="oth">' + go('me', avatar(visitor(), 'sm'), 'Profile', '<span data-raw>' + esc(visitor().name + ' · ' + tr('You have {0} comments left this week.', num(LEFT.comments))) + '</span>') + go('polls', ico('bars'), 'Surveys', 'Companies and institutions ask for your opinion.') +
@@ -6519,20 +6706,19 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   }
 
   /* The settings, as in the app: one framed card for each, with its "i". The first two work here: the cards of "Rate" and the front page follow them. The two others are announced. */
-  var SHARES = { 'known near any': [6, 3, 1], 'known near': [7, 3], 'known any': [8, 2], 'near any': [7, 3], known: [10], near: [10], any: [10] };   /* the same as server/pile.py */
   function viewSettings() {
-    var on = ['known', 'near', 'any'].filter(function (r) { return S.rules[r]; }), share = SHARES[on.join(' ')], lands = {};
-    TOPICS.forEach(function (t) { if (t.kind === 'people' && t.cc) lands[t.cc] = (lands[t.cc] || 0) + 1; });
+    var gone = Object.keys(S.skip).length;
     function card(key, body) { return '<section class="set-c"><div class="set-h"><h5 class="h5">' + INFO[key][0] + '</h5>' + infoButton(key) + '</div>' + body + '</section>'; }
     function slider(id, label, val) { return '<div class="set"><label for="' + id + '">' + label + ' <output id="' + id + '-out" for="' + id + '">' + pct(val) + '</output></label><input type="range" id="' + id + '" min="0" max="50" step="5" value="' + val + '"></div>'; }
     function groups(kind) { var mine = myGroups(kind); return '<p class="hint">' + (kind === 'people' ? 'People' : 'Topics') + '</p><div class="chips wrap">' + chip('mine', kind, '<span data-raw>' + trk('all.f', 'All') + '</span>', !mine.length) + groupsOf(kind).map(function (g) { return chip('mine', g, '<span data-raw>' + esc(gname(g)) + '</span>', mine.indexOf(g) > -1); }).join('') + '</div>'; }
     return backTo() + '<h4 class="h4">Settings</h4>' +
       card('pile', '<p class="hint">You decide what Opidia suggests to you.</p><h6>My categories</h6>' + groups('people') + groups('topics') +
-        '<h6>Among public figures</h6>' + seg('cardlife', [['', 'Living or not'], ['alive', 'Living'], ['dead', 'Deceased']], S.cardLife, true) + picker('set-land', 'Country', S.land, [['', tr('All countries')]].concat(Object.keys(lands).map(function (c) { return [c, cname(c) + ' (' + num(lands[c]) + ')']; }).sort(function (a, b) { return a[1].localeCompare(b[1], LANG); }))) +
-        "<p class=\"hint\">The country is the one given by the person's Wikipedia page. With no known country, the person is left out when you pick one.</p>" +
-        '<h6>What I am offered</h6><ul class="rules">' + [['known', 'The best known', 'First what people talked about in 2026 in the press, on the web and on Wikipedia, then other widely read pages.'], ['near', 'Nearly a result', 'They need a few more ratings to show the general opinion.'], ['any', 'At random', 'Any page, even a little-known one.']].map(function (r) {
-          return '<li><button type="button" role="switch" aria-checked="' + !!S.rules[r[0]] + '" data-act="rule" data-v="' + r[0] + '"><i aria-hidden="true"></i><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span><em data-raw>' + (S.rules[r[0]] ? tr('{0} in 10', share[on.indexOf(r[0])]) : '') + '</em></button></li>';
-        }).join('') + '</ul><p class="hint">When one choice runs out of cards, the others take over. The order does not depend on your ratings, your age or your sex. Nobody else sees this setting.</p><button type="button" class="btn" data-act="tab" data-v="rate">See my cards</button>') +
+        '<h6>Among public figures</h6>' + seg('cardlife', [['', 'Living or not'], ['alive', 'Living'], ['dead', 'Deceased']], S.cardLife, true) + landPicker('set-land', S.land) +
+        "<p class=\"hint\">The country comes from the person's Wikipedia page: with no known country, they appear only under “All countries”. “Living” means Wikidata gives no date of death; when we do not know, they appear only under “All”.</p>" +
+        '<h6>Order of the cards</h6><ul class="rules">' + ORDER.map(function (r) {
+          return '<li><button type="button" role="switch" aria-checked="' + (S.order === r[0]) + '" data-act="rule" data-v="' + r[0] + '"><i aria-hidden="true"></i><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span></button></li>';
+        }).join('') + '</ul><p class="hint">We count the ratings without looking at what they say: the order of the cards tells nothing about the result. It does not depend on your ratings, your age or your sex. Nobody else sees this setting.</p>' +
+        '<h6>Skipped cards</h6><p class="hint">' + (gone ? '<span data-raw>' + tr(gone === 1 ? '{0} skipped card.' : '{0} skipped cards.', num(gone)) + '</span> ' : 'No skipped card. ') + '<span>In the app, only your browser remembers them. This memory is erased when you sign out, or if the browser deletes the data of the site.</span></p>' + (gone ? '<button type="button" class="btn quiet" data-act="skip-clear">Clear the skipped cards</button>' : '') + '<button type="button" class="btn" data-act="tab" data-v="rate">See my cards</button>') +
       card('papers', '<p class="hint">The newspapers chosen here have their own page, beside the front page. The front page stays the same for everyone.</p><div class="chips wrap">' + chip('paper', '', '<span data-raw>' + tr('None') + '</span>', !Object.keys(S.papers).some(function (p) { return S.papers[p]; })) +
         PAPERS.map(function (p) { return chip('paper', p[0], '<span data-raw>' + esc(p[1]) + '</span>', S.papers[p[0]]); }).join('') + '</div><button type="button" class="btn quiet" data-act="my-papers" data-v="news">See my newspapers</button>') +
       '<h4 class="h4 pv-h"><span>Coming soon</span> <small>Preview</small></h4><p class="hint">This is what you will be able to set next.</p>' +
@@ -6722,20 +6908,18 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       case 'paper': if (v) S.papers[v] = !S.papers[v]; else S.papers = {}; break;
       case 'mine':   /* "All" takes the choices of its line away */
         S.mine = v === 'people' || v === 'topics' ? S.mine.filter(function (g) { return (g.indexOf('p-') === 0) !== (v === 'people'); }) : S.mine.indexOf(v) > -1 ? S.mine.filter(function (g) { return g !== v; }) : S.mine.concat(v);
-        S.grp = ''; break;
+        S.fine = S.fine.filter(function (r) { return fits(S.mine, r); }); S.dlast = null; break;
       case 'cardlife': S.cardLife = v; break;
       case 'crowd': S.go.who = v; break;
-      case 'rule': pick = Object.keys(S.rules).filter(function (r) { return S.rules[r]; });
-        if (S.rules[v] && pick.length < 2) { toast(tr('Keep at least one choice.')); return; }
-        S.rules[v] = !S.rules[v]; break;
+      case 'rule': S.order = v; break;
       case 'nread': if (!PNAME[v]) return; toast(tr('In the app, this opens the article on {0}.', PNAME[v])); return;
       case 'answer': S.ans[id] = v; toast(tr('Answer sent. It stays secret.')); break;
-      case 'kind': S.kind = v === 'topics' ? v : 'people'; S.grp = S.rgrp = S.role = S.life = ''; S.dlast = null; break;
-      case 'rgrp': if (v) S.gback = body.scrollTop; else back = S.gback;   /* a category of the ranking, then back to the list of categories */
-        S.rgrp = v; S.role = S.life = ''; if (v) S.kind = v.indexOf('p-') ? 'topics' : 'people'; keep = false; break;
-      case 'role': S.role = v; break;
-      case 'rgo': goTab('trends'); S.kind = v.indexOf('p-') ? 'topics' : 'people'; S.rgrp = v; S.life = ''; S.gback = 0;   /* from the page of a topic to its category */
-        pick = el.getAttribute('data-r'); S.role = pick && rolesOf(v).indexOf(pick) > -1 ? pick : ''; keep = false; break;
+      case 'kind': S.kind = v === 'topics' ? v : 'people'; S.rgrp = S.role = ''; S.review = false; S.dlast = null; break;
+      case 'rwide': S.rland = ''; break;
+      case 'rgrp': if (!S.rgrp) S.gback = body.scrollTop; else if (!v) back = S.gback;   /* a category or one of its rankings, then back: the country, the status and the order stay */
+        S.rgrp = v; S.role = el.getAttribute('data-r') || ''; if (v) S.kind = v.indexOf('p-') ? 'topics' : 'people'; keep = false; break;
+      case 'rgo': goTab('trends'); S.kind = v.indexOf('p-') ? 'topics' : 'people'; S.rgrp = v; S.life = S.rland = ''; S.gback = 0;   /* from the page of a topic to its category */
+        pick = el.getAttribute('data-r'); if (pick && RHOME[pick]) { S.role = pick; S.rgrp = RHOME[pick]; } else S.role = ''; keep = false; break;
       case 'dtab': case 'fsort': case 'nsort': case 'usort': S[act] = v; break;
       case 'hot': if (!HOT_PER[v]) return; S.hot = v; break;
       case 'user': if (!UMAP[id] || S.user === id) return; enter('user', id); keep = false; break;
@@ -6779,6 +6963,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       case 'f-go': S.fil = S.pop.sel; S.fresh = true; pick = popFrom; S.pop = null; render(true); popFrom = pick; closePop(); return;
       case 'pop-close': closePop(); return;
       case 'info': if (INFO[v]) openPop({ k: 'info', v: v }); return;
+      case 'nwhy': openPop({ k: 'une', v: 'why', n: NEWS.filter(function (n) { return n.id === id; })[0] }); return;
+      case 'une': openPop({ k: 'une', v: 'rules' }); return;
+      case 'arrows': openPop({ k: 'une', v: 'arrows' }); return;
       case 'welcome': openPop({ k: 'welcome', v: Number(v) }); return;
       case 'fbk': S.fbk = v; break;
       case 'fb-send': if (S.fbt.trim().length < 3) { toast(tr('Write your message first.')); $('fb-text').focus(); return; }
@@ -6788,10 +6975,24 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       case 'deck-skip': deckSkip(); return;
       case 'deck-undo': pick = S.dlast; if (!pick || DK.busy) return;   /* a mistake: the opinion is taken back and the card returns */
         if (pick.had) S.my[pick.id] = pick.my; else delete S.my[pick.id];
-        delete S.sent[pick.id]; delete S.none[pick.id]; delete S.skip[pick.id]; S.dlast = null; flashRow(T[pick.id]); break;
-      case 'deck-again': S.skip = {}; break;
+        delete S.sent[pick.id]; delete S.none[pick.id];
+        if (pick.skipped) { if (S.review) delete S.seen2[pick.id]; else delete S.skip[pick.id]; } else if (pick.was) S.skip[pick.id] = true;
+        S.dlast = null; flashRow(T[pick.id]); break;
+      case 'deck-again': S.review = true; S.seen2 = {}; S.dlast = null; break;
+      case 'deck-back': S.review = false; S.dlast = null; break;
+      case 'skip-clear': S.skip = {}; S.review = false; toast(tr('Cleared. The cards are back.')); break;
+      case 'pf': openPop({ k: 'cards', w: { mine: S.mine.slice(), fine: S.fine.slice(), land: S.land, cardLife: S.cardLife, order: S.order } }); return;
+      case 'pf-pick': pick = el.getAttribute('data-k'); popCard(pick, v); el = popBox.querySelector('[data-k="' + pick + '"][data-v="' + v + '"]'); if (el) el.focus({ preventScroll: true }); return;
+      case 'pf-reset': pick = S.pop.w; pick.mine = pick.mine.filter(function (g) { return groupsOf(S.kind).indexOf(g) < 0; }); pick.fine = pick.fine.filter(function (r) { return groupsOf(S.kind).indexOf(RHOME[r]) < 0; }); pick.order = 'suggest';
+        if (S.kind === 'people') pick.land = pick.cardLife = ''; drawPop(); return;
+      case 'pf-go': Object.assign(S, S.pop.w); S.review = false; S.dlast = null; closePop(); render(true); return;
+      case 'pf-off': S.mine = S.mine.filter(function (g) { return groupsOf(S.kind).indexOf(g) < 0; }); S.fine = S.fine.filter(function (r) { return groupsOf(S.kind).indexOf(RHOME[r]) < 0; }); S.dlast = null; break;
+      case 'pf-wide': S.land = ''; S.dlast = null; break;   /* the country only; the other filters stay */
+      case 'pf-suggest': S.order = 'suggest'; break;
       case 'deck-write': if (DK.busy || Date.now() - lastDrag < 400) return; toast(tr('To write, you need an account. This is a preview.')); return;
-      case 'pv': case 'nv': S[act][id] = S[act][id] === Number(v) ? 0 : Number(v); break;
+      case 'pv': case 'nv': S[act][id] = S[act][id] === Number(v) ? 0 : Number(v);
+        if (act === 'nv' && S[act][id] && !S.arrows) { S.arrows = true; render(); openPop({ k: 'une', v: 'first', n: S[act][id] > 0 ? '▲' : '▼' }); return; }   /* the first arrow: what it means */
+        break;
       case 'compose': case 'submit': toast(tr(act === 'submit' ? 'To share an article, you need an account. This is a preview.' : 'To write, you need an account. This is a preview.')); return;
       case 'read': S.open[id] = !S.open[id]; break;
       case 'rseen': S.seen[id] = !S.seen[id]; break;
@@ -6823,12 +7024,12 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     render(false);
   });
   body.addEventListener('change', function (e) {
-    var map = { 'sim-sort': 'sort', 'sim-life': 'life', 'sim-grp': 'grp', 'set-land': 'land', 'set-city': 'city' }, key = map[e.target.id];
+    var map = { 'sim-sort': 'sort', 'sim-life': 'life', 'sim-role': 'role', 'sim-rland': 'rland', 'sim-cardlife': 'cardLife', 'sim-order': 'order', 'set-land': 'land', 'set-city': 'city' }, key = map[e.target.id];
     if (e.target.id.indexOf('set-b-') === 0) { S.budget[e.target.id.slice(6)] = Number(e.target.value); S.rover = false; render(true); return; }
     if (e.target.id.indexOf('set-go-') === 0) { S.go[e.target.id.slice(7)] = e.target.value; render(true); return; }
     if (!key) return;
     S[key] = e.target.value;
-    if (key === 'grp') S.dlast = null;
+    if (key === 'land' || key === 'cardLife' || key === 'order') { S.dlast = null; S.review = false; }
     if (key === 'city') S.rover = false;
     render(true);
   });
@@ -6854,17 +7055,16 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     }
   });
 
-  /* Swipe a row to vote. A small swipe is neutral; further, positive or negative; to the end, very positive or very negative.
+  /* Swipe a card or a row to rate it, by the same rule as in the app (SW and level, in web/app/app.js). A small swipe is neutral; further, positive or negative; to the end, very positive or very negative.
      While the row moves, its background takes the colour of the vote it would give, the vote follows the finger,
      and a meter over the row shows the five zones, their limits and where the finger is. */
-  var SW = { dead: 16, z1: 56, z2: 112, max: 150 };
+  var SW = { lock: 10, dead: 16, z1: 56, z2: 112, max: 150 };
   var ZW = [SW.max - SW.z2, SW.z2 - SW.z1, 2 * SW.z1, SW.z2 - SW.z1, SW.max - SW.z2];   /* the width of each zone on the meter */
   var drag = null, demo = null, demoDone = false;
   function swipeLevel(dx) { var a = Math.abs(dx); return a < SW.dead ? null : a < SW.z1 ? 0 : (a < SW.z2 ? 1 : 2) * (dx > 0 ? 1 : -1); }
-  /* The card of the Rate screen is swiped too, sideways only, so that the page still scrolls under the finger: a small move does not count, further is 3, further still 10. */
-  function cardLevel(dx) { var a = Math.abs(dx); return a < SW.z1 ? null : (a < SW.z2 ? 1 : 2) * (dx > 0 ? 1 : -1); }
+  /* The card of the Rate screen follows the same rule, sideways only here, so that the page still scrolls under the finger. In the app, up means "No interest". */
   function paintCard(d) {
-    var lv = cardLevel(d.dx), half = Math.max(0, d.el.offsetWidth / 2 - 62);
+    var lv = swipeLevel(d.dx), half = Math.max(0, d.el.offsetWidth / 2 - 62);
     d.el.style.transform = 'translateX(' + d.dx + 'px) rotate(' + d.dx / 24 + 'deg)';
     d.el.style.setProperty('--sx', Math.max(-1, Math.min(1, -d.dx / 2 / Math.max(1, half))) * half + 'px');   /* the face stays on the part of the card still in view */
     if (lv === d.lv) return;
@@ -6913,8 +7113,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (!drag) return;
     if (e.pointerType === 'mouse' && e.buttons === 0) { endDrag(true); return; }
     var dx = e.clientX - drag.x, dy = e.clientY - drag.y, a;
-    if (!drag.on) {
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+    if (!drag.on) {   /* which way does it go? As long as it is not clear, nothing moves; a page being scrolled is no longer a rating */
+      if (drag.off || Math.max(Math.abs(dx), Math.abs(dy)) < SW.lock) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.3) { if (Math.abs(dy) >= Math.abs(dx)) drag.off = true; return; }
       drag.on = true; drag.el.classList.add('drag');
       try { drag.el.setPointerCapture(e.pointerId); } catch (err) {}
     }

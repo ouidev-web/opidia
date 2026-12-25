@@ -337,7 +337,7 @@ def _first_word(description, rules):
 #            d'autrefois (Louis XIV, Victoria) et les autres familles régnantes (Espagne, Monaco…) restent ouverts.
 # On lit ici les faits de Wikidata ; la liste à la main (roles.CLOSED_BY_HAND) passe avant, et l'IA ferme ce que
 # Wikidata n'a pas su dire (roles.CLOSED_RUBRICS).
-# Le manifeste n'en dit rien : la règle est écrite dans les conditions d'utilisation et dans les questions du site. Elle ferme
+# La règle est écrite dans les conditions d'utilisation et dans les questions du site. Elle ferme
 # les religions et leurs prophètes, les papes, les groupes de personnes et ces familles régnantes.
 
 FAITH, GROUP, ROYALTY = "foi", "groupe", "royaute"

@@ -196,8 +196,18 @@ def voice(r):
 
 
 def rank(r):
-    return topics.ranking(r.db, r.account, r.lang, r.param("kind", "people"), r.param("group"),
-                          r.param("sort", "median"), r.param("role") or "", r.param("life") or "")
+    """person_country : le pays des personnalités classées, jamais celui des participants. « auto » : celui des cartes à noter de la
+    personne (pile.land) ; « all », ou rien : tous. by=role : chaque catégorie donnée par rôles ou rubriques, là où l'on compare."""
+    kind, group, role = r.param("kind") or "people", r.param("group") or "", r.param("role") or ""
+    life, country, start = r.param("life") or "", r.param("person_country") or "", r.param("start") or "0"
+    if kind not in topics.KINDS or group and group not in topics.GROUPS[kind] or life and life not in topics.LIVES \
+            or country not in ("", "auto", pile.ALL) + COUNTRIES or not re.fullmatch(r"[0-9]{1,6}", start) \
+            or role and role not in (topics.finer(kind, group) if group else ()):
+        raise ApiError(400, "rank", "Ce classement n'existe pas.")
+    if country == "auto":
+        country = pile.land(r.db, r.account)[0] if kind == "people" else ""
+    return topics.ranking(r.db, r.account, r.lang, kind, group, r.param("sort") or "median", role, life,
+                          "" if country == pile.ALL else country, r.param("by") == "role", int(start))
 
 
 def hot(r):
@@ -206,8 +216,8 @@ def hot(r):
 
 def deck(r):
     """En POST, le corps donne les cartes passées : elles ne s'écrivent ni dans l'adresse ni dans la base."""
-    skip = r.json().get("skip") if r.method == "POST" else None
-    return pile.deck(r.db, r.account, r.lang, r.param("kind", "people"), r.param("group"), skip)
+    cards = pile.deck(r.db, r.account, r.lang, r.param("kind", "people"), r.param("group"), r.json() if r.method == "POST" else None)
+    return dict(cards, shelf=accounts.shelf(r.account))          # l'écran vérifie que ces cartes sont bien pour le compte qu'il montre
 
 
 def news(r):
@@ -218,7 +228,9 @@ def news(r):
 
 
 def pile_rules(r):
-    """Le réglage de la pile : ses catégories, et les règles qui choisissent les cartes."""
+    """Le réglage de la pile : ses filtres, et l'ordre des cartes. En POST : ce que donnerait un réglage, sans l'enregistrer."""
+    if r.method == "POST":
+        return pile.counts(r.db, r.account, r.json())
     return pile.choose(r.db, r.account, r.json()) if r.method == "PUT" else pile.view(r.db, r.account)
 
 
@@ -487,6 +499,7 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("PUT", r"/api/news", 1, news),
     ("GET", r"/api/pile", 1, pile_rules),
     ("PUT", r"/api/pile", 1, pile_rules),
+    ("POST", r"/api/pile", 1, pile_rules),
     ("GET", r"/api/papers", 1, papers),
     ("PUT", r"/api/papers", 1, papers),
     ("POST", r"/api/summary", 1, summary),

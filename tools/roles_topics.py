@@ -79,7 +79,7 @@ def read(folder):
     topics = seed()["topics"]
     known = facts(folder, [t["_id"] for t in topics])
     shut = closings(known)
-    people = [t for t in topics if known[t["_id"]]["human"] and (t["pages"].get("fr") or t["pages"].get("en"))
+    people = [t for t in topics if known[t["_id"]]["human"] and rules._ai_page(t)
               and t["_id"] not in shut]            # une page fermée n'est pas envoyée à l'IA
     things = [t for t in topics if not known[t["_id"]]["human"] and rules._ai_page(t) and t["_id"] not in shut
               and t["category"] not in rules.PEOPLE]      # un groupe de musique, un duo : pas une rubrique

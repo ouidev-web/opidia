@@ -39,18 +39,22 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    « Autre › Ma commune ». Les autres ne la voient pas, et les résultats ne l'utilisent pas.
 3. **Popularité › Noter** : une carte à la fois, avec la photo entière, aux proportions de
    Wikipédia. Cinq visages de la même taille pour noter (−10, −3, 0, +3, +10) et, dessous,
-   « Aucun intérêt » et « Passer » (passer n'enregistre rien : la carte reviendra). On peut
-   aussi glisser la carte : à droite positif, à gauche négatif, vers le haut aucun intérêt.
+   « Aucun intérêt » et « Passer » (passer ne donne aucune note : la carte ne revient que si
+   on demande à la revoir). On peut aussi glisser la carte : un peu pour 0, plus loin pour ±3
+   ou ±10, à droite positif, à gauche négatif, vers le haut aucun intérêt.
    Après le choix, la carte montre votre visage, puis l'avis général des gens, et la
    suivante arrive toute seule au bout d'une seconde (toucher la carte pour aller plus
    vite). La bulle en haut à droite de la carte ouvre une fenêtre pour écrire un commentaire
    sans quitter la page ; touchée pendant que le résultat s'affiche, elle retient la carte
    le temps d'écrire. La flèche ↩ revient à la carte d'avant. Sur un téléphone, tout
-   tient sur un écran. En haut, on choisit Personnalités ou Sujets (jamais mélangés), puis
-   une catégorie.
-   **Popularité › Classement** : rangé par catégorie, avec un seul tri. Glisser franchement
-   une ligne pour la noter (un petit geste ne note rien).
-   Les sujets qui n'ont pas encore assez de notes sont listés à part, sans rang.
+   tient sur un écran. En haut, on choisit Personnalités ou Sujets (jamais mélangés), un pays,
+   « en vie » ou « disparues », l'ordre des cartes et, dans « Filtres », des catégories et
+   des sous-catégories. C'est le même réglage que « Mes cartes à noter » dans « Autre ».
+   **Popularité › Classement** : on compare ce qui se compare, un rôle (« Commentateurs ») ou
+   une rubrique (« Films »), pour un pays et un statut. Le titre dit lesquels. Glisser une
+   ligne la note, avec les mêmes distances que la carte. Les pages qui n'ont pas encore assez
+   de notes sont listées à part, « En attente de résultat », sans rang. À moins de trois
+   résultats, il n'y a pas de rang.
    **Popularité › Points chauds** : une carte des sujets les plus notés sur 24 h, 7 jours ou
    30 jours, rangés par catégorie. Plus une case est grande, plus le sujet a reçu de notes ;
    sa couleur et son chiffre donnent la moyenne de ces notes, de −10 (rouge) à +10 (vert).
@@ -69,7 +73,7 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    jamais montré, et on ne peut pas le retrouver par soustraction.
    **Pour voir un résultat, il faut au moins 2 notes sur le sujet** : en local, créez un
    deuxième compte de test (un autre code) et notez le même sujet.
-5. **La une** : les articles de presse ; le plus poussé ▲ de la semaine passe en premier.
+5. **La Une** : les articles de presse, rangés par les ▲ et les ▼ des lecteurs (`server/une.py`).
    **Chercher**, au milieu de la barre : un seul champ. « Opidia », le choix de départ, cherche
    partout : les sujets à noter (sur Wikipédia), puis les personnes, les articles de presse, les
    posts et les textes longs. On peut ne garder que **Wikipédia** (les sujets à noter, et rien
@@ -129,27 +133,49 @@ Les règles appliquées :
   lancement public ;
 - le classement ne donne plus les points gagnés dans la semaine (`delta`) : aucun écran ne les
   affichait, et avec une seule note nouvelle dans la semaine, ce chiffre était cette note ;
-- « Passer » n'enregistre rien : seul le navigateur s'en souvient, le temps de la visite ;
+- « Passer » n'enregistre rien sur le serveur. Le navigateur garde la liste des pages passées, pour ce compte
+  (`localStorage`, clé `opidia-passees-…`, dont la fin est tirée du compte par `accounts.shelf` sans le désigner). Il l'envoie dans
+  le corps de `POST /api/deck`, 500 numéros au plus par demande ; au-delà, l'app lit la pile par lots (`scan`, puis `only`).
+  La liste s'efface à la déconnexion, à la suppression du compte, ou avec « Effacer les cartes passées » ;
+- un geste a les mêmes distances partout (`SW` et `level`, dans `web/app/app.js` et dans le simulateur) : moins de 16 px, rien ;
+  de 16 à 55 px, 0 ; de 56 à 111 px, ±3 ; à partir de 112 px, ±10. Un geste interrompu ou ramené au centre n'envoie rien ;
 - « Aucun intérêt » est un avis, mais pas une note : il est enregistré à part, affiché sous les
   résultats, et ne change ni l'avis général (la médiane), ni le score pop, ni la moyenne. Le
   sujet ne revient plus dans les cartes à noter ;
-- les cartes à noter (`server/pile.py`) : chacun choisit ses catégories et une à trois règles. Sur 10 cartes, avec
-  les trois : 6 parmi les plus connues, 3 à qui il manque quelques notes pour un premier
-  résultat, 1 au hasard. L'ordre est tiré au hasard et ne dépend d'aucune donnée de la personne. Une règle qui n'a
-  plus de cartes laisse la place aux autres : la pile ne s'arrête que quand tout est noté. « Les plus connues » :
+- les cartes à noter (`server/pile.py`) : chacun choisit ses catégories, ses rôles ou rubriques, un pays, un statut et un
+  ordre. L'ordre de départ, « Suggestions » : trois pages parmi celles qui ont reçu le plus de notes, puis une à qui il en manque peu pour
+  un premier résultat. Les pages sans aucune note viennent ensuite, tirées pour chaque compte entre pages de rang voisin : personne n'est en
+  tête pour tout le monde. « Les plus notées » suit strictement le nombre de notes. On ne lit jamais ce que disent les notes pour
+  choisir une carte. Les trois autres (« Bientôt un résultat », « Les plus connues », « Au hasard ») se combinent. Quand une sélection
+  est finie, l'écran le dit et propose d'élargir : rien ne la complète en silence.
+  Limite connue : une page déjà très notée passe plus souvent, donc reçoit plus de notes. Une carte sur quatre va à une page
+  qui en a peu, et les autres ordres restent à un geste ;
+- le pays de départ des cartes est celui de la nationalité déclarée, tant que la personne n'en a pas choisi un ; le classement
+  part du même pays. « Tous les pays » est un choix, gardé comme tel. L'âge, le sexe et la ville n'y jouent aucun rôle ;
+- « Les plus connues » :
   d'abord les personnalités de `tools/pile_premiers.txt` et les sujets de `tools/pile_sujets.txt`, dans l'ordre de ces
   deux listes (du 23 décembre 2026 : presse, web et réseaux, puis lectures de Wikipédia en
   2026), mêlées une page sur deux à leurs jumelles `pile_premiers_x.txt` et `pile_sujets_x.txt` (ce dont on parlait le
   plus sur X en français cette semaine-là, compté les 23 et 24 décembre), puis les autres pages les plus lues de
-  Wikipédia. Les pays viennent en dernier : ouverts à la note et au commentaire, jamais mis en avant. Quelques pages ne sont jamais proposées (`NEVER`) : des
-  personnes connues comme victimes ; leur page se trouve par la recherche. Cet ordre sert à choisir les cartes ; il n'est jamais montré comme un classement ;
+  Wikipédia. Les pays viennent en dernier : ouverts à la note et au commentaire, jamais mis en avant. Quelques pages ne sont jamais proposées
+  dans les cartes (`NEVER`) ; elles se trouvent par la recherche, se notent et se commentent comme les autres. Cet ordre sert à choisir les cartes ; il n'est jamais montré comme un classement ;
+- un pays peut avoir sa propre liste : `tools/pile_pays_ma.txt` pour le Maroc (495 personnalités, diaspora comprise). Elle passe devant
+  dans les cartes de ce pays, et seulement là. Y être ne dit rien de la nationalité de quelqu'un : le pays affiché, et le classement
+  d'un pays, s'en tiennent à la page Wikipédia. Une page qui n'existe pas en français garde un nom en lettres latines et quelques mots en français ;
 - chez les personnalités, on peut aussi ne garder que celles qui sont en vie, ou disparues (un fait de Wikidata), et
   celles d'un pays (lu par l'IA sur la page Wikipédia, mots à l'appui). Une page sans pays connu ne sort pas quand
   on en choisit un. « Revoir mes notes » a été retiré le 23 décembre 2026 ;
 - personnalités et sujets ne sont jamais mélangés. Wikidata dit si une page parle d'une personne
   et donne son métier : les personnalités sont rangées par métier (sport, politique, musique…),
   les sujets par rubrique ;
-- la une : les articles de la semaine, du plus poussé ▲ au moins poussé, puis les plus anciens ;
+- la Une (`server/une.py`) : seuls comptent les ▲ et les ▼ des 72 dernières heures. Un article entre au classement avec
+  5 participants et plus de ▲ que de ▼. Son score est (▲ − ▼) / (▲ + ▼ + 10) ; à score égal, le plus récent passe devant.
+  Deux articles du même journal au plus parmi les cinq premiers. Un emplacement sur cinq va à un article récent que peu de
+  gens ont jugé, tiré au sort chaque heure, le même pour tous (« À découvrir »). Des articles de journaux différents sont
+  réunis quand tous les mots importants d'un titre sont dans l'autre. Tant que cinq articles ne sont pas classés, l'app dit que
+  le classement se construit et montre les derniers arrivés. Les réglages sont en haut du fichier, et l'app les affiche tels quels ;
+- un ▲ sur un article dit « à voir davantage », un ▼ « à voir moins ». Le nombre entre les flèches est le solde de tous les ▲ et ▼
+  reçus : on le touche pour voir le détail et la raison du classement ;
 - une note n'est jamais montrée, même à son auteur : seulement « Noté » ;
 - le résultat d'un groupe apparaît à partir de 5 notes, la moyenne d'un profil à partir de 20 ;
 - un signalement est enregistré (une fois par personne), mais ne masque rien pour le moment : la règle est à
@@ -187,7 +213,7 @@ Les règles appliquées :
   déjà partagé sans sujet, la personne qui l'a partagé peut l'ajouter depuis la page de
   l'article, une seule fois ;
 - « Mes journaux » (Réglages) : les articles des journaux choisis ont leur liste, à côté de la
-  une (`sort=mine`). Personne d'autre ne voit ce choix, et la une reste la même pour tous ;
+  Une (`sort=mine`), rangée avec le même score. Personne d'autre ne voit ce choix, et la Une reste la même pour tous ;
 - « En bref » : au-dessus des commentaires d'un article, d'un sujet ou d'un texte long, un bouton
   demande à l'IA un résumé court. Il ne paraît que si l'IA est branchée et si la discussion compte plus de
   cinq commentaires (`SUMMARY_MIN`). Seuls le titre et le texte des commentaires partent, sans les pseudonymes. Le
@@ -202,7 +228,7 @@ Les règles appliquées :
 ## Mettre en ligne
 
 `python3 tools/publier.py` écrit `publication/opidia-org.zip`, à envoyer tel quel. La marche à
-suivre (MongoDB Atlas, Lambda, CloudFront, S3) est dans `publication/A-LIRE-EN-PREMIER.md`.
+suivre est dans la notice, en tête de ce zip.
 
 ## La Fabrique et les pionniers
 
@@ -257,8 +283,9 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/version.py` | Le numéro de version, le même sur les pages et à `/api/version`, et l'adresse du code publié |
 | `server/source.py` | La page `/code.txt` : tout le code du serveur dans un seul texte, à donner à lire à une IA. Fabriquée à partir des fichiers ; un fichier ajouté dans `server/` doit être nommé dans `FILES`. Un commentaire « Manifeste : », « Piliers : », « Charte : » ou « Transparence : » y recopie mot pour mot la phrase que le code applique, ou n'applique pas encore ; un essai vérifie que la phrase est toujours dans la page nommée |
 | `server/topics.py` | Sujets, notes, résultats, classement, points chauds, rubriques |
-| `server/pile.py` | Les cartes à noter : les règles et leurs parts, le réglage de chacun (`GET` et `PUT /api/pile`), la pile (`/api/deck`), « Revoir mes notes » (`GET /api/review`, `POST /api/topics/Q…/keep`) |
+| `server/pile.py` | Les cartes à noter : les règles et leurs parts, le réglage de chacun (`GET` et `PUT /api/pile`), la pile (`/api/deck`) |
 | `server/posts.py` | Commentaires, articles, textes longs, ▲ et ▼, signalements, posts, profil |
+| `server/une.py` | La Une : quels articles, et dans quel ordre |
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
 | `server/fabrique.py` | La Fabrique : les cinq axes, les questions, les discussions, les propositions et leurs notes, les décisions et les coulisses |
 | `server/admin.py` | Le suivi de l'équipe (`/admin.html`) : la clé, les totaux, les messages de « Votre avis sur Opidia » |
@@ -272,6 +299,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/local.py`, `server/aws.py` | Les deux façons de lancer l'API : sur un Mac, et sur Lambda |
 | `server/seed.json` | Les pages proposées dans la pile, sans aucune note, de la plus lue à la moins lue. Fait par `tools/pile_topics.py` |
 | `tools/pile_premiers.py` | Met les personnalités de `pile_premiers.txt`, puis les sujets de `pile_sujets.txt`, chacun mêlé à sa liste venue de X (`…_x.txt`), en tête de cette liste : `lire DOSSIER`, puis `ecrire DOSSIER`. À relancer après `pile_topics.py`, puis `roles_topics.py` |
+| `tools/pile_pays.py` | Ajoute la liste d'un pays (`pile_pays_ma.txt` : le Maroc) : `lire DOSSIER`, puis `ecrire DOSSIER`, puis `tools/roles_topics.py`. Un autre pays : le même fichier, avec son code à deux lettres |
 | `tools/pile_topics.py` | Refait cette liste, à relancer tous les quelques mois : `lire DOSSIER` (une vingtaine de minutes), puis `ecrire DOSSIER`. Trois listes relues à la main, à côté : `pile_ajouts.txt` (sujets du quotidien), `pile_exclus.txt` (pages qu'on ne propose pas, mais qu'on peut chercher et noter), `pile_rangement.txt` (catégories corrigées) |
 | `tools/roles_topics.py` | Donne leurs rôles et leurs rubriques aux pages de `server/seed.json`, à relancer après `pile_topics.py` : `lire DOSSIER` (les faits de Wikidata, puis l'IA, une réponse gardée par page), puis `ecrire DOSSIER`. La clé de l'IA se lit dans `OPIDIA_AI_KEY` ou dans `data/cle-openai.txt`, jamais dans le code |
 | `tools/seed_topics.py` | Refait les 106 sujets du simulateur, la « base » de cette liste |
@@ -334,6 +362,11 @@ La version 2026.12.28 (24 décembre 2026) est celle de l'ouverture au public. El
 (`textes/fondateurs/`), les pionniers et la Fabrique (trois collections de plus : `fabrique`, `fabrique_notes`,
 `fabrique_checks`), « Avis divisés » à la place du mot de la médiane, « Mes journaux » en liste à part, et le catalogue en
 version 19 (3 386 pages, les pays en dernier dans les cartes). Aucune variable de plus.
+
+La version 2026.12.29 (25 décembre 2026) change la façon de noter et la Une : les distances du geste, « Passer » gardé par
+le navigateur, les filtres et l'ordre des cartes, les classements par rôle ou par rubrique avec un pays et un statut, la
+Une rangée par `server/une.py`, le bouton « ⋯ » en haut à droite. Le catalogue est en version 23 (3 852 pages, avec une
+première liste par pays, celle du Maroc). Aucune variable et aucune collection de plus ; un index de plus, `pushes.at`.
 
 Les résultats qui s'annoncent (`topics.news`, `GET` et `PUT /api/news`). Une note donnée quand le sujet n'a pas encore
 assez de notes porte la marque `wait`, dans `ratings`. Quand le résultat s'ouvre, l'écran « Noter » le dit à cette

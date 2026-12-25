@@ -153,7 +153,7 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
       <li>ce que vous écrivez, notez et vérifiez dans la Fabrique d'Opidia&nbsp;;</li>
       <li>si vous êtes pionnier ou l'avez été&nbsp;: votre place (de 1 à 100), le jour où vous l'avez eue ou perdue, et si vous cachez votre badge&nbsp;;</li>
       <li>les pages que vous avez notées et dont vous n'avez pas encore vu le résultat, pour vous prévenir quand il s'ouvre. La marque part dès que vous l'avez vu. Personne d'autre ne la voit&nbsp;;</li>
-      <li>le réglage de vos cartes à noter, si vous le changez&nbsp;: vos catégories, et ce que vous avez choisi de vous faire proposer. Personne d'autre ne le voit&nbsp;;</li>
+      <li>le réglage de vos cartes à noter, si vous le changez&nbsp;: vos catégories, le pays, «&nbsp;en vie&nbsp;» ou «&nbsp;disparues&nbsp;», et l'ordre des cartes. Personne d'autre ne le voit&nbsp;;</li>
       <li>vos journaux, si vous en choisissez dans «&nbsp;Mes journaux&nbsp;». Personne d'autre ne les voit&nbsp;;</li>
       <li>deux repères, pour ne pas vous remontrer ce que vous avez déjà vu&nbsp;: que l'accueil d'après l'inscription est passé, et le jour de votre dernière visite à la Fabrique&nbsp;;</li>
       <li>les messages que vous envoyez depuis «&nbsp;Votre avis sur Opidia&nbsp;», et les raisons que vous cochez à l'accueil («&nbsp;Qu'est-ce qui vous intéresse dans le projet&nbsp;?&nbsp;»), sans votre compte&nbsp;: rien ne dit de qui ils viennent, donc ils restent si vous supprimez votre compte&nbsp;;</li>
@@ -162,8 +162,9 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
       <li>un cookie, qui garde votre connexion ouverte pendant 90&nbsp;jours&nbsp;;</li>
       <li>votre adresse IP, deux heures au plus, pour arrêter ceux qui essaient de deviner des codes.</li>
     </ul>
+    <p><b>Ce que seul votre navigateur retient&nbsp;:</b> les cartes que vous passez, pour votre compte. La liste s'efface quand vous vous déconnectez, ou si le navigateur supprime les données du site. Notre serveur la reçoit à chaque demande de cartes, pour les écarter, et ne l'enregistre pas. Passer n'est pas un avis.</p>
     <p><b>Ce que nous ne demandons pas à ce stade&nbsp;:</b> votre nom, une adresse e-mail, un numéro de téléphone, une pièce d'identité, une photo.</p>
-    <p>L'année de naissance sert à vous faire passer d'une tranche d'âge à la suivante. Les résultats, eux, n'utilisent que la tranche d'âge. Ils n'utilisent pas la ville.</p>
+    <p>L'année de naissance sert à vous faire passer d'une tranche d'âge à la suivante. Les résultats, eux, n'utilisent que la tranche d'âge. Ils n'utilisent pas la ville. La nationalité sert aussi à choisir le pays de départ de vos cartes et du classement&nbsp;; vous pouvez en prendre un autre, ou tous les pays.</p>
     <p>Les autres voient votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge, ce que vous publiez et, si vous l'avez et ne le cachez pas, le badge Pionnier. Ils ne voient jamais vos notes&nbsp;: seulement leur moyenne, à partir de 20&nbsp;notes. Ils ne voient pas non plus votre ville.</p>
     <p>Dans la base, chaque note est rangée avec le compte qui l'a donnée, pour ne la compter qu'une fois et, plus tard, pour vous conseiller. Les personnes qui gèrent le serveur pourraient donc la lire. Elles n'y trouveraient pas votre nom.</p>
     <p>L'équipe a une page de suivi. Elle montre des totaux (comptes, nationalités, tranches d'âge, sexe, notes par jour, sujets les plus notés) et les messages reçus. Elle ne montre ni la liste des comptes, ni les notes d'une personne. L'équipe y tient aussi la Fabrique&nbsp;: elle y lit ce que tous les inscrits peuvent lire, et y publie ses réponses. Son code est dans <a href="code.txt">la page du code</a>, au fichier admin.py.</p>
@@ -183,7 +184,7 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
       <li>ce que vous écrivez, notez et vérifiez dans la Fabrique d'Opidia&nbsp;;</li>
       <li>si vous êtes pionnier ou l'avez été&nbsp;: votre place (de 1 à 100), le jour où vous l'avez eue ou perdue, et si vous cachez votre badge&nbsp;;</li>
       <li>les pages que vous avez notées et dont vous n'avez pas encore vu le résultat, pour vous prévenir quand il s'ouvre. La marque part dès que vous l'avez vu. Personne d'autre ne la voit&nbsp;;</li>
-      <li>le réglage de vos cartes à noter, si vous le changez&nbsp;: vos catégories, et ce que vous avez choisi de vous faire proposer. Personne d'autre ne le voit&nbsp;;</li>
+      <li>le réglage de vos cartes à noter, si vous le changez&nbsp;: vos catégories, le pays, «&nbsp;en vie&nbsp;» ou «&nbsp;disparues&nbsp;», et l'ordre des cartes. Personne d'autre ne le voit&nbsp;;</li>
       <li>vos journaux, si vous en choisissez dans «&nbsp;Mes journaux&nbsp;». Personne d'autre ne les voit&nbsp;;</li>
       <li>deux repères, pour ne pas vous remontrer ce que vous avez déjà vu&nbsp;: que l'accueil d'après l'inscription est passé, et le jour de votre dernière visite à la Fabrique&nbsp;;</li>
       <li>les messages que vous envoyez depuis «&nbsp;Votre avis sur Opidia&nbsp;», et les raisons que vous cochez à l'accueil («&nbsp;Qu'est-ce qui vous intéresse dans le projet&nbsp;?&nbsp;»), sans votre compte&nbsp;: rien ne dit de qui ils viennent, donc ils restent si vous supprimez votre compte&nbsp;;</li>
@@ -192,8 +193,9 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
       <li>un cookie, qui garde votre connexion ouverte pendant 90&nbsp;jours&nbsp;;</li>
       <li>votre adresse IP, deux heures au plus, pour arrêter ceux qui essaient d'entrer de force dans un compte.</li>
     </ul>
+    <p><b>Ce que seul votre navigateur retient&nbsp;:</b> les cartes que vous passez, pour votre compte. La liste s'efface quand vous vous déconnectez, ou si le navigateur supprime les données du site. Notre serveur la reçoit à chaque demande de cartes, pour les écarter, et ne l'enregistre pas. Passer n'est pas un avis.</p>
     <p><b>Ce que nous ne demandons pas à ce stade&nbsp;:</b> votre nom, une adresse e-mail, un numéro de téléphone, une pièce d'identité, une photo.</p>
-    <p>L'année de naissance sert à vous faire passer d'une tranche d'âge à la suivante. Les résultats, eux, n'utilisent que la tranche d'âge. Ils n'utilisent pas la ville.</p>
+    <p>L'année de naissance sert à vous faire passer d'une tranche d'âge à la suivante. Les résultats, eux, n'utilisent que la tranche d'âge. Ils n'utilisent pas la ville. La nationalité sert aussi à choisir le pays de départ de vos cartes et du classement&nbsp;; vous pouvez en prendre un autre, ou tous les pays.</p>
     <p>Les autres voient votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge, ce que vous publiez et, si vous l'avez et ne le cachez pas, le badge Pionnier. Ils ne voient jamais vos notes&nbsp;: seulement leur moyenne, à partir de 20&nbsp;notes. Ils ne voient pas non plus votre ville.</p>
     <p>Dans la base, chaque note est rangée avec le compte qui l'a donnée, pour ne la compter qu'une fois et, plus tard, pour vous conseiller. Les personnes qui gèrent le serveur pourraient donc la lire. Elles n'y trouveraient pas votre nom.</p>
     <p>L'équipe a une page de suivi. Elle montre des totaux (comptes, nationalités, tranches d'âge, sexe, notes par jour, sujets les plus notés) et les messages reçus. Elle ne montre ni la liste des comptes, ni les notes d'une personne. L'équipe y tient aussi la Fabrique&nbsp;: elle y lit ce que tous les inscrits peuvent lire, et y publie ses réponses. Son code est dans <a href="code.txt">la page du code</a>, au fichier admin.py.</p>
@@ -290,10 +292,10 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
       <li><b>Votre note compte une seule fois.</b> Ouvrez un sujet et regardez son nombre de notes. Donnez-lui une note&nbsp;: le nombre monte de&nbsp;1. Changez votre note&nbsp;: il ne bouge pas. Retirez-la&nbsp;: il redescend de&nbsp;1.</li>
       <li><b>Le résultat se recalcule à la main.</b> Sous chaque résultat, vous lisez combien il y a de notes de chaque sorte. Rangez-les de la plus basse à la plus haute&nbsp;: celle du milieu donne le mot affiché. S'il y en a deux au milieu, c'est la plus basse. Une exception&nbsp;: quand au moins 4 notes sur 10 sont négatives et au moins 4 sur 10 positives, Opidia écrit «&nbsp;Avis divisés&nbsp;» à la place du mot, et dit la note du milieu juste en dessous.</li>
       <li><b>Aucun autre membre ne voit votre note.</b> Demandez à un proche d'ouvrir votre profil depuis son compte. Il voit votre pseudonyme, votre nationalité, votre sexe, votre tranche d'âge et ce que vous publiez. Jamais vos notes.</li>
-      <li><b>Vous décidez des cartes.</b> Dans «&nbsp;Autre&nbsp;», puis «&nbsp;Réglages&nbsp;», gardez une seule catégorie de personnalités. Revenez aux cartes&nbsp;: elles viennent toutes de cette catégorie, et chacune dit pourquoi elle est là.</li>
+      <li><b>Vous décidez des cartes.</b> Au-dessus des cartes, touchez «&nbsp;Filtres&nbsp;» et gardez une seule catégorie de personnalités. Les cartes viennent toutes de cette catégorie, et chacune dit pourquoi elle est là.</li>
       <li><b>Supprimer, c'est supprimer.</b> Dans votre profil, supprimez votre compte. Le nombre de notes des sujets que vous aviez notés redescend, et <span data-only="test">votre code</span><span data-only="pilote">votre clé d'accès</span> n'ouvre plus aucun compte.</li>
       <li><b>Un seul cookie.</b> Dans les réglages de votre navigateur, regardez les cookies de ce site. Avant de vous connecter, il n'y en a aucun. Après, il y en a un seul&nbsp;: celui qui garde votre connexion ouverte.</li>
-      <li><b>La version du code.</b> Le numéro de cette version est <b id="version">2026.12.28</b>. Il est aussi en bas du site. Ouvrez <a href="/api/version">l'adresse où le serveur dit sa version</a>&nbsp;: il doit annoncer le même numéro. Vous le retrouvez aussi en haut de <a href="code.txt">la page du code</a>.<span data-if="code"> Et c'est l'étiquette du <a data-code-link href="code.txt" rel="noopener">code publié avec ses essais</a>.</span></li>
+      <li><b>La version du code.</b> Le numéro de cette version est <b id="version">2026.12.29</b>. Il est aussi en bas du site. Ouvrez <a href="/api/version">l'adresse où le serveur dit sa version</a>&nbsp;: il doit annoncer le même numéro. Vous le retrouvez aussi en haut de <a href="code.txt">la page du code</a>.<span data-if="code"> Et c'est l'étiquette du <a data-code-link href="code.txt" rel="noopener">code publié avec ses essais</a>.</span></li>
       <li><b>Faire lire le code.</b> Vous ne lisez pas le code&nbsp;? <a href="./#ask">Demandez à votre IA</a>&nbsp;: un bouton l'ouvre avec les questions déjà écrites. Vous pouvez aussi donner <a href="code.txt">la page du code</a> à une personne du métier.</li>
     </ol>
     <p><b>Ce que ces contrôles ne prouvent pas.</b> Le numéro de version, c'est Opidia qui l'annonce&nbsp;: il ne prouve pas à lui seul que le code en ligne est bien le code publié. Et vous ne pouvez pas voir vous-même ce que la base garde. Pour cela, il faudra des contrôles menés par des tiers indépendants. Ils n'ont pas encore eu lieu.</p>
@@ -333,7 +335,7 @@ html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data
   </div>
 </main>
 
-<footer class="foot">Projet indépendant, sans lien avec Wikipédia ni la Fondation Wikimedia.<br><a href="#verifier">Version 2026.12.28</a></footer>
+<footer class="foot">Projet indépendant, sans lien avec Wikipédia ni la Fondation Wikimedia.<br><a href="#verifier">Version 2026.12.29</a></footer>
 
 <script>
 /* L'étape du lancement et l'adresse du code, dites par le serveur. Tout le texte est déjà dans la page :

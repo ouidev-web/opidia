@@ -1,7 +1,6 @@
 # Les sujets dont on parle le plus sur X (posts en français sur sept jours, comptés les 23 et 24 décembre 2026), les plus cités d'abord.
 # Liste établie le 24 décembre 2026. À la fin, ceux dont le total est trompeur : un mot qui a plusieurs sens, ou plus large que la page.
 # Elle se mêle à pile_sujets.txt : une page de l'une, une page de l'autre (tools/pile_premiers.py). Même format. Les pays passent après tous les autres sujets.
-# Laissés de côté : deux pages sur la mort d'une personne (Q140078041, Q138313040) ; une liste de sondages, pas un sujet (Q120183370) ; Fútbol Club Barcelona : l'équipe de football y est déjà (Q3091261) ; Star Academy : la version française y est déjà (Q10859368).
 Q19809 | Noël
 Q27978402 | La France insoumise
 Q517444 | BFM TV
