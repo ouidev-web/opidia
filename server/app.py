@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote
 
 from pymongo.errors import PyMongoError
 
-from . import accounts, admin, fabrique, ia, passkey, pile, posts, standing, topics, towns, wiki
+from . import accounts, admin, fabrique, ia, medias, passkey, pile, posts, standing, topics, towns, wiki
 from .version import CODE, VERSION
 from .countries import COUNTRIES
 from .db import ApiError, database, ensure_indexes
@@ -105,10 +105,16 @@ def me(r):
     return {"account": accounts.private_view(r.account) if r.account else None,
             "balance": standing.balance(r.db, r.account) if r.account else None,
             "countries": list(COUNTRIES), "min_age": accounts.MIN_AGE,
-            "phase": accounts.PHASE, "version": VERSION,
+            "phase": accounts.PHASE, "version": VERSION, **communities(),
             "fabrique": fabrique.news(r.db, r.account) if r.account else 0,      # ce qui a bougé dans la Fabrique
             # « En bref » : à partir de combien de commentaires le bouton s'affiche ; 0 si l'IA n'est pas branchée
             "ai": posts.SUMMARY_MIN if ia.available() else 0}
+
+
+def communities() -> dict:
+    """L'adresse de la Une des communautés, un service à part (communautes.py). Sans réglage, elle est fermée : rien n'en est dit."""
+    where = (os.environ.get("OPIDIA_COMMUNAUTES") or "").rstrip("/")
+    return {"communautes": where} if where else {}
 
 
 def pioneers(r):
@@ -119,7 +125,7 @@ def pioneers(r):
 def version(r):
     """Ce que tout le monde peut demander, sans compte : quelle version du code répond, à quelle étape
     du lancement, et où ce code est publié (rien tant qu'il ne l'est pas)."""
-    return {"version": VERSION, "phase": accounts.PHASE, "code": CODE or None}
+    return {"version": VERSION, "phase": accounts.PHASE, "code": CODE or None, **communities()}
 
 
 def _with_key() -> None:
@@ -228,10 +234,19 @@ def news(r):
 
 
 def pile_rules(r):
-    """Le réglage de la pile : ses filtres, et l'ordre des cartes. En POST : ce que donnerait un réglage, sans l'enregistrer."""
+    """Le réglage de la pile : ses filtres, l'ordre des cartes et les centres d'intérêt. En POST : ce que donnerait un réglage, sans
+    l'enregistrer."""
     if r.method == "POST":
-        return pile.counts(r.db, r.account, r.json())
+        value = r.json()
+        return pile.ahead(r.db, r.account, value, r.lang) if value.get("kind") == pile.BOTH else pile.counts(r.db, r.account, value)
     return pile.choose(r.db, r.account, r.json()) if r.method == "PUT" else pile.view(r.db, r.account)
+
+
+def pile_fit(r):
+    """« Ces suggestions vous correspondent-elles ? », une seule fois. La réponse s'ajoute à un total, sans le compte."""
+    data = r.json()
+    admin.fit(r.db, r.account, data.get("answer"), data.get("passed"))
+    return {"account": accounts.private_view(dict(r.account, fit=True))}
 
 
 def papers(r):
@@ -246,10 +261,10 @@ def summary(r):
 
 
 def welcome(r):
-    """L'accueil d'après l'inscription est vu. Les raisons cochées sont comptées sans le compte ; en retour, ce que
-    les autres ont coché (des totaux)."""
-    admin.welcome(r.db, r.account, r.json().get("interests"), r.lang)
-    return {"account": accounts.private_view(dict(r.account, welcomed=True)), "others": admin.others(r.db)}
+    """Sans `interests` : l'accueil d'après l'inscription est vu. Avec : la réponse à la question sur le projet, posée à la visite
+    suivante ; les raisons cochées sont comptées sans le compte, et en retour vient ce que les autres ont coché (des totaux)."""
+    kept = admin.welcome(r.db, r.account, r.json().get("interests"), r.lang)
+    return {"account": accounts.private_view(kept), "others": admin.others(r.db)}
 
 
 def open_topic(r):
@@ -304,6 +319,10 @@ def delete_comment(r, item_id):
 
 def links(r):
     return posts.links(r.db, r.account, r.lang, r.param("topic"), r.param("sort", "top"), r.page)
+
+
+def press_list(r):
+    return {"items": medias.LIST}
 
 
 def preview(r):
@@ -500,8 +519,10 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("GET", r"/api/pile", 1, pile_rules),
     ("PUT", r"/api/pile", 1, pile_rules),
     ("POST", r"/api/pile", 1, pile_rules),
+    ("POST", r"/api/pile/fit", 1, pile_fit),
     ("GET", r"/api/papers", 1, papers),
     ("PUT", r"/api/papers", 1, papers),
+    ("GET", r"/api/medias", 1, press_list),
     ("POST", r"/api/summary", 1, summary),
     ("POST", r"/api/welcome", 1, welcome),
     ("POST", r"/api/topics", 1, open_topic),

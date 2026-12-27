@@ -905,7 +905,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .soon small{display:block;margin-top:8px;color:var(--muted);font-size:.78rem;line-height:1.45}
 .oth svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} .oth b{display:block;font-size:.92rem;font-weight:700} .oth small{display:block;margin-top:1px;color:var(--muted);font-size:.78rem;line-height:1.35} .oth i{color:var(--muted);font-style:normal}
 .sub-nav button[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
-/* Rate: one card at a time, as in the app (web/app/app.css). Five faces for the five ratings, "No interest" apart, and "Skip". */
+/* Rate: one card at a time, as in the app (web/app/app.css). Five faces for the five ratings, "No opinion" apart, and "Skip". */
 .app{--on:var(--ink)} .app [data-lv="2"],.app [data-lv="-2"]{--on:var(--paper)}
 .app-body.deck-on{display:flex;flex-direction:column} .app-body.deck-on>*{flex:none} .app-body.deck-on>.deck{flex:1 0 auto}
 .deck{display:flex;flex-direction:column;margin:0 -14px;padding:0 14px;overflow:hidden}   /* the card that moves must never widen the phone */
@@ -937,7 +937,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app .none{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:3px 15px 3px 4px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);color:var(--ink);font-size:.82rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:transform .16s cubic-bezier(.3,1.6,.5,1),border-color .16s}
 .app .none i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#6b6f76;color:#fff}
 .app .none:hover:not([disabled]),.app .none.on{border-color:var(--muted);transform:translateY(-2px)} .app .none:active:not([disabled]){transform:scale(.95)} .app .none[disabled]{opacity:.55;cursor:default}
-.deck-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px} .deck-row .none-row{grid-column:2}   /* "No interest" stays in the middle, with or without the arrow */
+.deck-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px} .deck-row .none-row{grid-column:2}   /* "No opinion" stays in the middle, with or without the arrow */
 .app .skip{grid-column:3;justify-self:start;display:inline-flex;align-items:center;gap:1px;min-height:38px;padding:0 0 0 6px;border:0;background:none;color:var(--muted);font-size:.82rem;font-weight:700;white-space:nowrap;cursor:pointer} .app .skip svg{width:16px;height:16px} .app .skip:hover:not([disabled]){color:var(--ink)} .app .skip[disabled]{opacity:.5;cursor:default}
 .app .undo{grid-column:1;grid-row:1;justify-self:end;display:grid;place-items:center;width:38px;height:38px;padding:0;border:1.5px solid var(--rule);border-radius:50%;background:none;color:var(--muted);cursor:pointer} .app .undo svg{width:18px;height:18px} .app .undo:hover:not([disabled]){border-color:var(--muted);color:var(--ink)} .app .undo[disabled]{opacity:.5}
 .deck-hint{margin:9px 0 0;color:var(--muted);font-size:.72rem;line-height:1.4;text-align:center}
@@ -978,6 +978,10 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .hm-t b{display:-webkit-box;flex:none;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-width:100%;overflow:hidden;font-size:.72rem;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere;hyphens:auto}
 .hm-t small{flex:none;font-size:.7rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hm-c:hover{filter:brightness(.95)} .hm-c:focus-visible{z-index:1;outline:2px solid var(--ink);outline-offset:-3px}
+.hm-t:has(img){display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:3px 5px;padding-right:4px} .hm-t:has(img) b{grid-column:1/-1}
+.hm-t img{place-self:end;width:auto;height:100%;min-height:0;max-height:min(100cqw - 50px,92px);border-radius:50%;aspect-ratio:1;object-fit:cover;object-position:50% 15%}
+.hm-t .logo{padding:14%;background:#fff;object-fit:contain;object-position:50%}   /* a logo: whole, in a white circle */
+@container (max-width:103px) and (min-height:112px){.hm-t:has(img){grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)} .hm-t img{max-height:calc(100cqw - 14px)}}   /* a narrow, tall box: the photo under the figure */
 @container (max-width:96px){.hm-h small{display:none}}
 @container (min-width:104px) and (min-height:66px){.hm-t b{font-size:.82rem} .hm-t small{font-size:.76rem}}
 @container (max-height:61px){.hm-t b{-webkit-line-clamp:2}}
@@ -1554,10 +1558,12 @@ html:not([data-code]) [data-if="code"]{display:none!important}
 .su-town{margin:8px 0 0;font-weight:600} .su-town:empty{display:none}
 .su-err{margin:0;color:var(--down);font-weight:600} .su-err:empty{display:none}
 .su-go{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+.su-back{margin:0 0 22px} .su-back .btn{margin:12px 0 0}
 </style>
 <article id="sign-up" class="view page" hidden>
   <header class="page-head"><h1 tabindex="-1">Sign up</h1><p class="from" id="su-from" data-live></p></header>
   <div class="page-body">
+    <div class="su-back" id="su-back" hidden><p>One passkey is enough for all your communities. Then you go back to where you were.</p><button type="button" class="btn quiet" id="su-down">Go to the passkey</button></div>
     <aside class="su-note" id="su-note" hidden>
       <p data-only="test"><b>This sign-up is only for the tests.</b> A 6-digit code is enough for now. Opidia then opens in three phases:</p>
       <p data-only="pilote"><b>Opidia opens in three phases.</b> Here is the rule, from the first day:</p>
@@ -1925,7 +1931,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       <li>In the pilot, each endorsement is worth one point. Giving a voice to someone affects posting allowances only.</li>
       <li>One option under consideration for headlines only is 3 points for a Voice and 10 for a Big Voice, capped together at 40% of the score. The unweighted ranking would appear alongside it.</li>
       <li>To give a ▲ to a headline, open the article first.</li>
-      <li>Every headline links to its source.</li>
+      <li>Every headline comes from a listed media outlet and links to its source.</li>
       <li>A Voice or a Big Voice can add a note that explains a headline. It shows if it gets more ▲ than ▼.</li>
       <li>For the first hour, a headline's score is hidden.</li>
       <li>The older a headline, the lower it goes.</li>
@@ -1951,6 +1957,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
     <p data-only="test">Your choices, so that the site and the test version open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches, the kind of cards to rate and the explanations already read. In the test version, a long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.</p>
     <p data-only="pilote">Your choices, so that the site and Opidia open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches, the kind of cards to rate and the explanations already read. A long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.</p>
     <p>The cards you skip are remembered by this browser only, for your account. The list is erased when you sign out, or if the browser deletes the data of the site. Opidia receives it with each request for cards, to leave them out, and does not record it.</p>
+    <p>If you choose themes for your cards, Opidia keeps them and their order with your account, and nobody else sees them. Where you are in their sequence is remembered by this browser only, until you sign out. Opidia receives it with each request for cards and does not record it.</p>
     <p data-only="pilote">Your passkey is kept by your device, or by the password manager you chose. Opidia never receives its secret half.</p>
     <div data-only="test">
     <h2>If you create a test account</h2>
@@ -1964,7 +1971,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
     <div data-only="pilote">
     <h2>If you create an account</h2>
     <p>Opidia records the public half of your passkey, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, reports, who you give your voice to, and what you write, rate and check in the Workshop. For a pioneer: the place, and the day it was obtained or lost. No name, no e-mail address, no phone number.</p>
-    <p>The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional. Your nationality also chooses the starting country of your cards and of the ranking. You can pick another one, or all countries.</p>
+    <p>The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional. Your nationality also chooses the starting country of your cards and of the ranking. You can pick another one, or all countries. To choose some of your cards, Opidia also looks at the last twelve pages you rated, whatever the rating. Close pages are found with public reading totals from Wikimedia. Opidia does not send it your ratings.</p>
     <p>Others see your pseudonym, nationality, sex, age group, comments, articles, long posts, what you write in the Workshop and, if you have it and do not hide it, the Pioneer badge. They also see how many voices you receive, never who gives them. They never see your ratings, only their average once you have given 20.</p>
     <p>One cookie keeps you signed in for 90 days. Your IP address is kept for two hours at most, to stop repeated attempts to get into an account.</p>
     <p>The photos of the press articles come from the newspapers, which receive your IP address when they are displayed.</p>
@@ -2030,7 +2037,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">Figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2026.12.29</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2026.12.30</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span></div></div>
 
@@ -2393,7 +2400,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "In the app, only your browser remembers them. This memory is erased when you sign out, or if the browser deletes the data of the site.": "Dans l'application, seul votre navigateur s'en souvient. Cette mémoire s'efface quand vous vous déconnectez, ou si le navigateur supprime les données du site.",
     "This setting chooses the cards the \"Rate\" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.": "Ce réglage choisit les cartes que l'écran « Noter » vous propose, et leur ordre. Les filtres au-dessus des cartes sont les mêmes. Il ne change aucun résultat, et personne d'autre ne le voit.",
     "apply.cards": "Appliquer",
-    "No interest": "Aucun intérêt",
+    "No opinion": "Pas d'avis",
     "Skip": "Passer",
     "General opinion": "Avis général",
     "Topic and general opinion": "Sujet et avis général",
@@ -2640,8 +2647,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Sex": "Sexe",
     "Nationality": "Nationalité",
     "Remove the filter": "Retirer le filtre",
-    "{0} person answered \"No interest\".": "{0} personne a répondu « Aucun intérêt ».",
-    "{0} people answered \"No interest\".": "{0} personnes ont répondu « Aucun intérêt ».",
+    "{0} person answered \"No opinion\".": "{0} personne a répondu « Pas d'avis ».",
+    "{0} people answered \"No opinion\".": "{0} personnes ont répondu « Pas d'avis ».",
     "These are the opinions of the people who rated here, not of the whole population.": "Ce sont les avis des personnes qui ont noté ici, pas ceux de toute la population.",
     "See how it is worked out": "Voir le calcul",
     "How opinions changed": "L'évolution des avis",
@@ -2733,6 +2740,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "{0} more participant is needed to enter the ranking.": "Il manque {0} participant pour entrer au classement.",
     "More ▲ than ▼ are needed to enter the ranking.": "Il faut plus de ▲ que de ▼ pour entrer au classement.",
     "Everyone gives one ▲ or one ▼ per article. The calculation is the same for everyone.": "Chacun donne un ▲ ou un ▼ par article. Le calcul est le même pour tout le monde.",
+    "An article always comes from a listed media outlet.": "Un article vient toujours d'un média de la liste.",
     "Only the ▲ and ▼ of the last {0} hours count.": "Seuls comptent les ▲ et les ▼ des {0} dernières heures.",
     "To enter the ranking, an article needs {0} participants, and more ▲ than ▼.": "Pour entrer au classement, il faut {0} participants, et plus de ▲ que de ▼.",
     "The best score makes the headline. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).": "Le meilleur score fait le grand titre. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).",
@@ -3224,7 +3232,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Your passkey is kept by your device, or by the password manager you chose. Opidia never receives its secret half.": "Votre clé d'accès est gardée par votre appareil, ou par le gestionnaire de mots de passe que vous avez choisi. Opidia ne reçoit jamais sa moitié secrète.",
     "If you create an account": "Si vous créez un compte",
     "Opidia records the public half of your passkey, a pseudonym, and what you do: ratings, comments, articles, long posts, ▲ and ▼, reports, who you give your voice to, and what you write, rate and check in the Workshop. For a pioneer: the place, and the day it was obtained or lost. No name, no e-mail address, no phone number.": "Opidia enregistre la moitié publique de votre clé d'accès, un pseudonyme, et ce que vous faites : notes, commentaires, articles, textes longs, ▲ et ▼, signalements, à qui vous donnez votre voix, et ce que vous écrivez, notez et vérifiez dans la Fabrique. Pour un pionnier : sa place, et le jour où il l'a eue ou perdue. Ni nom, ni adresse e-mail, ni numéro de téléphone.",
-    "The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional. Your nationality also chooses the starting country of your cards and of the ranking. You can pick another one, or all countries.": "La première fois que vous notez ou écrivez, Opidia demande votre nationalité, votre sexe et votre année de naissance. La ville est facultative. Votre nationalité sert aussi à choisir le pays de départ de vos cartes et du classement. Vous pouvez en prendre un autre, ou tous les pays.",
+    "The first time you rate or write, Opidia asks your nationality, your sex and your year of birth. Your town is optional. Your nationality also chooses the starting country of your cards and of the ranking. You can pick another one, or all countries. To choose some of your cards, Opidia also looks at the last twelve pages you rated, whatever the rating. Close pages are found with public reading totals from Wikimedia. Opidia does not send it your ratings.": "La première fois que vous notez ou écrivez, Opidia demande votre nationalité, votre sexe et votre année de naissance. La ville est facultative. Votre nationalité sert aussi à choisir le pays de départ de vos cartes et du classement. Vous pouvez en prendre un autre, ou tous les pays. Pour choisir une partie des cartes, Opidia regarde aussi les douze dernières pages que vous avez notées, sans tenir compte de la note. Les pages proches sont trouvées grâce à des totaux de lecture publiés par Wikimedia. Opidia ne lui transmet pas vos notes.",
     "One cookie keeps you signed in for 90 days. Your IP address is kept for two hours at most, to stop repeated attempts to get into an account.": "Un cookie garde votre connexion ouverte pendant 90 jours. Votre adresse IP est gardée deux heures au plus, pour arrêter ceux qui essaient d'entrer de force dans un compte.",
     "When verification begins": "Au début de la vérification",
     "This calendar may change. If many people join Opidia, we may bring the checks forward, to keep out bots and duplicate accounts sooner. We will announce the new dates in advance.": "Ce calendrier peut évoluer. Si beaucoup de monde rejoint Opidia, nous pourrons avancer les vérifications, pour écarter plus tôt les bots et les doublons. Nous annoncerons les nouvelles dates à l'avance.",
@@ -3267,6 +3275,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Your phone or your computer creates a passkey for Opidia. You open it with your fingerprint, your face or the code of your device. No password, no e-mail.": "Votre téléphone ou votre ordinateur crée une clé d'accès pour Opidia. Vous l'ouvrez avec votre empreinte, votre visage ou le code de votre appareil. Pas de mot de passe, pas d'e-mail.",
     "Use the passkey you created for Opidia, on this device or on a device that shares its passkeys with it.": "Utilisez la clé d'accès que vous avez créée pour Opidia, sur cet appareil ou sur un appareil qui partage ses clés avec lui.",
     "Create my passkey": "Créer ma clé d'accès",
+    "One passkey is enough for all your communities. Then you go back to where you were.": "Une seule clé suffit pour toutes vos communautés. Ensuite, vous revenez là où vous étiez.",
+    "Go to the passkey": "Aller à la clé",
     "Enter with my passkey": "Entrer avec ma clé d'accès",
     "Without an e-mail, Opidia cannot give a lost account back. If you lose the device that keeps your passkey and the passkey is not backed up, you will have to create a new account.": "Sans e-mail, Opidia ne peut pas vous rendre un compte perdu. Si vous perdez l'appareil qui garde votre clé d'accès et qu'elle n'est pas sauvegardée, il faudra créer un nouveau compte.",
     "Before you rate or write, three questions. They are asked only once.": "Avant de noter ou d'écrire, trois questions. Elles ne sont posées qu'une fois.",
@@ -3394,7 +3404,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "You can change your username once a year.": "Vous pouvez changer de pseudo une fois par an.",
     "Each day, you have 5 ▲ to give to headlines. The headlines with the highest score make the front page.": "Chaque jour, vous avez 5 ▲ à donner aux titres. Les titres avec le plus gros score font la Une.",
     "To give a ▲ to a headline, open the article first.": "Pour donner un ▲ à un titre, ouvrez d'abord l'article.",
-    "Every headline links to its source.": "Chaque titre a un lien vers sa source.",
+    "Every headline comes from a listed media outlet and links to its source.": "Chaque titre vient d'un média de la liste et a un lien vers sa source.",
     "A Voice or a Big Voice can add a note that explains a headline. It shows if it gets more ▲ than ▼.": "Une Voice ou un Big Voice peut ajouter une note qui explique un titre. Elle s'affiche si elle reçoit plus de ▲ que de ▼.",
     "For the first hour, a headline's score is hidden.": "Pendant la première heure, le score d'un titre est caché.",
     "The older a headline, the lower it goes.": "Plus un titre vieillit, plus il descend.",
@@ -3438,6 +3448,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     /* Privacy */
     "Privacy": "Confidentialité",
     "Nothing is asked of you to read this site: no name, no e-mail address, no account. It measures no audience. Like any website, the server that hosts it receives your IP address when you load a page.": "Pour lire ce site, on ne vous demande rien : ni nom, ni adresse e-mail, ni compte. Il ne mesure pas l'audience. Comme pour tout site web, le serveur qui l'héberge reçoit votre adresse IP quand vous chargez une page.",
+    "If you choose themes for your cards, Opidia keeps them and their order with your account, and nobody else sees them. Where you are in their sequence is remembered by this browser only, until you sign out. Opidia receives it with each request for cards and does not record it.": "Si vous choisissez des thèmes pour vos cartes, Opidia les garde avec leur ordre dans votre compte, et personne d'autre ne les voit. Votre place dans leur suite n'est retenue que par ce navigateur, jusqu'à la déconnexion. Opidia la reçoit à chaque demande de cartes et ne l'enregistre pas.",
     "The cards you skip are remembered by this browser only, for your account. The list is erased when you sign out, or if the browser deletes the data of the site. Opidia receives it with each request for cards, to leave them out, and does not record it.": "Les cartes que vous passez ne sont retenues que par ce navigateur, pour votre compte. La liste s'efface quand vous vous déconnectez, ou si le navigateur supprime les données du site. Opidia la reçoit à chaque demande de cartes, pour les écarter, et ne l'enregistre pas.",
     "What stays in your browser": "Ce qui reste dans votre navigateur",
     "Your choices, so that the site and the test version open the same way next time: the language, the light or dark mode, the language of your Wikipedia searches, the kind of cards to rate and the explanations already read. In the test version, a long post you are writing stays on your device until you publish it or sign out. Your actions in the simulator are kept in the page and disappear when you close it.": "Vos choix, pour que le site et la version de test s'ouvrent de la même façon la fois suivante : la langue, le mode clair ou sombre, la langue de vos recherches Wikipédia et le type de cartes à noter. Dans la version de test, un texte long en cours d'écriture reste sur votre appareil jusqu'à sa publication ou votre déconnexion. Vos actions dans le simulateur restent dans la page et disparaissent quand vous la fermez.",
@@ -4041,12 +4052,13 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     key_unknown: 'No account matches this passkey. It may have been deleted: you can create an account.', key_taken: 'This passkey already has an account. Choose "Sign in".',
     key_none: 'This browser does not know passkeys. Update it, or try another device.', key_stopped: 'Nothing was done: the request was cancelled, or it took too long.',
     key_site: 'Passkeys do not work at this address.' };
+  var suGroups = '';      /* where the communities' front pages live, a separate service (server/communautes.py); empty: closed */
   function stage(phase) {   /* "test" or "pilote": shows the passages marked data-only for this stage */
     if (phase === 'test') document.documentElement.setAttribute('data-phase', phase); else document.documentElement.removeAttribute('data-phase');
   }
   fetch('/api/version').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d) return;
-    stage(d.phase);
+    stage(d.phase); suGroups = d.communautes || '';
     if (typeof d.code === 'string' && /^https:\/\//.test(d.code)) {   /* the code is published: the links marked data-code-link lead to it */
       document.documentElement.setAttribute('data-code', '');
       document.querySelectorAll('a[data-code-link]').forEach(function (a) { a.href = d.code; });
@@ -4060,12 +4072,19 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     ['su-key', 'su-code', 'su-who', 'su-in', 'su-off'].forEach(function (id) { $(id).hidden = id !== step; });
     $('su-note').hidden = step !== 'su-key' && step !== 'su-code';      /* the three phases are read before creating the account; they do not push the questions down the screen */
     $('su-why').hidden = $('su-later').hidden = SU.phase === 'test';
+    $('su-back').hidden = $('su-note').hidden || !/^#groupes/.test(suMark('opidia-back'));      /* sent here by a community: say what the passkey is for, and where one goes next */
   }
   function suMark(name, value) {   /* a mark that lives as long as the tab; read with no value, removed with '' */
     try { if (value === undefined) return sessionStorage.getItem(name) || ''; if (value) sessionStorage.setItem(name, value); else sessionStorage.removeItem(name); } catch (err) {}
     return '';
   }
-  var suShelf = '';          /* où l'application range les cartes passées de ce compte, dans ce navigateur (skipKey, web/app/app.js) */
+  function suLeave() {      /* signing out closes the communities too, in every tab, then comes back here (lock, communautes/communautes.js) */
+    var open = '';
+    try { open = suGroups && localStorage.getItem('opidia-communautes'); localStorage.removeItem('opidia-communautes'); } catch (err) {}
+    if (open) location.href = suGroups + '/#verrou=entrer';
+    return !!open;
+  }
+  var suShelf = '';          /* où l'application range les cartes passées de ce compte et la suite de ses thèmes, dans ce navigateur (skipKey et flowKey, web/app/app.js) */
   function suState(account) {
     suShelf = account ? account.shelf : '';
     var test = SU.phase === 'test';
@@ -4119,6 +4138,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     suMark('opidia-back', ''); suMark('opidia-ask', '');
     location.href = 'app.html' + (/^#[\w\/.%-]*$/.test(back) ? back : '');
   }
+  $('su-down').addEventListener('click', function () { $('su').scrollIntoView({ block: 'start' }); $(SU.phase === 'test' ? 'su-digits' : 'su-b3').focus({ preventScroll: true }); });
   $('su-later').addEventListener('click', function (e) { e.preventDefault(); suEnter(); });
   function suAfter(account) {   /* signed in: the three questions now (test version, or sent by the app), or straight into the app */
     if (account.complete || !(SU.phase === 'test' || SU.ask)) { suEnter(); return; }
@@ -4187,7 +4207,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (p.zip && p.state !== 'down' && !code) { suError('su-e2', { error: p.state !== 'ok' ? 'zip' : p.list.length ? 'town' : 'town_none' }); $(p.list.length ? 'su-towns' : 'su-zip').focus(); return; }
     suSend(this, 'su-e2', 'PUT', 'me', { country: $('su-country').value, sex: sex.value, birth: year, town: code ? { zip: p.zip, code: code } : null }, suEnter);
   });
-  $('su-out').addEventListener('click', function () { suApi('DELETE', 'session').then(function () { try { localStorage.removeItem('opidia-passees-' + suShelf); } catch (err) {} suState(null); }, function () { suShow('su-off'); }); });
+  $('su-out').addEventListener('click', function () { suApi('DELETE', 'session').then(function () { try { localStorage.removeItem('opidia-passees-' + suShelf); localStorage.removeItem('opidia-suite-' + suShelf); } catch (err) {} if (suLeave()) return; suState(null); }, function () { suShow('su-off'); }); });
   $('su-again').addEventListener('click', suCheck);
 
   /* ---------- Custom feed page: one setting to try ---------- */
@@ -4848,7 +4868,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       voice: (function () { var o = {}, u = VOX_TOP[1]; if (u) o[u.main] = u.id; return o; })() };   /* and already gave their voice in one category, to the second */
   }
   /* tab: the screen shown. home: the last screen opened under Popularity and Opinion. user, detail, wiki, art: the page open over it, and stack the ones underneath. pop: the window open.
-     kind: people or topics, on the three screens of Popularity. grp: the category of the cards; rgrp, role, life, sort: the ranking. none, skip, dlast: the cards marked "No interest", the ones skipped,
+     kind: people or topics, on the three screens of Popularity. grp: the category of the cards; rgrp, role, life, sort: the ranking. none, skip, dlast: the cards marked "No opinion", the ones skipped,
      and the last card left, so that it can be taken back. fil: the filter of the results. evo, evoAt, evoThen: the period of the curve, the moment chosen on it (0 to 1, null when nobody touched it), and whether it is drawn around the story of the page (STORIES). again, just: the topic being rated again, and the one just rated. mine to papers: the settings. */
   var S = freshState(), B = 'top';
 
@@ -5481,6 +5501,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
      One box per topic, grouped by category. The size of a box is the number of ratings it received over the period; its colour is the general
      opinion of those ratings (their median: five degrees, from "Very negative" to "Very positive", the colours of the five ratings); its figure
      is their average. The word comes first. Topics and people are never on the same map.
+     The photo takes the room left under the name, beside the figure: it hides nothing, and the colour stays around it (hotPic).
      The average, and not a percentage of the pop score: it means the same thing with three ratings or three million, so the app can show it too.
      The same screen exists in the app after sign-up (web/app/app.js, #hot),
      where it only shows real ratings. ---------- */
@@ -5513,11 +5534,16 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   }
   function place(list, res) { res.set.forEach(function (o) { var it = list[o[0]]; it.x = o[1]; it.y = o[2]; it.w = o[3]; it.h = o[4]; it.read = o[5]; }); }
   /* How a box of w by h pixels reads: the share of the name it can show (0 to 1), with its figure. The style sheet writes the name above the figure,
-     on up to three lines, or beside it when the box is low; a letter is about 6.4 pixels wide and a line 13 pixels tall. The best shape is a little wider than tall. */
+     on up to three lines, or beside it when the box is low; a letter is about 6.4 pixels wide and a line 13 pixels tall. The best shape is almost square. */
   function hotFit(w, h, letters) {
     var lines = h >= 64 ? 3 : h >= 51 ? 2 : h >= 32 ? 1 : 0, above = w < 58 ? 0 : lines * (w - 12) / 6.4 * (lines > 1 ? 0.8 : 1), beside = h < 21 || w < 92 ? 0 : (w - 66) / 6.4;
     /* fourteen letters are enough to know a name; the square root makes one box that cannot be read cost more than two that are cut short */
-    return { fit: Math.sqrt(Math.max(0, Math.min(1, Math.max(above, beside) / Math.min(letters, 14)))), bad: Math.abs(Math.log(w / h / 1.6)) };
+    return { fit: Math.sqrt(Math.max(0, Math.min(1, Math.max(above, beside) / Math.min(letters, 14)))), bad: Math.abs(Math.log(w / h / 1.1)) };
+  }
+  /* Is there room for a photo under the name? It takes 28 pixels in height: below that, nobody can be recognised. */
+  function hotPic(w, h, letters) {
+    var lines = Math.max(1, Math.min(3, Math.ceil(letters * (w >= 104 && h >= 66 ? 7.4 : 6.5) / (w - 10)))), left = h - 12 - lines * (w >= 104 && h >= 66 ? 15 : 13);
+    return w < 104 && h >= 112 ? w >= 56 && left >= 46 : w >= 78 && left >= 28;   /* a narrow, tall box: the photo goes under the figure */
   }
   /* The whole map: groups: [{ v, rows: [{ v, len }] }], both lists with the largest first; len is the number of letters of a name.
      px: the width of the map on the screen, in pixels; H: its height, when its width is HOT_W. Each group has a title, 17 pixels tall. */
@@ -5568,14 +5594,14 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       sum += g.v;
     });
     groups.forEach(function (g) { g.v = Math.max(g.v, sum * HOT_GMIN); });
-    /* A little taller than wide; taller still in a narrow frame, so that each box keeps room for a name (about 7,000 square pixels) */
-    H = HOT_W * Math.max(1.16, Math.min(1.6, 7000 * list.length / (px * px)));
+    /* A little taller than wide; taller still in a narrow frame, so that each box keeps room for a name and a photo (about 11,000 square pixels) */
+    H = HOT_W * Math.max(1.16, Math.min(2, 11000 * list.length / (px * px)));
     hotLayout(groups.sort(function (a, b) { return b.v - a.v; }), px, H);
     var map = groups.map(function (g) {
       return '<section class="hm-g" style="' + hotBox(g, HOT_W, H) + '" aria-label="' + esc(gname(g.grp)) + '"><p class="hm-h" aria-hidden="true" data-raw><span>' + esc(gname(g.grp)) + '</span><small>' + nrat(g.n) + '</small></p><div class="hm-in">' +
         g.rows.map(function (o) {
-          var name = esc(L(o.t, 'name')), txt = sg(o.m, 1);
-          return '<button type="button" class="hm-c" data-act="open" data-id="' + o.t.id + '" data-lv="' + LEVELS[o.i] + '" style="' + hotBox(o, g.read.iw, g.read.ih) + '" aria-label="' + esc(tr('{0}: {1} ratings, {2}, average {3}', L(o.t, 'name'), num(o.n), tr(LNAME[o.i]), txt)) + '" data-raw><span class="hm-t"><b>' + name + '</b><small>' + txt + '</small></span></button>';
+          var name = esc(L(o.t, 'name')), txt = sg(o.m, 1), p = hotPic(o.w * px / HOT_W, o.h * px / HOT_W, o.len) && photo(o.t.wiki);
+          return '<button type="button" class="hm-c" data-act="open" data-id="' + o.t.id + '" data-lv="' + LEVELS[o.i] + '" style="' + hotBox(o, g.read.iw, g.read.ih) + '" aria-label="' + esc(tr('{0}: {1} ratings, {2}, average {3}', L(o.t, 'name'), num(o.n), tr(LNAME[o.i]), txt)) + '" data-raw><span class="hm-t"><b>' + name + '</b><small>' + txt + '</small>' + (p ? '<img' + (/\.svg|\.png/.test(p[3] || p[0]) && (S.kind === 'topics' || /\.svg/.test(p[3] || p[0])) ? ' class="logo"' : '') + ' src="' + esc(p[3] || p[0]) + '" alt="" referrerpolicy="no-referrer" data-wiki="' + esc(o.t.wiki) + '">' : '') + '</span></button>';
         }).join('') + '</div></section>';
     }).join('');
     /* The two lists leave "Neutral" out: it is neither positive nor negative. The word decides first, then the average. */
@@ -5591,7 +5617,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
 
   /* ---------- Rate, the first screen of Popularity: one card at a time, as in the app after sign-up (web/app/app.js).
      The cards are the sample topics with no rating sent in this visit, the ones with a large photo first.
-     Five faces for the five ratings. "No interest" is an opinion apart, not a rating. "Skip" records nothing: the card comes back only when asked for. ---------- */
+     Five faces for the five ratings. "No opinion" is an answer apart, not a rating. "Skip" records nothing: the card comes back only when asked for. ---------- */
   var DOTS = '<circle cx="8.4" cy="9.7" r="1.55"/><circle cx="15.6" cy="9.7" r="1.55"/>';
   var FACES = {
     0: DOTS + '<path d="M7.4 17.5q4.6-4.9 9.2 0M5.7 5.5l4.1 2M18.3 5.5l-4.1 2"/>',
@@ -5642,7 +5668,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       return '<button type="button" data-act="' + act + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + ' data-v="' + lv + '" data-lv="' + lv + '" aria-label="' + esc(sgi(VAL[i]) + ', ' + tr(LNAME[i])) + '" title="' + esc(tr(LNAME[i])) + '"><i>' + smiley(i) + '</i><b>' + sgi(VAL[i]) + '</b></button>';
     }).join('') + '</div>';
   }
-  function noneButton(act, id) { return '<p class="none-row"><button type="button" class="none" data-act="' + act + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + ' data-v="none"><i>' + smiley('none') + '</i>No interest</button></p>'; }
+  function noneButton(act, id) { return '<p class="none-row"><button type="button" class="none" data-act="' + act + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + ' data-v="none"><i>' + smiley('none') + '</i>No opinion</button></p>'; }
   function filBar() {
     var people = S.kind === 'people', mine = myGroups(S.kind), fine = myRoles(S.kind), n = mine.length + fine.length,
       what = fine.length ? (mine.length === 1 ? [gname(mine[0])] : []).concat(rname(fine[0])).join(' · ') + (fine.length > 1 ? ' +' + (fine.length - 1) : '') : n ? gname(mine[0]) + (n > 1 ? ' +' + (n - 1) : '') : '';
@@ -5721,7 +5747,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     seal.hidden = lv === null; el.classList.toggle('sealed', lv !== null);
     if (lv !== null) {
       seal.setAttribute('data-lv', lv);
-      seal.innerHTML = '<span class="seal-me"><i>' + smiley(i) + '</i><b>' + esc(tr(lv === 'none' ? 'No interest' : LNAME[i])) + '</b>' + (lv === 'none' ? '' : '<small>' + sgi(VAL[i]) + '</small>') + '</span>';
+      seal.innerHTML = '<span class="seal-me"><i>' + smiley(i) + '</i><b>' + esc(tr(lv === 'none' ? 'No opinion' : LNAME[i])) + '</b>' + (lv === 'none' ? '' : '<small>' + sgi(VAL[i]) + '</small>') + '</span>';
     }
     [].forEach.call(body.querySelectorAll('.rate5 button, .none'), function (b) { b.classList.toggle('on', lv !== null && b.getAttribute('data-v') === String(lv)); });
   }
@@ -5761,7 +5787,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       DK.timer = setTimeout(leave, SHOW.read);
     }, SHOW.wait);
   }
-  function deckSkip() {   /* skip: no opinion is recorded; the card leaves at once, the animation only shows it */
+  function deckSkip() {   /* skip: nothing is recorded; the card leaves at once, the animation only shows it */
     var t = deckList()[0], wrap = body.querySelector('.card-rate');
     if (!t || !wrap || DK.busy) return;
     DK.busy = true; deckKeep(t, true); if (S.review) S.seen2[t.id] = true; else S.skip[t.id] = true;
@@ -5840,7 +5866,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       (on ? '<p class="res-all"><u></u><span>' + tr('Everyone') + (LANG === 'fr' ? ' : ' : ': ') + '<b>' + esc(verdictOf(all).word) + '</b> · ' + nrat(tot) + '</span></p>' : '') +
       '<ul class="poll">' + [4, 3, 2, 1, 0].map(function (i) {
         return '<li data-lv="' + LEVELS[i] + '"' + (!v.half && i === v.i ? ' class="mid"' : '') + '><span>' + tr(LNAME[i]) + '</span><i style="--w:' + (lv[i] / n).toFixed(4) + '">' + (on ? '<u style="--a:' + (all[i] / tot).toFixed(4) + '"></u>' : '') + '</i><b>' + pct(Math.round(100 * lv[i] / n)) + '</b><small>' + num(lv[i]) + '</small></li>';
-      }).join('') + '</ul>' + (on ? '' : '<p class="res-none">' + ico('off') + '<span><b>' + tr(none === 1 ? '{0} person answered "No interest".' : '{0} people answered "No interest".', num(none)) + '</b> ' + tr('This answer does not count in the general opinion.') + '</span></p>') + '</div>' +
+      }).join('') + '</ul>' + (on ? '' : '<p class="res-none">' + ico('off') + '<span><b>' + tr(none === 1 ? '{0} person answered "No opinion".' : '{0} people answered "No opinion".', num(none)) + '</b> ' + tr('This answer does not count in the general opinion.') + '</span></p>') + '</div>' +
       '<p class="res-who">These are the opinions of the people who rated here, not of the whole population.</p>' +
       '<details class="calc" data-k="calc"><summary>See how it is worked out</summary><div data-raw><p class="res-how">' + tr('Line up all the ratings, from the lowest to the highest. The one in the middle gives the general opinion: it is the median.') + ' ' + tr('If two ratings are in the middle, the lower one is kept.') + (v.split ? ' ' + tr('We say "divided" when at least 4 ratings in 10 are negative and at least 4 in 10 are positive.') : '') + '</p>' +
       '<dl class="res-nums"><div><dt>' + tr('Pop score') + '</dt><dd>' + sgi(Math.round(lv.reduce(function (a, x, i) { return a + x * VAL[i]; }, 0))) + '</dd><small>' + tr('all the ratings added up') + '</small></div><div><dt>' + tr('Average') + '</dt><dd>' + sg(lv.reduce(function (a, x, i) { return a + x * VAL[i]; }, 0) / n, 1) + '</dd><small>' + tr('the average rating, from −10 to +10') + '</small></div></dl>' +
@@ -6166,7 +6192,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     return '<h4 id="pop-t">▲ or ▼?</h4>' + (done ? '<p data-raw>' + esc(tr('Your {0} is counted. Tap it again to cancel it.', done)) + '</p>' : '') + '<dl class="arrows"><div><dt data-raw>▲</dt><dd>This article deserves to be seen more.</dd></div><div><dt data-raw>▼</dt><dd>This article deserves to be seen less.</dd></div><div><dt class="void">Neither</dt><dd>I am not saying either way.</dd></div></dl><p><b>You can disagree with an article and put it on the front page.</b></p>' + nHow();
   }
   function nRules() {
-    return '<h4 id="pop-t">How is the front page made?</h4><p>Everyone gives one ▲ or one ▼ per article. The calculation is the same for everyone.</p><ul class="una"><li data-raw>' + [tr('Only the ▲ and ▼ of the last {0} hours count.', UNE.hours), tr('To enter the ranking, an article needs {0} participants, and more ▲ than ▼.', UNE.enough),
+    return '<h4 id="pop-t">How is the front page made?</h4><p>Everyone gives one ▲ or one ▼ per article. The calculation is the same for everyone.</p><ul class="una"><li data-raw>' + [tr('An article always comes from a listed media outlet.'), tr('Only the ▲ and ▼ of the last {0} hours count.', UNE.hours), tr('To enter the ranking, an article needs {0} participants, and more ▲ than ▼.', UNE.enough),
       tr('The best score makes the headline. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).', UNE.weight) + ' ' + tr('{0} ▲ and {1} ▼ give {2}; {3} ▲ and {4} ▼ give {5}.', 45, 5, npc(100 * nRate(45, 5)), 500, 400, npc(100 * nRate(500, 400))), tr('A newspaper has at most {0} articles among the first {1}.', UNE.paper, UNE.first),
       tr('One place in {0} goes to a recent article few people have judged, drawn at random: “To discover”.', UNE.one), tr('When several newspapers have the same headline, their articles are gathered.')].map(esc).join('</li><li data-raw>') + '</li></ul>' +
       '<p class="hint">What does not count: clicks, reading time, the number of comments, the popularity of the person who shares, the commercial interests of Opidia and your opinions.</p>';
@@ -7062,7 +7088,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   var ZW = [SW.max - SW.z2, SW.z2 - SW.z1, 2 * SW.z1, SW.z2 - SW.z1, SW.max - SW.z2];   /* the width of each zone on the meter */
   var drag = null, demo = null, demoDone = false;
   function swipeLevel(dx) { var a = Math.abs(dx); return a < SW.dead ? null : a < SW.z1 ? 0 : (a < SW.z2 ? 1 : 2) * (dx > 0 ? 1 : -1); }
-  /* The card of the Rate screen follows the same rule, sideways only here, so that the page still scrolls under the finger. In the app, up means "No interest". */
+  /* The card of the Rate screen follows the same rule, sideways only here, so that the page still scrolls under the finger. In the app, up means "No opinion". */
   function paintCard(d) {
     var lv = swipeLevel(d.dx), half = Math.max(0, d.el.offsetWidth / 2 - 62);
     d.el.style.transform = 'translateX(' + d.dx + 'px) rotate(' + d.dx / 24 + 'deg)';

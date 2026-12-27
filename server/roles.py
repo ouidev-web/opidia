@@ -342,6 +342,9 @@ COUNTRIES_BY_HAND = {
     "Q853781": ("MC",),  # Charlotte Casiraghi
     "Q334871": ("IR",),  # Reza Pahlavi
     "Q28614": ("RU",),  # Garry Kasparov
+    "Q167828": ("RU",),  # Lev Yachine
+    "Q516921": ("GH", "FR",),  # André Ayew
+    "Q367861": ("GH", "FR",),  # Jordan Ayew
     "Q20666368": ("FR",),  # Bigflo et Oli
     "Q1122583": ("FR",),  # Indochine
     "Q329178": ("FR",),  # Justice

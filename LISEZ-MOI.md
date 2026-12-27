@@ -39,9 +39,9 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    « Autre › Ma commune ». Les autres ne la voient pas, et les résultats ne l'utilisent pas.
 3. **Popularité › Noter** : une carte à la fois, avec la photo entière, aux proportions de
    Wikipédia. Cinq visages de la même taille pour noter (−10, −3, 0, +3, +10) et, dessous,
-   « Aucun intérêt » et « Passer » (passer ne donne aucune note : la carte ne revient que si
+   « Pas d'avis » et « Passer » (passer ne donne aucune note : la carte ne revient que si
    on demande à la revoir). On peut aussi glisser la carte : un peu pour 0, plus loin pour ±3
-   ou ±10, à droite positif, à gauche négatif, vers le haut aucun intérêt.
+   ou ±10, à droite positif, à gauche négatif, vers le haut « Pas d'avis ».
    Après le choix, la carte montre votre visage, puis l'avis général des gens, et la
    suivante arrive toute seule au bout d'une seconde (toucher la carte pour aller plus
    vite). La bulle en haut à droite de la carte ouvre une fenêtre pour écrire un commentaire
@@ -57,7 +57,8 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    résultats, il n'y a pas de rang.
    **Popularité › Points chauds** : une carte des sujets les plus notés sur 24 h, 7 jours ou
    30 jours, rangés par catégorie. Plus une case est grande, plus le sujet a reçu de notes ;
-   sa couleur et son chiffre donnent la moyenne de ces notes, de −10 (rouge) à +10 (vert).
+   sa couleur donne l'avis général de ces notes (la médiane), son chiffre leur moyenne, de −10 à +10.
+   La photo, ronde, prend la place qui reste sous le nom ; une petite case n'en a pas.
    Une case sans couleur n'a pas assez de notes : donner leur moyenne laisserait deviner la
    note de quelqu'un. Toucher une case ouvre le sujet.
 4. Dans un sujet : noter, voir les résultats, commenter, ajouter un article de presse. Le
@@ -139,17 +140,33 @@ Les règles appliquées :
   La liste s'efface à la déconnexion, à la suppression du compte, ou avec « Effacer les cartes passées » ;
 - un geste a les mêmes distances partout (`SW` et `level`, dans `web/app/app.js` et dans le simulateur) : moins de 16 px, rien ;
   de 16 à 55 px, 0 ; de 56 à 111 px, ±3 ; à partir de 112 px, ±10. Un geste interrompu ou ramené au centre n'envoie rien ;
-- « Aucun intérêt » est un avis, mais pas une note : il est enregistré à part, affiché sous les
+- « Pas d'avis » est une réponse, mais pas une note : il est enregistré à part, affiché sous les
   résultats, et ne change ni l'avis général (la médiane), ni le score pop, ni la moyenne. Le
   sujet ne revient plus dans les cartes à noter ;
 - les cartes à noter (`server/pile.py`) : chacun choisit ses catégories, ses rôles ou rubriques, un pays, un statut et un
-  ordre. L'ordre de départ, « Suggestions » : trois pages parmi celles qui ont reçu le plus de notes, puis une à qui il en manque peu pour
-  un premier résultat. Les pages sans aucune note viennent ensuite, tirées pour chaque compte entre pages de rang voisin : personne n'est en
+  ordre. L'ordre de départ, « Suggestions » : une page proche de celles qu'on a notées (sans note, ou si rien n'est proche : une page de plus parmi les
+  plus notées), deux pages parmi celles qui ont reçu le plus de notes, puis une à qui il en manque peu pour un premier résultat. Les pages sans aucune note viennent ensuite, tirées pour chaque compte entre pages de rang voisin : personne n'est en
   tête pour tout le monde. « Les plus notées » suit strictement le nombre de notes. On ne lit jamais ce que disent les notes pour
   choisir une carte. Les trois autres (« Bientôt un résultat », « Les plus connues », « Au hasard ») se combinent. Quand une sélection
   est finie, l'écran le dit et propose d'élargir : rien ne la complète en silence.
   Limite connue : une page déjà très notée passe plus souvent, donc reçoit plus de notes. Une carte sur quatre va à une page
   qui en a peu, et les autres ordres restent à un geste ;
+- les centres d'intérêt (`server/priorites.py`, `server/themes.json`) : juste après l'inscription, chacun choisit jusqu'à cinq thèmes sur
+  vingt et un, dans l'ordre, et la part de découvertes (0, 10, 20 ou 30 %). Rien n'est coché d'avance, et « Choisir plus tard » suffit. Le premier thème ouvre
+  la pile, une carte par thème passe avant toute répétition, puis les places se partagent selon l'ordre (50, 30 et 20 sur 100 pour
+  trois thèmes). Une découverte vient d'un thème tiré au sort hors des choix. La carte dit toujours de quel thème elle vient. Ce qu'on
+  a noté, et comment, ne change jamais les thèmes. Trois vues alors : « Pour vous » (personnalités et sujets mêlés), « Personnalités »,
+  « Sujets ». Un filtre de catégorie ou de rôle passe avant les thèmes, et l'écran le dit ; un autre ordre que « Suggestions » ne les
+  regarde pas. Le serveur garde le choix, pas la suite : l'état tient dans le navigateur (`opidia-suite-…`) et revient avec chaque
+  demande. Changer les thèmes ou leur ordre recommence la suite. Après dix cartes, une question, une seule fois : « Ces suggestions
+  vous correspondent-elles ? » ; trois totaux dans le suivi, sans le compte (`server/admin.py`, `fit`) ;
+- les pages proches (`server/clickstream.py`, `server/clickstream.json`) : celles que les lecteurs de Wikipédia ouvrent l'une après l'autre, d'après les
+  totaux que Wikimedia publie chaque mois (Clickstream, CC0). Le serveur regarde les douze dernières pages notées, jamais la note : −10, 0 et +10
+  donnent les mêmes cartes. « Pas d'avis » et « Passer » n'amènent rien. Une carte sur quatre au plus, dans « Suggestions » et dans les centres
+  d'intérêt ; elle dit « Proche d'une page notée ». Dans un thème, elle ne passe pas devant un rôle plus important, et ni l'ordre des thèmes ni les
+  découvertes ne bougent. Sans aucune note, mais avec un filtre : les pages vers lesquelles les lecteurs vont le plus (« Souvent lue sur
+  Wikipédia »). Aucune page n'est ajoutée à la sélection. Les liens gardés sont décrits en haut de `tools/pile_clickstream.py` : entre deux
+  personnalités, seulement dans le sport et avec une page en commun (un club, une équipe, une compétition) ; vers un pays, aucun. Le navigateur redemande des cartes après la première note, puis toutes les quatre ;
 - le pays de départ des cartes est celui de la nationalité déclarée, tant que la personne n'en a pas choisi un ; le classement
   part du même pays. « Tous les pays » est un choix, gardé comme tel. L'âge, le sexe et la ville n'y jouent aucun rôle ;
 - « Les plus connues » :
@@ -157,7 +174,7 @@ Les règles appliquées :
   deux listes (du 23 décembre 2026 : presse, web et réseaux, puis lectures de Wikipédia en
   2026), mêlées une page sur deux à leurs jumelles `pile_premiers_x.txt` et `pile_sujets_x.txt` (ce dont on parlait le
   plus sur X en français cette semaine-là, compté les 23 et 24 décembre), puis les autres pages les plus lues de
-  Wikipédia. Les pays viennent en dernier : ouverts à la note et au commentaire, jamais mis en avant. Quelques pages ne sont jamais proposées
+  Wikipédia, mêlées une page sur deux à `tools/pile_foot.txt` (des footballeurs). Les pays viennent en dernier : ouverts à la note et au commentaire, jamais mis en avant. Quelques pages ne sont jamais proposées
   dans les cartes (`NEVER`) ; elles se trouvent par la recherche, se notent et se commentent comme les autres. Cet ordre sert à choisir les cartes ; il n'est jamais montré comme un classement ;
 - un pays peut avoir sa propre liste : `tools/pile_pays_ma.txt` pour le Maroc (495 personnalités, diaspora comprise). Elle passe devant
   dans les cartes de ce pays, et seulement là. Y être ne dit rien de la nationalité de quelqu'un : le pays affiché, et le classement
@@ -168,6 +185,9 @@ Les règles appliquées :
 - personnalités et sujets ne sont jamais mélangés. Wikidata dit si une page parle d'une personne
   et donne son métier : les personnalités sont rangées par métier (sport, politique, musique…),
   les sujets par rubrique ;
+- un article partagé vient toujours d'un média de la liste (`server/medias.txt` : 656 sites, 153 pays). Le lien doit mener à un
+  article, pas à un accueil ni à une rubrique. L'app montre la liste sous le champ de partage, et on peut y chercher. Un lien
+  partagé avant la liste n'entre plus à la Une, mais reste sur la page de son sujet et chez la personne qui l'a partagé ;
 - la Une (`server/une.py`) : seuls comptent les ▲ et les ▼ des 72 dernières heures. Un article entre au classement avec
   5 participants et plus de ▲ que de ▼. Son score est (▲ − ▼) / (▲ + ▼ + 10) ; à score égal, le plus récent passe devant.
   Deux articles du même journal au plus parmi les cinq premiers. Un emplacement sur cinq va à un article récent que peu de
@@ -218,8 +238,9 @@ Les règles appliquées :
   demande à l'IA un résumé court. Il ne paraît que si l'IA est branchée et si la discussion compte plus de
   cinq commentaires (`SUMMARY_MIN`). Seuls le titre et le texte des commentaires partent, sans les pseudonymes. Le
   résumé est gardé tant que le fil ne change pas (`server/posts.py`, `summary`) ;
-- l'accueil d'après l'inscription : un merci, la clé d'accès en trois phrases, puis « Qu'est-ce
-  qui vous intéresse dans le projet ? » (dix réponses, plusieurs choix). Les réponses sont gardées
+- l'accueil d'après l'inscription : un merci, avec le pseudonyme tiré au sort, qu'on garde ou qu'on change tout de suite, la clé d'accès en trois phrases, puis le choix des centres d'intérêt, avec ses trois
+  premières cartes en aperçu. « Qu'est-ce qui vous intéresse dans le projet ? » (dix réponses, plusieurs choix) vient à une visite
+  suivante, huit heures au moins après l'inscription (`accounts.VISIT`), une seule fois. Les réponses sont gardées
   sans le compte ; leurs totaux sont dans le suivi (`server/admin.py`, `welcome`). Juste après sa
   réponse, la personne voit « Et les autres, pourquoi sont-ils là ? » : une barre par raison, les
   siennes en vert. Des totaux seulement, et pas avant 5 réponses au pilote (`admin.others`, le même
@@ -229,6 +250,26 @@ Les règles appliquées :
 
 `python3 tools/publier.py` écrit `publication/opidia-org.zip`, à envoyer tel quel. La marche à
 suivre est dans la notice, en tête de ce zip.
+
+## La Une des communautés
+
+Un groupe a sa propre Une : une personne la crée avec un premier article, envoie une invitation, et chacun propose des
+articles et les range avec ▲ et ▼. **Fermée par défaut** : sans la variable `OPIDIA_COMMUNAUTES`, rien ne s'affiche dans l'app et
+le service ne démarre pas.
+
+L'essayer sur un Mac : `OPIDIA_COMMUNAUTES=http://127.0.0.1:8793 python3 run.py`, puis « Autre », « Mes communautés ». C'est une autre
+adresse, exprès : le navigateur n'y envoie jamais le cookie du compte.
+
+- Le service (`server/communautes.py`) a sa base (`OPIDIA_COMMUNAUTES_DB`, sinon le nom de la base suivi de `_communautes`) et n'importe aucun fichier
+  qui connaît les comptes. Un accès tiré au hasard par groupe ; rien de commun entre deux groupes, ni avec le compte.
+- Une seule clé d'accès, celle d'Opidia. La web app transmet au navigateur une valeur au hasard, dans la partie de l'adresse qui suit « # » :
+  aucun des deux serveurs ne la reçoit.
+- Ce que le service garde, et combien de temps : en tête de `server/communautes.py`. Ses limites aussi : il vérifie l'invitation, pas
+  l'inscription à Opidia, et il compte des accès, pas des personnes vérifiées.
+- L'équipe : `python3 tools/communautes.py` montre les signalements, retire un article, ferme une communauté.
+- En ligne : une seconde fonction Lambda, avec le même paquet que l'API et le gestionnaire `server.aws_communautes.handler`. Ses cinq variables
+  sont en tête de `server/aws_communautes.py` ; s'il en manque une, elle ne répond à rien. Il lui faut un sous-domaine et une base à part.
+  Les pages de `communautes/` se servent avec la règle `COMMUNITIES_CSP` de `server/local.py`.
 
 ## La Fabrique et les pionniers
 
@@ -284,8 +325,12 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/source.py` | La page `/code.txt` : tout le code du serveur dans un seul texte, à donner à lire à une IA. Fabriquée à partir des fichiers ; un fichier ajouté dans `server/` doit être nommé dans `FILES`. Un commentaire « Manifeste : », « Piliers : », « Charte : » ou « Transparence : » y recopie mot pour mot la phrase que le code applique, ou n'applique pas encore ; un essai vérifie que la phrase est toujours dans la page nommée |
 | `server/topics.py` | Sujets, notes, résultats, classement, points chauds, rubriques |
 | `server/pile.py` | Les cartes à noter : les règles et leurs parts, le réglage de chacun (`GET` et `PUT /api/pile`), la pile (`/api/deck`) |
+| `server/priorites.py`, `server/themes.json` | Les centres d'intérêt : quelles pages vont dans chaque thème, et dans quel ordre les thèmes se suivent. Les mots affichés sont dans `web/app/app.js` (`th-…`) |
+| `server/clickstream.py`, `server/clickstream.json` | Les pages proches de celles qu'on a notées. Le fichier est fabriqué par `tools/pile_clickstream.py` |
 | `server/posts.py` | Commentaires, articles, textes longs, ▲ et ▼, signalements, posts, profil |
 | `server/une.py` | La Une : quels articles, et dans quel ordre |
+| `server/communautes.py`, `communautes/` | La Une des communautés : le service à part, et ses pages. `tools/communautes.py` : les signalements, pour l'équipe |
+| `server/medias.py`, `server/medias.txt` | Les médias dont on peut partager un article, et ce qui distingue un article d'un accueil. La liste est fabriquée par `tools/medias.py` à partir d'un tableau `.xlsx` et de `tools/medias_ajouts.txt` |
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
 | `server/fabrique.py` | La Fabrique : les cinq axes, les questions, les discussions, les propositions et leurs notes, les décisions et les coulisses |
 | `server/admin.py` | Le suivi de l'équipe (`/admin.html`) : la clé, les totaux, les messages de « Votre avis sur Opidia » |
@@ -298,7 +343,8 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/ia.py` | L'IA qui lit la fiche Wikipédia d'une page : un ou deux rôles pour une personnalité, une rubrique pour un sujet. On ne lui envoie que le titre, la description et le début de la page ; chaque réponse doit s'appuyer sur des mots de la fiche, et le programme vérifie qu'ils y sont. Sans clé ou sans réponse, la page garde sa grande catégorie et se note quand même |
 | `server/local.py`, `server/aws.py` | Les deux façons de lancer l'API : sur un Mac, et sur Lambda |
 | `server/seed.json` | Les pages proposées dans la pile, sans aucune note, de la plus lue à la moins lue. Fait par `tools/pile_topics.py` |
-| `tools/pile_premiers.py` | Met les personnalités de `pile_premiers.txt`, puis les sujets de `pile_sujets.txt`, chacun mêlé à sa liste venue de X (`…_x.txt`), en tête de cette liste : `lire DOSSIER`, puis `ecrire DOSSIER`. À relancer après `pile_topics.py`, puis `roles_topics.py` |
+| `tools/pile_premiers.py` | Met les personnalités de `pile_premiers.txt`, puis les sujets de `pile_sujets.txt`, chacun mêlé à sa liste venue de X (`…_x.txt`), en tête de cette liste, puis répartit les footballeurs de `pile_foot.txt` dans la suite : `lire DOSSIER`, puis `ecrire DOSSIER`. À relancer après `pile_topics.py`, puis `roles_topics.py` |
+| `tools/pile_clickstream.py` | Refait les liens entre pages à partir des fichiers mensuels de Wikimedia, à relancer quand le catalogue change |
 | `tools/pile_pays.py` | Ajoute la liste d'un pays (`pile_pays_ma.txt` : le Maroc) : `lire DOSSIER`, puis `ecrire DOSSIER`, puis `tools/roles_topics.py`. Un autre pays : le même fichier, avec son code à deux lettres |
 | `tools/pile_topics.py` | Refait cette liste, à relancer tous les quelques mois : `lire DOSSIER` (une vingtaine de minutes), puis `ecrire DOSSIER`. Trois listes relues à la main, à côté : `pile_ajouts.txt` (sujets du quotidien), `pile_exclus.txt` (pages qu'on ne propose pas, mais qu'on peut chercher et noter), `pile_rangement.txt` (catégories corrigées) |
 | `tools/roles_topics.py` | Donne leurs rôles et leurs rubriques aux pages de `server/seed.json`, à relancer après `pile_topics.py` : `lire DOSSIER` (les faits de Wikidata, puis l'IA, une réponse gardée par page), puis `ecrire DOSSIER`. La clé de l'IA se lit dans `OPIDIA_AI_KEY` ou dans `data/cle-openai.txt`, jamais dans le code |
@@ -368,10 +414,14 @@ le navigateur, les filtres et l'ordre des cartes, les classements par rôle ou p
 Une rangée par `server/une.py`, le bouton « ⋯ » en haut à droite. Le catalogue est en version 23 (3 852 pages, avec une
 première liste par pays, celle du Maroc). Aucune variable et aucune collection de plus ; un index de plus, `pushes.at`.
 
+La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pages proches, la liste des médias acceptés, les photos dans
+« Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
+(4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
+
 Les résultats qui s'annoncent (`topics.news`, `GET` et `PUT /api/news`). Une note donnée quand le sujet n'a pas encore
 assez de notes porte la marque `wait`, dans `ratings`. Quand le résultat s'ouvre, l'écran « Noter » le dit à cette
 personne, et à elle seule, sur une ligne au-dessus des cartes. La marque part quand la liste ou la page du sujet est
-ouverte. La réponse ne dit jamais quelle note elle avait donnée. « Aucun intérêt » n'attend rien. Si c'est la note de la
+ouverte. La réponse ne dit jamais quelle note elle avait donnée. « Pas d'avis » n'attend rien. Si c'est la note de la
 personne qui ouvre le résultat, la carte le lui dit tout de suite. Au premier démarrage, la marque est posée une fois
 sur les notes déjà données (`topics._mark_waiting`).
 

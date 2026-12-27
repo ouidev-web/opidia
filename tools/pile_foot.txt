@@ -1,0 +1,608 @@
+# Des footballeurs, des footballeuses et des entraîneurs, d'hier et d'aujourd'hui, mêlés au reste de la liste de départ (server/seed.json).
+# Une ligne : identifiant Wikidata | titre de la page sur Wikipédia en français. Lu par tools/pile_premiers.py.
+Q59655998 | Randal Kolo Muani
+Q12897 | Pelé
+Q3192187 | Kalidou Koulibaly
+Q43729 | Andrés Iniesta
+Q6413296 | Kingsley Coman
+Q1347269 | Islam Slimani
+Q437048 | Wendie Renard
+Q68060 | Gianluigi Buffon
+Q266613 | Wayne Rooney
+Q62960177 | Eduardo Camavinga
+Q131234 | Toni Kroos
+Q17163 | Johan Cruyff
+Q115453 | Ivan Rakitić
+Q19903718 | Marcus Thuram
+Q178649 | Romário
+Q988626 | El-Hadji Diouf
+Q17500 | Xavi
+Q1907 | Hugo Lloris
+Q334890 | Sofiane Feghouli
+Q465343 | Eugénie Le Sommer
+Q43926 | Andrea Pirlo
+Q459830 | Steven Gerrard
+Q489039 | Raphaël Varane
+Q43666 | Thomas Müller (football)
+Q133903 | Virgil van Dijk
+Q187171 | Mario Mandžukić
+Q180326 | Lilian Thuram
+Q483577 | Rivaldo
+Q46679 | Idrissa Gueye (football, 1989)
+Q483309 | Sergio Ramos
+Q1839 | Laurent Blanc
+Q767469 | Yacine Brahimi
+Q454261 | Amandine Henry
+Q20110 | Francesco Totti
+Q41533 | Frank Lampard
+Q46347 | Patrick Vieira
+Q80471 | Miroslav Klose
+Q19898898 | Frenkie de Jong
+Q73400656 | Joško Gvardiol
+Q193625 | Marcel Desailly
+Q429039 | Roberto Carlos (football)
+Q26924482 | Ismaïla Sarr
+Q11584 | Iker Casillas
+Q13494 | Jean-Pierre Papin
+Q431343 | Rabah Madjer
+Q3191779 | Kadidiatou Diani
+Q624 | Alessandro Del Piero
+Q45613 | Paul Scholes
+Q376247 | Dimitri Payet
+Q83488 | Mesut Özil
+Q1894 | Memphis Depay
+Q161054 | Ivan Perišić
+Q176755 | Christophe Dugarry
+Q531814 | Kaká
+Q587620 | Cheikhou Kouyaté
+Q17507 | Gerard Piqué
+Q1916 | Patrice Évra
+Q176426 | Lakhdar Belloumi
+Q26203389 | Marie-Antoinette Katoto
+Q483027 | Paolo Maldini
+Q483583 | Alan Shearer
+Q184362 | Claude Makélélé
+Q44298 | Bastian Schweinsteiger
+Q43913 | Arjen Robben
+Q189217 | Davor Šuker
+Q269883 | Emmanuel Petit
+Q178683 | Cafu
+Q29168109 | Krépin Diatta
+Q17158 | Carles Puyol
+Q217482 | Youri Djorkaeff
+Q20740627 | Ismaël Bennacer
+Q3021812 | Delphine Cascarino
+Q67964 | Roberto Baggio
+Q128829 | Michael Owen (football)
+Q217760 | Sylvain Wiltord
+Q43682 | Philipp Lahm
+Q2339 | Robin van Persie
+Q23762815 | Dušan Vlahović
+Q290769 | Frank Lebœuf
+Q47526 | Zico
+Q296341 | Demba Ba
+Q11576 | Raúl (football)
+Q286511 | Christian Karembeu
+Q30349597 | Youcef Atal
+Q18578093 | Grace Geyoro
+Q102027 | Fabio Cannavaro
+Q83456 | John Terry (football)
+Q1921 | Blaise Matuidi
+Q13865408 | Joshua Kimmich
+Q124086 | Wesley Sneijder
+Q41244 | Andriy Chevtchenko
+Q1920 | Samir Nasri
+Q102331 | Sócrates
+Q342707 | Mamadou Niang
+Q42731 | Fernando Torres
+Q1928 | Hatem Ben Arfa
+Q17484446 | Ramy Bensebaïni
+Q52530105 | Selma Bacha
+Q129700 | Mario Balotelli
+Q483417 | Rio Ferdinand
+Q117436 | Yoann Gourcuff
+Q94699949 | Florian Wirtz
+Q173972 | Ruud Gullit
+Q19636859 | Oleksandr Zintchenko
+Q1919 | Mathieu Valbuena
+Q180642 | Garrincha
+Q2604671 | Aliou Cissé
+Q83006 | David Villa
+Q1924 | Steve Mandanda
+Q321552 | Raïs M'Bolhi
+Q3116598 | Griedge Mbock
+Q337623 | Marco Verratti
+Q30729096 | Phil Foden
+Q13306 | Alexandre Lacazette
+Q27310755 | Kai Havertz
+Q483629 | Marco van Basten
+Q99360090 | Illya Zabarnyi
+Q14778629 | Nabil Fekir
+Q204825 | Bebeto
+Q309628 | Papiss Cissé
+Q17499 | Cesc Fàbregas
+Q15406583 | Corentin Tolisso
+Q15082662 | Saïd Benrahma
+Q26203756 | Clara Mateo
+Q185081 | Marco Materazzi
+Q99760796 | Cole Palmer
+Q58465451 | Khéphren Thuram
+Q16499882 | Leroy Sané
+Q169098 | Frank Rijkaard
+Q187125 | Hristo Stoitchkov
+Q21693199 | Christopher Nkunku
+Q188544 | Dida (football, 1973)
+Q105956269 | Iliman Ndiaye
+Q49704 | Sergio Busquets
+Q19599124 | Benjamin Pavard
+Q3572787 | Youcef Belaïli
+Q49268385 | Pauline Peyraud-Magnin
+Q116980 | Gennaro Gattuso
+Q30007142 | Declan Rice
+Q41932444 | Jonathan Clauss
+Q59490 | Serge Gnabry
+Q185389 | Dennis Bergkamp
+Q170235 | Dimitar Berbatov
+Q51855361 | Moussa Diaby
+Q170452 | Adriano (football, février 1982)
+Q104877690 | Pape Matar Sarr
+Q187159 | Jordi Alba
+Q56282611 | Youssouf Fofana (football)
+Q4841803 | Baghdad Bounedjah
+Q457475 | Gaëtane Thiney
+Q126503 | Filippo Inzaghi
+Q22951255 | Marcus Rashford
+Q23884186 | Ferland Mendy
+Q96755 | Antonio Rüdiger
+Q484909 | Clarence Seedorf
+Q189892 | Gheorghe Hagi
+Q65029821 | Wesley Fofana (football)
+Q210453 | Thiago Silva
+Q116896436 | Lamine Camara
+Q161069 | David Silva
+Q29962926 | Boubacar Kamara
+Q27927442 | Houssem Aouar
+Q268375 | Laure Boulleau
+Q314670 | Simone Inzaghi
+Q16056053 | Jack Grealish
+Q56223972 | Jean-Clair Todibo
+Q161089 | İlkay Gündoğan
+Q482955 | Edwin van der Sar
+Q483137 | Petr Čech
+Q16236859 | Clément Lenglet
+Q193706 | David Luiz
+Q108924143 | Habib Diarra
+Q66606355 | Pedri
+Q81741599 | Loïc Badé
+Q50825738 | Rayan Aït-Nouri
+Q438939 | Louisa Necib
+Q26580 | Antonio Conte
+Q312157 | Raheem Sterling
+Q98102459 | Lucas Chevalier
+Q160472 | Marc-André ter Stegen
+Q45626 | Ruud van Nistelrooy
+Q171295 | Pavel Nedvěd
+Q15627817 | Brice Samba (football, 1994)
+Q38136 | Marcelo (football, 1988)
+Q57603663 | Boulaye Dia
+Q108111889 | Gavi (football)
+Q2839693 | Alphonse Areola
+Q107285723 | Mohammed Amoura
+Q64068571 | Melvine Malard
+Q20090225 | Nicolò Barella
+Q27569376 | Trent Alexander-Arnold
+Q108106700 | Mathys Tel
+Q110053 | Mats Hummels
+Q189686 | Patrick Kluivert
+Q201825 | Marek Hamšík
+Q112039295 | Leny Yoro
+Q616664 | Casemiro
+Q18637804 | Moussa Niakhaté
+Q117312887 | Fermín López
+Q106766554 | Castello Lukeba
+Q30045780 | Amine Gouiri
+Q54669922 | Sandy Baltimore
+Q43402334 | Sandro Tonali
+Q165772 | Harry Maguire
+Q70068408 | Arnaud Kalimuendo
+Q4457 | Franz Beckenbauer
+Q26259982 | Matthijs de Ligt
+Q891520 | Milan Škriniar
+Q722348 | Jordan Veretout
+Q18237361 | Alisson Becker
+Q184277 | Yaya Touré
+Q19560313 | Dani Olmo
+Q18395205 | Valentin Rongier
+Q2324197 | Djamel Belmadi
+Q27995553 | Aitana Bonmatí
+Q26704703 | Federico Chiesa
+Q13014035 | Jordan Pickford
+Q105426428 | Quentin Merlin
+Q36386 | Lothar Matthäus
+Q19882816 | Denzel Dumfries
+Q2058682 | Jan Oblak
+Q104215027 | Elye Wahi
+Q311872 | Philippe Coutinho
+Q147589 | Kolo Touré
+Q118473161 | Pau Cubarsí
+Q60545 | Moussa Sissoko
+Q113474248 | Farès Chaïbi
+Q129118 | Ada Hegerberg
+Q28561068 | Alessandro Bastoni
+Q114703020 | Kobbie Mainoo
+Q1923 | Jérémy Ménez
+Q57079 | Jürgen Klinsmann
+Q28801927 | Cody Gakpo
+Q65950315 | Benjamin Šeško
+Q1936 | Djibril Cissé
+Q42728914 | Rodrygo
+Q180462 | Salomon Kalou
+Q48770 | Álvaro Morata
+Q1934 | Sidney Govou
+Q2876432 | Aïssa Mandi
+Q260725 | Megan Rapinoe
+Q80306 | Giorgio Chiellini
+Q28445512 | Eberechi Eze
+Q484968 | Louis Saha
+Q43744 | Gerd Müller
+Q65925174 | Xavi Simons
+Q153786 | Edin Džeko
+Q1938 | Bacary Sagna
+Q19708656 | Gabriel Jesus
+Q208025 | Gervinho
+Q127452 | Dani Carvajal
+Q1929 | Gaël Clichy
+Q350377 | Madjid Bougherra
+Q919634 | Sam Kerr
+Q208050 | Leonardo Bonucci
+Q61598452 | Morgan Rogers
+Q1937 | William Gallas
+Q131261 | Oliver Kahn
+Q192635 | Ronald Koeman
+Q146907 | Miralem Pjanić
+Q44513 | Willy Sagnol
+Q20806743 | Richarlison
+Q207397 | Didier Zokora
+Q105681392 | Alejandro Balde
+Q1935 | Éric Abidal
+Q15410320 | Nabil Bentaleb
+Q228616 | Marta (football)
+Q235068 | Claudio Ranieri
+Q171583 | Bobby Charlton
+Q1915 | Laurent Koscielny
+Q11948 | Michael Ballack
+Q207431 | Louis van Gaal
+Q196219 | Henrikh Mkhitaryan
+Q1910 | Yohan Cabaye
+Q30089624 | Lucas Paquetá
+Q18044401 | Franck Kessié
+Q17612631 | Mikel Merino
+Q13488 | Grégory Coupet
+Q313159 | Karim Ziani
+Q233510 | Alex Morgan
+Q310813 | Luciano Spalletti
+Q164521 | George Best
+Q149933 | Mickaël Landreau
+Q84158344 | Nick Woltemade
+Q1029223 | Arne Slot
+Q167828 | Lev Yachine
+Q114859 | Loïc Rémy
+Q58323172 | Bruno Guimarães
+Q7665927 | Sébastien Haller
+Q63384759 | Martín Zubimendi
+Q314028 | Kevin Gameiro
+Q59306433 | Hicham Boudaoui
+Q6178420 | Jennifer Hermoso
+Q354529 | Massimiliano Allegri
+Q13002 | Paul Gascoigne
+Q27649 | Jérôme Rothen
+Q83106 | Jürgen Klopp
+Q185115 | Edgar Davids
+Q15065431 | Aleksandr Golovin
+Q169995 | Johan Micoud
+Q115332579 | Estêvão Willian
+Q20641306 | Nicolas Pépé
+Q18637930 | Fabián Ruiz
+Q314541 | Rio Mavuba
+Q27794 | Wahbi Khazri
+Q6698219 | Lucy Bronze
+Q178628 | Paolo Rossi (football)
+Q47778 | Gary Lineker
+Q123118 | Raymond Kopa
+Q21226404 | Julian Nagelsmann
+Q11954 | Dries Mertens
+Q188997 | Wojciech Szczęsny
+Q192749 | Just Fontaine
+Q61460651 | Gabriel Martinelli
+Q713711 | Wilfried Zaha
+Q112184628 | Dean Huijsen
+Q312170 | Alain Giresse
+Q96755704 | Hannibal Mejbri
+Q61762234 | Salma Paralluelo
+Q180661 | Dino Zoff
+Q184586 | Gareth Bale
+Q295559 | Jean Tigana
+Q4462 | Joachim Löw
+Q151838 | Axel Witsel
+Q68039 | Zbigniew Boniek
+Q314861 | Luis Fernandez (football)
+Q35831063 | Matheus Cunha
+Q714036 | Max-Alain Gradel
+Q16148978 | Marco Asensio
+Q433193 | Dominique Rocheteau
+Q20641500 | Ellyes Skhiri
+Q97760769 | Trinity Rodman
+Q27889974 | Moise Kean
+Q44980 | Alex Ferguson
+Q313405 | Marius Trésor
+Q577384 | Hansi Flick
+Q313170 | Jan Vertonghen
+Q30134278 | Dominik Szoboszlai
+Q472740 | Maxime Bossis
+Q64005114 | João Pedro (football, 2001)
+Q18635274 | Seko Fofana
+Q80892 | Isco
+Q361953 | Manuel Amoros
+Q2409513 | Youssef Msakni
+Q17747951 | Asisat Oshoala
+Q188696 | Christian Vieri
+Q15915040 | Andrew Robertson (football)
+Q724036 | Joël Bats
+Q152377 | Marco Reus
+Q128840 | Toby Alderweireld
+Q482931 | Ferenc Puskás
+Q314328 | Bernard Lama
+Q602525 | Roberto Firmino
+Q60605 | Serge Aurier
+Q150268 | David de Gea
+Q524390 | Basile Boli
+Q30118244 | Montassar Talbi
+Q27450000 | Alessia Russo (football)
+Q2032119 | Roberto De Zerbi
+Q29624459 | Scott McTominay
+Q42601 | David Ginola
+Q134976 | Lukas Podolski
+Q59209505 | Jérémy Doku
+Q164546 | Alfredo Di Stéfano
+Q288169 | Éric Di Meco
+Q17074511 | Ederson (football, 1993)
+Q18637352 | Éric Bailly
+Q19665907 | David Raya
+Q2303891 | Pascal Olmeta
+Q16636036 | Ferjani Sassi
+Q60634124 | Barbra Banda
+Q191885 | Thiago Motta
+Q6147586 | Jamie Vardy
+Q435771 | Guy Roux
+Q104454 | Mario Götze
+Q6509762 | Leandro Trossard
+Q16902219 | Martin Ødegaard
+Q129023 | Christophe Galtier
+Q251683 | Ángel Di María
+Q107742783 | Simon Adingra
+Q110258306 | Joan Garcia
+Q3082153 | Franck Haise
+Q265654 | Hatem Trabelsi
+Q7705630 | Tessa Wullaert
+Q48330 | Roberto Mancini
+Q348857 | Gary Neville
+Q3455749 | Régis Le Bris
+Q2036160 | Thomas Meunier
+Q13784739 | Alexander Sørloth
+Q586555 | Antoine Kombouaré
+Q119562 | Sergio Agüero
+Q27832634 | Ibrahim Sangaré (football, 1997)
+Q657360 | Vicente del Bosque
+Q3367394 | Pascal Dupraz
+Q20641502 | Naïm Sliti
+Q456014 | Sonia Bompastor
+Q59108 | Kyle Walker
+Q128932 | Élie Baup
+Q275169 | Marouane Fellaini
+Q18976 | Ole Gunnar Solskjær
+Q12160 | Rémi Garde
+Q50600 | Carlos Tévez
+Q28971436 | Evan Ndicka
+Q483145 | Luís Figo
+Q42097340 | Will Still
+Q107746612 | Ismaël Gharbi
+Q454825 | Sarah Bouhaddi
+Q188632 | Roy Keane
+Q1809423 | Layvin Kurzawa
+Q2301910 | Michy Batshuayi
+Q107357509 | Antonio Nusa
+Q125669 | Stéphane Guivarc'h
+Q166317 | Paulo Dybala
+Q726238 | Émerse Faé
+Q162043 | Eusébio (football)
+Q372046 | Bernard Diomède
+Q26838702 | Aïssa Laïdouni
+Q450725 | Camille Abily
+Q316681 | Gareth Southgate
+Q1930832 | Michel Hidalgo
+Q4254043 | Divock Origi
+Q294951 | Christian Eriksen
+Q711645 | Jean-Michel Larqué
+Q21484126 | Lautaro Martínez
+Q98593672 | Evann Guessand
+Q485697 | Pepe (football)
+Q255858 | Roger Lemerre
+Q1799274 | Mohamed Aboutrika
+Q274767 | Élodie Thomis
+Q295615 | Gérard Houllier
+Q68607008 | Charles De Ketelaere
+Q188720 | Michael Laudrup
+Q2499244 | Loïc Perrin
+Q483846 | Gonzalo Higuaín
+Q218394 | Frédéric Kanouté
+Q4979316 | Bruno Fernandes (football, 1994)
+Q195130 | Clément Grenier
+Q28065104 | Omar Marmoush
+Q459315 | Marie-Laure Delie
+Q818111 | Benoît Costil
+Q56183407 | Loïs Openda
+Q182314 | Peter Schmeichel
+Q356426 | Jacques Santini
+Q161571 | Javier Mascherano
+Q191080 | Seydou Keita (football)
+Q21621168 | Rúben Dias
+Q1238160 | Dominique Bathenay
+Q28086083 | Mostafa Mohamed
+Q3196126 | Kheira Hamraoui
+Q1367655 | Tony Vairelles
+Q99328435 | Amadou Onana
+Q11059683 | Pierre-Emile Højbjerg
+Q60521 | Benjamin Nivet
+Q192965 | Juan Román Riquelme
+Q964530 | Salif Keita (football, 1946)
+Q27049064 | João Félix
+Q523640 | Essam el-Hadari
+Q27429794 | Estelle Cascarino
+Q221432 | Enzo Scifo
+Q66467324 | Rasmus Højlund
+Q170376 | Gabriel Batistuta
+Q22683033 | Yves Bissouma
+Q30055335 | Rafael Leão
+Q50989371 | Maëlle Lakrar
+Q155065 | Jean-Marie Pfaff
+Q23759917 | Alexander Isak
+Q52876 | Javier Zanetti
+Q26220864 | Amadou Haidara
+Q96396963 | Nuno Mendes (football, 2002)
+Q96045567 | Elisa De Almeida
+Q4284482 | Yannick Carrasco
+Q47075606 | Viktor Gyökeres
+Q136986 | Mauro Icardi
+Q15906939 | Hamari Traoré
+Q113551733 | João Neves
+Q85524100 | Oriane Jean-François
+Q98100512 | Senne Lammens
+Q108159340 | Arda Güler
+Q275415 | Ezequiel Lavezzi
+Q168540 | Roger Milla
+Q60621615 | Gonçalo Ramos
+Q2754626 | Vivianne Miedema
+Q517192 | Radja Nainggolan
+Q763465 | Hakan Çalhanoğlu
+Q276434 | Javier Pastore
+Q215533 | Rigobert Song
+Q26255578 | Diogo Costa
+Q18129271 | Leah Williamson
+Q346427 | Marc Wilmots
+Q113184832 | Kenan Yıldız
+Q33297140 | Alexis Mac Allister
+Q116743 | Vincent Aboubakar
+Q19518278 | Diogo Jota
+Q20706960 | Beth Mead
+Q106686485 | Zeno Debast
+Q78541955 | Georges Mikautadze
+Q6110670 | Rodrigo De Paul
+Q49561427 | Bryan Mbeumo
+Q6298063 | João Cancelo
+Q5045087 | Caroline Graham Hansen
+Q514427 | Granit Xhaka
+Q17070837 | Mehdi Taremi
+Q28058687 | Cristian Romero
+Q19116103 | André Onana
+Q190608 | Rui Costa (football)
+Q26838555 | Mapi León
+Q252190 | Xherdan Shaqiri
+Q439722 | Son Heung-min
+Q111366053 | Alejandro Garnacho
+Q21039587 | Frank Anguissa
+Q659634 | Deco
+Q27916814 | Patricia Guijarro
+Q667596 | Yann Sommer
+Q16174734 | Lee Kang-in
+Q111336539 | Nico Paz
+Q309532 | Eric Maxim Choupo-Moting
+Q188241 | Ricardo Quaresma
+Q222086 | Mia Hamm
+Q19938984 | Manuel Akanji
+Q28699707 | Kim Min-jae (football)
+Q123289726 | Franco Mastantuono
+Q189012 | Alexandre Song
+Q99617367 | Francisco Conceição
+Q262802 | Christine Sinclair
+Q15956282 | Breel Embolo
+Q50603 | Park Ji-sung
+Q180649 | Mario Kempes
+Q113472432 | Carlos Baleba
+Q368682 | Rúben Amorim
+Q6552885 | Lindsey Heaps
+Q61439485 | Dan Ndoye
+Q128725 | Hidetoshi Nakata
+Q31575 | Marcelo Bielsa
+Q166844 | Thomas Nkono
+Q2162382 | Leonardo Jardim
+Q29074804 | Sophia Wilson
+Q36184031 | Gregor Kobel
+Q27067753 | Takefusa Kubo
+Q313000 | Mauricio Pochettino
+Q981355 | Patrick Mboma
+Q10346582 | Paulo Fonseca
+Q21066260 | Denis Zakaria
+Q44395063 | Kaoru Mitoma
+Q26517 | Luis Suárez (football, 1987)
+Q18002292 | Karl Toko-Ekambi
+Q218165 | Pauleta
+Q539920 | Lucien Favre
+Q776878 | Takumi Minamino
+Q167790 | Edinson Cavani
+Q57567 | Joël Matip
+Q16729477 | Gonçalo Guedes
+Q2844569 | Erik ten Hag
+Q187238 | Tim Cahill
+Q261534 | Diego Forlán
+Q17325280 | Naby Keïta
+Q317536 | Safet Sušić
+Q19509544 | Federico Valverde
+Q18637429 | Serhou Guirassy
+Q46372260 | Darwin Núñez
+Q350502 | Pascal Feindouno
+Q56332606 | Ronald Araújo
+Q828627 | Bertrand Traoré
+Q138172 | Radamel Falcao
+Q56433997 | Edmond Tapsoba
+Q28531111 | Luis Díaz (football, 1997)
+Q108000402 | Dango Ouattara
+Q204089 | Carlos Valderrama
+Q386876 | Emmanuel Adebayor
+Q509374 | Juan Cuadrado
+Q150207 | Stéphane Sessègnon
+Q180553 | Alexis Sánchez
+Q21064219 | Steve Mounié
+Q192671 | Arturo Vidal
+Q3196721 | Chancel Mbemba
+Q87715532 | Moisés Caicedo
+Q932982 | Cédric Bakambu
+Q87767569 | Willian Pacho
+Q28101965 | Yoane Wissa
+Q969423 | Keylor Navas
+Q552597 | Dieumerci Mbokani
+Q165125 | Javier Hernández (football, 1988)
+Q112112992 | Noah Sadiki
+Q215522 | Guillermo Ochoa
+Q21620919 | Denis Bouanga
+Q23540953 | Alphonso Davies
+Q13780454 | Mario Lemina
+Q56085180 | Jonathan David
+Q25253293 | Victor Osimhen
+Q22279773 | Christian Pulisic
+Q21484766 | Ademola Lookman
+Q203451 | Juninho
+Q605817 | Jay-Jay Okocha
+Q313861 | Sonny Anderson
+Q599675 | Nwankwo Kanu
+Q513881 | Oswaldo Piazza
+Q166984 | John Obi Mikel
+Q336916 | Abedi Pelé
+Q222746 | Asamoah Gyan
+Q969520 | Michael Essien
+Q56877051 | Mohammed Kudus
+Q516921 | André Ayew
+Q367861 | Jordan Ayew
+Q52990659 | Antoine Semenyo
+Q173139 | George Weah
+Q16916422 | Duckens Nazon
+Q1392925 | Ryan Mendes

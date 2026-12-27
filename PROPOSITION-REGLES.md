@@ -67,7 +67,7 @@ Ajout du 19 décembre 2026 : le texte long (l'onglet « Blogue » de la web app 
 29. Le ▲ d'une Voice compte 3. Le ▲ d'un Big Voice compte 10.
 30. Les Voice et les Big Voice ne font jamais plus de 40 % du score d'un titre. La foule garde le dernier mot.
 31. Pour donner un ▲ à un titre, ouvrez d'abord l'article.
-32. Chaque titre a un lien vers sa source.
+32. Chaque titre vient d'un média de la liste et a un lien vers sa source.
 33. Une Voice ou un Big Voice peut ajouter une note qui explique un titre. Elle s'affiche si elle reçoit plus de ▲ que de ▼.
 34. Pendant la première heure, le score d'un titre est caché.
 35. Plus un titre vieillit, plus il descend.

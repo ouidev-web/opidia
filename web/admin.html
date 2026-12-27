@@ -58,9 +58,10 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;col
 (function () {
   'use strict';
   var main = document.getElementById('main'), KIND = '', PAGE = 0, BOX = null, SHOP = null;
+  var FIT = { yes: 'Oui', partly: 'En partie', no: 'Non' };
   var ERR = { key: "Ce n'est pas la bonne clé.", too_many: "Trop d'essais. Réessayez dans 10 minutes.", offline: 'Le serveur ne répond pas.', text_empty: 'Le texte est vide.', bound: 'Des gens ont déjà noté en comptant dessus : il reste.', answered: 'Des gens ont déjà répondu : la question reste.', not_kept: 'Il faut d\'abord retenir la proposition.', due: "La date n'est pas valable.", why_empty: 'Dites pourquoi : tout le monde lira cette raison.', text_long: 'Le texte est trop long.', why_long: 'Le texte est trop long.' };
   var KINDS = { idea: 'Idée', problem: 'Problème', other: 'Autre' };
-  var ACT = { ratings: 'Notes', none: '« Aucun intérêt »', comments: 'Commentaires et réponses', links: 'Articles de presse', blogs: 'Textes longs', pushes: '▲ et ▼', voices: 'Voix données' };
+  var ACT = { ratings: 'Notes', none: '« Pas d\'avis »', comments: 'Commentaires et réponses', links: 'Articles de presse', blogs: 'Textes longs', pushes: '▲ et ▼', voices: 'Voix données' };
   var SEX = { F: 'Femmes', M: 'Hommes', X: 'Autre' };
 
   function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -168,11 +169,17 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;col
       '<section class="box"><h2>Âge</h2><p class="mut">Par tranche d\'âge.</p>' + (d.ages.length ? bars(split(d.ages, function (x) { return x.replace('-', ' à ').replace('65+', '65 ans et plus') + (x === '65+' ? '' : ' ans'); }), a.total) : none()) + '<h2 style="margin-top:20px">Sexe</h2>' + (d.sexes.length ? bars(split(d.sexes, function (x) { return SEX[x] || x; }), a.total) : none()) + '</section>' +
       '<section class="box"><h2>Ce que les gens font</h2><table><thead><tr><th></th><th>24 h</th><th>7 jours</th><th>En tout</th></tr></thead><tbody>' + d.activity.map(function (x) { return '<tr><td>' + ACT[x.id] + '</td><td>' + num(x.day) + '</td><td>' + num(x.week) + '</td><td>' + num(x.total) + '</td></tr>'; }).join('') + '</tbody></table></section>' +
       '<section class="box"><h2>Les plus notés</h2><p class="mut">Le nombre de notes, pas leur valeur.</p>' + (d.topics.length ? bars(d.topics.map(function (x) { return ['<a href="app.html#topic/' + esc(x.id) + '" title="' + esc(x.title) + '">' + esc(x.title) + '</a>', x.n]; })) : none()) + '</section>' +
-      /* L'accueil d'après l'inscription : « Qu'est-ce qui vous intéresse dans le projet ? ». Les réponses sont gardées sans le compte. */
-      '<section class="box"><h2>Ce qui les intéresse</h2><p class="mut">La question posée après l\'inscription. ' + num(d.interests.answers) + ' ' + (d.interests.answers > 1 ? 'personnes ont répondu' : 'personne a répondu') + ' ; plusieurs réponses possibles.</p>' +
-      (d.interests.answers ? bars(d.interests.choices.slice().sort(function (a, b) { return b.n - a.n; }).map(function (x) { return [esc(WHY[x.id] || x.id), x.n]; }), d.interests.answers, true) : none()) + '</section></div>' +
+      /* « Qu'est-ce qui vous intéresse dans le projet ? », puis « Ces suggestions vous correspondent-elles ? ». Les réponses sont gardées sans le compte. */
+      '<section class="box"><h2>Ce qui les intéresse</h2><p class="mut">La question posée à la visite qui suit l\'inscription. ' + num(d.interests.answers) + ' ' + (d.interests.answers > 1 ? 'personnes ont répondu' : 'personne a répondu') + ' ; plusieurs réponses possibles.</p>' +
+      (d.interests.answers ? bars(d.interests.choices.slice().sort(function (a, b) { return b.n - a.n; }).map(function (x) { return [esc(WHY[x.id] || x.id), x.n]; }), d.interests.answers, true) : none()) + '</section>' + fits(d.fits) + '</div>' +
       '<p class="foot">Cette page montre des totaux, les messages reçus et la Fabrique. Elle ne montre ni la liste des comptes, ni les notes d\'une personne. Le site promet de ne pas mesurer son audience : le nombre de visiteurs n\'est donc pas connu. Version ' + esc(d.version) + '.</p>';
     drawMessages();
+  }
+  function fits(d) {
+    var all = 0, passed = 0;
+    d.answers.forEach(function (x) { all += x.n; passed += x.passed; });
+    return '<section class="box"><h2>Les suggestions leur correspondent-elles ?</h2><p class="mut">Demandé une fois, après ' + d.first + ' cartes venues des centres d\'intérêt. ' + num(all) + ' ' + (all > 1 ? 'personnes ont répondu' : 'personne a répondu') +
+      (all ? '. Elles ont passé ' + Math.round(100 * passed / (all * d.first)) + ' % de ces cartes.' : '.') + '</p>' + (all ? bars(d.answers.map(function (x) { return [FIT[x.id] || esc(x.id), x.n]; }), all, true) : none()) + '</section>';
   }
   function none() { return '<p class="mut">Rien pour l\'instant.</p>'; }
   function drawMessages() {

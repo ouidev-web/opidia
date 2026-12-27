@@ -44,6 +44,7 @@ SEXES_KNOWN = SEXES + ("X",)
 AGES = ((18, "18-24"), (25, "25-34"), (35, "35-49"), (50, "50-64"), (65, "65+"))
 MIN_AGE = 18
 SESSION_DAYS = 90
+VISIT = datetime.timedelta(hours=8)          # huit heures après l'inscription, on est à une autre visite
 
 # Essais ratés : par adresse, puis, dans la version de test, pour tout le site (quelqu'un qui change d'adresse pour
 # deviner un code à 6 chiffres). Une clé d'accès ne se devine pas : au pilote, cette deuxième limite ne ferait
@@ -229,7 +230,7 @@ def set_identity(db, account: dict, country, sex, birth, town=None) -> dict:
 # résultats, ni la une, ni le nombre de commentaires permis ne lisent ce champ.
 PIONEERS = 100
 SILENCE = datetime.timedelta(days=14)
-# Ce qui compte comme une participation : une note (ou « Aucun intérêt »), un commentaire, un ▲ ou un ▼, un article, un texte long, une voix
+# Ce qui compte comme une participation : une note (ou « Pas d'avis »), un commentaire, un ▲ ou un ▼, un article, un texte long, une voix
 # donnée, et tout ce qu'on fait dans la Fabrique. Pas une simple visite. Chaque ligne a déjà son compte et sa date : rien de plus n'est gardé.
 SIGNS = ("ratings", "comments", "pushes", "links", "blogs", "voices", "fabrique", "fabrique_notes", "fabrique_checks")
 
@@ -374,6 +375,9 @@ def private_view(account: dict) -> dict:
             "workshop": bool(account.get("fabrique_at")),          # déjà venue à la Fabrique
             "shelf": shelf(account),                         # où le navigateur range les cartes passées
             "welcomed": bool(account.get("welcomed")),       # l'accueil d'après l'inscription a été vu (server/admin.py)
+            "ask_why": bool(account.get("to_ask")) and account["created_at"] < now() - VISIT,       # la question sur le projet, à la visite suivante
+            "themed": bool((account.get("pile") or {}).get("interest_order")),      # des centres d'intérêt : « Noter » s'ouvre sur « Pour vous »
+            "fit": bool(account.get("fit")),                 # on lui a demandé si les suggestions lui correspondent
             "papers": list(account.get("papers") or [])}     # « Mes journaux », à côté de la une (server/posts.py)
 
 

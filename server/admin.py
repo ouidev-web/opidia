@@ -70,20 +70,27 @@ def leave(db, token) -> None:
 
 # ------------------------------------------------------- l'accueil d'un nouveau compte
 #
-# Après l'inscription, on remercie, on rassure sur la clé d'accès, puis on demande : « Qu'est-ce qui vous intéresse
-# dans le projet ? ». Les réponses sont gardées sans le compte, comme les messages : on sait combien de fois chaque
-# raison a été choisie, jamais par qui.
-# Le compte retient seulement que l'accueil a été vu, pour ne pas le montrer deux fois.
+# Après l'inscription, on remercie, on rassure sur la clé d'accès, puis chacun choisit ses centres d'intérêt (pile.py).
+# À la visite suivante, une question : « Qu'est-ce qui vous intéresse dans le projet ? ». Les réponses sont gardées sans le
+# compte, comme les messages : on sait combien de fois chaque raison a été choisie, jamais par qui. Elles parlent du projet : elles
+# ne servent pas à choisir des cartes.
+# Le compte retient seulement que l'accueil a été vu, et que la question reste à poser, pour ne rien montrer deux fois.
 
 INTERESTS = ("voice", "others", "anonymous", "no_bots", "front", "feed", "advice", "my_ai", "alternative", "curious")
 
 
-def welcome(db, account: dict, choices, lang: str) -> None:
-    choices = [c for c in INTERESTS if isinstance(choices, list) and c in choices]
-    first = db.accounts.update_one({"_id": account["_id"], "welcomed": {"$ne": True}}, {"$set": {"welcomed": True}})
-    if first.modified_count and choices:
-        db.interests.insert_one({"_id": secrets.token_hex(12), "choices": choices, "lang": lang,
-                                 "day": now().strftime("%Y-%m-%d")})
+def welcome(db, account: dict, choices, lang: str) -> dict:
+    """choices : None, l'accueil est vu ; une liste, la réponse à la question, une seule fois (vide : la question est passée)."""
+    if choices is None:
+        db.accounts.update_one({"_id": account["_id"], "welcomed": {"$ne": True}}, {"$set": {"welcomed": True, "to_ask": True}})
+    else:
+        choices = [c for c in INTERESTS if isinstance(choices, list) and c in choices]
+        first = db.accounts.update_one({"_id": account["_id"], "$or": [{"to_ask": True}, {"welcomed": {"$ne": True}}]},
+                                       {"$set": {"welcomed": True}, "$unset": {"to_ask": ""}})
+        if first.modified_count and choices:
+            db.interests.insert_one({"_id": secrets.token_hex(12), "choices": choices, "lang": lang,
+                                     "day": now().strftime("%Y-%m-%d")})
+    return db.accounts.find_one({"_id": account["_id"]})
 
 
 def others(db) -> dict:
@@ -102,6 +109,26 @@ def _interests(db) -> dict:
         [{"$unwind": "$choices"}, {"$group": {"_id": "$choices", "n": {"$sum": 1}}}])}
     return {"answers": db.interests.count_documents({}),
             "choices": [{"id": c, "n": counts.get(c, 0)} for c in INTERESTS]}
+
+
+# « Ces suggestions vous correspondent-elles ? » : demandé une fois, après dix cartes choisies d'après les centres d'intérêt.
+# Trois compteurs, un par réponse, et pour chacun le total des cartes passées parmi ces dix premières. Ni le compte, ni ses thèmes, ni
+# ses notes : rien ne dit qui a répondu quoi. Le compte retient seulement que la question a été posée.
+
+FITS, FIRST = ("yes", "partly", "no"), 10
+
+
+def fit(db, account: dict, answer, passed) -> None:
+    if answer is not None and (answer not in FITS or type(passed) is not int or not 0 <= passed <= FIRST):
+        raise ApiError(400, "request", "Oui, en partie ou non.")
+    first = db.accounts.update_one({"_id": account["_id"], "fit": {"$ne": True}}, {"$set": {"fit": True}})
+    if first.modified_count and answer:
+        db.fits.update_one({"_id": answer}, {"$inc": {"n": 1, "passed": passed}}, upsert=True)
+
+
+def _fits(db) -> dict:
+    kept = {f["_id"]: f for f in db.fits.find()}
+    return {"first": FIRST, "answers": [{"id": a, "n": kept.get(a, {}).get("n", 0), "passed": kept.get(a, {}).get("passed", 0)} for a in FITS]}
 
 
 # ------------------------------------------------------------- les messages
@@ -205,4 +232,4 @@ def stats(db, lang: str) -> dict:
                    for t in topics],
         "feedback": {"total": db.feedback.count_documents({}),
                      "todo": db.feedback.count_documents({"done": False})},
-        "interests": _interests(db)}
+        "interests": _interests(db), "fits": _fits(db)}

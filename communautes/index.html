@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Communautés · Opidia</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<!-- L'aperçu d'un lien dans une messagerie : le même pour toutes les communautés. L'invitation est après le « # », que le navigateur n'envoie à personne. -->
+<meta property="og:title" content="Une communauté sur Opidia">
+<meta property="og:description" content="Une invitation à lire, et à choisir ensemble les articles qui comptent.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="communautes.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#" aria-label="Opidia"><svg viewBox="-80 -80 160 160" aria-hidden="true"><path fill="currentColor" d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span aria-hidden="true">pidia</span></a>
+  <a class="all" id="all" hidden></a>
+</header>
+<nav class="mine" id="mine" hidden></nav>
+<main id="main" tabindex="-1"></main>
+<footer id="foot"></footer>
+<dialog class="pop" id="pop" aria-labelledby="pop-t"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<noscript><p>Cette page a besoin de JavaScript. This page needs JavaScript.</p></noscript>
+<script src="communautes.js"></script>
+</body>
+</html>

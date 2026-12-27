@@ -1,0 +1,46 @@
+"""Les médias dont on peut partager un article.
+
+Transparence : « Un article vient toujours d'un média de la liste, que chacun peut consulter dans l'application. »
+
+La liste est dans medias.txt : une ligne par média, avec son pays, son nom et ses adresses. L'app la montre à toute personne inscrite. tools/medias.py la fabrique à partir d'un tableau.
+
+La liste dit seulement d'où un article peut venir. Elle ne donne d'avance à personne : l'ordre de la Une est dans une.py.
+"""
+from __future__ import annotations
+
+import os
+import re
+from urllib.parse import unquote, urlsplit
+
+PERSONAL = {"blog", "blogs"}        # blogs.exemple.fr : des textes personnels, hébergés par un journal
+TITLE_WORDS = 4                     # mots qu'il faut dans l'adresse pour y lire un titre
+
+
+def _read() -> tuple:
+    rows, sites = [], set()
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "medias.txt"), encoding="utf-8") as lines:
+        for line in lines:
+            if line.strip() and not line.startswith("#"):
+                country, name, where = (part.strip() for part in line.split("|"))
+                rows.append([country, name, where.split()[0]])
+                sites.update(where.split())
+    return rows, sites
+
+
+LIST, SITES = _read()               # LIST : [pays, nom, adresse], pour l'app ; SITES : toutes les adresses acceptées
+
+
+def listed(host: str) -> bool:
+    """Ce site est-il dans la liste ? « sport.exemple.fr » va avec « exemple.fr ». L'inverse est faux : si la liste ne donne que
+    « fr.exemple.com », l'édition française, les autres éditions n'y sont pas."""
+    parts = host.lower().split(".")
+    return not PERSONAL & set(parts) and any(".".join(parts[i:]) in SITES for i in range(len(parts) - 1))
+
+
+def article(url: str) -> bool:
+    """L'adresse est-elle celle d'un article, plutôt qu'un accueil ou une rubrique (/politique/) ? On cherche ce que les journaux mettent dans
+    l'adresse d'un article : les mots du titre, un numéro, une date ou un long code. Dans le doute, on accepte."""
+    parts = urlsplit(url)
+    return bool(re.search(r"\d{3}", parts.query)) or any(
+        re.search(r"\d{3}|^\w{20,}$", part) or len([w for w in re.split(r"[-_ .+]+", part) if w]) >= TITLE_WORDS
+        for part in map(unquote, parts.path.split("/")))

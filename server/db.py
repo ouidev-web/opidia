@@ -3,8 +3,9 @@
 Collections :
   accounts   un compte : ce qui permet d'y entrer (le code brouillé de la version de test, ou la clé
              publique de la clé d'accès), pseudo, nationalité, sexe, année de naissance ; et la ville avec son
-             code postal, si la personne les a donnés ; le réglage de ses cartes et ses journaux, si elle les a
-             choisis ; et le fait qu'elle a vu l'accueil d'après l'inscription ; pour un pionnier, sa place
+             code postal, si la personne les a donnés ; le réglage de ses cartes, ses centres d'intérêt et ses
+             journaux, si elle les a choisis ; et le fait qu'elle a vu l'accueil d'après l'inscription, et qu'on lui a posé
+             nos deux questions, sans ses réponses ; pour un pionnier, sa place
              (de 1 à 100), le jour où il l'a eue, et s'il cache son badge ; pour qui l'a perdue, le jour où elle est passée au
              suivant ; et sa dernière visite à la Fabrique
   challenges les défis tirés pour les clés d'accès : cinq minutes, un seul usage
@@ -32,6 +33,7 @@ Collections :
   feedback   les messages de « Votre avis sur Opidia » : le texte, son genre, sa date. Pas qui l'a écrit
   interests  les réponses à « Qu'est-ce qui vous intéresse dans le projet ? », posée après l'inscription : les
              raisons cochées, la langue, le jour. Pas qui a répondu
+  fits       « Ces suggestions vous correspondent-elles ? » : trois totaux, un par réponse. Pas qui a répondu
   summaries  « En bref » : le résumé des commentaires d'un fil écrit par l'IA, gardé tant que le fil ne change
              pas, effacé dès qu'un de ses commentaires est supprimé. Pas qui l'a demandé
   fabrique   la Fabrique d'Opidia : les questions et les nouvelles de l'équipe, les discussions, les propositions, et ce
@@ -110,6 +112,7 @@ def ensure_indexes(db) -> None:
     db.links.create_index([("score", DESCENDING), ("at", DESCENDING)])
     db.links.create_index([("at", DESCENDING)])
     db.links.create_index("topic")
+    db.links.create_index("source")          # la Une : les seuls médias de la liste (medias.py)
     db.blogs.create_index([("score", DESCENDING), ("at", DESCENDING)])
     db.blogs.create_index([("at", DESCENDING)])
     db.blogs.create_index("account")

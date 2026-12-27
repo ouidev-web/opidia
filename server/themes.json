@@ -1,0 +1,245 @@
+{
+  "foot": {
+    "roles": ["footballeur"],
+    "pages": {
+      "Q73965": "Al-Hilal Football Club",
+      "Q482764": "Al-Nassr Football Club",
+      "Q9617": "Arsenal Football Club",
+      "Q180305": "Association sportive de Monaco Football Club",
+      "Q1543": "Associazione Calcio Milan",
+      "Q18711": "Aston Villa Football Club",
+      "Q166177": "Ballon d'or",
+      "Q134726007": "Ballon d'or 2026",
+      "Q15789": "Bayern Munich",
+      "Q9448": "Championnat d'Angleterre de football",
+      "Q324867": "Championnat d'Espagne de football",
+      "Q260858": "Championnat d'Europe de football",
+      "Q37417257": "Championnat d'Europe de football 2028",
+      "Q13394": "Championnat de France de football",
+      "Q133456023": "Championnat de France de football 2025-2026",
+      "Q217374": "Championnat de France de football de deuxième division",
+      "Q134420908": "Championnat de France de football de deuxième division 2025-2026",
+      "Q134466516": "Championnat de France de football de troisième division 2025-2026",
+      "Q9616": "Chelsea Football Club",
+      "Q8701": "Club Atlético de Madrid",
+      "Q1120838": "Como 1907",
+      "Q83145": "Coupe d'Afrique des nations de football",
+      "Q60515006": "Coupe d'Afrique des nations de football 2025",
+      "Q112317318": "Coupe d'Afrique des nations de football 2027",
+      "Q125228968": "Coupe d'Afrique des nations de football 2028",
+      "Q131445499": "Coupe d'Afrique des nations féminine de football 2026",
+      "Q212412": "Coupe de France de football",
+      "Q134604065": "Coupe de France de football 2025-2026",
+      "Q19317": "Coupe du monde de football",
+      "Q5020214": "Coupe du monde de football 2026",
+      "Q14935989": "Coupe du monde de football 2030",
+      "Q43215379": "Coupe du monde de football 2034",
+      "Q19467": "Crystal Palace Football Club",
+      "Q7156": "FC Barcelone (football)",
+      "Q631": "FC Internazionale Milano",
+      "Q585295": "Finale de la Coupe du monde de football 1998",
+      "Q268567": "Finale de la Coupe du monde de football 2006",
+      "Q31043671": "Finale de la Coupe du monde de football 2018",
+      "Q55620455": "Finale de la Coupe du monde de football 2022",
+      "Q55640701": "Finale de la Coupe du monde de football 2026",
+      "Q126044615": "Finale de la Ligue des champions de l'UEFA 2025-2026",
+      "Q2736": "Football",
+      "Q192071": "Football Club de Nantes",
+      "Q172476": "Football Club des Girondins de Bordeaux",
+      "Q124138": "Gianni Infantino",
+      "Q79983": "José Mourinho",
+      "Q1422": "Juventus Football Club",
+      "Q18756": "Ligue des champions de l'UEFA",
+      "Q117008008": "Ligue des champions de l'UEFA 2024-2025",
+      "Q124024430": "Ligue des champions de l'UEFA 2025-2026",
+      "Q131460448": "Ligue des champions de l'UEFA 2026-2027",
+      "Q1130849": "Liverpool Football Club",
+      "Q19516": "LOSC Lille",
+      "Q50602": "Manchester City Football Club",
+      "Q18656": "Manchester United Football Club",
+      "Q20973387": "Mohamed Ouahbi",
+      "Q132885": "Olympique de Marseille",
+      "Q185163": "Olympique Gymnaste Club de Nice",
+      "Q704": "Olympique lyonnais",
+      "Q18175576": "Panenka",
+      "Q1051013": "Paris Football Club",
+      "Q483020": "Paris Saint-Germain Football Club",
+      "Q128303972": "Phase à élimination directe de la Coupe du monde de football 2026",
+      "Q123584452": "Pierre Sage",
+      "Q56377818": "Qualifications de la Coupe du monde de football 2026",
+      "Q191843": "Racing Club de Lens",
+      "Q8682": "Real Madrid Club de Fútbol",
+      "Q80955": "Santos Futebol Clube (Santos)",
+      "Q19509": "Stade rennais Football Club",
+      "Q1148179": "Structure des championnats de football en France",
+      "Q485997": "Supercoupe d'Espagne de football",
+      "Q653544": "Trophée des champions (football)",
+      "Q181903": "Équipe d'Algérie de football",
+      "Q43310": "Équipe d'Allemagne de football",
+      "Q47762": "Équipe d'Angleterre de football",
+      "Q79800": "Équipe d'Argentine de football",
+      "Q42267": "Équipe d'Espagne de football",
+      "Q676899": "Équipe d'Italie de football",
+      "Q134916": "Équipe d'Uruguay de football",
+      "Q28089": "Équipe d'Égypte de football",
+      "Q166776": "Équipe de Belgique de football",
+      "Q729640": "Équipe de Curaçao de football",
+      "Q175145": "Équipe de Côte d'Ivoire de football",
+      "Q47774": "Équipe de France de football",
+      "Q184387": "Équipe de Norvège de football",
+      "Q165141": "Équipe de Suisse de football",
+      "Q27971": "Équipe de Tunisie de football",
+      "Q83459": "Équipe du Brésil de football",
+      "Q175309": "Équipe du Cameroun de football",
+      "Q330039": "Équipe du Cap-Vert de football",
+      "Q207337": "Équipe du Maroc de football",
+      "Q172020": "Équipe du Paraguay de football",
+      "Q267245": "Équipe du Portugal de football",
+      "Q207441": "Équipe du Sénégal de football",
+      "Q1420750": "Étoile (football)",
+      "Q21226404": "Julian Nagelsmann",
+      "Q128932": "Élie Baup",
+      "Q42097340": "Will Still",
+      "Q295615": "Gérard Houllier",
+      "Q2162382": "Leonardo Jardim"
+    }
+  },
+  "cinema": {
+    "roles": ["acteur", "realisateur", "film"]
+  },
+  "ia": {
+    "roles": ["assistant_ia"],
+    "pages": {
+      "Q116758847": "Anthropic",
+      "Q11660": "Intelligence artificielle",
+      "Q119718658": "Mistral AI",
+      "Q21708200": "OpenAI",
+      "Q7407093": "Sam Altman"
+    }
+  },
+  "societe": {
+    "roles": ["societe", "mesure"],
+    "first": ["mesure"]
+  },
+  "musique": {
+    "roles": ["chanteur", "rappeur", "musicien", "groupe", "musique"]
+  },
+  "medias": {
+    "roles": ["commentateur", "journaliste", "animateur", "media", "emission", "createur_web"],
+    "first": ["commentateur", "journaliste", "media"]
+  },
+  "voyage": {
+    "roles": ["ville", "voyage", "monument", "region", "pays", "site_naturel"],
+    "first": ["ville", "voyage"]
+  },
+  "economie": {
+    "roles": ["entreprise", "argent", "travail", "dirigeant"]
+  },
+  "politique": {
+    "roles": ["chef_etat", "responsable_politique", "parti", "institution", "courant", "election", "militant"]
+  },
+  "series": {
+    "roles": ["serie"]
+  },
+  "sport": {
+    "roles": ["tennis", "rugby", "basket", "cyclisme", "athletisme", "sport_mecanique", "sport_combat", "autre_sportif"],
+    "pages": {
+      "Q114466": "Arts martiaux mixtes",
+      "Q5372": "Basket-ball",
+      "Q166788": "Biathlon",
+      "Q751527": "Biathlon aux Jeux olympiques",
+      "Q111737756": "Biathlon aux Jeux olympiques de 2026",
+      "Q177275": "Bobsleigh",
+      "Q2922870": "Boxe anglaise",
+      "Q106834840": "Championnat d'Europe féminin de handball 2026",
+      "Q100251439": "Championnat d'Europe masculin de handball 2026",
+      "Q5798": "Championnat de France de rugby à XV",
+      "Q115942630": "Championnat du monde de Formule 1 2025",
+      "Q115942640": "Championnat du monde de Formule 1 2026",
+      "Q113553536": "Championnats d'Europe d'athlétisme 2026",
+      "Q126282380": "Championnats d'Europe de natation 2026",
+      "Q109424008": "Championnats du monde de cyclisme sur route 2026",
+      "Q136681819": "Championnats du monde de tennis de table par équipes 2026",
+      "Q794564": "Coupe du monde de biathlon",
+      "Q105452341": "Coupe du monde de biathlon 2025-2026",
+      "Q16640": "Coupe du monde de rugby à XV",
+      "Q55602686": "Coupe du monde masculine de rugby à XV 2027",
+      "Q136851": "Curling",
+      "Q1968": "Formule 1",
+      "Q742512": "France aux Jeux olympiques",
+      "Q111721486": "France aux Jeux olympiques d'hiver de 2026",
+      "Q5377": "Golf",
+      "Q102113": "Grand Chelem (tennis)",
+      "Q8418": "Handball",
+      "Q114581": "Hockey sur glace aux Jeux olympiques",
+      "Q111737764": "Hockey sur glace aux Jeux olympiques de 2026",
+      "Q43605": "Internationaux de France de tennis",
+      "Q134821363": "Internationaux de France de tennis 2026",
+      "Q5389": "Jeux olympiques",
+      "Q82414": "Jeux olympiques d'hiver",
+      "Q9680": "Jeux olympiques d'hiver de 2018",
+      "Q193074": "Jeux olympiques d'hiver de 2022",
+      "Q4630399": "Jeux olympiques d'hiver de 2026",
+      "Q29389034": "Jeux olympiques d'hiver de 2030",
+      "Q995653": "Jeux olympiques d'été de 2024",
+      "Q73633": "Jeux paralympiques",
+      "Q64823101": "Jeux paralympiques d'hiver de 2026",
+      "Q11420": "Judo",
+      "Q131364": "Knicks de New York",
+      "Q280275": "Masters de golf",
+      "Q270907": "Masters de tennis masculin",
+      "Q1401092": "Monument (cyclisme)",
+      "Q6388": "Natation",
+      "Q155223": "National Basketball Association",
+      "Q1582389": "Padel",
+      "Q111737770": "Patinage artistique aux Jeux olympiques de 2026",
+      "Q3422496": "Records en équipe de France masculine de rugby à XV",
+      "Q5849": "Rugby à XV",
+      "Q186222": "Ski alpin",
+      "Q1361000": "Stade français Paris rugby",
+      "Q847": "Tennis",
+      "Q33881": "Tour de France",
+      "Q123096769": "Tour de France 2025",
+      "Q126721429": "Tour de France 2026",
+      "Q130729306": "Tour de France 2027",
+      "Q1542952": "Tour de France Femmes",
+      "Q974505": "Tournoi de tennis d'Indian Wells",
+      "Q518116": "Équipe de France de rugby à XV"
+    }
+  },
+  "cuisine": {
+    "roles": ["cuisinier", "cuisine", "plat", "dessert", "aliment", "boisson"]
+  },
+  "livres": {
+    "roles": ["ecrivain", "livre", "bd"]
+  },
+  "tech": {
+    "roles": ["reseau_social", "appli", "technologie"],
+    "first": ["technologie", "reseau_social"],
+    "pages": {
+      "Q182477": "Nvidia"
+    }
+  },
+  "nature": {
+    "roles": ["nature", "animal", "ecologie", "energie"],
+    "first": ["ecologie", "animal", "nature"]
+  },
+  "sciences": {
+    "roles": ["scientifique", "savoir", "espace"]
+  },
+  "jeux": {
+    "roles": ["jeu_video", "jeu"]
+  },
+  "sante": {
+    "roles": ["sante"]
+  },
+  "histoire": {
+    "roles": ["histoire"]
+  },
+  "education": {
+    "roles": ["ecole"]
+  },
+  "arts": {
+    "roles": ["art", "artiste_visuel", "danseur", "evenement_culturel", "humoriste"]
+  }
+}

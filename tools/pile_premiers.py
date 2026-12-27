@@ -7,6 +7,8 @@ de départ (server/seed.json).
 Chacune a sa jumelle (pile_premiers_x.txt, pile_sujets_x.txt) : ce dont on parle le plus sur X. Les deux se mêlent, une page
 de l'une puis une page de l'autre.
 
+Les footballeurs de tools/pile_foot.txt viennent ensuite, mêlés au reste de la liste de départ : une page sur EVERY.
+
 Ces listes passent avant tout le reste, même avant les pages écartées à la main (tools/pile_exclus.txt).
 Les pays sont ouverts à la note, mais ils ferment la marche : on les cherche et on les note, sans les mettre en avant.
 Exceptions : les personnes de moins de 18 ans, et une page qui n'est pas du bon genre (une personne dans la première liste,
@@ -30,6 +32,8 @@ from tools.pile_topics import COUNTRY, SEED, Kept, paced  # noqa: E402
 wiki.TIMEOUT = 30       # secondes : vingt fiches à la fois, c'est parfois long à venir
 FIRST = os.path.join(ROOT, "tools", "pile_premiers.txt")        # des personnes
 THINGS = os.path.join(ROOT, "tools", "pile_sujets.txt")         # tout le reste
+FOOT = os.path.join(ROOT, "tools", "pile_foot.txt")            # des footballeurs, après ces deux listes
+EVERY = 2
 MONTHS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 BORN = re.compile(r"\bn[ée]e?\b[^().]{0,60}?(?:\b(\d{1,2})(?:er)? (%s) )?((?:19|20)\d\d)\b" % "|".join(MONTHS))
 
@@ -83,7 +87,7 @@ def _pages(folder, lang, titles):
 
 def read(folder):
     there = {t["_id"] for t in seed()["topics"]}
-    new = {q: title for q, title in dict(wanted(), **wanted(THINGS)).items() if q not in there}
+    new = {q: title for q, title in dict(_rows(FOOT), **wanted(), **wanted(THINGS)).items() if q not in there}
     _pages(folder, "fr", new.values())
     facts = Kept(folder, "nature")
     todo = [q for q in new if q not in facts.data]
@@ -101,20 +105,29 @@ def is_country(topic, facts) -> bool:
     return "pays" in topic.get("roles", ()) or bool(COUNTRY & set(known["facts"]["instance_of"]))
 
 
+def mixed(some, rest) -> list:
+    """some réparti dans rest, chacun dans son ordre : une page sur EVERY."""
+    out, rest = [], list(rest)
+    for page in some:
+        out += [page] + rest[:EVERY - 1]
+        rest = rest[EVERY - 1:]
+    return out + rest
+
+
 def write(folder):
-    data, people = seed(), wanted()
+    data, people, foot = seed(), wanted(), _rows(FOOT)
     first = dict(people, **wanted(THINGS))
     assert len(first) == len(people) + len(wanted(THINGS)), "une page est dans les deux listes"
     kept = {t["_id"]: t for t in data["topics"]}
     french, facts, english = (Kept(folder, name).data for name in ("fr", "nature", "en"))
     why = {}
-    for qid, title in first.items():
+    for qid, title in dict(first, **foot).items():
         if qid in kept:
             continue
         page = dict(french.get(title) or {})
         reason = "page introuvable ou d'un autre sujet" if page.pop("qid", None) != qid else \
-            "pas du bon genre" if (categories.HUMAN in facts[qid]["facts"]["instance_of"]) != (qid in people) else \
-            "moins de 18 ans" if qid in people and minor(page["extract"]) else ""
+            "pas du bon genre" if (categories.HUMAN in facts[qid]["facts"]["instance_of"]) != (qid in people or qid in foot) else \
+            "moins de 18 ans" if (qid in people or qid in foot) and minor(page["extract"]) else ""
         if reason:
             why.setdefault(reason, []).append(title)
             continue
@@ -125,16 +138,18 @@ def write(folder):
         category = categories.classify(qid, facts[qid]["facts"], rules._known_classes(), page["desc"])["category"]
         kept[qid] = {"_id": qid, "titles": titles, "pages": pages, "category": category,
                      "section": rules._SECTION_OF[category], "class_version": categories.VERSION}
-    order = [q for q in first if q in kept] + [q for q in kept if q not in first]
+    order = [q for q in first if q in kept] + mixed([q for q in foot if q in kept and q not in first],
+                                                    [q for q in kept if q not in first and q not in foot])
     order.sort(key=lambda q: is_country(kept[q], facts))        # les pays à la fin, le reste dans le même ordre
     with open(SEED, "w", encoding="utf-8") as handle:
         json.dump(dict(data, version=data["version"] + 1, topics=[kept[q] for q in order]), handle,
                   ensure_ascii=False, separators=(",", ": "))
     for reason, titles in why.items():
         print(len(titles), reason, ":", " | ".join(titles))
-    print("sans photo :", " | ".join(kept[q]["titles"]["fr"] for q in first if q in kept and not any(
+    print("sans photo :", " | ".join(kept[q]["titles"]["fr"] for q in dict(first, **foot) if q in kept and not any(
         p["image"] for p in kept[q]["pages"].values())))
-    print("écrit : %d pages, dont %d des deux listes en tête" % (len(order), len([q for q in first if q in kept])))
+    print("écrit : %d pages, dont %d des deux listes en tête, et %d footballeurs mêlés à la suite" % (
+        len(order), len([q for q in first if q in kept]), len([q for q in foot if q in kept and q not in first])))
 
 
 if __name__ == "__main__":

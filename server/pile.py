@@ -3,16 +3,20 @@
 Chacun la règle lui-même, depuis l'écran « Noter » ou dans « Autre », puis « Réglages » : c'est le même réglage. On choisit :
   - ses catégories (aucune choisie : toutes), et dedans des rôles ou des rubriques (« Commentateurs », « Films ») ;
   - pour les personnalités : un pays, et en vie, disparues ou les deux ;
-  - l'ordre des cartes : Suggestions, Les plus notées, Bientôt un résultat, Les plus connues, Au hasard.
+  - l'ordre des cartes : Suggestions, Les plus notées, Bientôt un résultat, Les plus connues, Au hasard ;
+  - « Mes centres d'intérêt » : de un à cinq thèmes, dans son ordre, et la part de cartes venues d'autres thèmes.
 
 Le pays de départ. Tant que la personne n'a rien choisi, on lui propose d'abord les personnalités du pays dont elle a déclaré
 la nationalité. L'écran le montre, et elle en change d'un geste. « Tous les pays » est un choix, gardé comme tel. Ce réglage ne
 change ni sa nationalité, ni les résultats, ni qui les donne.
 
-L'ordre de départ, « Suggestions » : les pages qui ont reçu le plus de notes, et une carte sur quatre à qui il manque peu
-de notes pour montrer un résultat. On compte les notes, on ne regarde jamais ce qu'elles disent : une personnalité très mal
+L'ordre de départ, « Suggestions », quatre cartes à la fois : une page proche de celles que la personne a notées (clickstream.py),
+deux parmi celles qui ont reçu le plus de notes, et une à qui il manque peu de notes pour montrer un résultat. On compte les notes, on ne regarde jamais ce qu'elles disent : une personnalité très mal
 notée passe comme une autre, et l'ordre des cartes n'apprend rien sur l'avis général. L'âge, le sexe et la ville n'y jouent aucun
 rôle. Chaque carte dit pourquoi elle est là.
+
+Avec des centres d'intérêt, les Suggestions suivent les thèmes choisis (priorites.py). L'écran « Noter » ajoute une vue, « Pour vous »,
+qui réunit personnalités et sujets. Une catégorie ou un rôle choisi dans les filtres passe avant les thèmes, et l'écran le dit.
 
 Passer une carte n'est pas un avis. Le navigateur se souvient des cartes passées et les envoie avec sa demande ; le serveur les
 écarte de sa réponse et n'en garde rien.
@@ -25,13 +29,15 @@ from __future__ import annotations
 
 import hashlib
 import re
+import secrets
 from collections import deque
 
-from . import roles, topics
+from . import clickstream, priorites, roles, topics
 from .countries import COUNTRIES
 from .db import ApiError, now
 
 DECK = 20               # cartes envoyées en une fois
+AHEAD = 3               # cartes montrées pendant qu'on choisit ses centres d'intérêt
 REACH = 60              # « les plus connues » : mélangées par tranches de 60, dans l'ordre de leur rang
 HOME = 10 ** 6          # assez pour passer devant tous les rangs de seed.json
 SPREAD = 12             # la sélection de départ : tirée et variée par tranches de 12, donc à rang comparable
@@ -40,9 +46,11 @@ SPREAD = 12             # la sélection de départ : tirée et variée par tranc
 NEVER = ("Q130240908", "Q2313220", "Q112175271",
          "Q2847186", "Q3079785", "Q16195662", "Q117824774", "Q2821147")
 SKIP_MAX = 500          # cartes passées qu'on accepte d'écarter en une demande ; au-delà, la pile se lit par lots (deck, scan)
+BOTH = "both"           # « Pour vous » : personnalités et sujets réunis, d'après les centres d'intérêt
 ALL = "all"             # « Tous les pays », choisi par la personne. Rien (""), c'est qu'elle n'a pas encore choisi
 
-# suggest : trois pages parmi les plus notées, puis une à qui il manque peu de notes pour un résultat.
+# suggest : trois pages parmi les plus notées, puis une à qui il manque peu de notes pour un résultat ; la première des trois laisse sa
+#           place à une page proche de celles qu'on a notées, quand il y en a une (clickstream.promote).
 # most    : les plus notées, du début à la fin.
 # mix     : une, deux ou trois des règles ci-dessous.
 ORDERS = ("suggest", "most", "mix")
@@ -70,9 +78,11 @@ def _own(account: dict) -> dict:
     rules = tuple(r for r in RULES if r in (kept.get("rules") or RULES)) or RULES
     order = kept.get("order") if kept.get("order") in ORDERS else "mix" if len(rules) < len(RULES) else "suggest"
     life, country = kept.get("life"), kept.get("country")
+    interests = [t for t in kept.get("interest_order") or [] if t in priorites.THEMES]
     return {"groups": kept.get("groups") or [], "roles": [r for r in kept.get("roles") or [] if r in roles.CATEGORY],
             "order": order, "rules": rules, "life": life if life in topics.LIVES else "",
-            "country": country if country in COUNTRIES + (ALL,) else ""}
+            "country": country if country in COUNTRIES + (ALL,) else "", "interest_order": interests,
+            "discovery_pct": kept.get("discovery_pct", 0) if interests else 0}
 
 
 def land(db, account: dict) -> tuple:
@@ -111,21 +121,27 @@ def view(db, account: dict) -> dict:
     return {"groups": own["groups"], "roles": own["roles"], "order": own["order"], "rules": list(own["rules"]),
             "shares": dict(zip(own["rules"], SHARES[own["rules"]])), "life": own["life"],
             "country": country, "from": origin, "countries": countries_there(db),
+            "interest_order": own["interest_order"], "discovery_pct": own["discovery_pct"], "themes": list(priorites.THEMES),
             "known": {kind: list(ids) for kind, ids in topics.GROUPS.items()}, "all_rules": list(RULES)}
 
 
 def _asked(value: dict, before: dict) -> dict:
     """Un réglage envoyé par le navigateur, vérifié. Un choix inconnu est refusé : il ne doit jamais élargir la sélection en silence.
-    before : le réglage déjà gardé. Une page ouverte depuis une version plus ancienne n'envoie ni l'ordre ni les rôles : ils restent."""
+    before : le réglage déjà gardé. Une page ouverte depuis une version plus ancienne n'envoie ni l'ordre, ni les rôles, ni les centres
+    d'intérêt : ils restent. Une liste de centres d'intérêt vide, elle, les retire."""
     def refuse():
         raise ApiError(400, "pile", "Choisissez dans les listes, et au moins une règle.")
     groups, rules = value.get("groups"), value.get("rules", list(RULES))
     life, country, wanted = value.get("life") or "", value.get("country") or "", value.get("roles", before["roles"])
+    interests, discovery = (value.get(k, before[k]) for k in ("interest_order", "discovery_pct"))
     every = [g for ids in topics.GROUPS.values() for g in ids]
     if not isinstance(groups, list) or not isinstance(rules, list) or not isinstance(wanted, list) or not rules \
             or any(g not in every for g in groups) or any(r not in RULES for r in rules) \
             or any(not isinstance(r, str) or r not in roles.CATEGORY for r in wanted) \
-            or life not in ("",) + tuple(topics.LIVES) or country not in ("", ALL) + COUNTRIES:
+            or life not in ("",) + tuple(topics.LIVES) or country not in ("", ALL) + COUNTRIES \
+            or not isinstance(interests, list) or len(interests) > priorites.MOST \
+            or any(not isinstance(t, str) or t not in priorites.THEMES for t in interests) or len(set(interests)) != len(interests) \
+            or type(discovery) is not int or discovery not in priorites.DISCOVERY:
         refuse()
     rules = [r for r in RULES if r in rules]
     if "order" in value:
@@ -144,12 +160,14 @@ def _asked(value: dict, before: dict) -> dict:
         mine = [g for g in ids if g in kept] or ids
         there = [r for g in mine for r in topics.finer(kind, g)]
         fine += [r for r in there if r in wanted]
-    return {"groups": kept, "roles": fine, "order": order, "rules": rules, "life": life, "country": country}
+    return {"groups": kept, "roles": fine, "order": order, "rules": rules, "life": life, "country": country,
+            "interest_order": interests, "discovery_pct": discovery if interests else 0}
 
 
 def choose(db, account: dict, value: dict) -> dict:
     pile = _asked(value, _own(account))
-    start = pile == {"groups": [], "roles": [], "order": "suggest", "rules": list(RULES), "life": "", "country": ""}
+    start = pile == {"groups": [], "roles": [], "order": "suggest", "rules": list(RULES), "life": "", "country": "",
+                     "interest_order": [], "discovery_pct": 0}
     db.accounts.update_one({"_id": account["_id"]}, {"$unset": {"pile": ""}} if start else {"$set": {"pile": pile}})
     kept = {k: v for k, v in account.items() if k != "pile"}
     return view(db, kept if start else dict(kept, pile=pile))
@@ -162,6 +180,27 @@ def _qids(found) -> list:
 
 def _rated(db, account: dict) -> list:
     return [r["topic"] for r in db.ratings.find({"account": account["_id"]}, {"topic": 1})]
+
+
+def ahead(db, account: dict, value: dict, lang: str) -> dict:
+    """« Mes centres d'intérêt », avant d'enregistrer : combien de cartes il reste dans chaque thème, avec ce pays et ce statut, et les
+    premières cartes que donnerait ce choix. Ce sont celles qui viendront : le même calcul, sur les mêmes pages. Rien n'est gardé."""
+    want = _asked(value, _own(account))
+    country, out = _effective(db, account, want["country"]), set(_rated(db, account)) | set(_qids(value.get("skip")))
+    found = [t for t in _there(db, BOTH, (), (), want["life"], country) if t["_id"] not in out]
+    there = [priorites.themes_of(t) for t in found]
+    cards = priorites.propose(found, want["interest_order"], 0, 0, AHEAD, near=_near(_noted(db, account))) if want["interest_order"] else []
+    return {"kind": BOTH, "country": country, "themes": {theme: sum(theme in t for t in there) for theme in priorites.THEMES},
+            "cards": _cards(db, [dict(c, state=None) for c in cards], lang)}
+
+
+def _noted(db, account: dict) -> list:
+    return clickstream.recent(db, account["_id"], NEVER)
+
+
+def _near(noted: list):
+    """Pour priorites.propose : parmi des pages, celles proches des dernières qu'on a notées."""
+    return (lambda among: clickstream.near(noted, among)) if noted else None
 
 
 def counts(db, account: dict, value: dict) -> dict:
@@ -314,6 +353,23 @@ _LIGHT = {"stats.n": 1, "seed": 1, "home": 1, "category": 1, "section": 1, "role
 _BEFORE = {"n": "known", "start": "known"}          # `why`, pour une page ouverte depuis une version plus ancienne
 
 
+def _there(db, kind: str, groups, fine, life: str, country: str) -> list:
+    """Toutes les pages d'une sélection, juste de quoi les ranger. La liste de ce pays, si la page y est : devant les autres, dans son
+    ordre. Pour « Pour vous », les deux familles, chacune avec sa propre recherche."""
+    found = [t for k in (topics.KINDS if kind == BOTH else (kind,))
+             for t in db.topics.find(topics.narrow(k, groups, fine, life, country, offered=True), _LIGHT) if t["_id"] not in NEVER]
+    for t in found:
+        if country in (t.get("home") or {}):
+            t["seed"] = t["home"][country] - HOME
+    return found
+
+
+def _cards(db, queue: list, lang: str) -> list:
+    """Les cartes à montrer, relues en base. queue : ce que chacune a de plus que sa page."""
+    pages = {t["_id"]: t for t in db.topics.find({"_id": {"$in": [c["id"] for c in queue]}, "closed": None}, topics.NO_EXTRACT)}
+    return [dict(topics.row_view(pages[c["id"]], lang), **c) for c in queue if c["id"] in pages]
+
+
 def deck(db, account: dict, lang: str, kind: str = "people", group: str = "", asked=None) -> dict:
     """Des sujets que la personne n'a pas encore notés, à noter un par un.
 
@@ -324,16 +380,26 @@ def deck(db, account: dict, lang: str, kind: str = "people", group: str = "", as
       country : le pays, le temps de cette demande (« Élargir à tous les pays »). Le réglage ne change pas.
       scan    : quand il y a plus de SKIP_MAX cartes passées. La réponse donne alors des identifiants, SKIP_MAX à la fois et dans
                 l'ordre de la pile, à partir de ce rang ; le navigateur y retire celles qu'il a passées, puis demande les autres (only).
+      review  : on revoit ses cartes passées, celles des thèmes choisis comme les autres.
+      draw    : un entier tiré par le navigateur, qui ne dit rien de la personne : il sert à tirer les découvertes au sort.
+      state   : où en était la suite des thèmes après la dernière carte notée ou passée (priorites.py). Rien n'en est gardé non plus.
 
     total : les cartes de la sélection, notées ou non. left : celles qui restent. order : l'ordre demandé peut n'avoir plus rien
-    à proposer alors qu'il reste des cartes (« Bientôt un résultat ») ; `cards` est alors vide et `left` ne l'est pas."""
+    à proposer alors qu'il reste des cartes (« Bientôt un résultat ») ; `cards` est alors vide et `left` ne l'est pas.
+    flow : les cartes suivent les centres d'intérêt ; total et left ne comptent alors que leurs thèmes. held : elles les suivraient,
+    mais une catégorie ou un rôle choisi dans les filtres passe avant. again : après combien de notes redemander des cartes, pour
+    qu'elles suivent les dernières pages notées ; 0 : l'ordre demandé ne les regarde pas."""
     asked, own = asked or {}, _own(account)
-    kind = kind if kind in topics.KINDS else "people"
-    if group and group not in topics.GROUPS[kind]:
+    kind = kind if kind in topics.KINDS or kind == BOTH and own["interest_order"] else "people"
+    mixed = kind == BOTH
+    if group and (mixed or group not in topics.GROUPS[kind]):
         raise ApiError(400, "pile", "Catégorie inconnue.")
-    mine, fine = [g for g in own["groups"] if g in topics.GROUPS[kind]], _fine(kind, own["roles"])
+    mine, fine = ([], []) if mixed else ([g for g in own["groups"] if g in topics.GROUPS[kind]], _fine(kind, own["roles"]))
+    follow = bool(own["interest_order"]) and (mixed or own["order"] == "suggest" and not group)
+    held = follow and bool(mine or fine)
+    flow = follow and not held and not asked.get("review")
     life, country, origin = "", "", ""
-    if kind == "people":
+    if kind != "things":
         life, (country, origin) = own["life"], land(db, account)
         visit = asked.get("country")
         if visit:
@@ -341,29 +407,49 @@ def deck(db, account: dict, lang: str, kind: str = "people", group: str = "", as
                 raise ApiError(400, "pile", "Pays inconnu.")
             country, origin = "" if visit == ALL else visit, "visit"
     skip, only, scan = set(_qids(asked.get("skip"))), asked.get("only"), asked.get("scan")
+    if scan is not None and (type(scan) is not int or scan < 0):
+        raise ApiError(400, "pile", "Rang inconnu.")
     rated = _rated(db, account)
-    scope = topics.narrow(kind, [group] if group else mine, [] if group else fine, life, country, offered=True)
-    found = [t for t in db.topics.find(scope, _LIGHT) if t["_id"] not in NEVER]
-    for t in found:                 # la liste de ce pays, si la page y est : devant les autres, dans son ordre
-        if country in (t.get("home") or {}):
-            t["seed"] = t["home"][country] - HOME
-    total, done = len(found), set(rated)
+    found = _there(db, kind, [group] if group else mine, [] if group else fine, life, country)
+    wanted = {t["_id"] for t in found if not flow or not set(own["interest_order"]).isdisjoint(priorites.themes_of(t))}
+    total, done = len(wanted), set(rated)
     found = [t for t in found if t["_id"] not in done]
     passed = sum(1 for t in found if t["_id"] in skip)
     if only is not None:
         only = set(_qids(only))
         found = [t for t in found if t["_id"] in only]
     found = [t for t in found if t["_id"] not in skip]
-    queue = _queue(found, own, "%s|%s|" % (account["_id"], now().date()))
+    left = sum(1 for t in found if t["_id"] in wanted)
+    lively = not asked.get("review") and (flow or own["order"] == "suggest")
+    noted = _noted(db, account) if lively else []
+    if flow:
+        queue = _follow(found, own, asked, "|".join((kind, country, life)), DECK if scan is None else len(found), _near(noted))
+    else:
+        line = _queue(found, dict(own, order="suggest") if mixed else own, "%s|%s|" % (account["_id"], now().date()))
+        ids = {t["_id"] for t, _ in line}
+        points = clickstream.near(noted, ids) if noted else clickstream.central(ids) if lively and (group or mine or fine) else {}
+        queue = [dict({"id": t["_id"], "why": _BEFORE.get(why, why), "say": why}, **({"related": "linked" if noted else "central"} if up else {}))
+                 for t, why, up in clickstream.promote(line, points)]
     out = {"kind": kind, "group": group, "skipped": passed, "mine": mine, "roles": fine, "rated": len(rated),
            "life": life, "country": country, "from": origin, "order": own["order"], "rules": list(own["rules"]),
-           "known": topics.groups_there(db, kind), "total": total, "left": len(found)}
+           "known": [] if mixed else topics.groups_there(db, kind), "total": total, "left": left, "flow": flow, "held": held,
+           "again": 0 if not lively else clickstream.STEP if noted else 1}
     if scan is not None:
-        if not isinstance(scan, int) or isinstance(scan, bool) or scan < 0:
-            raise ApiError(400, "pile", "Rang inconnu.")
-        ids = [t["_id"] for t, _ in queue[scan:scan + SKIP_MAX]]
-        return dict(out, cards=[], ids=ids, next=scan + SKIP_MAX if scan + SKIP_MAX < len(queue) else None)
-    first = queue[:DECK]
-    pages = {t["_id"]: t for t in db.topics.find({"_id": {"$in": [t["_id"] for t, _ in first]}}, topics.NO_EXTRACT)}
-    return dict(out, cards=[dict(topics.row_view(pages[t["_id"]], lang), why=_BEFORE.get(why, why), say=why)
-                            for t, why in first if t["_id"] in pages])
+        return dict(out, cards=[], ids=[c["id"] for c in queue[scan:scan + SKIP_MAX]],
+                    next=scan + SKIP_MAX if scan + SKIP_MAX < len(queue) else None)
+    return dict(out, cards=_cards(db, queue[:DECK], lang))
+
+
+def _follow(found: list, own: dict, asked: dict, scope: str, limit: int, near=None) -> list:
+    """Les cartes d'après les centres d'intérêt. Un état mal fait, ou d'un autre réglage, ne vaut rien : la suite repart du premier thème."""
+    draw = asked.get("draw", secrets.randbelow(2 ** 31))
+    if type(draw) is not int or not 0 <= draw < 2 ** 31:
+        raise ApiError(400, "pile", "Tirage inconnu.")
+
+    def cards(state):
+        return priorites.propose(found, own["interest_order"], own["discovery_pct"], draw, limit, scope, state, near)
+    try:
+        queue = cards(asked.get("state"))
+    except ValueError:
+        queue = cards(None)
+    return [dict(c, why="known", say="start") for c in queue]       # why, say : pour une page ouverte depuis une version plus ancienne

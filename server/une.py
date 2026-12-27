@@ -3,7 +3,7 @@
 Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » Un ▲ dit qu'un article mérite d'être plus vu, un ▼ qu'il
 mérite de l'être moins. Ce n'est pas un avis sur ce qu'il raconte : on peut être en désaccord avec un article et le mettre à la Une.
 
-Le calcul, dans l'ordre :
+Un article vient toujours d'un média de la liste (medias.py). Ensuite, le calcul, dans l'ordre :
 1. on compte les ▲ et les ▼ donnés depuis HOURS heures, une fois par personne (recent) ;
 2. un article entre au classement avec au moins ENOUGH participants et plus de ▲ que de ▼ (admitted) ;
 3. son score est (▲ − ▼) / (▲ + ▼ + WEIGHT). C'est la part de soutiens, retenue quand il y a peu de participants : 45 ▲ et 5 ▼ (67 %)
@@ -24,6 +24,7 @@ import hashlib
 import re
 import unicodedata
 
+from . import medias
 from .db import now
 
 HOURS = 72              # les ▲ et les ▼ comptent pendant trois jours
@@ -45,6 +46,12 @@ _NO = frozenset("pas non sans jamais aucun aucune not no never without".split())
 
 def since() -> datetime.datetime:
     return now() - datetime.timedelta(hours=HOURS)
+
+
+def listed(db) -> dict:
+    """Ce qu'on demande à la base pour ne garder que les médias de la liste. Un lien partagé avant qu'elle existe reste sur la page de son
+    sujet et chez la personne qui l'a partagé ; il n'entre pas à la Une."""
+    return {"source": {"$in": [s for s in db.links.distinct("source") if medias.listed(s)]}}
 
 
 def recent(db, ids=None) -> dict:
@@ -153,9 +160,10 @@ def compose(items: list, drawn: list) -> tuple:
 
 def front(db, page: int, size: int) -> dict:
     """Une page de la Une. `rank` : la place au classement ; `found` : « À découvrir » ; `also` : les autres journaux, même événement."""
-    ranked = admitted(db, {})
+    press = listed(db)
+    ranked = admitted(db, press)
     there = {x["_id"] for x in ranked}
-    rest = {"hidden": False, "$expr": {"$not": [_REFUSED]}}
+    rest = dict(press, hidden=False, **{"$expr": {"$not": [_REFUSED]}})
     latest = [x for x in db.links.find(rest).sort("at", -1).limit(LATEST) if x["_id"] not in there]
     kept, also = gather(ranked + latest)
     order, found = compose(spread(kept), draw([x for x in kept if x["_id"] not in there]))
@@ -163,8 +171,8 @@ def front(db, page: int, size: int) -> dict:
     start = page * size
     items = order[start:start + size + 1]
     if len(items) <= size:          # après les derniers arrivés : les plus anciens, par date
-        listed = [x["_id"] for x in ranked + latest]
-        items += list(db.links.find(dict(rest, _id={"$nin": listed})).sort("at", -1)
+        shown = [x["_id"] for x in ranked + latest]
+        items += list(db.links.find(dict(rest, _id={"$nin": shown})).sort("at", -1)
                       .skip(max(0, start - len(order))).limit(size + 1 - len(items)))
     more = {x["_id"]: {"rank": ranks.get(x["_id"]), "found": x["_id"] in found,
                        "also": [{"id": o["_id"], "source": o["source"]} for o in also.get(x["_id"], [])[:ALSO]]} for x in items}

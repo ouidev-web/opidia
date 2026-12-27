@@ -21,7 +21,7 @@
     /* Le pilote. Une clé « …_p » remplace la clé du même nom dès que le serveur n'est plus en version de test (voir t). Tant que les comptes ne sont
        pas vérifiés, on écrit « comptes » et jamais « personnes » à côté d'un résultat. */
     res_who_p: ["Ces notes viennent de comptes qui ne sont pas encore vérifiés. Ce n'est pas l'avis de toute la population.", 'These ratings come from accounts that are not verified yet. This is not the opinion of the whole population.'],
-    none_one_p: ['{0} compte a répondu «\u00a0Aucun intérêt\u00a0».', '{0} account answered "No interest".'], none_many_p: ['{0} comptes ont répondu «\u00a0Aucun intérêt\u00a0».', '{0} accounts answered "No interest".'],
+    none_one_p: ['{0} compte a répondu «\u00a0Pas d\'avis\u00a0».', '{0} account answered "No opinion".'], none_many_p: ['{0} comptes ont répondu «\u00a0Pas d\'avis\u00a0».', '{0} accounts answered "No opinion".'],
     unverified: ['Pendant le pilote, les notes viennent de comptes qui ne sont pas encore vérifiés.', 'During the pilot, ratings come from accounts that are not verified yet.'],
     v_3_p: ["Avec {0} voix (pendant le pilote) et plus de ▲ que de ▼, on devient Voice : un badge, et plus de place pour écrire.", 'With {0} voices (during the pilot) and more ▲ than ▼, you become a Voice: a badge, and more room to write.'],
     l_reco_p: ["MyIA n'est pas encore ouverte : cet écran en donne un aperçu.", 'MyIA is not open yet: this screen is a preview.'], l_polls_p: ["Les sondages ne sont pas encore ouverts : cet écran en donne un aperçu.", 'Surveys are not open yet: this screen is a preview.'], l_town_p: ["Les décisions de la commune ne sont pas encore ouvertes : cet écran en donne un aperçu.", 'Town decisions are not open yet: this screen is a preview.'],
@@ -70,6 +70,32 @@
     land_ask: ['De quel pays souhaitez-vous voir les personnalités en premier ?', 'Which country would you like to see public figures from first?'], land_pick: ['Choisir un pays', 'Choose a country'],
     land_empty: ['Pas encore de personnalités pour ce pays : {0}. Voici tous les pays.', 'No public figures for this country yet: {0}. Here are all countries.'], land_visit: ['Tous les pays, le temps de cette visite.', 'All countries, for this visit.'], land_keep: ['Garder ce choix', 'Keep this choice'],
     land_home: ["Ce pays est celui de la nationalité que vous avez déclarée. Choisissez-en un autre si vous voulez : votre nationalité ne change pas.", 'This country is that of the nationality you declared. Choose another if you like: your nationality does not change.'],
+    /* « Mes centres d'intérêt » (server/priorites.py) */
+    both: ['Pour vous', 'For you'], th_t: ["Mes centres d'intérêt", 'My interests'], th_q: ['Sur quoi voulez-vous donner votre avis ?', 'What do you want to give your opinion on?'],
+    th_how: ["Touchez jusqu'à cinq thèmes, en commençant par votre préféré. Vous pourrez changer l'ordre.", 'Tap up to five themes, starting with your favourite. You can change the order.'],
+    th_full: ['Cinq thèmes, c\'est le maximum. Touchez-en un pour le retirer.', 'Five themes is the maximum. Tap one to remove it.'],
+    th_all: ['Tous les thèmes ({0})', 'All themes ({0})'], th_less: ['Réduire la liste', 'Shorten the list'], th_sort: ["Modifier l'ordre", 'Change the order'], th_sorted: ["Fermer l'ordre", 'Close the order'],
+    th_up: ['Monter {0}', 'Move {0} up'], th_down: ['Descendre {0}', 'Move {0} down'], th_n_one: ['{0} carte', '{0} card'], th_n: ['{0} cartes', '{0} cards'],
+    th_more: ["Envie de découvrir d'autres thèmes ?", 'Want to discover other themes?'], th_no: ['Non', 'No'], th_in: ['{0} sur 10', '{0} in 10'],
+    th_0: ['Uniquement les thèmes que vous choisissez.', 'Only the themes you choose.'], th_1: ['9 cartes sur vos thèmes, 1 sur un autre thème tiré au sort.', '9 cards on your themes, 1 on another theme drawn at random.'],
+    th_2: ["{0} cartes sur vos thèmes, {1} sur d'autres thèmes tirés au sort.", '{0} cards on your themes, {1} on other themes drawn at random.'],
+    th_land: ['Personnalités proposées', 'Public figures offered'], th_land_s: ['Ce choix ne change ni votre nationalité, ni les sujets.', 'This choice changes neither your nationality nor the topics.'],
+    th_see: ['Vos premières cartes', 'Your first cards'], th_see_0: ['Choisissez un thème pour voir vos premières cartes.', 'Choose a theme to see your first cards.'],
+    th_zero: ['Aucune carte pour le moment : {0}. La place ira à vos autres thèmes.', 'No card for now: {0}. Its place will go to your other themes.'],
+    th_zero_all: ['Aucune carte pour le moment dans ce choix. Ajoutez un thème, ou changez de pays.', 'No card for now with this choice. Add a theme, or change the country.'],
+    th_go: ['Commencer à noter', 'Start rating'], th_later: ['Choisir plus tard', 'Choose later'], th_none: ['Aucun thème choisi.', 'No theme chosen.'], th_pick: ['Choisir', 'Choose'],
+    th_who: ["Personne d'autre ne voit ce choix, et il ne change aucun résultat.", 'Nobody else sees this choice, and it changes no result.'], th_b: ['Mes thèmes', 'My themes'], th_add: ['Ajouter un thème', 'Add a theme'],
+    th_off: ["Sans thème, vos cartes suivent l'ordre « Suggestions », le même pour tous.", 'With no theme, your cards follow the “Suggestions” order, the same for everyone.'],
+    th_held: ["Ces cartes suivent votre filtre. Sans lui, elles suivent vos centres d'intérêt.", 'These cards follow your filter. Without it, they follow your interests.'], th_held_off: ['Retirer le filtre', 'Remove the filter'],
+    th_no0: ['Votre premier choix', 'Your first choice'], th_no1: ['Votre deuxième choix', 'Your second choice'], th_no2: ['Votre troisième choix', 'Your third choice'], th_no3: ['Votre quatrième choix', 'Your fourth choice'], th_no4: ['Votre cinquième choix', 'Your fifth choice'],
+    th_found: ['Découverte', 'Discovery'], th_end: ['Vous avez fait le tour de vos thèmes.', 'You have been through your themes.'], th_end_0: ["Vos thèmes n'ont aucune carte ici pour le moment.", 'Your themes have no card here for now.'],
+    fit_q: ['Ces suggestions vous correspondent-elles ?', 'Do these suggestions suit you?'], fit_yes: ['Oui', 'Yes'], fit_partly: ['En partie', 'Partly'], fit_no: ['Non', 'No'], fit_ok: ['Merci !', 'Thank you!'],
+    fit_s: ['Votre réponse est comptée sans votre compte.', 'Your answer is counted without your account.'],
+    'th-foot': ['Football', 'Football'], 'th-cinema': ['Cinéma', 'Cinema'], 'th-ia': ['Intelligence artificielle', 'Artificial intelligence'], 'th-societe': ['Société', 'Society'], 'th-musique': ['Musique', 'Music'],
+    'th-medias': ['Médias et débat public', 'Media and public debate'], 'th-voyage': ['Villes et voyages', 'Cities and travel'], 'th-economie': ['Économie et travail', 'Economy and work'], 'th-politique': ['Politique', 'Politics'],
+    'th-series': ['Séries', 'TV series'], 'th-sport': ['Autres sports', 'Other sports'], 'th-cuisine': ['Cuisine', 'Food'], 'th-livres': ['Livres et BD', 'Books and comics'], 'th-tech': ['Numérique', 'Digital'],
+    'th-nature': ['Nature et environnement', 'Nature and environment'], 'th-sciences': ['Sciences et espace', 'Science and space'], 'th-jeux': ['Jeux et jeux vidéo', 'Games and video games'], 'th-sante': ['Santé', 'Health'],
+    'th-histoire': ['Histoire et actualité', 'History and current events'], 'th-education': ['École et études', 'School and studies'], 'th-arts': ['Arts et spectacles', 'Arts and shows'],
     pf: ['Filtres', 'Filters'], pf_t: ['Filtrer mes cartes', 'Filter my cards'], pf_go: ['Appliquer', 'Apply'], pf_reset: ['Réinitialiser', 'Reset'], pf_role: ['Sous-catégorie', 'Subcategory'], pf_find: ['Chercher dans la liste', 'Search the list'], pf_more: ['+ {0} autres', '+ {0} more'],
     pf_n_one: ['{0} carte à noter', '{0} card to rate'], pf_n: ['{0} cartes à noter', '{0} cards to rate'], pf_off: ['Retirer le filtre : {0}', 'Remove the filter: {0}'], life_all_s: ['Toutes', 'All'], why_start: ['Sélection de départ', 'Starting selection'],
     rv_first: ['Vous avez donné le premier avis', 'You gave the first opinion'], rv_opens: ['Votre note ouvre le résultat', 'Your rating opens the result'],
@@ -87,6 +113,7 @@
     wy_why: ['Pourquoi ce classement ?', 'Why this rank?'], wy_now: ['Depuis {0} heures : {1} ▲ et {2} ▼.', 'In the last {0} hours: {1} ▲ and {2} ▼.'], wy_in: ['Score : {0}.', 'Score: {0}.'], wy_rank: ['Place à la Une : {0}.', 'Place on the front page: {0}.'],
     wy_miss_one: ['Il manque {0} participant pour entrer au classement.', '{0} more participant is needed to enter the ranking.'], wy_miss: ['Il manque {0} participants pour entrer au classement.', '{0} more participants are needed to enter the ranking.'], wy_neg: ['Il faut plus de ▲ que de ▼ pour entrer au classement.', 'More ▲ than ▼ are needed to enter the ranking.'],
     un_t: ['Comment se fait la Une ?', 'How is the front page made?'], un_lead: ['Chacun donne un ▲ ou un ▼ par article. Le calcul est le même pour tout le monde.', 'Everyone gives one ▲ or one ▼ per article. The calculation is the same for everyone.'],
+    un_0: ['Un article vient toujours d\'un média de la liste.', 'An article always comes from a listed media outlet.'],
     un_1: ['Seuls comptent les ▲ et les ▼ des {0} dernières heures.', 'Only the ▲ and ▼ of the last {0} hours count.'], un_2: ['Pour entrer au classement, il faut {0} participants, et plus de ▲ que de ▼.', 'To enter the ranking, an article needs {0} participants, and more ▲ than ▼.'],
     un_3: ['Le meilleur score fait le grand titre. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).', 'The best score makes the headline. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).'], un_ex: ['{0} ▲ et {1} ▼ donnent {2} ; {3} ▲ et {4} ▼ donnent {5}.', '{0} ▲ and {1} ▼ give {2}; {3} ▲ and {4} ▼ give {5}.'],
     un_4: ['Un même journal a au plus {0} articles parmi les {1} premiers.', 'A newspaper has at most {0} articles among the first {1}.'], un_5: ['Un emplacement sur {0} va à un article récent que peu de gens ont jugé, tiré au sort : « À découvrir ».', 'One place in {0} goes to a recent article few people have judged, drawn at random: "To discover".'],
@@ -108,7 +135,9 @@
     read_at: ['Lire sur {0}', 'Read on {0}'], about_rate: ['Sujet à noter', 'Topic to rate'],
     why_c: ['Pays retenu : {0}', 'Country kept: {0}'],
     /* L'accueil d'après l'inscription. Dix raisons, les mêmes que dans web/admin.html. */
-    wl_thanks: ['Merci !', 'Thank you!'], wl_1: ['Votre compte est créé. Bienvenue sur Opidia, {0}.', 'Your account is created. Welcome to Opidia, {0}.'], wl_next: ['Continuer', 'Continue'],
+    wl_thanks: ['Merci !', 'Thank you!'], wl_1: ['Votre compte est créé. Bienvenue sur Opidia.', 'Your account is created. Welcome to Opidia.'],
+    wl_name: ['Votre pseudo', 'Your Opidia name'], wl_later: ['Vous pourrez le changer plus tard, dans votre profil.', 'You can change it later, in your profile.'], wl_keep: ['Garder ce pseudo', 'Keep this name'], wl_edit: ['Modifier mon pseudo', 'Change my name'],
+    wl_new: ['Choisissez votre pseudo', 'Choose your name'], wl_new_s: ["Tout le monde le verra. Pour rester anonyme, n'y mettez pas votre vrai nom.", 'Everyone will see it. To stay anonymous, do not use your real name.'],
     wl_key_t: ["Votre clé d'accès", 'Your passkey'], wl_key: ["C'est comme un e-mail et un mot de passe, en plus sûr et en anonyme.", 'It is like an e-mail and a password, but safer and anonymous.'],
     wl_key_1: ["Rien à retenir : votre appareil garde la clé, et vous l'ouvrez avec votre empreinte, votre visage ou votre code.", 'Nothing to remember: your device keeps the key, and you open it with your fingerprint, your face or your code.'],
     wl_key_2: ["Plus sûr : il n'y a aucun mot de passe à deviner ni à voler.", 'Safer: there is no password to guess or to steal.'],
@@ -126,7 +155,8 @@
     wl_alternative: ['Soutenir une alternative au monopole des géants de la tech', 'Supporting an alternative to the monopoly of the tech giants'], wl_curious: ['Tout simplement par curiosité', 'Simply out of curiosity'],
     pl_t: ['Mes cartes à noter', 'My cards to rate'], pl_sub: ["Vous décidez de ce qu'Opidia vous propose.", 'You decide what Opidia suggests to you.'], pl_tune: ['Régler mes cartes', 'Set up my cards'],
     pl_groups: ['Mes catégories', 'My categories'], pl_all: ['Toutes', 'All'], pl_rules: ['Ordre des cartes', 'Order of the cards'],
-    pl_suggest: ['Suggestions', 'Suggestions'], pl_suggest_s: ["Trois cartes parmi celles qui ont reçu le plus d'avis, puis une à qui il en manque peu pour montrer un résultat.", 'Three cards among those that received the most ratings, then one that needs only a few more to show a result.'],
+    pl_suggest: ['Suggestions', 'Suggestions'], pl_suggest_s: ["Une page proche de celles que vous avez notées, d'après les lectures de Wikipédia, deux parmi celles qui ont reçu le plus d'avis, puis une à qui il en manque peu pour montrer un résultat. Que votre note soit positive ou négative n'y change rien.", 'One page close to those you rated, based on what people read on Wikipedia, two among those that received the most ratings, then one that needs only a few more to show a result. Whether your rating is positive or negative changes nothing.'],
+    why_linked: ["Proche d'une page notée", 'Close to a page you rated'], why_central: ['Souvent lue sur Wikipédia', 'Often read on Wikipedia'],
     pl_most: ['Les plus notées', 'Most rated'], pl_most_s: ["Du plus grand nombre d'avis au plus petit.", 'From the highest number of ratings to the lowest.'],
     pl_mix: ['Ma combinaison', 'My mix'], pl_mix_s: ['Vous avez réuni plusieurs ordres dans les réglages.', 'You combined several orders in the settings.'],
     pl_known: ['Les plus connues', 'The best known'], pl_known_s: ["D'abord ce qui a fait parler en 2026 dans la presse, sur le web et sur Wikipédia, puis d'autres pages très lues.", 'First what people talked about in 2026 in the press, on the web and on Wikipedia, then other widely read pages.'],
@@ -160,7 +190,7 @@
     secret: ['Aucun autre membre ne voit votre note. Elle est comptée avec celles des autres.', "No other member sees your rating. It is counted with everyone else's."],
     rank_how_t: ['Comment est fait ce classement ?', 'How is this ranking made?'],
     rank_how: ["Pour chaque sujet, on range les notes de la plus basse à la plus haute. Celle du milieu donne l'avis général ; s'il y en a deux au milieu, on garde la plus basse. « Les mieux jugées » classe les pages selon cet avis. À égalité, on retire à chacun une note du milieu et on compare de nouveau, autant de fois qu'il le faut ; puis on regarde le nombre de notes. Il faut au moins {0} notes pour être classé.", 'For each topic, the ratings are lined up from the lowest to the highest. The one in the middle gives the general opinion; if two are in the middle, the lower one is kept. "Best judged" ranks pages by that opinion. When tied, one middle rating is removed from each and they are compared again, as many times as needed; then we look at the number of ratings. A topic needs at least {0} ratings to be ranked.'],
-    dk_hint: ['Glissez un peu pour 0, plus loin pour ±3 ou ±10. Vers le haut pour « Aucun intérêt ».', 'Swipe a little for 0, further for ±3 or ±10. Up for “No interest”.'], last_none: ['Pas encore de note', 'No rating yet'], dk_undo: ["Revenir à la carte d'avant", 'Back to the previous card'],
+    dk_hint: ['Glissez un peu pour 0, plus loin pour ±3 ou ±10. Vers le haut pour « Pas d\'avis ».', 'Swipe a little for 0, further for ±3 or ±10. Up for “No opinion”.'], last_none: ['Pas encore de note', 'No rating yet'], dk_undo: ["Revenir à la carte d'avant", 'Back to the previous card'],
     dk_rank: ['Voir le classement', 'See the ranking'],
     so: ['Trier', 'Sort'], so_median: ['Les mieux jugées', 'Best judged'], so_low: ['Les moins bien jugées', 'Worst judged'], so_median_m: ['Les mieux jugés', 'Best judged'], so_low_m: ['Les moins bien jugés', 'Worst judged'], so_new: ['En ce moment', 'Trending now'], so_score: ['Score pop', 'Pop score'], so_n: ['Les plus notées', 'Most rated'], so_n_m: ['Les plus notés', 'Most rated'],
     rank_who_p: ['Avis de tous les participants ayant noté chaque personnalité.', 'Opinions of all participants who rated each public figure.'], rank_who_t: ['Avis de tous les participants ayant noté chaque sujet.', 'Opinions of all participants who rated each topic.'],
@@ -239,10 +269,10 @@
     sort: ['Trier par', 'Sort by'],
     recent: ['Récents', 'Recent'], top: ['Les plus poussés ▲', 'Most pushed ▲'],
     n_rating: ['{0} note', '{0} rating'], n_ratings: ['{0} notes', '{0} ratings'], rated: ['✓ Noté', '✓ Rated'],
-    lv0: ['Très négatif', 'Very negative'], lv1: ['Négatif', 'Negative'], lv2: ['Neutre', 'Neutral'], none: ['Aucun intérêt', 'No interest'],
-    none_one: ['{0} personne a répondu «\u00a0Aucun intérêt\u00a0».', '{0} person answered "No interest".'], none_many: ['{0} personnes ont répondu «\u00a0Aucun intérêt\u00a0».', '{0} people answered "No interest".'],
+    lv0: ['Très négatif', 'Very negative'], lv1: ['Négatif', 'Negative'], lv2: ['Neutre', 'Neutral'], none: ["Pas d'avis", 'No opinion'],
+    none_one: ['{0} personne a répondu «\u00a0Pas d\'avis\u00a0».', '{0} person answered "No opinion".'], none_many: ['{0} personnes ont répondu «\u00a0Pas d\'avis\u00a0».', '{0} people answered "No opinion".'],
     none_how: ["Cette réponse ne compte pas dans l'avis général.", 'This answer does not count in the general opinion.'], lv3: ['Positif', 'Positive'], lv4: ['Très positif', 'Very positive'],
-    sv: ['{0} · {1} enregistré', '{0} · {1} saved'], sv_card: ['{0} enregistré', '{0} saved'], sv_none: ['Aucun intérêt · enregistré', 'No interest · saved'],
+    sv: ['{0} · {1} enregistré', '{0} · {1} saved'], sv_card: ['{0} enregistré', '{0} saved'], sv_none: ["« Pas d'avis » · enregistré", '“No opinion” · saved'],
     op_one: ['{0} avis', '{0} rating'], op_many: ['{0} avis', '{0} ratings'], op_need_one: ['Encore {0} avis pour découvrir le résultat', '{0} more rating to see the result'], op_need_many: ['Encore {0} avis pour découvrir le résultat', '{0} more ratings to see the result'],
     undo: ['Retirer', 'Undo'], removed: ['Note retirée', 'Rating removed'],
     back: ['← Retour', '← Back'], on_wiki: ['Lire sur Wikipédia', 'Read on Wikipedia'], sum_more: ['Voir plus', 'See more'], sum_less: ['Voir moins', 'See less'], photo: ['Auteur et licence de la photo', 'Photo author and licence'],
@@ -262,6 +292,9 @@
     push_up: ['Pousser vers le haut', 'Push up'], push_down: ['Pousser vers le bas', 'Push down'], own_push: ['Les autres peuvent pousser ce que vous publiez', 'Others can push what you publish'],
     n_comment: ['{0} commentaire', '{0} comment'], n_comments: ['{0} commentaires', '{0} comments'], n_reply: ['{0} réponse', '{0} reply'], n_replies: ['{0} réponses', '{0} replies'],
     share: ['Partager un article', 'Share an article'], share_url: ["Collez le lien de l'article", 'Paste the link of the article'], share_title: ["Titre de l'article", 'Title of the article'], shared: ['Article partagé', 'Article shared'], known: ['Cet article est déjà là. Le voici.', 'This article is already here.'], known_go: ['Cet article est déjà là.', 'This article is already here.'], see: ['Le voir', 'See it'],
+    sh_press: ['Un article d\'un média de la liste.', 'An article from a listed media outlet.'], sh_list: ['Voir la liste', 'See the list'],
+    md_t: ['Les médias acceptés', 'Accepted media'], md_p: ['{0} médias, {1} pays. Être dans la liste ne donne aucune avance à la Une.', '{0} media outlets, {1} countries. Being on the list gives no advantage on the front page.'],
+    md_find: ['Un média, un pays, une adresse', 'A media outlet, a country, an address'], md_none: ['Rien de ce nom dans la liste.', 'Nothing by that name on the list.'], md_miss: ['Il en manque un ?', 'Is one missing?'], md_tell: ['Proposez-le', 'Suggest it'],
     your_town: ['Votre commune', 'Your town'], zip: ['Votre code postal', 'Your postal code'], town_find: ['Nous cherchons votre ville…', 'Looking for your town…'], town_none: ["Aucune commune de France n'a ce code postal.", 'No town in France has this postal code.'],
     town_pick: ['Votre ville', 'Your town'], town_choose: ['Choisir', 'Choose'], town_why: ["À titre indicatif : nous ne la vérifions pas, et les autres ne la voient pas.", 'For information only: we do not check it, and others never see it.'],
     town_change: ['Changer', 'Change'], town_clear: ['Effacer', 'Clear'], town_saved: ['Ville enregistrée', 'Town saved'], town_cleared: ['Ville effacée', 'Town cleared'],
@@ -284,6 +317,8 @@
     p_ratings: ['Notes données', 'Ratings given'], p_avg: ['Moyenne', 'Average'], p_pushed: ['Poussés reçus', 'Pushes received'], p_avg_why: ['La moyenne se montre à partir de {0} notes. Les notes, elles, ne se montrent jamais.', 'The average shows from {0} ratings. The ratings themselves never show.'],
     p_posts: ['Publications', 'Posts'], p_none: ['Aucune publication.', 'No post yet.'],
     rename: ['Changer de pseudo', 'Change my name'], new_name: ['Nouveau pseudo', 'New name'], save: ['Enregistrer', 'Save'], renamed: ['Pseudo changé', 'Name changed'],
+    comm: ['Mes communautés', 'My communities'], m_comm: ['La Une d\'un groupe, choisie ensemble', 'A group\'s front page, chosen together'], comm_to: ['Proposer à une communauté', 'Suggest to a community'],
+    comm_del: ['Vos communautés ne sont pas reliées à votre compte : le supprimer ne vous en fait pas sortir.', 'Your communities are not linked to your account: deleting it does not make you leave them.'], comm_man: ['Gérer mes communautés sur cet appareil', 'Manage my communities on this device'],
     signout: ['Se déconnecter', 'Sign out'], delete_me: ['Supprimer mon compte', 'Delete my account'],
     delete_why: ['Vos notes, vos commentaires et vos informations seront effacés. On ne peut pas revenir en arrière.', 'Your ratings, your comments and your details will be erased. This cannot be undone.'], delete_yes: ['Oui, tout effacer', 'Yes, erase everything'],
     b_title: ['Votre solde', 'Your balance'], b_chip: ['Il vous reste {0} commentaires cette semaine.', 'You have {0} comments left this week.'],
@@ -311,7 +346,7 @@
     e_topic: ["Cette page n'est pas un sujet à noter.", 'This page is not a topic to rate.'], e_item: ["Ce contenu n'existe plus.", 'This content no longer exists.'], e_profile: ["Ce profil n'existe pas.", 'This profile does not exist.'],
     e_text_empty: ["Écrivez quelque chose d'abord.", 'Write something first.'], e_text_long: ['Le texte est trop long.', 'The text is too long.'],
     e_title_empty: ["Écrivez le titre de l'article.", 'Write the title of the article.'], e_title_long: ['Le titre est trop long.', 'The title is too long.'],
-    e_url: ["Cette adresse n'est pas celle d'un article.", 'This is not the address of an article.'], e_link_hidden: ['Cet article a été retiré.', 'This article was removed.'], e_link_missing: ["Le journal répond que cette page n'existe pas. Vérifiez le lien.", 'The newspaper says this page does not exist. Check the link.'], e_link_commented: ["D'autres personnes l'ont déjà commenté.", 'Other people have already commented on it.'],
+    e_url: ["Cette adresse n'est pas celle d'un article.", 'This is not the address of an article.'], e_not_listed: ["Ce site n'est pas dans la liste des médias acceptés.", 'This site is not on the list of accepted media.'], e_not_article: ["Ce lien mène à un accueil ou à une rubrique. Collez le lien d'un article.", 'This link leads to a home page or a section. Paste the link of an article.'], e_link_hidden: ['Cet article a été retiré.', 'This article was removed.'], e_link_missing: ["Le journal répond que cette page n'existe pas. Vérifiez le lien.", 'The newspaper says this page does not exist. Check the link.'], e_link_commented: ["D'autres personnes l'ont déjà commenté.", 'Other people have already commented on it.'],
     e_too_many: ['Vous publiez beaucoup. Réessayez un peu plus tard.', 'You are posting a lot. Try again a little later.'], e_search_busy: ['Trop de recherches à la suite. Réessayez dans quelques minutes.', 'Too many searches in a row. Try again in a few minutes.'],
     e_pseudo_format: ['De 3 à 24 lettres, chiffres ou tirets, sans espace.', '3 to 24 letters, digits or dashes, no space.'], e_pseudo_taken: ['Ce pseudo est déjà pris.', 'This name is already taken.']
   };
@@ -328,7 +363,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var main = $('main'), LANG = 'fr', ME = null, FAB = 0, BAL = null, AI = 0, PHASE = 'test';      /* AI : « En bref » s'affiche à partir de ce nombre de commentaires ; 0 : l'IA n'est pas branchée sur le serveur */
   /* PHASE : l'étape du lancement, dite par le serveur (« test » ou « pilote ») */
-  var S = { kind: 'people', visit: '', sort: 'median', life: '', land: 'auto', hot: 'week', feed: 'recent', news: 'top', blog: 'recent', tab: 'comments', q: '', scope: 'all', wiki: '' };
+  var S = { kind: 'people', mine: true, visit: '', sort: 'median', life: '', land: 'auto', hot: 'week', feed: 'recent', news: 'top', blog: 'recent', tab: 'comments', q: '', scope: 'all', wiki: '' };
   var KINDS = ['people', 'things'], SORTS = ['median', 'low', 'new', 'score', 'n'];
   var scrolls = {}, route = '', seq = 0;
 
@@ -359,7 +394,7 @@
   /* Le mode lecteur. Un compte qui n'a pas encore dit sa nationalité, son sexe et son année de naissance lit tout, et n'envoie rien d'autre que ce
      que READS laisse passer : se déconnecter, son compte (pseudo, suppression), les cartes passées, ouvrir un sujet, son avis sur Opidia. Dès qu'il veut noter ou écrire,
      il part répondre aux trois questions sur la page d'inscription du site, qui le ramène à l'écran d'où il vient. */
-  var READS = /^(session|me|deck|news|pile|papers|summary|welcome|topics|feedback)(\?|$)/;
+  var READS = /^(session|me|deck|news|pile|pile\/fit|papers|summary|welcome|topics|feedback)(\?|$)/;
   function askWho() {
     try { sessionStorage.setItem('opidia-ask', '1'); sessionStorage.setItem('opidia-back', location.hash); } catch (err) {}
     location.href = 'index.html#sign-up';
@@ -379,6 +414,28 @@
       }, function () { throw { error: 'offline' }; });
   }
   function message(err) { return t(err && STR['e_' + err.error] ? 'e_' + err.error : 'e_server'); }
+
+  /* La Une des communautés : un service à part, à sa propre adresse (server/communautes.py, communautes/communautes.js). COMM est cette adresse, donnée
+     par le serveur ; vide, elle est fermée et rien n'en parle ici.
+     Pour l'ouvrir, on lui donne une seule chose : une valeur tirée au hasard dans ce navigateur, une par compte, qui ne part vers aucun serveur (elle est
+     après le « # »). Le serveur d'Opidia ne sait donc pas quelles communautés s'ouvrent avec elle, ni qu'elle existe. */
+  var COMM = '';
+  function commDoor(asked) {
+    var key = 'opidia-porte-' + ME.shelf, value = load(key), i, s = '', bytes;
+    if (!value) {
+      bytes = crypto.getRandomValues(new Uint8Array(32));
+      for (i = 0; i < 32; i++) s += String.fromCharCode(bytes[i]);
+      store(key, value = btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+    }
+    store('opidia-communautes', ME.shelf);          /* pour qui elles sont ouvertes : à la sortie, ou si un autre compte entre, on les referme */
+    location.replace(COMM + '/#p=' + value + '&n=' + asked);
+  }
+  /* Sortir du compte referme aussi les communautés, dans tous les onglets, puis revient ici. Le compte supprimé, la valeur s'efface. */
+  function commQuit(how, next) {
+    var key = 'opidia-porte-' + ME.shelf, value = load(key), open = COMM && load('opidia-communautes');
+    try { localStorage.removeItem('opidia-communautes'); if (how === 'accueil') localStorage.removeItem(key); } catch (err) {}
+    location.href = open ? COMM + '/#verrou=' + how + (how === 'accueil' && value ? '&p=' + value : '') : next;
+  }
 
   var toastTimer;
   function toast(text, label, action) {
@@ -475,7 +532,7 @@
     return '<li class="row"><div class="row-rate"></div><button type="button" class="row-main ranked" data-act="open" data-id="' + x.id + '"><span class="row-rank">' + (x.open && !bare ? i + 1 : '·') + '</span>' + thumb(x) +
       '<span class="row-txt"><b>' + esc(x.title) + '</b><small>' + esc(x.desc) + '</small></span><span class="row-num">' + opinionChip(x) + '<small>' + side + '</small>' + (x.rated ? '<small>' + t('rated') + '</small>' : '') + '</span></button></li>';
   }
-  /* Noter : cinq visages, du plus fâché au plus content. « Aucun intérêt » est un avis à part, qui n'est pas une note. */
+  /* Noter : cinq visages, du plus fâché au plus content. « Pas d'avis » est une réponse à part, qui n'est pas une note. */
   var DOTS = '<circle cx="8.4" cy="9.7" r="1.55"/><circle cx="15.6" cy="9.7" r="1.55"/>';
   var FACES = {
     0: DOTS + '<path d="M7.4 17.5q4.6-4.9 9.2 0M5.7 5.5l4.1 2M18.3 5.5l-4.1 2"/>',
@@ -483,7 +540,7 @@
     2: DOTS + '<path d="M8.2 15.7h7.6"/>',
     3: DOTS + '<path d="M7.9 14.4q4.1 3.3 8.2 0"/>',
     4: '<path class="full" d="M8.2 12.7C4.1 9.8 6.2 6.3 8.2 8.6C10.2 6.3 12.3 9.8 8.2 12.7zM15.8 12.7C11.7 9.8 13.8 6.3 15.8 8.6C17.8 6.3 19.9 9.8 15.8 12.7z"/><path d="M7.5 15.3q4.5 4.5 9 0"/>',      /* des cœurs dans les yeux : on adore */
-    none: '<path d="M6.3 10q1.9 1.8 3.8 0M13.2 10q1.9 1.8 3.8 0M10.2 15.6h3.6M17.4 2.5h3.2l-3.2 3.4h3.2"/>'      /* les yeux fermés : ça m'endort, ça ne m'intéresse pas */
+    none: '<path d="M6.3 10q1.9 1.8 3.8 0M13.2 10q1.9 1.8 3.8 0M10.2 15.6h3.6M17.4 2.5h3.2l-3.2 3.4h3.2"/>'      /* les yeux fermés : pas d'avis */
   };
   function smiley(i) { return '<svg class="fc" viewBox="0 0 24 24" aria-hidden="true">' + FACES[i] + '</svg>'; }
   function rateButtons(act) {
@@ -541,7 +598,7 @@
   function unePopup() {
     var r = BAL.rules.une;
     function score(up, down) { return pct(Math.round(100 * (up - down) / (up + down + r.weight))); }
-    popup('<h2 id="pop-t">' + t('un_t') + '</h2><p>' + t('un_lead') + '</p><ul class="pop-l"><li>' + [t('un_1', num(r.hours)), t('un_2', num(r.enough)), t('un_3', num(r.weight)) + ' <span class="mut">' + t('un_ex', 45, 5, score(45, 5), 500, 400, score(500, 400)) + '</span>', t('un_4', num(r.per_paper), num(r.first)), t('un_5', num(r.one_in)), t('un_6')].join('</li><li>') + '</li></ul>' +
+    popup('<h2 id="pop-t">' + t('un_t') + '</h2><p>' + t('un_lead') + '</p><ul class="pop-l"><li>' + [t('un_0') + ' ' + mediasLink(), t('un_1', num(r.hours)), t('un_2', num(r.enough)), t('un_3', num(r.weight)) + ' <span class="mut">' + t('un_ex', 45, 5, score(45, 5), 500, 400, score(500, 400)) + '</span>', t('un_4', num(r.per_paper), num(r.first)), t('un_5', num(r.one_in)), t('un_6')].join('</li><li>') + '</li></ul>' +
       '<p class="mut small">' + t('un_no') + '</p><p class="small"><a href="transparence.html#la-une" target="_blank" rel="noopener">' + t('un_more') + '</a></p><div class="pop-go">' + popClose() + '</div>');
   }
   function pioneer(a) { return a.pioneer ? '<i class="pio">' + t('pioneer') + '</i>' : ''; }
@@ -550,10 +607,11 @@
   function who(a, at, level) {
     return '<p class="who">' + person(a) + badge(level) + '<span>· ' + ago(at) + '</span></p>' + (a.pseudo ? '<p class="ident">' + esc(country(a.country)) + ' · ' + t(a.sex) + ' · ' + age(a.age) + '</p>' : '');
   }
-  function dots(x) {            /* le menu ⋯ : supprimer ce qui est à soi, signaler le reste */
-    if (x.mine && x.type === 'link' && x.comments) return '';
+  function dots(x) {            /* le menu ⋯ : supprimer ce qui est à soi, signaler le reste ; proposer un article à une communauté */
+    var kept = x.mine && x.type === 'link' && x.comments, share = COMM && x.type === 'link' ? '<button type="button" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + '</button>' : '';
+    if (kept && !share) return '';
     var give = !x.mine && x.author.pseudo ? '<button type="button" data-act="voice" data-v="' + esc(x.author.pseudo) + '" data-s="' + x.section + '">' + t('v_give') + '</button>' : '';
-    return '<span class="dots"><button type="button" class="pill" data-act="dots" aria-expanded="false" aria-label="' + t('options') + '">' + ico('dots') + '</button><span class="menu" hidden>' + give + '<button type="button" data-act="' + (x.mine ? 'del' : 'report') + '">' + t(x.mine ? 'del' : 'report') + '</button></span></span>';
+    return '<span class="dots"><button type="button" class="pill" data-act="dots" aria-expanded="false" aria-label="' + t('options') + '">' + ico('dots') + '</button><span class="menu" hidden>' + share + give + (kept ? '' : '<button type="button" data-act="' + (x.mine ? 'del' : 'report') + '">' + t(x.mine ? 'del' : 'report') + '</button>') + '</span></span>';
   }
   function chip(x) { return x.topic ? '<a class="on" href="#topic/' + x.topic.id + '"><small>' + t('about_s') + '</small> ' + esc(x.topic.title) + '</a>' : x.link ? '<a class="on" href="#link/' + x.link + '">' + t('on_article') + '</a>' : ''; }
   function talkPill(href, n, label) { return '<a class="pill" href="' + href + '" aria-label="' + esc(label) + '">' + ico('talk') + num(n) + '</a>'; }
@@ -603,7 +661,7 @@
     return '<article class="lead art" data-kind="link" data-id="' + x.id + '">' + shot(x.image) +
       '<p class="art-src">' + esc(x.source) + '</p><h1 class="art-t" tabindex="-1" dir="auto">' + esc(x.title) + '</h1>' + typedNote(x) +
       '<p class="art-go"><a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(x.source)) + ' ↗</a></p>' +
-      '<div class="art-meta"><p class="by">' + avatar(x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><div class="acts">' + pushBox(x) + dots(x) + '</div></div><p class="art-n"><button type="button" class="lnk" data-act="why" data-v="' + x.id + '">' + t('wy_why') + '</button>' + arrowsButton() + '</p>' +
+      '<div class="art-meta"><p class="by">' + avatar(x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><div class="acts">' + pushBox(x) + dots(x) + '</div></div><p class="art-n"><button type="button" class="lnk" data-act="why" data-v="' + x.id + '">' + t('wy_why') + '</button>' + arrowsButton() + (COMM ? '<button type="button" class="lnk comm-l" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + ' ›</button>' : '') + '</p>' +
       (x.topic ? aboutLine(x.topic) : x.mine ? '<div class="slot opts"><button type="button" class="lnk" data-act="about-open">' + t('about_go') + '</button></div>' : '') + '</article>';
   }
   /* « En bref » : le résumé des commentaires, écrit par l'IA quand on le demande (server/posts.py, summary). Le bouton ne se montre que si l'IA est
@@ -646,7 +704,27 @@
   function grow(area) { area.style.height = 'auto'; area.style.height = Math.min(area.scrollHeight + area.offsetHeight - area.clientHeight, 240) + 'px'; }
   function closeWrite(f) { f.reset(); grow(f.text); f.classList.remove('open'); f.querySelector('.err').textContent = f.querySelector('[data-count]').textContent = ''; f.text.blur(); }
   function shareForm(topic) {
-    return '<form class="form card" data-form="share" data-topic="' + (topic || '') + '" data-section="' + (topic ? talk.section : '') + '"><label>' + t('share_url') + '<input name="url" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://"></label><div class="look" aria-live="polite"></div><p class="err" role="alert"></p><div class="go"><button class="btn" type="submit">' + t('publish') + '</button><button type="button" class="lnk" data-act="unshare">' + t('cancel') + '</button></div></form>';
+    return '<form class="form card" data-form="share" data-topic="' + (topic || '') + '" data-section="' + (topic ? talk.section : '') + '"><label>' + t('share_url') + '<input name="url" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://"></label><p class="mut small sh-press">' + t('sh_press') + ' ' + mediasLink() + '</p><div class="look" aria-live="polite"></div><p class="err" role="alert"></p><div class="go"><button class="btn" type="submit">' + t('publish') + '</button><button type="button" class="lnk" data-act="unshare">' + t('cancel') + '</button></div></form>';
+  }
+  /* La liste des médias dont on peut partager un article (server/medias.py). Le pays de la personne vient en premier. */
+  var MEDIAS = null;
+  function mediasLink() { return '<button type="button" class="lnk" data-act="medias">' + t('sh_list') + '</button>'; }
+  function mediasPopup() {
+    var by = {}, lands;
+    MEDIAS.forEach(function (m) { (by[m[0]] = by[m[0]] || []).push(m); });
+    lands = Object.keys(by).map(function (c) { return { id: c, name: country(c) }; }).sort(function (a, b) { return (b.id === ME.country) - (a.id === ME.country) || a.name.localeCompare(b.name, LANG); });
+    popup('<h2 id="pop-t">' + t('md_t') + '</h2><p class="mut">' + t('md_p', num(MEDIAS.length), num(lands.length)) + '</p><input type="search" class="pf-q md-q" placeholder="' + esc(t('md_find')) + '" aria-label="' + esc(t('md_find')) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      lands.map(function (c) { return '<section class="md"><h3>' + esc(c.name) + '</h3><ul>' + by[c.id].map(function (m) { return '<li><bdi>' + esc(m[1]) + '</bdi> <small>' + esc(m[2]) + '</small></li>'; }).join('') + '</ul></section>'; }).join('') +
+      '<p class="md-0" role="status"></p><div class="pop-go"><p class="mut small">' + t('md_miss') + ' <button type="button" class="lnk" data-act="md-tell">' + t('md_tell') + '</button></p><button type="button" class="btn" data-act="pop-close">' + t('close') + '</button></div>', true);
+  }
+  function mediasFind(q) {          /* un pays trouvé montre tous ses médias */
+    var seen = 0; q = plain(q.trim());
+    $('pop').querySelectorAll('.md').forEach(function (box) {
+      var land = plain(box.firstChild.textContent).indexOf(q) > -1, n = 0;
+      box.querySelectorAll('li').forEach(function (li) { li.hidden = !land && plain(li.textContent).indexOf(q) < 0; if (!li.hidden) n++; });
+      box.hidden = !n; seen += n;
+    });
+    $('pop').querySelector('.md-0').textContent = seen ? '' : t('md_none');
   }
   /* Le sujet de l'article : facultatif, cherché sur Wikipédia. Dans le formulaire de partage et, pour un article déjà partagé sans sujet, sur sa page. */
   function aboutField(alone) {
@@ -736,13 +814,38 @@
     } catch (err) { SKIP_OK = false; }
   }
   function skipStart() { SKIP = skipRead(); skipKeep(); }
-  function skipForget() { SKIP = {}; try { localStorage.removeItem(skipKey()); } catch (err) {} }
+  function skipForget(leaving) { SKIP = {}; try { localStorage.removeItem(skipKey()); if (leaving) localStorage.removeItem(flowKey()); } catch (err) {} }          /* leaving : on se déconnecte, ou le compte est supprimé */
   function skipCount() { return Object.keys(SKIP).length; }
+  /* Où en est la suite de « Mes centres d'intérêt ». Comme les cartes passées : dans ce navigateur, pour ce compte, et effacé avec elles.
+     draw : un nombre tiré au hasard ici, qui sert à tirer les découvertes. at : pour chaque vue, l'état reçu avec la dernière carte notée ou passée ; le serveur
+     reprend à la suivante. Une carte qu'on a seulement vue ne compte pas. n, passed : le début de la suite, pour la question posée après dix cartes. */
+  var FLOW = null;
+  function flowKey() { return 'opidia-suite-' + ME.shelf; }
+  function flowKeep(next) { FLOW = next; store(flowKey(), JSON.stringify(FLOW)); }
+  function flowStart() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(flowKey())); } catch (err) {}
+    FLOW = d && d.at && d.n >= 0 && d.passed >= 0 && d.draw > 0 && d.draw < 2147483648 && d.draw % 1 === 0 ? d : { draw: 1 + Math.floor(Math.random() * 2147483646), at: {}, n: 0, passed: 0 };
+  }
+  function flowStep(d, x, passed) {          /* la carte est notée ou passée. Rend ce qu'il y avait avant, pour « Annuler » */
+    var was = FLOW, at = {};
+    if (!x.state) return null;
+    at[d.kind] = x.state;
+    flowKeep({ draw: was.draw, at: Object.assign({}, was.at, at), n: was.n + 1, passed: was.passed + (passed && was.n < 10 ? 1 : 0) });
+    return was;
+  }
+  function flowing() { return PILE ? PILE.interest_order.length > 0 : !!ME.themed; }
+  function deckKind() { return S.mine && flowing() ? 'both' : S.kind; }          /* « Pour vous » n'existe qu'avec des centres d'intérêt */
 
   var KEPT = null, deckAt = 0;        /* le paquet qu'on a quitté : on retrouve la même carte en revenant d'un sujet. deckAt : la dernière demande partie ; une réponse plus ancienne est ignorée */
   /* Ce qui a servi à choisir les cartes. Si l'un de ces choix change, le paquet d'avant ne sert plus. */
-  function deckKey() { return JSON.stringify([S.kind, LANG, S.kind === 'people' ? S.visit : '', PILE && pileBody()]); }
-  function deckAsk(body) { if (S.kind === 'people' && S.visit) body.country = S.visit; return api('POST', 'deck?kind=' + S.kind, body); }
+  function deckKey() { return JSON.stringify([deckKind(), LANG, deckKind() === 'things' ? '' : S.visit, PILE && pileBody()]); }
+  function deckAsk(body, state) {          /* state : où reprendre la suite des thèmes, quand la carte en cours n'est pas encore partie */
+    var kind = deckKind();
+    if (kind !== 'things' && S.visit) body.country = S.visit;
+    if (flowing()) { body.draw = FLOW.draw; if (state || FLOW.at[kind]) body.state = state || FLOW.at[kind]; }
+    return api('POST', 'deck?kind=' + kind, body);
+  }
   /* Une carte passée ne revient pas toute seule, quelle que soit la réponse qui arrive ou le paquet qu'on reprend. Dans « Revoir les cartes passées », c'est l'inverse. */
   function deckClean(d) {
     var n = d.cards.length;
@@ -750,28 +853,46 @@
     d.left = Math.max(0, d.left - n + d.cards.length);
     return d;
   }
-  function deckGet(review) {
+  function deckGet(review, state) {
     var ids = Object.keys(SKIP), seen = review ? review.seen || {} : null;
     if (review) ids = ids.filter(function (q) { return !seen[q]; });
-    return (review ? deckLots(ids, 0) : ids.length > SKIP_LOT ? deckScan(ids, 0) : deckAsk({ skip: ids })).then(function (d) {
+    return (review ? deckLots(ids, 0) : ids.length > SKIP_LOT ? deckScan(ids, 0) : deckAsk({ skip: ids }, state)).then(function (d) {
       if (d.shelf !== ME.shelf) { location.reload(); throw { error: 'sign_in' }; }          /* un autre compte est entré depuis un autre onglet */
       d.key = deckKey(); d.at = Date.now(); d.review = !!review; d.seen = seen;
       return deckClean(d);
     });
+  }
+  /* Des cartes proches des pages qu'on vient de noter (server/clickstream.py). `again` dit après combien de notes les redemander : après la première, puis
+     toutes les quatre. La demande part pendant que le résultat s'affiche. On ne l'attend pas : si elle n'est pas là quand la carte s'en va, les cartes
+     déjà reçues continuent, et on redemande à la note suivante. Sans thèmes, le nouveau paquet s'ouvre sur une page proche : AFAR compte les cartes
+     notées depuis la précédente, pour qu'il y en ait toujours trois entre deux. Avec des thèmes, la suite le compte elle-même (x.state). */
+  var AFAR = { n: 3, x: null };
+  function deckSoon(mine, x, lv) {
+    if (AFAR.x !== x) { AFAR.n = x.related ? 0 : AFAR.n + 1; AFAR.x = x; }
+    if (!mine.again || mine.review || lv === 'none' || (mine.noted = (mine.noted || 0) + 1) < mine.again || !x.state && AFAR.n < 3 || skipCount() > SKIP_LOT) return;
+    var at = deckAt;
+    deckGet(null, x.state).then(function (d) { if (at === deckAt && DECK === mine && mine.cards[0] === x && d.cards.length) { mine.soon = d; loadFace(d.cards[0]); } }, function () {});
+  }
+  function deckTake(mine) {          /* la carte vient de partir : le nouveau paquet, s'il est là. from : le paquet d'avant, pour « Annuler » */
+    var d = mine.soon;
+    mine.soon = null;
+    if (!d || DECK !== mine || d.key !== deckKey() || !deckClean(d).cards.length) return mine;
+    d.last = mine.last; d.last.from = mine; mine.last = null;
+    return (DECK = d);
   }
   /* Plus de cartes passées qu'une demande n'en accepte : le serveur donne l'ordre de la pile par lots, on y retire celles qu'on a passées, puis on
      demande les suivantes. Un lot entièrement passé ne veut pas dire que la sélection est vide. */
   function deckScan(ids, at) {
     return deckAsk({ skip: ids.slice(0, SKIP_LOT), scan: at }).then(function (d) {
       var fresh = d.ids.filter(function (q) { return !SKIP[q]; }), lots = [], i;
-      if (fresh.length) return deckAsk({ only: fresh.slice(0, 20) }).then(function (e) { e.left = fresh.length + (d.next === null ? 0 : 1); return e; });
+      if (fresh.length) return deckAsk({ only: fresh.slice(0, d.flow ? SKIP_LOT : 20) }).then(function (e) { e.left = fresh.length + (d.next === null ? 0 : 1); return e; });
       if (d.next !== null) return deckScan(ids, d.next);
-      for (i = 0; i < ids.length; i += SKIP_LOT) lots.push(deckAsk({ only: ids.slice(i, i + SKIP_LOT) }));
+      for (i = 0; i < ids.length; i += SKIP_LOT) lots.push(deckAsk({ only: ids.slice(i, i + SKIP_LOT), review: true }));
       return Promise.all(lots).then(function (all) { d.skipped = all.reduce(function (n, e) { return n + e.left; }, 0); d.left = Math.max(0, d.left - d.skipped); return d; });
     });
   }
   function deckLots(ids, i) {          /* les cartes à revoir : celles de la sélection en cours, un lot après l'autre */
-    return deckAsk({ only: ids.slice(i, i + SKIP_LOT) }).then(function (d) { return d.cards.length || i + SKIP_LOT >= ids.length ? d : deckLots(ids, i + SKIP_LOT); });
+    return deckAsk({ only: ids.slice(i, i + SKIP_LOT), review: true }).then(function (d) { return d.cards.length || i + SKIP_LOT >= ids.length ? d : deckLots(ids, i + SKIP_LOT); });
   }
   /* Aller chercher des cartes et les montrer. last : la carte d'avant, pour « Annuler ». Seule la dernière demande compte. */
   function deckLoad(review, last) {
@@ -844,17 +965,21 @@
   function groupsIn(p, kind) { return p.known[kind].filter(function (g) { return p.groups.indexOf(g) > -1; }); }
   function rolesIn(p, kind) { return p.roles.filter(function (r) { return (kind === 'people') === !!ROLE_HOME[r]; }); }
   function barHTML() {
-    var people = S.kind === 'people', d = DECK, mine = groupsIn(PILE, S.kind), fine = rolesIn(PILE, S.kind), n = mine.length + fine.length,
+    var kind = deckKind(), both = kind === 'both', people = kind !== 'things', d = DECK, mine = both ? [] : groupsIn(PILE, kind), fine = both ? [] : rolesIn(PILE, kind), n = mine.length + fine.length, open,
       what = fine.length ? (mine.length === 1 ? [t(mine[0])] : []).concat(t('r-' + fine[0])).join(' · ') + (fine.length > 1 ? ' +' + (fine.length - 1) : '') : n ? t(mine[0]) + (n > 1 ? ' +' + (n - 1) : '') : '',
       orders = ORDER.map(function (o) { return [o, t('pl_' + o)]; }), order = orderOf(PILE);
     if (order === 'mix') orders.push(['mix', t('pl_mix')]);
-    return '<div class="bar">' + kindSeg() + '<button type="button" class="fil-b" data-act="pf"' + (n ? ' data-on' : '') + ' aria-haspopup="dialog">' + ico('filter') + '<span>' + t('pf') + (n ? ' (' + n + ')' : '') + '</span></button></div>' +
-      '<div class="pf-row">' + (people ? picker('pf-land', t('pl_country'), d.country || 'all', landList(PILE.countries, d.country, true)) + picker('pf-life', t('life'), PILE.life, [['', t('life_all_s')], ['alive', t('life_alive')], ['dead', t('life_dead')]]) : '') +
-      (n ? '<button type="button" class="pf-on" data-act="pf-off" aria-label="' + esc(t('pf_off', what)) + '"><span>' + esc(what) + '</span>' + ico('x') + '</button>' : '') + picker('pf-order', t('pl_rules'), order, orders) + '</div>' + barNote(d);
+    /* Trois vues au lieu de deux avec des centres d'intérêt : le bouton passe sur la ligne d'en dessous. Dans « Pour vous », il ouvre les thèmes ;
+       ailleurs, il n'est plus qu'une icône, pour que les réglages tiennent sur une ligne et que la photo reste grande */
+    open = '<button type="button" class="fil-b" data-act="' + (both ? 'themes' : 'pf') + '"' + (n ? ' data-on' : '') + ' aria-haspopup="dialog">' + ico('filter') + '<span' + (flowing() && !both ? ' class="sr"' : '') + '>' + t(both ? 'th_b' : 'pf') + (n ? ' (' + n + ')' : '') + '</span></button>';
+    return '<div class="bar' + (flowing() ? ' three' : '') + '">' + seg('deck-kind', t('popularity'), kind, (flowing() ? ['both'] : []).concat(KINDS).map(function (k) { return [k, t(k)]; })) + (flowing() ? '' : open) + '</div>' +
+      '<div class="pf-row">' + (flowing() ? open : '') + (people ? picker('pf-land', t('pl_country'), d.country || 'all', landList(PILE.countries, d.country, true)) + picker('pf-life', t('life'), PILE.life, [['', t('life_all_s')], ['alive', t('life_alive')], ['dead', t('life_dead')]]) : '') +
+      (n ? '<button type="button" class="pf-on" data-act="pf-off" aria-label="' + esc(t('pf_off', what)) + '"><span>' + esc(what) + '</span>' + ico('x') + '</button>' : '') + (both ? '' : picker('pf-order', t('pl_rules'), order, orders)) + '</div>' + barNote(d);
   }
   function barNote(d) {
     if (d.review) return '<p class="note-l">' + t('rev_now') + ' <button type="button" class="lnk" data-act="deck-back">' + t('rev_back') + '</button></p>';
-    if (d.from === 'ask') return '<div class="lead-in land-ask"><p>' + t('land_ask') + '</p>' + picker('pf-first', t('pl_country'), '', [['', t('land_pick')]].concat(landList(PILE.countries).slice(1))) + '<button type="button" class="btn quiet" data-act="pf-every">' + t('pl_all_countries') + '</button></div>';
+    if (d.held) return '<p class="note-l">' + t('th_held') + ' <button type="button" class="lnk" data-act="pf-off">' + t('th_held_off') + '</button></p>';
+    if (d.from === 'ask' && d.kind !== 'both') return '<div class="lead-in land-ask"><p>' + t('land_ask') + '</p>' + picker('pf-first', t('pl_country'), '', [['', t('land_pick')]].concat(landList(PILE.countries).slice(1))) + '<button type="button" class="btn quiet" data-act="pf-every">' + t('pl_all_countries') + '</button></div>';
     if (d.from === 'empty') return '<p class="note-l">' + esc(t('land_empty', country(ME.country))) + '</p>';
     if (d.from === 'visit') return '<p class="note-l">' + t('land_visit') + ' <button type="button" class="lnk" data-act="pf-every">' + t('land_keep') + '</button></p>';
     return '';
@@ -866,7 +991,7 @@
   function face(x) {
     return '<button type="button" class="face" data-act="open" data-id="' + x.id + '" style="--h:' + hue(x.title) + '">' +
       (x.image ? '<img class="face-bg" src="' + esc(x.image) + '" alt="" draggable="false" referrerpolicy="no-referrer"><img class="face-pic" src="' + esc(x.image) + '" alt="" draggable="false" referrerpolicy="no-referrer">' : '<span class="face-no" aria-hidden="true">' + esc(Array.from(x.title)[0]) + '</span>') +
-      '<span class="face-tag">' + t(x.group) + whyHTML(x) + '</span><span class="face-txt"><b dir="auto">' + esc(x.title) + '</b><small dir="auto">' + esc(x.desc) + '</small></span><span class="face-i" aria-hidden="true">i</span><span class="face-c" data-act="deck-write" title="' + t('dk_write') + '">' + ico('talk') + '</span><span class="seal" hidden></span></button>';
+      '<span class="face-tag">' + tagHTML(x) + '</span><span class="face-txt"><b dir="auto">' + esc(x.title) + '</b><small dir="auto">' + esc(x.desc) + '</small></span><span class="face-i" aria-hidden="true">i</span><span class="face-c" data-act="deck-write" title="' + t('dk_write') + '">' + ico('talk') + '</span><span class="seal" hidden></span></button>';
   }
   /* « de France », « du Maroc », « des États-Unis » : le nom d'un pays derrière « les personnalités » */
   function ofLand(code) {
@@ -876,9 +1001,15 @@
   }
   /* Plus de carte à montrer. Quatre raisons différentes, et l'écran ne choisit jamais à la place de la personne : il lui propose. */
   function emptyHTML(d) {
-    var land = d.kind === 'people' && d.country, go = [], say, more = '';
+    var land = d.kind !== 'things' && d.country, go = [], say, more = '';
     function b(act, label, quiet) { go.push('<button type="button" class="btn' + (quiet ? ' quiet' : '') + '" data-act="' + act + '">' + label + '</button>'); }
     if (d.review) { say = t(d.last || Object.keys(d.seen).length ? 'rev_end' : 'rev_none'); b('deck-back', t('rev_back')); }
+    else if (d.flow) {          /* les thèmes sont épuisés : la pile s'arrête là, elle ne s'élargit pas toute seule */
+      say = t(d.total ? 'th_end' : 'th_end_0');
+      b('themes', t('th_add'));
+      if (land) b('pf-wide', t('dk_wide'), true);
+      if (d.skipped) b('deck-again', many('dk_again_one', 'dk_again', d.skipped), true);
+    }
     else if (!d.total) { say = t('dk_zero'); if (land) b('pf-wide', t('dk_wide')); b('pf', t('dk_filters'), land); }
     else if (d.left > 0) { say = t('dk_order', t('pl_' + orderOf(PILE))); b('pf-suggest', t('dk_suggest')); b('pf', t('dk_filters'), true); }
     else {
@@ -891,10 +1022,24 @@
     return '<div class="empty"><p><b>' + esc(say) + '</b></p><div class="dk-go">' + go.join('') + '</div>' + more +
       (d.last ? '<p style="margin-top:14px"><button type="button" class="lnk" data-act="deck-undo">↩ ' + t('dk_undo') + '</button></p>' : '') + '</div>';
   }
+  /* Au-dessus de la photo : pourquoi cette carte. « Football · Votre premier choix », « Découverte · Villes et voyages », ou sa catégorie et la règle suivie. */
+  function tagHTML(x) {
+    var rank = x.theme && PILE ? PILE.interest_order.indexOf(x.theme) : -1;
+    if (x.related) return t(x.theme ? 'th-' + x.theme : x.group) + '<small>' + t('why_' + x.related) + '</small>';
+    if (!x.theme) return t(x.group) + whyHTML(x);
+    if (x.reason === 'discovery') return t('th_found') + '<small>' + t('th-' + x.theme) + '</small>';
+    return t('th-' + x.theme) + (rank > -1 ? '<small>' + t('th_no' + rank) + '</small>' : '');
+  }
   function whyHTML(x) { return !x.say ? '' : '<small>' + (x.say === 'n' ? many('op_one', 'op_many', x.n) : x.say === 'near' ? countOf(x) : t('why_' + x.say)) + '</small>'; }
+  /* Une seule fois, après dix cartes venues des centres d'intérêt. On peut passer. La réponse s'ajoute à un total (server/admin.py, fit). */
+  function fitHTML() {
+    return '<div class="empty fit"><p><b>' + t('fit_q') + '</b></p><div class="dk-go">' + ['yes', 'partly', 'no'].map(function (k) { return '<button type="button" class="btn quiet" data-act="fit" data-v="' + k + '">' + t('fit_' + k) + '</button>'; }).join('') + '</div>' +
+      '<p class="mut small">' + t('fit_s') + '</p><p><button type="button" class="lnk" data-act="themes">' + t('th_t') + '</button><button type="button" class="lnk" data-act="fit" data-v="">' + t('skip') + '</button></p></div>';
+  }
   function deckHTML() {
     var x = DECK.cards[0];
     if (!x) return emptyHTML(DECK);
+    if (x.state && FLOW.n >= 10 && !ME.fit) return fitHTML();
     return '<div class="card-rate">' + face(x) + '</div>' + rateButtons('deck-rate') + '<div class="deck-row">' +
       (DECK.last ? '<button type="button" class="undo" data-act="deck-undo" aria-label="' + t('dk_undo') + '" title="' + t('dk_undo') + '">' + ico('undo') + '</button>' : '') + noneButton('deck-rate') +
       '<button type="button" class="skip" data-act="deck-skip" aria-describedby="skip-how">' + t('skip') + ico('next') + '</button></div><p class="deck-hint' + (DECK.last && DECK.last.skipped ? ' passed' : '') + '"><span class="g">' + t('dk_hint') + '</span> <span class="s" id="skip-how">' + t(SKIP_OK ? 'skip_how' : 'skip_visit') + '</span></p>';
@@ -910,17 +1055,19 @@
     if (!ratio) { pic.addEventListener('load', fitFace, { once: true }); ratio = 0.8; }
     el.style.width = Math.round(Math.max(Math.min(box.clientWidth, 210), box.clientHeight * 0.62, Math.min(box.clientWidth, box.clientHeight * ratio))) + 'px';
   }
+  function loadFace(x) {          /* une photo qui va servir : elle arrive sans attendre, et on connaît déjà sa forme */
+    var img;
+    if (!x || !x.image || RATIO[x.image]) return;
+    img = new Image(); img.referrerPolicy = 'no-referrer';
+    img.onload = function () { RATIO[img.src] = img.naturalWidth / img.naturalHeight; };
+    img.src = x.image;
+  }
   function drawDeck() {
-    var next = DECK.cards[1], img;
     if (route !== 'rate' || !$('deck')) return;
     $('deck').innerHTML = deckHTML();
     $('deck').classList.remove('wait');
     fitFace();
-    if (next && next.image && !RATIO[next.image]) {      /* la carte suivante arrive sans attendre, et on connaît déjà sa forme */
-      img = new Image(); img.referrerPolicy = 'no-referrer';
-      img.onload = function () { RATIO[img.src] = img.naturalWidth / img.naturalHeight; };
-      img.src = next.image;
-    }
+    loadFace(DECK.cards[1]);
   }
   window.addEventListener('resize', fitFace);
   /* Après le choix, deux temps. Le jeu : la carte prend la couleur de l'avis, avec son visage. Le sérieux : elle
@@ -952,8 +1099,8 @@
     wrap.setAttribute('data-pick', lv);
     box.querySelectorAll('.rate5 button, .none, .undo, .skip').forEach(function (b) { b.disabled = true; });
     function next(got) {
-      mine.cards.shift(); mine.left--; mine.busy = false; mine.skip = mine.hold = mine.release = null; mine.last = { x: x, d: got, was: was };
-      deckNext(mine);
+      mine.cards.shift(); mine.left--; mine.busy = false; mine.skip = mine.hold = mine.release = null; mine.last = { x: x, d: got, was: was, flow: flowStep(mine, x) };
+      deckNext(deckTake(mine));
     }
     rate(x.id, lv).then(function (d) {
       var opens = !x.open && d.open && lv !== 'none';          /* il manquait une note, et c'était la sienne */
@@ -965,6 +1112,7 @@
         setTimeout(function () { next(d); }, SHOW.out);
       }
       mine.skip = leave;
+      deckSoon(mine, x, lv);
       if (lv !== 'none' && card.querySelector('.seal-me small')) card.querySelector('.seal-me small').textContent = t('sv_card', sign(VAL[lv]));          /* « 0 enregistré » : le serveur l'a bien reçu */
       timer = setTimeout(function () {
         res.innerHTML = revealHTML(d, lv, opens);
@@ -1052,6 +1200,7 @@
      Une carte : une case par sujet, rangée par catégorie. La taille d'une case est le nombre de notes reçues pendant la période ;
      sa couleur, l'avis général de ces notes (leur médiane : cinq degrés, de « Très négatif » à « Très positif », les couleurs des notes) ;
      son chiffre, leur moyenne. Le mot passe avant le chiffre. Personnalités et sujets à part.
+     La photo prend la place qui reste sous le nom, à côté du chiffre : elle ne cache rien, et la couleur l'entoure (hotPic).
      Une case sans couleur : le serveur ne donne ni l'avis ni la moyenne, on y lirait la note de quelqu'un (server/topics.py, _clear).
      Le même écran, avec des chiffres d'exemple, est dans le simulateur du site (web/index.html, viewSpots) : ils se règlent ensemble. */
   var HOT = { periods: ['day', 'week', 'month'], min: 0.22, gmin: 0.12 }, hotSeen = null;   /* min, gmin : la plus petite case dans sa catégorie, la plus petite catégorie sur la carte */
@@ -1086,7 +1235,12 @@
   function hotFit(w, h, letters) {
     var lines = h >= 64 ? 3 : h >= 51 ? 2 : h >= 32 ? 1 : 0, above = w < 58 ? 0 : lines * (w - 12) / 6.4 * (lines > 1 ? 0.8 : 1), beside = h < 21 || w < 92 ? 0 : (w - 66) / 6.4;
     /* quatorze lettres suffisent à reconnaître un nom ; la racine carrée fait qu'une case illisible coûte plus que deux cases au nom coupé */
-    return { fit: Math.sqrt(Math.max(0, Math.min(1, Math.max(above, beside) / Math.min(letters, 14)))), bad: Math.abs(Math.log(w / h / 1.6)) };
+    return { fit: Math.sqrt(Math.max(0, Math.min(1, Math.max(above, beside) / Math.min(letters, 14)))), bad: Math.abs(Math.log(w / h / 1.1)) };
+  }
+  /* Y a-t-il la place d'une photo sous le nom ? Il faut 28 pixels de haut : en dessous, on ne reconnaît personne. */
+  function hotPic(w, h, letters) {
+    var lines = Math.max(1, Math.min(3, Math.ceil(letters * (w >= 104 && h >= 66 ? 7.4 : 6.5) / (w - 10)))), left = h - 12 - lines * (w >= 104 && h >= 66 ? 15 : 13);
+    return w < 104 && h >= 112 ? w >= 56 && left >= 46 : w >= 78 && left >= 28;          /* une case étroite et haute : la photo va sous le chiffre */
   }
   function hotBox(o, w, h) { return 'left:' + (o.x / w * 100).toFixed(2) + '%;top:' + (o.y / h * 100).toFixed(2) + '%;width:' + (o.w / w * 100).toFixed(2) + '%;height:' + (o.h / h * 100).toFixed(2) + '%'; }
   function hotRows(list) {
@@ -1111,8 +1265,8 @@
     });
   }
   /* La carte se dessine une fois l'écran en place : il faut sa largeur, et la place qui reste jusqu'en bas de l'écran
-     (sur un téléphone, la barre des onglets prend le bas). Elle tient dans cette place si chaque case y garde de quoi écrire un nom,
-     environ 7 000 pixels carrés ; sinon elle descend plus bas, jusqu'à 1,4 fois sa largeur. Avec peu de cases, elle est moins haute. */
+     (sur un téléphone, la barre des onglets prend le bas). Elle tient dans cette place si chaque case y garde de quoi écrire un nom et montrer
+     une photo, environ 11 000 pixels carrés ; sinon elle descend plus bas, jusqu'à deux fois sa largeur. Avec peu de cases, elle est moins haute. */
   function drawHot() {
     var box = $('hm'), d = hotSeen, W, H, room, low, n = 0, sum = 0, groups;
     if (!box || !d) return;
@@ -1126,7 +1280,7 @@
     });
     groups.forEach(function (g) { g.v = Math.max(g.v, sum * HOT.gmin); });
     groups.sort(function (a, b) { return b.v - a.v; });
-    low = Math.min(W * 1.4, 7000 * n / W);
+    low = Math.min(W * 2, 11000 * n / W);
     H = Math.round(Math.max(150, Math.min(Math.max(room, low), Math.max(W * 1.16, low)) * Math.max(0.4, Math.min(1, (n + groups.length) / 12))));
     box.style.height = H + 'px';
     box.setAttribute('data-w', W);
@@ -1141,7 +1295,7 @@
         g.rows.map(function (o) {
           var r = o.r, count = many('n_rating', 'n_ratings', r.new), told = r.verdict !== null;
           return '<a class="hm-c" href="#topic/' + r.id + '" ' + (told ? 'data-lv="' + VAL.indexOf(r.verdict) + '"' : 'data-ch="x"') + ' style="' + hotBox(o, g.read.iw, g.read.ih) + '" aria-label="' + esc(told ? t('hot_box', r.title, count, verdict(r.verdict), sign(r.mean, 1)) : r.title + (LANG === 'fr' ? ' : ' : ': ') + count) + '">' +
-            '<span class="hm-t"><b>' + esc(r.title) + '</b><small>' + (told ? sign(r.mean, 1) : count) + '</small></span></a>';
+            '<span class="hm-t"><b>' + esc(r.title) + '</b><small>' + (told ? sign(r.mean, 1) : count) + '</small>' + (r.image && hotPic(o.w, o.h, o.len) ? '<img' + (/\.svg|\.png/.test(r.image) && (S.kind === 'things' || /\.svg/.test(r.image)) ? ' class="logo"' : '') + ' src="' + esc(r.image) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span></a>';
         }).join('') + '</div></section>';
     }).join('');
   }
@@ -1473,7 +1627,7 @@
   function viewNews() {
     return listPage('news', 0).then(function (d) {
       return '<h1 class="sr">' + t('news') + '</h1><div class="lead-in"><p><b>' + t('news_t') + '</b> ' + t('news_sub') + '<span class="how"><button type="button" class="lnk" data-act="une">' + t('un_t') + '</button>' + arrowsButton() + '</span></p><div class="share-go">' + shareLeft() + shareButton() + '</div></div><div class="slot" id="share-slot"></div>' +
-        '<div class="opts">' + seg('list', t('sort'), S.news, [['top', t('news')], ['recent', t('n_recent')], ['mine', t('pp_t')]]) + '</div>' + uneNote(d) +
+        '<div class="opts">' + seg('list', t('sort'), S.news, [['top', t('news')], ['recent', t('n_recent')], ['mine', t('pp_t')]]) + (COMM ? '<a class="comm-l" href="' + esc(COMM) + '/#opidia">' + t('comm') + ' ›</a>' : '') + '</div>' + uneNote(d) +
         (S.news === 'mine' && d.papers.length ? '<p class="note-l">' + esc(t('pp_on', d.papers.join(', '))) + ' <a href="#settings">' + t('edit') + '</a></p>' : '') +
         (d.items.length ? (S.news === 'top' ? hero(d.items[0]) : '') + '<ol id="list" class="nlist">' + newsItems(d) + '</ol>' + moreButton(d, 1) : S.news === 'mine' && !d.papers.length ? '<p class="empty">' + t('pp_pick') + ' <a href="#settings">' + t('pp_set') + '</a></p>' : empty(t(S.news === 'mine' ? 'pp_empty' : 'news_empty')));
     });
@@ -1518,10 +1672,9 @@
      Le reste de l'écran, sous « Bientôt », est un aperçu (apercu.js). */
   var PILE = null, PAPERS = null, pileBusy = false, pileAgain = false;
   /* Ce qui part au serveur. Un pays qu'on n'a pas choisi (celui de la nationalité) ne part pas : il resterait à la place de la règle de départ. */
-  function pileBody() { return { groups: PILE.groups, roles: PILE.roles, order: PILE.order, rules: PILE.rules, life: PILE.life, country: PILE.from === 'choice' ? PILE.country || 'all' : '' }; }
+  function pileBody() { return { groups: PILE.groups, roles: PILE.roles, order: PILE.order, rules: PILE.rules, life: PILE.life, country: PILE.from === 'choice' ? PILE.country || 'all' : '', interest_order: PILE.interest_order, discovery_pct: PILE.discovery_pct }; }
   function pileSet(change) {          /* un choix, fait depuis la barre, la fenêtre, les réglages ou un classement */
-    var next = { groups: PILE.groups, roles: PILE.roles, order: PILE.order, rules: PILE.rules, life: PILE.life };
-    PILE = Object.assign({}, PILE, next, change);
+    PILE = Object.assign({}, PILE, change);
     if ('country' in change) { PILE.from = change.country ? 'choice' : 'profile'; PILE.country = change.country === 'all' ? '' : change.country; S.visit = ''; }
     pileSave();
   }
@@ -1535,7 +1688,7 @@
   function pileHTML() {
     function chip(v, label, on) { return '<button type="button" data-act="pile-group" data-v="' + v + '" aria-pressed="' + on + '">' + esc(label) + '</button>'; }
     var order = orderOf(PILE), mixed = PILE.order === 'mix';
-    return setHead(t('pl_t'), 'pile') + '<p class="mut small">' + t('pl_sub') + '</p><h3>' + t('pl_groups') + '</h3>' + ['people', 'things'].map(function (kind) {
+    return setHead(t('pl_t'), 'pile') + '<p class="mut small">' + t('pl_sub') + '</p><h3>' + t('th_t') + '</h3>' + thRow() + '<h3>' + t('pl_groups') + '</h3>' + ['people', 'things'].map(function (kind) {
       var mine = groupsIn(PILE, kind), fine = rolesIn(PILE, kind);
       return '<p class="mut small" id="pl-' + kind + '">' + t(kind) + '</p><div class="chips wrap" role="group" aria-labelledby="pl-' + kind + '">' + chip(kind, t('pl_all'), !mine.length) +
         PILE.known[kind].map(function (g) { return chip(g, t(g), mine.indexOf(g) > -1); }).join('') + fine.map(function (r) { return '<button type="button" class="pf-on" data-act="pile-role" data-v="' + r + '" aria-label="' + esc(t('pf_off', t('r-' + r))) + '"><span>' + esc(t('r-' + r)) + '</span>' + ico('x') + '</button>'; }).join('') + '</div>';
@@ -1576,6 +1729,55 @@
     });
   }
 
+  /* « Mes centres d'intérêt » : la même fenêtre à l'accueil, dans les filtres, dans les réglages et sur le profil. TH, un brouillon : les thèmes dans l'ordre où on
+     les a touchés, la part de découvertes, le pays s'il a changé. Rien n'est coché d'avance. À chaque choix, le serveur dit combien de cartes il reste dans
+     chaque thème et donne les trois premières, celles qui viendront (POST pile, server/pile.py, ahead). Rien n'est enregistré avant le bouton. */
+  var TH = null, THN = null, thAt = 0, TH_TOP = 9, TH_MOST = 5;
+  function thRow() {
+    var mine = PILE.interest_order;
+    return '<div class="th-row"><p>' + (mine.length ? mine.map(function (k) { return t('th-' + k); }).join(' · ') : '<span class="mut">' + t('th_none') + '</span>') + '</p><button type="button" class="btn quiet" data-act="themes">' + t(mine.length ? 'edit' : 'th_pick') + '</button></div>';
+  }
+  function thCard() { return '<section class="card set"><h2>' + t('th_t') + '</h2><div id="th-mine">' + thRow() + '</div></section>'; }
+  function thOpen(first) {
+    return pileGet().then(function () {
+      TH = { first: first, order: PILE.interest_order.slice(), pct: PILE.discovery_pct, land: null, all: false, sort: false }; THN = null;
+      thDraw(); $('pop').scrollTop = 0; thCount();
+    }, oops);
+  }
+  function thWant() { return Object.assign({ interest_order: TH.order, discovery_pct: TH.order.length ? TH.pct : 0 }, TH.land === null ? {} : { country: TH.land }); }
+  function thCount() {
+    var mine = ++thAt;
+    api('POST', 'pile', Object.assign({ kind: 'both', skip: Object.keys(SKIP).slice(0, SKIP_LOT) }, pileBody(), thWant())).then(function (d) {
+      if (mine === thAt && TH && $('th-see')) { THN = d; thDraw(); }
+    }, function (err) { if (mine === thAt) oops(err); });
+  }
+  function thSet(change, focus) { Object.assign(TH, change); thDraw(focus); if ('order' in change || 'land' in change) thCount(); }
+  function thDraw(focus) {
+    var box = $('pop'), y = box.scrollTop, n = TH.order.length, full = n >= TH_MOST, at = document.activeElement, land = TH.land !== null ? TH.land : PILE.from === 'ask' ? '' : PILE.country || 'all',
+      lands = landList(PILE.countries, land === 'all' ? '' : land, true), zero = THN ? TH.order.filter(function (k) { return !THN.themes[k]; }) : [], pct = TH.pct / 10;
+    if (!focus && at && at.id === 'th-land') focus = '#th-land';
+    if (!land) lands.unshift(['', t('land_pick')]);
+    popup('<h2 id="pop-t">' + t(TH.first ? 'th_q' : 'th_t') + '</h2><p class="mut">' + t(full ? 'th_full' : 'th_how') + '</p><div class="chips wrap thm" role="group" aria-label="' + esc(t('th_t')) + '">' + PILE.themes.map(function (k, i) {
+      var on = TH.order.indexOf(k);
+      return !TH.all && i >= TH_TOP && on < 0 ? '' : '<button type="button" data-act="th-pick" data-v="' + k + '" aria-pressed="' + (on > -1) + '"' + (full && on < 0 ? ' disabled' : '') + '>' + (on > -1 ? '<b>' + (on + 1) + '</b>' : '') + '<span>' + esc(t('th-' + k)) + '</span></button>';
+    }).join('') + '</div><div class="th-do"><button type="button" class="lnk" data-act="th-all" aria-expanded="' + TH.all + '">' + t(TH.all ? 'th_less' : 'th_all', PILE.themes.length) + '</button>' +
+      (n > 1 ? '<button type="button" class="lnk" data-act="th-sort" aria-expanded="' + TH.sort + '">' + t(TH.sort ? 'th_sorted' : 'th_sort') + '</button>' : '') + '</div>' +
+      (TH.sort && n > 1 ? '<ol class="th-l">' + TH.order.map(function (k, i) {
+        function go(by, key, sign, off) { return '<button type="button" data-act="th-move" data-v="' + k + '" data-by="' + by + '" aria-label="' + esc(t(key, t('th-' + k))) + '"' + (off ? ' disabled' : '') + '>' + sign + '</button>'; }
+        return '<li><b>' + (i + 1) + '</b><span>' + esc(t('th-' + k)) + (THN ? '<small>' + many('th_n_one', 'th_n', THN.themes[k]) + '</small>' : '') + '</span>' + go(-1, 'th_up', '↑', !i) + go(1, 'th_down', '↓', i === n - 1) + '</li>';
+      }).join('') + '</ol>' : '') +
+      '<h3>' + t('th_more') + '</h3>' + seg('th-pct', t('th_more'), String(TH.pct), [['0', t('th_no')], ['10', t('th_in', 1)], ['20', t('th_in', 2)], ['30', t('th_in', 3)]]) + '<p class="mut small" aria-live="polite">' + t(pct > 1 ? 'th_2' : 'th_' + pct, 10 - pct, pct) + '</p>' +
+      '<h3>' + t('th_land') + '</h3><div class="th-land">' + picker('th-land', t('th_land'), land, lands) + '</div><p class="mut small">' + t('th_land_s') + '</p>' +
+      '<h3>' + t('th_see') + '</h3><div id="th-see" aria-live="polite">' + (!n ? '<p class="mut small">' + t(PILE.interest_order.length ? 'th_off' : 'th_see_0') + '</p>' :
+        !THN ? '' : zero.length === n ? '<p class="small">' + t('th_zero_all') + '</p>' : '<ol class="th-first">' + THN.cards.map(function (x) {
+          return '<li>' + (x.image ? '<img src="' + esc(small(x.image)) + '" alt="" referrerpolicy="no-referrer">' : '<i aria-hidden="true">' + esc(Array.from(x.title)[0]) + '</i>') + '<span><b dir="auto">' + esc(x.title) + '</b><small>' + esc(t('th-' + x.theme)) + '</small></span></li>';
+        }).join('') + '</ol>' + (zero.length ? '<p class="small">' + t('th_zero', esc(zero.map(function (k) { return t('th-' + k); }).join(', '))) + '</p>' : '')) + '</div><p class="mut small">' + t('th_who') + '</p>' +
+      '<div class="pop-go"><button type="button" class="btn" data-act="th-go"' + (n || PILE.interest_order.length ? '' : ' disabled') + '>' + t(TH.first ? 'th_go' : 'save') + '</button><button type="button" class="btn quiet" data-act="pop-close">' + t(TH.first ? 'th_later' : 'cancel') + '</button></div>', true);
+    box.scrollTop = y;
+    at = focus && box.querySelector(focus);
+    if (at) (at.disabled ? at.parentNode.querySelector('button:not(:disabled)') || at : at).focus({ preventScroll: true });
+  }
+
   /* La fenêtre « Filtres » : un brouillon du réglage. À chaque choix, le serveur dit combien de cartes il reste derrière chacun des autres
      (POST pile, server/pile.py, counts). Rien n'est enregistré avant « Appliquer ». */
   var PF = null, PFN = null, PFQ = {}, pfAt = 0, PF_TOP = { land: 5, group: 12, role: 10 };
@@ -1610,7 +1812,7 @@
     function named(list, prefix) { return list.map(function (x) { return { id: x.id, n: x.n, name: prefix === null ? country(x.id) : t(prefix + x.id) }; }); }
     var lands = named(PFN ? n.countries : PILE.countries, null), groups = PFN ? named(n.groups, '') : PILE.known[S.kind].map(function (g) { return { id: g, name: t(g) }; });
     if (land && !lands.some(function (x) { return x.id === land; })) lands.unshift({ id: land, n: 0, name: country(land) });
-    popup('<div class="pf-h"><h2 id="pop-t">' + t('pf_t') + '</h2><button type="button" class="lnk" data-act="pf-reset">' + t('pf_reset') + '</button></div>' +
+    popup('<div class="pf-h"><h2 id="pop-t">' + t('pf_t') + '</h2><button type="button" class="lnk" data-act="pf-reset">' + t('pf_reset') + '</button></div><h3>' + t('th_t') + '</h3>' + thRow() +
       part('group', t('category'), chip('group', '', t('pl_all'), !mine.length), groups, has(PF.groups)) +
       (PFN && n.roles.length ? part('role', t('pf_role'), '', named(n.roles.slice().sort(function (a, b) { return mine.length ? 0 : b.n - a.n; }), 'r-'), has(PF.roles)) : '') +
       (people ? part('land', t('pl_country'), chip('land', 'all', t('pl_all_countries'), !land, PFN ? n.everywhere : undefined), lands, function (v) { return v === land; }) + (land && !PF.country ? '<p class="mut small">' + t('land_home') + '</p>' : '') +
@@ -1663,16 +1865,16 @@
     }, function () { if (f.asked === z) { f.asked = ''; f.wait = false; out.innerHTML = '<p class="small">' + t('e_town_down') + '</p>'; } });
   }
   function viewReader() {      /* le profil de qui n'a que sa clé d'accès : rien à montrer, tout à lire */
-    return Promise.resolve(toMore() + '<div class="me"><div class="id">' + avatar(ME.pseudo, 'big') + '<div><h1 tabindex="-1">' + esc(ME.pseudo) + '</h1><p class="mut">' + t('r_mode') + '</p></div></div>' +
-      '<section class="card" style="margin-top:16px"><h2>' + t('r_title') + '</h2><p>' + t('r_text') + '</p><div class="go"><button type="button" class="btn" data-act="who">' + t('r_go') + '</button></div></section>' +
+    return pileGet().then(function () { return toMore() + '<div class="me"><div class="id">' + avatar(ME.pseudo, 'big') + '<div><h1 tabindex="-1">' + esc(ME.pseudo) + '</h1><p class="mut">' + t('r_mode') + '</p></div></div>' +
+      '<section class="card" style="margin-top:16px"><h2>' + t('r_title') + '</h2><p>' + t('r_text') + '</p><div class="go"><button type="button" class="btn" data-act="who">' + t('r_go') + '</button></div></section>' + thCard() +
       '<div class="go"><button type="button" class="btn quiet" data-act="rename">' + t('rename') + '</button><button type="button" class="btn quiet" data-act="signout">' + t('signout') + '</button></div><div class="slot" style="margin-top:14px"></div></div>' +
-      '<p style="margin-top:34px"><button type="button" class="lnk" data-act="delete">' + t('delete_me') + '</button></p><div id="bye"></div>');
+      '<p style="margin-top:34px"><button type="button" class="lnk" data-act="delete">' + t('delete_me') + '</button></p><div id="bye"></div>'; });
   }
   function viewProfile(pseudo) {
-    return api('GET', 'people/' + encodeURIComponent(pseudo)).then(function (d) {
-      var gave = d.standing.filter(function (s) { return line(s.section).to === d.pseudo; }), best = d.standing.filter(function (s) { return s.level !== 'member'; })[0];
+    return Promise.all([api('GET', 'people/' + encodeURIComponent(pseudo)), pseudo === ME.pseudo ? pileGet() : null]).then(function (got) {
+      var d = got[0], gave = d.standing.filter(function (s) { return line(s.section).to === d.pseudo; }), best = d.standing.filter(function (s) { return s.level !== 'member'; })[0];
       return (d.me ? toMore() : '<a class="back" href="#feed" data-act="back">' + t('back') + '</a>') + '<div class="me"><div class="id">' + avatar(d.pseudo, 'big') + '<div><div class="pn"><h1 tabindex="-1">' + esc(d.pseudo) + '</h1>' + pioneer(d) + '</div><p class="mut">' + esc(country(d.country)) + ' · ' + t(d.sex) + ' · ' + age(d.age) + '</p>' + (best ? '<p>' + badge(best.level) + ' <small>' + t(best.section) + '</small></p>' : '') + '</div></div>' +
-        (d.me ? balanceCard() : '<div class="go"><button type="button" class="btn' + (gave.length ? ' quiet' : '') + '" data-act="voice" data-v="' + esc(d.pseudo) + '">' + ico('voice') + (gave.length ? t('v_yours') + ' · ' + gave.map(function (s) { return t(s.section); }).join(', ') : t('v_give')) + '</button></div>') +
+        (d.me ? balanceCard() + thCard() : '<div class="go"><button type="button" class="btn' + (gave.length ? ' quiet' : '') + '" data-act="voice" data-v="' + esc(d.pseudo) + '">' + ico('voice') + (gave.length ? t('v_yours') + ' · ' + gave.map(function (s) { return t(s.section); }).join(', ') : t('v_give')) + '</button></div>') +
         '<dl class="nums"><div><dt>' + t('p_ratings') + '</dt><dd>' + num(d.ratings) + '</dd></div><div><dt>' + t('p_avg') + '</dt><dd>' + (d.avg === null ? '–' : sign(d.avg, 1)) + '</dd></div><div><dt>' + t('p_pushed') + '</dt><dd>' + sign(d.pushed) + '</dd></div></dl><p class="mut small">' + t('p_avg_why', d.min_public) + '</p>' +
         (d.me || !d.standing.length ? '' : '<section class="card" style="margin-top:16px"><h2>' + t('p_cats') + '</h2><table class="grp"><tbody>' + d.standing.map(function (s) {
           return '<tr><td>' + t(s.section) + '<small>' + t(s.level) + '</small></td><td>' + many('n_post', 'n_posts', s.posts) + '</td><td>' + num(s.voices) + ' ' + t('voices').toLowerCase() + '</td></tr>';
@@ -1687,6 +1889,7 @@
   /* ------------------------------------------------------------ d'un écran à l'autre */
   var ICONS = { popularity: 'M3 17l6-6 4 4 8-9M15 6h6v6', news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7', search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5', opinion: ICO.talk, ai: 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z', more: 'M5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM19 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-6 8-6s7 2 8 6' };
   ICONS.polls = 'M5 20V11M12 20V4M19 20v-6'; ICONS.town = 'M4 20h16M6 20v-9M10 20v-9M14 20v-9M18 20v-9M3.5 11h17L12 4z'; ICONS.settings = 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4'; ICONS.feedback = 'M4 5h16v11H11l-5 4v-4H4zM8.5 10.5h7';
+  ICONS.comm = 'M9 11.2a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8zM3 19.5a6 6 0 0 1 12 0M15.5 4.8a3.2 3.2 0 0 1 0 6M17.2 14a5.6 5.6 0 0 1 3.8 5.5';
   ICONS.fabrique = 'M14.5 6.5a4 4 0 0 0-5.2 5.1L4 17l3 3 5.4-5.3a4 4 0 0 0 5.1-5.2L15 12l-3-3z';
   ICONS.language = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17';
   function icon(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>'; }
@@ -1722,7 +1925,7 @@
   }
   function viewMore() {
     function go(name, title, text) { return '<li><a href="#' + name + '">' + (name === 'me' ? avatar(ME.pseudo, 'sm') : icon(name)) + '<span><b>' + esc(title) + '</b><small>' + esc(text) + '</small></span><i aria-hidden="true">›</i></a></li>'; }
-    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
+    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + (COMM ? '<li><a href="' + esc(COMM) + '/#opidia">' + icon('comm') + '<span><b>' + t('comm') + '</b><small>' + t('m_comm') + '</small></span><i aria-hidden="true">›</i></a></li>' : '') + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
       '<li class="m-lang">' + icon('language') + '<b id="m-lang">' + t('language') + '</b><div class="lang" role="group" aria-labelledby="m-lang">' + [['fr', 'Français'], ['en', 'English']].map(function (l) { return '<button type="button" data-lang="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (l[0] === LANG) + '">' + l[1] + '</button>'; }).join('') + '</div></li></ul>' + soon());
   }
   /* « Votre avis sur Opidia » : un mot à l'équipe, gardé sans le compte (server/admin.py). */
@@ -1938,15 +2141,21 @@
     });
   }
   var started = false;
-  /* L'accueil d'après l'inscription : merci, avec une petite animation ; puis la clé d'accès en
-     quelques mots ; puis une question, « Qu'est-ce qui vous intéresse dans le projet ? », à plusieurs réponses. On peut fermer à tout moment :
-     l'accueil ne revient pas. Les réponses sont comptées sans le compte (server/admin.py, welcome). */
-  var INTERESTS = ['voice', 'others', 'anonymous', 'no_bots', 'front', 'feed', 'advice', 'my_ai', 'alternative', 'curious'], greeting = false;
+  /* L'accueil d'après l'inscription : merci, avec une petite animation, et le pseudonyme tiré au sort, qu'on garde ou qu'on change tout de suite ; puis la clé d'accès en quelques mots ; puis « Sur quoi voulez-vous donner votre
+     avis ? », la fenêtre de « Mes centres d'intérêt » (thOpen). On peut fermer à tout moment : l'accueil ne revient pas.
+     À la visite suivante, une question à plusieurs réponses, « Qu'est-ce qui vous intéresse dans le projet ? » (askWhy), une seule fois. Les réponses sont
+     comptées sans le compte (server/admin.py, welcome). Elles ne servent pas à choisir des cartes. */
+  var INTERESTS = ['voice', 'others', 'anonymous', 'no_bots', 'front', 'feed', 'advice', 'my_ai', 'alternative', 'curious'], greeting = false, asking = false;
   var O = 'M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z';
-  function welcomed(list) {          /* l'accueil est vu : on le dit au serveur, une fois. En retour : ce que les autres ont coché */
-    if (ME.welcomed) return Promise.resolve(null);
-    ME.welcomed = true; greeting = false;
-    return api('POST', 'welcome', { interests: list || [] }).then(function (d) { return d.others; }, function () { return null; });
+  function whySaid(list) {          /* la réponse, ou rien si la fenêtre est fermée. En retour : ce que les autres ont coché */
+    asking = ME.ask_why = false;
+    return api('POST', 'welcome', { interests: list }).then(function (d) { return d.others; }, function () { return null; });
+  }
+  function askWhy() {
+    asking = true;
+    $('pop').addEventListener('close', function () { if (asking) whySaid([]); }, { once: true });
+    popup('<form data-form="why"><h2 id="pop-t">' + t('wl_q') + '</h2><p class="mut small">' + t('wl_many') + '</p><div class="wl-list">' + INTERESTS.map(function (k) { return '<label><input type="checkbox" name="i" value="' + k + '"><span>' + t('wl_' + k) + '</span></label>'; }).join('') +
+      '</div><p class="mut small">' + t('wl_anon') + '</p><p class="err" role="alert"></p><div class="pop-go"><button class="btn" type="submit">' + t('fb_send') + '</button><button type="button" class="btn quiet" data-act="pop-close">' + t('skip') + '</button></div></form>');
   }
   /* « Et les autres, pourquoi sont-ils là ? » : juste après sa réponse, la personne voit ce qui motive
      les autres inscrits, ses propres raisons mises en avant. Des totaux, à partir du même nombre de réponses que tout résultat (d.need). */
@@ -1962,16 +2171,21 @@
       }).join('') + '</ul><p class="mut small">' + t('wl_o_foot') + '</p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">' + t('wl_start') + '</button></div>');
     $('pop').scrollTop = 0;
   }
+  function nameCard() { return '<div class="wl-name">' + avatar(ME.pseudo, 'sm') + '<p><small>' + t('wl_name') + '</small><b>' + esc(ME.pseudo) + '</b></p></div><p class="mut small wl-later">' + t('wl_later') + '</p>'; }
   function welcome(step) {
     var dots = [[-92, -34], [-56, -80], [0, -98], [56, -80], [92, -34]];
-    if (!greeting) { greeting = true; $('pop').addEventListener('close', function () { if (greeting) welcomed([]); }, { once: true }); }
+    if (!greeting) { greeting = true; $('pop').addEventListener('close', function () { greeting = false; ME.welcomed = true; api('POST', 'welcome', {}).catch(function () {}); }, { once: true }); }
     if (!step) popup('<div class="wl"><svg class="wl-art" viewBox="-110 -110 220 220" aria-hidden="true"><path class="wl-o" fill="currentColor" d="' + O + '"/><path class="wl-ck" d="M-24 2L-7 20L26 -17"/>' +
-      dots.map(function (d, i) { return '<circle r="7" style="--x:' + d[0] + 'px;--y:' + d[1] + 'px;--d:' + (i * 60) + 'ms;fill:var(--z' + (i - 2) + ')"/>'; }).join('') + '</svg><h2 id="pop-t">' + t('wl_thanks') + '</h2><p>' + t('wl_1', '<b>' + esc(ME.pseudo) + '</b>') + '</p></div>' +
-      '<div class="pop-go"><button type="button" class="btn" data-act="welcome" data-v="1">' + t('wl_next') + '</button></div>');
+      dots.map(function (d, i) { return '<circle r="7" style="--x:' + d[0] + 'px;--y:' + d[1] + 'px;--d:' + (i * 60) + 'ms;fill:var(--z' + (i - 2) + ')"/>'; }).join('') + '</svg><h2 id="pop-t">' + t('wl_thanks') + '</h2><p>' + t('wl_1') + '</p></div>' + nameCard() +
+      '<div class="pop-go"><button type="button" class="btn" data-act="welcome" data-v="1">' + t('wl_keep') + '</button><button type="button" class="btn quiet" data-act="welcome" data-v="name">' + t('wl_edit') + '</button></div>');
+    else if (step === 'name') {
+      popup('<form class="form" data-form="welcome-name"><h2 id="pop-t">' + t('wl_new') + '</h2><p class="mut small">' + t('wl_new_s') + '</p><label><span class="sr">' + t('new_name') + '</span><input name="pseudo" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(ME.pseudo) + '"></label><p class="err" role="alert"></p>' +
+        '<div class="pop-go"><button class="btn" type="submit">' + t('save') + '</button><button type="button" class="btn quiet" data-act="welcome" data-v="0">' + t('cancel') + '</button></div></form>');
+      $('pop').querySelector('input').select();
+    }
     else if (step === 1) popup('<span class="pop-ico">' + ico('key') + '</span><h2 id="pop-t">' + t('wl_key_t') + '</h2><p>' + t('wl_key') + '</p><ul class="pop-l"><li>' + t('wl_key_1') + '</li><li>' + t('wl_key_2') + '</li><li>' + t('wl_key_3') + '</li></ul>' +
       '<div class="pop-go"><button type="button" class="btn" data-act="welcome" data-v="2">' + t('ok') + '</button></div>');
-    else popup('<form data-form="welcome"><h2 id="pop-t">' + t('wl_q') + '</h2><p class="mut small">' + t('wl_many') + '</p><div class="wl-list">' + INTERESTS.map(function (k) { return '<label><input type="checkbox" name="i" value="' + k + '"><span>' + t('wl_' + k) + '</span></label>'; }).join('') +
-      '</div><p class="mut small">' + t('wl_anon') + '</p><p class="err" role="alert"></p><div class="pop-go"><button class="btn" type="submit">' + t('fb_send') + '</button><button type="button" class="btn quiet" data-act="welcome-skip">' + t('skip') + '</button></div></form>');
+    else thOpen(true);
   }
 
   /* ------------------------------------------------------------ noter
@@ -2069,7 +2283,7 @@
     if (e.pointerType === 'mouse' && !e.buttons) { drop(true); return; }
     var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.on) {          /* de quel côté va ce geste ? Tant que ce n'est pas net, rien ne bouge ; une ligne qu'on fait défiler n'est plus un geste pour noter */
-      var ax = Math.abs(dx), ay = Math.abs(dy), up = drag.card && dy < 0 && ay > ax;          /* la carte, vers le haut : aucun intérêt */
+      var ax = Math.abs(dx), ay = Math.abs(dy), up = drag.card && dy < 0 && ay > ax;          /* la carte, vers le haut : pas d'avis */
       if (drag.off || Math.max(ax, ay) < SW.lock) return;
       drag.moved = true;
       if (!up && ax < ay * 1.3) { if (!drag.card && ay >= ax) drag.off = true; return; }
@@ -2128,7 +2342,7 @@
         was = pileBody();
         pileSet(Object.assign({ groups: PILE.groups.filter(function (g) { return PILE.known[d.kind].indexOf(g) < 0; }).concat([d.group]),
           roles: PILE.roles.filter(function (r) { return (d.kind === 'people') !== !!ROLE_HOME[r]; }).concat(d.role ? [d.role] : []) }, d.kind === 'people' ? { country: d.country || 'all', life: d.life } : {}));
-        S.kind = d.kind; store('opidia-kind', d.kind); location.hash = 'rate';
+        S.kind = d.kind; store('opidia-kind', d.kind); S.mine = false; store('opidia-mine', '0'); location.hash = 'rate';
         toast(t('rank_deck', scopeName(d, t(d.role ? 'r-' + d.role : d.group))), t('cancel'), function () { pileSet(was); });
       }, oops);
     },
@@ -2136,16 +2350,22 @@
     'deck-rate': function (el) { deckRate(levelOf(el)); },
     'deck-undo': function () {          /* on s'est trompé : l'avis est retiré et la carte revient */
       var mine = DECK, x = mine && mine.last && mine.last.x;
+      function back() {          /* la suite des thèmes revient aussi d'un pas, et le paquet d'avant avec elle */
+        var was = mine.last, now = DECK === mine;
+        if (was.flow) flowKeep(was.flow);
+        mine.last = null;
+        if (was.from) { mine = was.from; if (now) DECK = mine; }
+        mine.cards.unshift(x); mine.left++;
+      }
       if (!x || mine.busy) return;
       if (mine.last.skipped) {          /* une carte passée : rien à retirer, elle revient simplement */
         if (mine.review) delete mine.seen[x.id]; else { skipKeep(x.id, false); mine.skipped = Math.max(0, (mine.skipped || 0) - 1); }
-        mine.last = null; mine.cards.unshift(x); mine.left++;
-        drawDeck(); return;
+        back(); drawDeck(); return;
       }
       mine.busy = true;
       api('DELETE', 'topics/' + x.id + '/rating').then(function () {
         if (mine.last.was) skipKeep(x.id, true);
-        mine.busy = false; mine.last = null; mine.cards.unshift(x); mine.left++;
+        mine.busy = false; back();
         if (DECK === mine) drawDeck();
       }, function (err) { mine.busy = false; oops(err); });
     },
@@ -2163,7 +2383,7 @@
       var mine = DECK, x = mine && mine.cards[0], wrap = $('deck') && $('deck').querySelector('.card-rate');
       if (!x || !wrap || mine.busy) return;
       if (mine.review) mine.seen[x.id] = 1; else { skipKeep(x.id, true); mine.skipped = (mine.skipped || 0) + 1; }
-      mine.cards.shift(); mine.left--; mine.last = { x: x, skipped: true };
+      mine.cards.shift(); mine.left--; mine.last = { x: x, skipped: true, flow: flowStep(mine, x, true) };
       mine.busy = true;
       wrap.setAttribute('data-out', 'skip');
       setTimeout(function () { mine.busy = false; deckNext(mine); }, 240);
@@ -2213,8 +2433,35 @@
         box.firstChild.focus({ preventScroll: true });
       }, function (err) { el.disabled = false; box.innerHTML = ''; oops(err); });
     },
-    welcome: function (el, v) { welcome(+v); },
-    'welcome-skip': function () { $('pop').close(); },
+    welcome: function (el, v) { welcome(v === 'name' ? v : +v); },
+    themes: function () { thOpen(false); },
+    'th-pick': function (el, v) { thSet({ order: TH.order.indexOf(v) > -1 ? TH.order.filter(function (k) { return k !== v; }) : TH.order.concat([v]) }, '[data-act="th-pick"][data-v="' + v + '"]'); },
+    'th-all': function () { thSet({ all: !TH.all }, '[data-act="th-all"]'); },
+    'th-sort': function () { thSet({ sort: !TH.sort }, '[data-act="th-sort"]'); },
+    'th-pct': function (el, v) { thSet({ pct: +v }, '[data-act="th-pct"][data-v="' + v + '"]'); },
+    'th-move': function (el, v) {
+      var by = +el.getAttribute('data-by'), list = TH.order.slice(), i = list.indexOf(v);
+      list.splice(i, 1); list.splice(i + by, 0, v);
+      thSet({ order: list }, '[data-act="th-move"][data-v="' + v + '"][data-by="' + by + '"]');
+    },
+    'th-go': function () {          /* enregistré d'abord, puis les cartes (pileSave) : elles s'ouvrent sur « Pour vous » */
+      var want = thWant(), first = TH.first;
+      TH = null; S.mine = true; store('opidia-mine', '1');
+      $('pop').close(); pileSet(want);
+      if ($('th-mine')) $('th-mine').innerHTML = thRow();
+      if (first && route !== 'rate') location.hash = 'rate';
+    },
+    fit: function (el, v) {
+      ME.fit = true;
+      api('POST', 'pile/fit', v ? { answer: v, passed: FLOW.passed } : { answer: null }).catch(function () {});
+      drawDeck();
+      if (v === 'yes') toast(t('fit_ok')); else if (v) toast(t('fit_ok'), t('th_t'), function () { thOpen(false); });
+    },
+    'deck-kind': function (el, v) {
+      S.mine = v === 'both'; store('opidia-mine', S.mine ? '1' : '0');
+      if (!S.mine) { S.kind = v; store('opidia-kind', v); }
+      render(true);
+    },
     'pile-group': function (el, v) {
       var all = v === 'people' || v === 'things', ids = PILE.known[all ? v : v.indexOf('p-') === 0 ? 'people' : 'things'];
       pileSet({ groups: PILE.groups.filter(function (g) { return all ? ids.indexOf(g) < 0 : g !== v; }).concat(all || PILE.groups.indexOf(v) > -1 ? [] : [v]) });
@@ -2342,6 +2589,11 @@
       api('PUT', 'news', { seen: d.items.map(function (x) { return x.id; }) }).then(function (left) { left.at = Date.now(); left.lang = LANG; NEWS = left; }, function () { NEWS = null; });
     },
     'pop-close': function () { $('pop').close(); },
+    'md-tell': function () { $('pop').close(); location.hash = 'feedback'; },
+    medias: function () {
+      if (MEDIAS) { mediasPopup(); return; }
+      api('GET', 'medias').then(function (d) { MEDIAS = d.items; mediasPopup(); }, oops);
+    },
     locked: function (el, v) { popup('<span class="pop-ico">' + ico('lock') + '</span><h2 id="pop-t">' + t('l_title') + '</h2><p>' + t('l_' + v) + '</p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">' + t('ok') + '</button></div>'); },
     share: function (el) {          /* à la une et dans le fil, le formulaire s'ouvre sous le bouton ; sur un sujet, à sa place */
       var slot = $('share-slot') || el.closest('.slot');
@@ -2382,13 +2634,14 @@
       if (slot.firstChild) slot.querySelector('input').select();
     },
     who: function () { askWho(); },
-    signout: function () { api('DELETE', 'session').then(function () { skipForget(); store(DRAFT, ''); location.href = 'index.html#sign-up'; }, oops); },
+    signout: function () { api('DELETE', 'session').then(function () { skipForget(true); store(DRAFT, ''); commQuit('entrer', 'index.html#sign-up'); }, oops); },
+    'comm-to': function (el) { location.href = COMM + '/#u=' + encodeURIComponent(el.getAttribute('data-v').split(/[?#]/)[0]); },
     'delete': function () {
-      $('bye').innerHTML = '<div class="card" style="margin-top:10px"><p>' + t('delete_why') + '</p><div class="opts" style="margin:14px 0 0"><button type="button" class="btn danger" data-act="delete-yes">' + t('delete_yes') + '</button><button type="button" class="btn quiet" data-act="delete-no">' + t('cancel') + '</button></div></div>';
+      $('bye').innerHTML = '<div class="card" style="margin-top:10px"><p>' + t('delete_why') + '</p>' + (COMM && load('opidia-communautes') ? '<p style="margin-top:10px">' + t('comm_del') + ' <a href="' + esc(COMM) + '/#opidia">' + t('comm_man') + '</a></p>' : '') + '<div class="opts" style="margin:14px 0 0"><button type="button" class="btn danger" data-act="delete-yes">' + t('delete_yes') + '</button><button type="button" class="btn quiet" data-act="delete-no">' + t('cancel') + '</button></div></div>';
       $('bye').scrollIntoView({ block: 'center' });
     },
     'delete-no': function () { $('bye').innerHTML = ''; },
-    'delete-yes': function (el) { el.disabled = true; api('DELETE', 'me').then(function () { skipForget(); store(DRAFT, ''); location.href = 'index.html'; }, function (err) { el.disabled = false; oops(err); }); }
+    'delete-yes': function (el) { el.disabled = true; api('DELETE', 'me').then(function () { skipForget(true); store(DRAFT, ''); commQuit('accueil', 'index.html'); }, function (err) { el.disabled = false; oops(err); }); }
   };
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-act]'), box = e.target.closest('.dots');
@@ -2445,9 +2698,9 @@
         location.hash = 'blog/' + d.id;
       });
     },
-    welcome: function (f) {
+    why: function (f) {
       var picked = [].map.call(f.querySelectorAll('[name=i]:checked'), function (b) { return b.value; });
-      return welcomed(picked).then(function (d) { if (d && picked.length) othersPopup(d, picked); else $('pop').close(); });
+      return whySaid(picked).then(function (d) { if (d && picked.length) othersPopup(d, picked); else $('pop').close(); });
     },
     'fab-open': function (f) {
       return api('POST', 'fabrique', { theme: f.theme.value, title: f.title.value, text: f.body.value }).then(function (d) { toast(t('fab_open_ok')); location.hash = 'fabrique/' + d.id; });
@@ -2472,11 +2725,14 @@
       if (!code) return Promise.reject({ error: 'town' });
       return api('PUT', 'me', { town: { zip: f.zip.value, code: code } }).then(function (d) { ME = d.account; toast(t('town_saved')); render(true); });
     },
+    'welcome-name': function (f) {
+      return api('PUT', 'me', { pseudo: f.pseudo.value }).then(function (d) { ME = d.account; if (BAL) setBalance(BAL); toast(t('renamed')); welcome(1); });
+    },
     pseudo: function (f) { return api('PUT', 'me', { pseudo: f.pseudo.value }).then(function (d) { ME = d.account; if (BAL) setBalance(BAL); toast(t('renamed')); render(true); }); }
   };
   document.addEventListener('focusin', function (e) {      /* un lecteur qui veut écrire : les trois questions d'abord, avant qu'il ait tapé son texte */
     var f = e.target.form, name = f && f.getAttribute('data-form');
-    if (ME && !ME.complete && name && name !== 'pseudo' && name !== 'feedback' && name !== 'welcome') askWho();
+    if (ME && !ME.complete && name && name !== 'pseudo' && name !== 'feedback' && name !== 'why') askWho();
   });
   document.addEventListener('submit', function (e) {
     var f = e.target, b = f.querySelector('[type=submit]');
@@ -2492,6 +2748,7 @@
   document.addEventListener('input', function (e) {
     if (e.target.id === 'q') { S.q = e.target.value; find(); }
     if (e.target.id === 'evo-at') evoMove(e.target);
+    if (e.target.classList.contains('md-q')) mediasFind(e.target.value);
     if (e.target.hasAttribute('data-pf-q')) { PFQ[e.target.getAttribute('data-pf-q')] = { q: e.target.value }; pfFind(e.target.getAttribute('data-pf-q')); }
     if (e.target.name === 'url') { var f = e.target.form; clearTimeout(f.timer); f.timer = setTimeout(function () { look(f).catch(function () {}); }, e.inputType === 'insertFromPaste' ? 0 : 600); }
     if (e.target.name === 'about') aboutFind(e.target.form);
@@ -2524,6 +2781,7 @@
     if (e.target.name === 'section') { if (e.target.form.getAttribute('data-form') === 'blog') { keepDraft(e.target.form); blogsLeft(e.target.form); } else articlesLeft(e.target.form); }
     if (e.target.id === 'wl') { S.wiki = e.target.value; store('opidia-wiki', S.wiki); $('found-list').innerHTML = ''; find(); }
     if ((e.target.id === 'pl-land' || e.target.id === 'pf-land' || e.target.id === 'pf-first') && e.target.value) pileSet({ country: e.target.value });
+    if (e.target.id === 'th-land' && e.target.value) thSet({ land: e.target.value });
     if (e.target.id === 'pf-life') pileSet({ life: e.target.value });
     if (e.target.id === 'pf-order') { var o = { order: PILE.order, rules: PILE.rules }; orderSet(o, e.target.value); pileSet(o); }
     if (e.target.id === 'so') { S.sort = e.target.value; refreshBoard(); }
@@ -2539,16 +2797,24 @@
   document.documentElement.lang = LANG;
   S.wiki = load('opidia-wiki') || LANG;
   if (load('opidia-kind') === 'things') S.kind = 'things';
+  if (load('opidia-mine') === '0') S.mine = false;
   if (!WIKIS.some(function (w) { return w[0] === S.wiki; })) S.wiki = LANG;
   tabs();
   function start() {
     api('GET', 'me').then(function (d) {
-      PHASE = d.phase || 'test';
-      if (!d.account || (!d.account.complete && PHASE === 'test')) { location.replace('index.html#sign-up'); return; }
-      ME = d.account; skipStart(); FAB = d.fabrique || 0; AI = +d.ai || 0; tabs(); setBalance(d.balance);
+      var asked = /^#groupes\/([\w-]{8,40})$/.exec(location.hash), open = load('opidia-communautes');
+      PHASE = d.phase || 'test'; COMM = d.communautes || '';
+      if (!d.account || (!d.account.complete && PHASE === 'test')) {
+        if (asked) try { sessionStorage.setItem('opidia-back', location.hash); } catch (err) {}          /* après la connexion, on revient au même endroit */
+        location.replace('index.html#sign-up'); return;
+      }
+      ME = d.account;
+      if (asked && COMM) { commDoor(asked[1]); return; }
+      if (COMM && open && open !== ME.shelf) { store('opidia-communautes', ''); location.replace(COMM + '/#verrou=app'); return; }          /* un autre compte : les communautés de la personne d'avant se referment */
+      skipStart(); flowStart(); FAB = d.fabrique || 0; AI = +d.ai || 0; tabs(); setBalance(d.balance);
       ACTS.retry = function () { render(); };
       render();
-      if (!ME.welcomed) welcome(0);
+      if (!ME.welcomed) welcome(0); else if (ME.ask_why) askWhy();
       window.addEventListener('hashchange', function () { render(); });
     }, function (err) {
       ACTS.retry = start;

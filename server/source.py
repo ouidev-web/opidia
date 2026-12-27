@@ -21,8 +21,12 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("accounts.py", "les comptes : ce qui est demandé, ce que les autres voient, la suppression"),
     ("topics.py", "les sujets, les notes, le calcul des résultats et les tendances"),
     ("pile.py", "les cartes à noter : lesquelles, dans quel ordre, et le réglage de chacun"),
+    ("priorites.py", "les suggestions d'après les centres d'intérêt : quel thème, puis quelle page"),
+    ("clickstream.py", "les pages proches de celles qu'on a notées, d'après les lectures de Wikipédia"),
     ("posts.py", "les articles, les commentaires, les textes longs"),
     ("une.py", "la Une : quels articles, et dans quel ordre"),
+    ("medias.py", "les médias dont on peut partager un article"),
+    ("communautes.py", "la Une des communautés : un service à part, sans compte"),
     ("fabrique.py", "la Fabrique : les questions par thème, les propositions, leurs notes, et les réponses de l'équipe"),
     ("standing.py", "le nombre de messages permis à chacun, les voix reçues, les statuts"),
     ("app.py", "toutes les demandes que le serveur accepte (la liste est à la fin)"),
@@ -32,6 +36,7 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("wiki.py", "les questions posées à Wikipédia et à Wikidata"),
     ("towns.py", "la ville, si la personne donne son code postal"),
     ("aws.py", "l'entrée du serveur en ligne"),
+    ("aws_communautes.py", "l'entrée en ligne de la Une des communautés, à part"),
     ("version.py", "le numéro de version"),
     ("source.py", "la fabrication de cette page"),
     ("categories.py", "le rangement des sujets par catégorie"),
@@ -53,7 +58,8 @@ CE QU'IL N'Y A PAS ICI
 - Le code des pages. Le navigateur le reçoit tel quel, et chacun peut l'ouvrir : /index.html, /app.html,
   /app/app.js, /app/apercu.js et /admin.html, à l'adresse du site.
 - Les valeurs secrètes : l'adresse de la base, la clé qui protège les connexions et la clé de l'équipe.
-- La liste des sujets proposés au départ, les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
+- La liste des sujets proposés au départ, celle des thèmes (themes.json), celle des médias (l'app la montre), les
+  liens entre pages Wikipédia (clickstream.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
 - Ce qui n'est pas encore construit : la vérification d'identité, le fil que chacun règle, et MyIA.
 
 OÙ CHERCHER
@@ -64,7 +70,11 @@ OÙ CHERCHER
   Le compte ne porte ni nom ni adresse e-mail.
 - Ce que l'équipe voit sur sa page de suivi : stats et messages dans admin.py.
 - Comment un résultat se calcule : summary et compare dans topics.py.
+- D'où peut venir un article : listed et article dans medias.py.
+- Ce qui choisit les cartes à noter : deck dans pile.py, propose dans priorites.py pour les centres d'intérêt, et near dans clickstream.py.
 - Ce qui fait l'ordre de la Une : front et score dans une.py, puis links, push et _refresh_score dans posts.py.
+- Ce que garde la Une des communautés, et pourquoi elle ne connaît pas le compte : le début de communautes.py. Elle tourne à part, et seulement
+  si l'équipe l'ouvre.
 - Le nombre de messages permis à chacun : LEVELS dans standing.py.
 - Ce que change le badge de pionnier, et comment une place passe au suivant : _pioneer et pass_on dans accounts.py, write et note dans fabrique.py.
 - Ce qu'efface la suppression d'un compte : delete_account dans posts.py.

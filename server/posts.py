@@ -12,7 +12,7 @@ import unicodedata
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, fabrique, ia, press, standing, topics, une
+from . import accounts, fabrique, ia, medias, press, standing, topics, une
 from .db import ApiError, clean_text, hit, iso, now, recount
 
 MAX_TEXT = 1000
@@ -205,9 +205,19 @@ def _previewed(db, url: str) -> dict:
     return found
 
 
+def _from_press(url) -> str:
+    """L'adresse, si elle mène à un article d'un média de la liste (medias.py)."""
+    url = press.clean_url(url)
+    if not medias.listed(press.source(url)):
+        raise ApiError(400, "not_listed", "Ce site n'est pas dans la liste des médias d'Opidia.")
+    if not medias.article(url):
+        raise ApiError(400, "not_article", "Cette adresse mène à un accueil ou à une rubrique, pas à un article.")
+    return url
+
+
 def preview(db, account: dict, url) -> dict:
     """Ce qu'on montre dès que l'adresse est collée, avant de publier."""
-    url = press.clean_url(url)
+    url = _from_press(url)
     known = db.links.find_one({"key": press.key(url), "hidden": False}, {"_id": 1})
     if known:
         return {"known": known["_id"]}
@@ -226,7 +236,7 @@ def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
     le sien (il refuse les robots, ou il est en panne) : l'article garde alors la marque `typed`, et l'écran
     dit que ce titre vient de la personne qui partage, pas du journal.
     La catégorie est celle du sujet, sinon celle que la personne a choisie."""
-    url = press.clean_url(url)
+    url = _from_press(url)
     known = db.links.find_one({"key": press.key(url)})
     if known:
         if known["hidden"]:
@@ -276,9 +286,9 @@ def _topic_titles(db, ids, lang: str) -> dict:
 
 def papers(db, account: dict) -> dict:
     """« Mes journaux » : ceux que la personne a choisis pour cette liste, et ceux qu'elle peut choisir (les journaux
-    dont quelqu'un a partagé un article, les plus partagés d'abord)."""
+    dont quelqu'un a partagé un article, les plus partagés d'abord). On ne propose que des médias de la liste (medias.py)."""
     mine = list(account.get("papers") or [])
-    found = db.links.aggregate([{"$match": {"hidden": False}}, {"$group": {"_id": "$source", "n": {"$sum": 1}}},
+    found = db.links.aggregate([{"$match": dict(une.listed(db), hidden=False)}, {"$group": {"_id": "$source", "n": {"$sum": 1}}},
                                 {"$sort": {"n": -1, "_id": 1}}, {"$limit": PAPERS_SHOWN}])
     known = [{"id": p["_id"], "n": p["n"]} for p in found]
     there = {p["id"] for p in known}
@@ -301,14 +311,15 @@ def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page
     Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » C'est sort="top", rangée par une.py. Aucun réglage de la
     personne n'y entre : la Une est la même pour tous. « Mes journaux » est une autre liste, sort="mine" : le même classement, parmi les
     seuls journaux que la personne a choisis. Et sort="recent" donne les articles dans leur ordre d'arrivée : aucun soutien n'y compte.
+    Ces trois listes ne montrent que des médias de la liste (medias.py).
     `ranked` : le nombre d'articles au classement. Tant qu'il est petit, l'app dit que la Une se construit."""
     mine, more, out = list(account.get("papers") or []), {}, {}
     if topic:
         found = une.of_topic(db, topic, page, PAGE)
     elif sort == "recent":
-        found = list(db.links.find({"hidden": False}).sort("at", -1).skip(page * PAGE).limit(PAGE + 1))
+        found = list(db.links.find(dict(une.listed(db), hidden=False)).sort("at", -1).skip(page * PAGE).limit(PAGE + 1))
     elif sort == "mine":
-        found = une.among(db, {"source": {"$in": mine}}, page, PAGE)
+        found = une.among(db, {"source": {"$in": [p for p in mine if medias.listed(p)]}}, page, PAGE)
     else:
         front = une.front(db, page, PAGE)
         found, more, out = front["items"], front["more"], {"ranked": front["ranked"]}
@@ -586,7 +597,7 @@ def profile(db, account: dict, pseudo: str, lang: str) -> dict:
     if not accounts.is_complete(person):
         raise ApiError(404, "profile", "Profil introuvable.")
     row = next(db.ratings.aggregate([
-        {"$match": {"account": person["_id"], "value": {"$ne": None}}},      # « Aucun intérêt » n'est pas une note
+        {"$match": {"account": person["_id"], "value": {"$ne": None}}},      # « Pas d'avis » n'est pas une note
         {"$group": {"_id": None, "n": {"$sum": 1}, "avg": {"$avg": "$value"}}}]), {"n": 0})
     written = list(db.comments.find({"account": person["_id"], "deleted": False, "hidden": False})
                    .sort("at", -1).limit(PAGE))

@@ -1,0 +1,22 @@
+# Médias ajoutés à ceux du tableau : pays | nom | adresses du site. Lu par tools/medias.py.
+BE | RTBF | rtbf.be
+CH | RTS | rts.ch
+FR | Agence France-Presse (AFP) | afp.com
+FR | Causeur | causeur.fr
+FR | Euronews | euronews.com
+FR | Europe 1 | europe1.fr
+FR | LCP | lcp.fr
+FR | Le Média | lemediatv.fr
+FR | Public Sénat | publicsenat.fr
+FR | Radio France | radiofrance.fr
+FR | Regards | regards.fr
+FR | RTL | rtl.fr
+FR | TF1 Info | tf1info.fr
+FR | Valeurs actuelles | valeursactuelles.com
+GB | The Telegraph | telegraph.co.uk
+MA | 2M | 2m.ma
+MA | Agence marocaine de presse (MAP) | mapnews.ma mapexpress.ma
+MA | Barlamane | barlamane.com
+MA | Goud | goud.ma
+US | Fox News | foxnews.com
+US | NPR | npr.org

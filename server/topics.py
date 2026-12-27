@@ -56,7 +56,7 @@ SECTIONS = {
 _SECTION_OF = {c: name for name, ids in SECTIONS.items() for c in ids.split()}
 
 # Transparence : « S'abstenir n'ajoute aucune note. »
-NO_INTEREST = "none"    # « Aucun intérêt » : un avis à part, qui n'est pas une note (en base : value = None)
+NO_OPINION = "none"    # « Pas d'avis » : une réponse à part, qui n'est pas une note (en base : value = None)
 EMPTY = {"n": 0, "sum": 0, "dist": [0, 0, 0, 0, 0], "none": 0}
 
 # Personnalités et sujets ne se mélangent pas. Une personnalité est rangée par son métier
@@ -389,7 +389,7 @@ def load_seed(db) -> int:
 
 def _refresh(db, qid: str) -> dict:
     """Recompte les notes d'un sujet à partir de la collection ratings, et rend le nouveau compte.
-    « Aucun intérêt » est compté à part : il ne change ni la médiane ni le score.
+    « Pas d'avis » est compté à part : il ne change ni la médiane ni le score.
     Deux notes au même instant : le décompte le plus récent est retenu (recount, dans db.py)."""
     def stats() -> dict:
         dist, none = [0, 0, 0, 0, 0], 0
@@ -408,7 +408,7 @@ def _refresh(db, qid: str) -> dict:
 
 def rate(db, account: dict, qid: str, value) -> None:
     """Un compte, un avis par sujet : le nouveau remplace l'ancien.
-    L'avis est une note, ou « Aucun intérêt » (NO_INTEREST), qui n'en est pas une.
+    La réponse est une note, ou « Pas d'avis » (NO_OPINION), qui n'en est pas une.
 
     Charte : « Vous pourrez changer d'avis sans compter deux fois. » L'index unique (compte, sujet)
     de la collection ratings (db.py) le garantit, même pour deux envois au même instant.
@@ -417,7 +417,7 @@ def rate(db, account: dict, qid: str, value) -> None:
     quelqu'un d'en ouvrir plusieurs.
     La note est rangée avec le compte qui l'a donnée. Aucune adresse de l'API ne la rend, à personne ; ceux qui gèrent la
     base, eux, pourraient la lire."""
-    if value == NO_INTEREST and isinstance(value, str):
+    if value == NO_OPINION and isinstance(value, str):
         value = None
     elif isinstance(value, bool) or not isinstance(value, int) or value not in VALUES:
         raise ApiError(400, "value", "Les notes possibles sont -10, -3, 0, +3 et +10.")
@@ -471,7 +471,7 @@ def unrate(db, account: dict, qid: str) -> None:
 def _note(db, qid: str, new: int, moment=None) -> None:
     """Le journal des notes : « une note de plus (ou de moins) sur ce sujet, à ce moment ». Rien d'autre.
     Il sert à compter les nouvelles notes de la semaine (_moved). Il ne dit ni qui a noté, ni quelle note :
-    la note de chacun est dans ratings, la dernière seulement. Une note changée, ou un « Aucun intérêt »,
+    la note de chacun est dans ratings, la dernière seulement. Une note changée, ou un « Pas d'avis »,
     ne s'y inscrit pas : le nombre de notes n'a pas bougé."""
     if new:
         db.events.insert_one({"topic": qid, "at": moment or now(), "new": new})
