@@ -73,7 +73,7 @@ OÙ CHERCHER
 - Ce qui choisit les cartes à noter : deck dans pile.py, propose dans priorites.py pour les centres d'intérêt, et near dans clickstream.py.
 - Ce qui fait l'ordre de la Une : front et score dans une.py, puis links, push et _refresh_score dans posts.py.
 - Ce que garde la Une des communautés, et pourquoi la base ne dit pas quel compte est dans quel groupe : le début de communautes.py, puis
-  code dans communautes.py. Elle est fermée tant que l'équipe ne l'ouvre pas.
+  code dans communautes.py.
 - Le nombre de messages permis à chacun : LEVELS dans standing.py.
 - Ce que change le badge de pionnier, et comment une place passe au suivant : _pioneer et pass_on dans accounts.py, write et note dans fabrique.py.
 - Ce qu'efface la suppression d'un compte : delete_account dans posts.py.

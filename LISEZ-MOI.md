@@ -256,10 +256,10 @@ suivre est dans la notice, en tête de ce zip.
 ## La Une des communautés
 
 Un groupe a sa propre Une : une personne la crée avec un premier article, envoie une invitation, et chacun propose des
-articles et les range avec ▲ et ▼. **Fermée par défaut** : sans `OPIDIA_COMMUNAUTES=oui`, rien ne s'affiche dans l'app et l'API répond
-« Adresse inconnue ». Le serveur de test (`opidia-api-test`) l'ouvre sans réglage.
+articles et les range avec ▲ et ▼. **Ouverte par défaut.** Avec `OPIDIA_COMMUNAUTES=non`, rien ne s'affiche dans l'app et l'API répond
+« Adresse inconnue ».
 
-L'essayer sur un Mac : `OPIDIA_COMMUNAUTES=oui python3 run.py`, puis « Autre », « Mes communautés ».
+L'essayer sur un Mac : `python3 run.py`, puis « Autre », « Mes communautés ».
 
 - Le serveur : `server/communautes.py`, dans la même API et la même base, sous `/api/groupes`. La page : `web/communautes.html`.
 - La base ne dit pas quel compte est dans quel groupe. Un membre y est rangé sous un code, calculé à partir du compte et du groupe avec
@@ -417,6 +417,9 @@ première liste par pays, celle du Maroc). Aucune variable et aucune collection 
 La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pages proches, la liste des médias acceptés, les photos dans
 « Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
 (4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
+
+La version 2027.01.02 ouvre la Une des communautés à tout le monde, et la page Confidentialité dit ce qu'elle garde. Aucune variable de plus. Dans la
+base, des collections de plus, `groupes…`.
 
 La version 2027.01.01 ouvre la Une des communautés sur le serveur de test, et montre ses signalements à l'équipe dans `admin.html`. Aucune variable
 de plus, rien de plus dans la base.

@@ -23,7 +23,7 @@ Ce qui est gardé, et jusqu'à quand :
   groupes_signalements  ce que lit l'équipe (admin.html, tools/communautes.py) ; KEEP jours
   groupes_bloques       les adresses retirées par l'équipe
 Les photos passent par ce serveur (photo) : le journal ne voit pas qui les affiche, et le serveur ne les garde pas.
-Ouverte sur le serveur de test (TRIAL). Ailleurs, fermée tant que le réglage OPIDIA_COMMUNAUTES ne vaut pas « oui » (is_open).
+Ouverte, sauf si le réglage OPIDIA_COMMUNAUTES vaut autre chose que « oui » (is_open).
 """
 from __future__ import annotations
 
@@ -47,11 +47,10 @@ ENOUGH = une.ENOUGH                     # membres différents avant de classer u
 STEP = 15                               # minutes : l'ordre est refait à heure fixe, pour qu'on ne voie pas l'effet d'une réaction à l'instant où elle est donnée
 SHOWN = 100                             # articles montrés, au plus
 ID = r"[0-9a-f]{24}"
-TRIAL = "opidia-api-test"               # la fonction AWS de test.opidia.org : les communautés s'y essaient sans réglage
 
 
 def is_open() -> bool:
-    return os.environ.get("OPIDIA_COMMUNAUTES", "oui" if os.environ.get("AWS_LAMBDA_FUNCTION_NAME") == TRIAL else "non") == "oui"
+    return os.environ.get("OPIDIA_COMMUNAUTES", "oui") == "oui"
 
 
 # ------------------------------------------------------------------ outils

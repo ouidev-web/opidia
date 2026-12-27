@@ -3812,7 +3812,7 @@ class Pilot(ApiTest):
 
     def test_anyone_can_ask_which_version_answers(self):
         from server import app, version
-        self.assertEqual(Person().ok("GET", "/api/version"), {"version": version.VERSION, "phase": "pilote", "code": None})
+        self.assertEqual(Person().ok("GET", "/api/version"), {"version": version.VERSION, "phase": "pilote", "code": None, "communautes": True})
         kept, app.CODE = app.CODE, "https://exemple.org/opidia"
         try:
             self.assertEqual(Person().ok("GET", "/api/version")["code"], "https://exemple.org/opidia")
@@ -4897,13 +4897,11 @@ class Communities(ApiTest):
             with mock.patch.dict(os.environ, {"OPIDIA_COMMUNAUTES": "non"}):
                 self.assertEqual({"open": False, "items": []}, team.ok("GET", where))
 
-    def test_the_test_server_opens_them_and_the_others_do_not(self):
+    def test_they_are_open_unless_the_server_says_no(self):
         from server import communautes
         os.environ.pop("OPIDIA_COMMUNAUTES")
-        for name, expected in (("opidia-api-test", True), ("opidia-api", False), (None, False)):
-            with mock.patch.dict(os.environ, {"AWS_LAMBDA_FUNCTION_NAME": name} if name else {}):
-                self.assertEqual(expected, communautes.is_open(), name)
-        with mock.patch.dict(os.environ, {"AWS_LAMBDA_FUNCTION_NAME": "opidia-api-test", "OPIDIA_COMMUNAUTES": "non"}):
+        self.assertTrue(communautes.is_open())
+        with mock.patch.dict(os.environ, {"OPIDIA_COMMUNAUTES": "non"}):
             self.assertFalse(communautes.is_open())
 
     def test_the_page_loads_nothing_from_elsewhere(self):
