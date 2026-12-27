@@ -190,7 +190,7 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .push .sum{width:auto;min-width:36px;padding:0 3px} .push .sum b{text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.28em}          /* sur un article, le solde se touche */
 .push[data-on="1"]{border-color:var(--up);background:var(--up)} .push[data-on="-1"]{border-color:var(--down);background:var(--down)} .push:not([data-on="0"]) b,.push:not([data-on="0"]) button,.push:not([data-on="0"]) button:hover:not([disabled]){color:var(--paper)} .push [aria-pressed="true"] .ico{fill:currentColor}
 .dots{position:relative;margin-left:auto} .dots .pill{padding:0 9px;border-color:transparent;color:var(--muted)} .dots .ico{width:20px;height:20px;stroke-width:2.6}
-.menu{position:absolute;top:38px;right:0;z-index:10;padding:5px;border:1px solid var(--rule);border-radius:13px;background:var(--paper);box-shadow:0 8px 26px rgb(0 0 0/.22)} .menu button{display:block;width:100%;padding:9px 16px;border:0;border-radius:9px;background:none;font-size:.9rem;font-weight:600;text-align:left;white-space:nowrap} .menu button:hover{background:var(--panel)}
+.menu{position:absolute;top:38px;right:0;z-index:10;width:max-content;max-width:calc(100vw - 16px);padding:5px;border:1px solid var(--rule);border-radius:13px;background:var(--paper);box-shadow:0 8px 26px rgb(0 0 0/.22)} .menu button{display:block;width:100%;padding:9px 16px;border:0;border-radius:9px;background:none;font-size:.9rem;font-weight:600;text-align:left} .menu button:hover{background:var(--panel)}
 .replies{margin:6px 0 0} .replies .post{gap:9px;padding:12px 0 6px;border:0}
 .post.new{animation:new 2.2s ease-out} @keyframes new{0%,40%{background:var(--panel);box-shadow:0 0 0 8px var(--panel)}}
 @media (max-width:350px){.acts{gap:6px} .push button{width:30px} .acts .pill{padding:0 9px} .dots .pill{padding:0 4px} .replies [data-act="reply"] span{display:none}}
@@ -345,7 +345,7 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .hero.noimg .cv,.hero.noimg .press::after{display:none} .hero.noimg .press{display:block;padding:14px 16px 2px;color:var(--ink)} .hero.noimg .hero-badge{position:static;display:inline-block;margin:0 0 10px;background:var(--ink);color:var(--paper)} .hero.noimg .hero-txt{position:static} .hero.noimg .hero-txt small{color:var(--muted)}
 .ncard{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)} .ncard.numbered{grid-template-columns:24px minmax(0,1fr) 88px;gap:10px}
 .n-found{display:inline-block;margin:0 0 6px;padding:2px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--muted);font-size:.72rem;font-weight:700}
-.lead-in .how{display:flex;align-items:center;gap:8px;margin-top:2px} .art-n{display:flex;align-items:center;gap:8px;margin:8px 0 0} .how .info,.art-n .info{width:24px;height:24px;font-size:.84rem} .share-go{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 10px} .share-go small{color:var(--muted);font-size:.76rem}
+.lead-in .how{display:flex;align-items:center;gap:8px;margin-top:2px} .art-n{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:8px 0 0} .how .info,.art-n .info{width:24px;height:24px;font-size:.84rem} .share-go{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 10px} .share-go small{color:var(--muted);font-size:.76rem}
 /* La fenêtre du solde, et ce que veulent dire les flèches */
 .tally~h3{margin:18px 0 6px;font-size:1rem;font-weight:800} .pop .small .lnk{padding:4px 0}
 .tally{margin:4px 0 10px;font-size:.95rem;font-variant-numeric:tabular-nums} .tally div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--rule)} .tally dd{margin:0;font-weight:700;white-space:nowrap} .tally i{font-style:normal} .tally .all{font-weight:800} .tally .all dd{font-size:1.15rem;font-weight:800}
@@ -357,7 +357,7 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .nlist>.ncard:last-child{border:0}
 
 /* Le fil : des cartes. De quoi on parle, ce qui est dit, qui le dit. */
-.flist{display:grid;gap:12px} .flist .ncard,.op{padding:14px;border:1px solid var(--rule);border-radius:18px}
+.flist{display:grid;grid-template-columns:minmax(0,1fr);gap:12px} .flist .ncard,.op{padding:14px;border:1px solid var(--rule);border-radius:18px}
 /* Un avis dans le fil. En tête : qui parle, et à côté de quoi il parle (le nom du sujet et sa photo, à droite). Sur un téléphone la place manque :
    le sujet passe sous l'auteur, à gauche, sur une ligne (deux pour un nom long). */
 .op-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 12px}
@@ -540,5 +540,5 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .form .fb-k label{position:relative;font-weight:600} .form .fb-k input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .fb-k span{display:block;padding:8px 14px;border:1px solid var(--rule);border-radius:999px} .fb-k :checked+span{border-color:var(--ink);background:var(--ink);color:var(--paper)} .fb-k :focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 /* L'entrée vers les communautés, quand elles sont ouvertes : un lien discret, à droite */
-.comm-l{margin-left:auto;color:var(--muted);font-size:.86rem;font-weight:600;text-decoration:none} .comm-l:hover{color:var(--ink);text-decoration:underline}
+.comm-l{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:.86rem;font-weight:600;text-decoration:none} .comm-l:hover{color:var(--ink);text-decoration:underline}
 @media (hover:none){.press:hover span,.hero .press:hover b,.ncard .press:hover b{text-decoration:none}}          /* au doigt, le survol reste après un toucher : au retour du journal, tout le titre restait souligné */

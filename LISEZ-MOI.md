@@ -418,6 +418,9 @@ La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pa
 « Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
 (4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
 
+La version 2027.01.03 corrige l'affichage sur un petit téléphone : le menu « … », le lien vers les communautés et les cartes d'Opinion. Aucune variable de plus, rien de
+neuf dans la base.
+
 La version 2027.01.02 ouvre la Une des communautés à tout le monde, et la page Confidentialité dit ce qu'elle garde. Aucune variable de plus. Dans la
 base, des collections de plus, `groupes…`.
 
