@@ -20,10 +20,10 @@ Ce qui est gardé, et jusqu'à quand :
   groupes_articles      l'adresse, le titre, le journal et l'adresse de sa photo, l'heure sans les minutes, le code de qui l'a proposé ; KEEP jours
   groupes_reactions     ▲ ou ▼ d'un membre sur un article, au quart d'heure près ; HOURS heures
   groupes_apercus       le titre et l'adresse de la photo donnés par le journal, sans le groupe ; deux heures au plus
-  groupes_signalements  ce que lit l'équipe (tools/communautes.py) ; KEEP jours
+  groupes_signalements  ce que lit l'équipe (admin.html, tools/communautes.py) ; KEEP jours
   groupes_bloques       les adresses retirées par l'équipe
 Les photos passent par ce serveur (photo) : le journal ne voit pas qui les affiche, et le serveur ne les garde pas.
-Fermée par défaut : il faut OPIDIA_COMMUNAUTES=oui (is_open).
+Ouverte sur le serveur de test (TRIAL). Ailleurs, fermée tant que le réglage OPIDIA_COMMUNAUTES ne vaut pas « oui » (is_open).
 """
 from __future__ import annotations
 
@@ -47,10 +47,11 @@ ENOUGH = une.ENOUGH                     # membres différents avant de classer u
 STEP = 15                               # minutes : l'ordre est refait à heure fixe, pour qu'on ne voie pas l'effet d'une réaction à l'instant où elle est donnée
 SHOWN = 100                             # articles montrés, au plus
 ID = r"[0-9a-f]{24}"
+TRIAL = "opidia-api-test"               # la fonction AWS de test.opidia.org : les communautés s'y essaient sans réglage
 
 
 def is_open() -> bool:
-    return os.environ.get("OPIDIA_COMMUNAUTES", "non") == "oui"
+    return os.environ.get("OPIDIA_COMMUNAUTES", "oui" if os.environ.get("AWS_LAMBDA_FUNCTION_NAME") == TRIAL else "non") == "oui"
 
 
 # ------------------------------------------------------------------ outils
@@ -486,6 +487,51 @@ def before_leaving(r, group):
 def leave(r, group):
     _depart(r.db, _member(r, group))
     return {"ok": True}
+
+
+# ------------------------------------------------------------------ l'équipe
+
+def reported(db) -> list:
+    """Ce qui est signalé, avec le nombre de signalements. Une demande de retrait passe devant. Ni les membres, ni qui a signalé."""
+    seen = {}
+    for x in db.groupes_signalements.find():
+        item = seen.setdefault(x["article"], {"id": x["article"], "group": x["group"], "n": 0, "remove": False})
+        item["n"] += 1
+        item["remove"] |= bool(x.get("remove"))
+    for item in seen.values():
+        found = db.groupes_articles.find_one({"_id": item["id"]}) or db.groupes.find_one({"_id": item["id"]}) or {}
+        item["what"], item["url"] = found.get("title") or found.get("name"), found.get("url")
+    return sorted(seen.values(), key=lambda x: (not x["remove"], -x["n"]))
+
+
+def remove(db, article: str) -> int:
+    """Retire cet article partout où il est, et refuse son adresse à l'avenir."""
+    found = db.groupes_articles.find_one({"_id": article})
+    if found is None:
+        return 0
+    db.groupes_bloques.replace_one({"_id": found["key"]}, {}, upsert=True)
+    ids = [x["_id"] for x in db.groupes_articles.find({"key": found["key"]}, {"_id": 1})]
+    for name in ("groupes_reactions", "groupes_signalements"):
+        db[name].delete_many({"article": {"$in": ids}})
+    return db.groupes_articles.delete_many({"_id": {"$in": ids}}).deleted_count
+
+
+def close(db, group: str) -> bool:
+    """Ferme une communauté, avec tout ce qu'elle contient. Faux si elle n'existe pas."""
+    if db.groupes.find_one({"_id": group}) is None:
+        return False
+    _close(db, group)
+    return True
+
+
+def settle(db, item: str, what) -> None:
+    """Un signalement lu : `keep` ne change rien, `remove` retire l'article partout, `close` ferme la communauté."""
+    if what not in ("keep", "remove", "close"):
+        raise ApiError(400, "what", "Choix inconnu.")
+    if what == "keep":
+        db.groupes_signalements.delete_many({"article": item})
+    elif not (remove if what == "remove" else close)(db, item):
+        raise ApiError(404, "gone", "Déjà parti.")
 
 
 def _when_open(function):

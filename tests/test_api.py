@@ -4870,24 +4870,41 @@ class Communities(ApiTest):
         self.assertEqual({0}, {x["until"].minute % 15 + x["until"].second for x in self.db.groupes_reactions.find()})
         self.assertEqual({0}, {x["until"].minute + x["until"].second + x["until"].microsecond for x in self.db.groupes_apercus.find()})
 
-    def test_the_team_tool(self):
-        """tools/communautes.py : lire les signalements, retirer un article partout, fermer une communauté."""
-        from tools import communautes as tool
+    def test_the_team_reads_the_reports_and_answers(self):
+        """admin.html et tools/communautes.py : lire les signalements, retirer un article partout, fermer une communauté."""
         (one, invite), (two, _) = self.make(), self.make(self.person(), name="La ville")
-        me, article = self.join(one, invite), self.owner.ok("GET", one)["items"][0]["id"]
-        self.assertEqual([], tool.reports(self.db))
+        me, article, group = self.join(one, invite), self.owner.ok("GET", one)["items"][0]["id"], one.split("/")[-1]
         me.ok("POST", one + "/articles/%s/signaler" % article)
         me.ok("POST", one + "/signaler")
         self.owner.ok("POST", one + "/articles/%s/signaler" % article, {"remove": True})
-        seen = tool.reports(self.db)
-        self.assertEqual([(article, 2, True), (one.split("/")[-1], 1, False)], [(x["id"], x["n"], x["remove"]) for x in seen])
-        self.assertFalse([x for x in seen if "access" in x])
-        self.assertEqual(2, tool.remove(self.db, article))
-        self.assertEqual(0, tool.remove(self.db, article))
-        self.assertNotEqual(200, self.owner.call("POST", one + "/articles", {"url": self.paper(1)})[0])
-        self.assertTrue(tool.close(self.db, one.split("/")[-1]))
-        self.assertFalse(tool.close(self.db, one.split("/")[-1]))
-        self.assertEqual(["La ville"], [x["name"] for x in self.db.groupes.find()])
+        team, where = Person(), "/api/admin/communautes"
+        with mock.patch.dict(os.environ, {"OPIDIA_ADMIN": "cle-inventee-pour-cet-essai-0123456789"}):
+            self.found("admin", self.owner.call("GET", where))                                                   # un membre n'y a pas accès
+            self.found("admin", self.owner.call("PUT", where + "/" + group, {"do": "close"}))
+            team.ok("POST", "/api/admin/session", {"key": "cle-inventee-pour-cet-essai-0123456789"})
+            seen = team.ok("GET", where)["items"]
+            self.assertEqual([(article, 2, True), (group, 1, False)], [(x["id"], x["n"], x["remove"]) for x in seen])
+            self.assertEqual({"id", "group", "n", "remove", "what", "url"}, set().union(*seen))                 # ni membre, ni qui a signalé
+            self.found("what", team.call("PUT", where + "/" + group, {"do": "autre"}))
+            team.ok("PUT", where + "/" + group, {"do": "keep"})
+            self.assertEqual([article], [x["id"] for x in team.ok("GET", where)["items"]])
+            team.ok("PUT", where + "/" + article, {"do": "remove"})
+            self.assertEqual(([], []), (self.owner.ok("GET", one)["items"], self.db.groupes_articles.distinct("title")))          # dans les deux communautés
+            self.assertNotEqual(200, self.owner.call("POST", one + "/articles", {"url": self.paper(1)})[0])
+            self.found("gone", team.call("PUT", where + "/" + article, {"do": "remove"}))
+            team.ok("PUT", where + "/" + group, {"do": "close"})
+            self.assertEqual(["La ville"], [x["name"] for x in self.db.groupes.find()])
+            with mock.patch.dict(os.environ, {"OPIDIA_COMMUNAUTES": "non"}):
+                self.assertEqual({"open": False, "items": []}, team.ok("GET", where))
+
+    def test_the_test_server_opens_them_and_the_others_do_not(self):
+        from server import communautes
+        os.environ.pop("OPIDIA_COMMUNAUTES")
+        for name, expected in (("opidia-api-test", True), ("opidia-api", False), (None, False)):
+            with mock.patch.dict(os.environ, {"AWS_LAMBDA_FUNCTION_NAME": name} if name else {}):
+                self.assertEqual(expected, communautes.is_open(), name)
+        with mock.patch.dict(os.environ, {"AWS_LAMBDA_FUNCTION_NAME": "opidia-api-test", "OPIDIA_COMMUNAUTES": "non"}):
+            self.assertFalse(communautes.is_open())
 
     def test_the_page_loads_nothing_from_elsewhere(self):
         """communautes.html : aucune ressource d'ailleurs, aucun programme dans la page, aucune clé demandée, aucun cookie lu. Et elle part avec le site."""

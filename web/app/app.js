@@ -545,6 +545,8 @@
     spark: 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z', key: 'M7.5 15.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 11h9.5M18 11v3.5M21.5 11v2.5',
     talk: 'M20.5 11.5c0 4.1-3.8 7.5-8.5 7.5-1.3 0-2.6-.3-3.7-.8L3.5 19.5l1.4-3.9A7 7 0 0 1 3.5 11.5C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.5z'
   };
+  /* « ↗ » dessiné : écrit en caractère, l'iPhone le remplace par un carré bleu */
+  var OUT = '<svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8.5 7H17v8.5"/></svg>';
   function ico(name) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICO[name] + '"/></svg>'; }
   /* Comme dans le simulateur : une initiale de couleur, jamais une photo. La couleur dépend du pseudo. */
   function avatar(name, cls) {
@@ -615,14 +617,14 @@
   /* Le journal n'a pas donné son titre (il refuse les robots, par exemple) : la personne l'a écrit elle-même, et on le dit sous le titre. */
   function typedNote(x) { return x.typed ? '<p class="n-by typed">' + t('typed') + '</p>' : ''; }
   function hero(x) {
-    return '<article class="hero' + (x.image ? '' : ' noimg') + '" style="--h:' + hue(x.source) + '" data-kind="link" data-id="' + x.id + '">' + pressLink(x, cover(x) + '<span class="hero-badge">' + t(x.rank ? 'n_one' : 'n_last') + '</span><span class="hero-txt"><small>' + esc(x.source) + ' ↗</small><b>' + esc(x.title) + '</b></span>') +
+    return '<article class="hero' + (x.image ? '' : ' noimg') + '" style="--h:' + hue(x.source) + '" data-kind="link" data-id="' + x.id + '">' + pressLink(x, cover(x) + '<span class="hero-badge">' + t(x.rank ? 'n_one' : 'n_last') + '</span><span class="hero-txt"><small>' + esc(x.source) + ' ' + OUT + '</small><b>' + esc(x.title) + '</b></span>') +
       '<div class="hero-foot">' + typedNote(x) + chip(x) + byLine(x) + sameStory(x) + '<div class="acts">' + pushBox(x) + talkPill('#link/' + x.id, x.comments, many('n_comment', 'n_comments', x.comments)) + dots(x) + '</div></div></article>';
   }
   /* Les autres journaux qui racontent le même événement, sous l'article le mieux classé : chacun garde sa page et ses commentaires. */
   function sameStory(x) { return x.also && x.also.length ? '<p class="n-by">' + t('n_same') + ' ' + x.also.map(function (o) { return '<a href="#link/' + o.id + '">' + esc(o.source) + '</a>'; }).join(' · ') + '</p>' : ''; }
   /* Un article dans une liste. numbered : la liste est la Une, avec une colonne pour les places ; un article sans place la laisse vide. */
   function newsCard(x, numbered) {
-    return '<li class="ncard' + (numbered ? ' numbered' : '') + (x.image ? '' : ' nopic') + '" data-kind="link" data-id="' + x.id + '">' + (numbered ? '<span class="n-rank">' + (x.rank || '') + '</span>' : '') + '<div class="n-body">' + (x.found ? '<p class="n-found">' + t('n_found') + '</p>' : '') + pressLink(x, '<small>' + esc(x.source) + ' ↗</small><b>' + esc(x.title) + '</b>') + typedNote(x) + chip(x) + byLine(x) + sameStory(x) +
+    return '<li class="ncard' + (numbered ? ' numbered' : '') + (x.image ? '' : ' nopic') + '" data-kind="link" data-id="' + x.id + '">' + (numbered ? '<span class="n-rank">' + (x.rank || '') + '</span>' : '') + '<div class="n-body">' + (x.found ? '<p class="n-found">' + t('n_found') + '</p>' : '') + pressLink(x, '<small>' + esc(x.source) + ' ' + OUT + '</small><b>' + esc(x.title) + '</b>') + typedNote(x) + chip(x) + byLine(x) + sameStory(x) +
       '<div class="acts">' + pushBox(x) + talkPill('#link/' + x.id, x.comments, many('n_comment', 'n_comments', x.comments)) + dots(x) + '</div></div>' + (x.image ? '<span class="n-pic" aria-hidden="true">' + cover(x) + '</span>' : '') + '</li>';
   }
   /* Un avis dans le fil : d'abord qui parle et, à côté, de quoi ; puis ce qui est dit.
@@ -642,7 +644,7 @@
   function articlePage(x) {
     return '<article class="lead art" data-kind="link" data-id="' + x.id + '">' + shot(x.image) +
       '<p class="art-src">' + esc(x.source) + '</p><h1 class="art-t" tabindex="-1" dir="auto">' + esc(x.title) + '</h1>' + typedNote(x) +
-      '<p class="art-go"><a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(x.source)) + ' ↗</a></p>' +
+      '<p class="art-go"><a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(x.source)) + ' ' + OUT + '</a></p>' +
       '<div class="art-meta"><p class="by">' + avatar(x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><div class="acts">' + pushBox(x) + dots(x) + '</div></div><p class="art-n"><button type="button" class="lnk" data-act="why" data-v="' + x.id + '">' + t('wy_why') + '</button>' + arrowsButton() + (COMM ? '<button type="button" class="lnk comm-l" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + ' ›</button>' : '') + '</p>' +
       (x.topic ? aboutLine(x.topic) : x.mine ? '<div class="slot opts"><button type="button" class="lnk" data-act="about-open">' + t('about_go') + '</button></div>' : '') + '</article>';
   }

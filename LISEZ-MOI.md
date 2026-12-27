@@ -257,7 +257,7 @@ suivre est dans la notice, en tête de ce zip.
 
 Un groupe a sa propre Une : une personne la crée avec un premier article, envoie une invitation, et chacun propose des
 articles et les range avec ▲ et ▼. **Fermée par défaut** : sans `OPIDIA_COMMUNAUTES=oui`, rien ne s'affiche dans l'app et l'API répond
-« Adresse inconnue ».
+« Adresse inconnue ». Le serveur de test (`opidia-api-test`) l'ouvre sans réglage.
 
 L'essayer sur un Mac : `OPIDIA_COMMUNAUTES=oui python3 run.py`, puis « Autre », « Mes communautés ».
 
@@ -269,7 +269,7 @@ L'essayer sur un Mac : `OPIDIA_COMMUNAUTES=oui python3 run.py`, puis « Autre »
 - Les photos des articles passent par le serveur, qui ne les garde pas : le journal ne voit pas qui lit.
 - Ce qui est gardé, combien de temps, et les autres limites : en tête de `server/communautes.py`.
 - Supprimer son compte fait sortir de tous ses groupes.
-- L'équipe : `python3 tools/communautes.py` montre les signalements, retire un article, ferme une communauté.
+- L'équipe : `admin.html` montre les signalements, retire un article, ferme une communauté. `python3 tools/communautes.py` fait la même chose.
 
 ## La Fabrique et les pionniers
 
@@ -417,6 +417,9 @@ première liste par pays, celle du Maroc). Aucune variable et aucune collection 
 La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pages proches, la liste des médias acceptés, les photos dans
 « Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
 (4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
+
+La version 2027.01.01 ouvre la Une des communautés sur le serveur de test, et montre ses signalements à l'équipe dans `admin.html`. Aucune variable
+de plus, rien de plus dans la base.
 
 La version 2026.12.31 (27 décembre 2026) redemande la photo d'un article quand le journal ne répondait pas au moment du partage, et range derrière
 un « i » qui a noté les pages d'un classement. La Une des communautés passe dans la même API et la même base qu'Opidia ; elle reste fermée sans

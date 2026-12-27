@@ -30,6 +30,12 @@
     why_2: ['Un article est retenu quand cinq participants au moins l\'ont jugé en trois jours, avec plus de ▲ que de ▼. Son score est celui de la Une d\'Opidia : (▲ − ▼) / (▲ + ▼ + 10).', 'An article is chosen when at least five participants have judged it within three days, with more ▲ than ▼. Its score is the one used on Opidia\'s front page: (▲ − ▼) / (▲ + ▼ + 10).'],
     why_3: ['L\'ordre est refait tous les quarts d\'heure. Aucun nombre n\'est affiché : dans un petit groupe, il aiderait à deviner qui a réagi.', 'The order is worked out again every quarter of an hour. No number is shown: in a small group, it would help guess who reacted.'],
     why_4: ['Chaque membre compte une seule fois, même avec plusieurs appareils. Rien ne vient de la Une générale, et rien n\'y va.', 'Each member counts only once, even with several devices. Nothing comes from the general front page, and nothing goes there.'],
+    data: ['Ce qui est gardé', 'What is kept'],
+    data_1: ['Chaque communauté vous connaît par un code qui lui est propre. Votre compte n\'y est pas écrit, et rien n\'y mène à vos notes.', 'Each community knows you by a code of its own. Your account is not written there, and nothing there leads to your ratings.'],
+    data_2: ['Opidia garde les articles proposés pendant 30 jours, les ▲ et les ▼ pendant 3 jours, une invitation pendant 7 jours et un signalement pendant 30 jours. Un accès ou une communauté sans visite depuis 30 jours s\'efface. Les copies de sauvegarde peuvent les garder plus longtemps.', 'Opidia keeps suggested articles for 30 days, ▲ and ▼ for 3 days, an invitation for 7 days and a report for 30 days. An access or a community with no visit for 30 days is erased. Backup copies may keep them longer.'],
+    data_3: ['Les autres membres ne voient ni la liste des membres, ni qui a proposé, réagi ou signalé. Dans un petit groupe, le contexte peut parfois permettre de le deviner.', 'The other members see neither the list of members nor who suggested, reacted or reported. In a small group, the context can sometimes let them guess.'],
+    data_4: ['L\'équipe d\'Opidia lit ce qui est signalé : le titre et l\'adresse de l\'article, ou le nom de la communauté.', 'The Opidia team reads what is reported: the title and address of the article, or the name of the community.'],
+    data_5: ['Ce n\'est pas un anonymat total. Quand vous êtes connecté, le serveur refait votre code pour retrouver vos communautés. Une personne qui aurait à la fois la base et la clé secrète du serveur pourrait le refaire aussi.', 'This is not total anonymity. When you are signed in, the server works out your code again to find your communities. Someone who had both the database and the server\'s secret key could do it too.'],
     this: ['Cette communauté', 'This community'],
     manage: ['Gérer les invitations', 'Manage invitations'], manage_t: ['Inviter, annuler, confier la gestion', 'Invite, cancel, hand over'], invite: ['Inviter', 'Invite'],
     invite_t: ['Le lien vaut sept jours au plus.', 'The link is valid for seven days at most.'], renew: ['Annuler les invitations et en faire une nouvelle', 'Cancel the invitations and make a new one'], renew_t: ['Les liens déjà envoyés ne marchent plus. Les personnes entrées gardent leur accès.', 'The links already sent stop working. The people who joined keep their access.'],
@@ -62,6 +68,7 @@
   /* ------------------------------------------------------------ outils */
   function t(key) { var s = STR[key][LANG === 'en' ? 1 : 0], a = arguments; return s.replace(/\{(\d)\}/g, function (m, n) { return a[+n + 1]; }).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  var OUT = '<svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8.5 7H17v8.5"/></svg>';          /* « ↗ » dessiné : écrit en caractère, l'iPhone le remplace par un carré bleu */
   function ico(name) { return '<svg class="ico' + (name === 'dots' ? ' fat' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICO[name] + '"/></svg>'; }
   function load(name) { try { return localStorage.getItem(name) || ''; } catch (err) { return ''; } }
   function parse(text) { try { return JSON.parse(text) || null; } catch (err) { return null; } }
@@ -132,7 +139,7 @@
     $('all').textContent = t('all') + ' ›'; $('all').href = WHO ? 'app.html#news' : 'index.html'; $('all').hidden = false;
     $('mine').hidden = !NOW || !MINE.length; $('mine').setAttribute('aria-label', t('mine'));
     $('mine').innerHTML = MINE.map(function (x) { return '<a href="#g=' + x.id + '"' + (NOW && NOW.id === x.id ? ' aria-current="page"' : '') + '><span dir="auto">' + esc(x.name) + '</span></a>'; }).join('');
-    $('foot').innerHTML = '<div class="row"><a href="index.html">' + t('about') + '</a><button type="button" class="lnk" data-act="lang" lang="' + (LANG === 'en' ? 'fr' : 'en') + '">' + (LANG === 'en' ? 'Français' : 'English') + '</button></div>';
+    $('foot').innerHTML = '<div class="row"><a href="index.html">' + t('about') + '</a><button type="button" class="lnk" data-act="data">' + t('data') + '</button><button type="button" class="lnk" data-act="lang" lang="' + (LANG === 'en' ? 'fr' : 'en') + '">' + (LANG === 'en' ? 'Français' : 'English') + '</button></div>';
   }
   function show(html) { frame(); main.innerHTML = html; var h = main.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (!MARK) window.scrollTo(0, 0); }
   function press(x, inside) { return '<a class="press" dir="auto" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + inside + '</a>'; }
@@ -144,9 +151,9 @@
   }
   function card(x) {
     var member = NOW && NOW.member, notes = [day(x.day)].concat(x.own ? t('own') : [], member && NOW.first === x.id ? t('is_first') : []);
-    return '<li class="card' + (x.rank ? ' ranked' : '') + (x.photo ? ' pic' : '') + '" data-id="' + x.id + '">' + (x.rank ? '<span class="rank">' + x.rank + '</span>' : '') + '<div>' + press(x, '<small>' + esc(x.source) + ' ↗</small><b>' + esc(x.title) + '</b>') +
+    return '<li class="card' + (x.rank ? ' ranked' : '') + (x.photo ? ' pic' : '') + '" data-id="' + x.id + '">' + (x.rank ? '<span class="rank">' + x.rank + '</span>' : '') + '<div>' + press(x, '<small>' + esc(x.source) + ' ' + OUT + '</small><b>' + esc(x.title) + '</b>') +
       '<p class="meta">' + notes.join(' · ') + '</p><div class="acts">' + arrows(x) + (member ? '<button type="button" class="more" data-act="article" data-v="' + x.id + '" aria-label="⋯ ' + esc(x.title) + '">' + ico('dots') + '</button>' : '') + '</div>' +
-      (x.also && x.also.length ? '<p class="meta">' + t('also') + '</p><ul class="also">' + x.also.map(function (o) { return '<li><a href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer nofollow" title="' + esc(o.title) + '">' + esc(o.source) + ' ↗</a>' + arrows(o) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + photo(x) + '</li>';
+      (x.also && x.also.length ? '<p class="meta">' + t('also') + '</p><ul class="also">' + x.also.map(function (o) { return '<li><a href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer nofollow" title="' + esc(o.title) + '">' + esc(o.source) + ' ' + OUT + '</a>' + arrows(o) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + photo(x) + '</li>';
   }
   /* Les lectures retenues d'un côté, les propositions récentes de l'autre */
   function une(items) {
@@ -177,7 +184,7 @@
   function reader(d) {          /* une invitation ouverte : lire d'abord. Rien n'est enregistré. */
     NOW = { id: d.id, name: d.name, member: false };
     show('<p class="over">' + t('inv_t') + '</p><h1 dir="auto">' + esc(d.name) + '</h1>' +
-      (d.first ? '<div class="first">' + photo(d.first) + '<small>' + esc(d.first.source) + '</small><h2 dir="auto">' + esc(d.first.title) + '</h2><div class="row"><a class="btn" href="' + esc(d.first.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(d.first.source)) + ' ↗</a>' + arrows(d.first) + '</div></div>' : '<p class="empty">' + t('first_gone') + '</p>') +
+      (d.first ? '<div class="first">' + photo(d.first) + '<small>' + esc(d.first.source) + '</small><h2 dir="auto">' + esc(d.first.title) + '</h2><div class="row"><a class="btn" href="' + esc(d.first.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(d.first.source)) + ' ' + OUT + '</a>' + arrows(d.first) + '</div></div>' : '<p class="empty">' + t('first_gone') + '</p>') +
       '<div class="go"><button type="button" class="btn" data-act="join">' + t('join') + '</button>' + (d.items ? '' : '<button type="button" class="btn quiet" data-act="une">' + t('group_une') + '</button>') + '</div><p class="mut small panel">' + t('warn') + '</p>' + (d.items ? une(d.items) : '') +
       '<p><button type="button" class="lnk" data-act="wipe">' + t('wipe') + '</button></p>');
   }
@@ -241,7 +248,7 @@
   function find(id) { return NOW.items.concat.apply(NOW.items, NOW.items.map(function (x) { return x.also; })).filter(function (x) { return x.id === id; })[0]; }
   function joining(more) {          /* avant la première participation : ce que cela veut dire */
     NOW.want = more || {};
-    popup('<h2 id="pop-t">' + t('join_t', esc(NOW.name)) + '</h2><p>' + t('key') + '</p><p class="mut small">' + t('warn') + '</p><div class="go"><button type="button" class="btn" data-act="join-yes">' + t('join') + '</button><button type="button" class="btn quiet" data-act="close">' + t('cancel') + '</button></div>');
+    popup('<h2 id="pop-t">' + t('join_t', esc(NOW.name)) + '</h2><p>' + t('key') + '</p><p class="mut small">' + t('warn') + '</p><p><button type="button" class="lnk" data-act="data" data-v="join">' + t('data') + '</button></p><div class="go"><button type="button" class="btn" data-act="join-yes">' + t('join') + '</button><button type="button" class="btn quiet" data-act="close">' + t('cancel') + '</button></div>');
   }
   function managing() {
     popup('<h2 id="pop-t">' + t('manage') + '</h2><p class="mut small">' + t('n_inv', NOW.invites) + '</p><ul class="opts"><li><button type="button" data-act="inv"><span>' + t('invite') + '<small>' + t('invite_t') + '</small></span><i aria-hidden="true">›</i></button></li>' +
@@ -255,6 +262,8 @@
     open: function (v) { ask({ act: 'go', to: v || '#' }); },
     lang: function () { LANG = LANG === 'en' ? 'fr' : 'en'; try { localStorage.setItem('opidia-lang', LANG); } catch (err) {} route(); },
     why: function () { popup('<h2 id="pop-t">' + t('why') + '</h2><p>' + t('why_1') + '</p><p>' + t('why_2') + '</p><p>' + t('why_3') + '</p><p>' + t('why_4') + '</p><div class="go"><button type="button" class="btn" data-act="close">' + t('close') + '</button></div>'); },
+    data: function (v) { popup('<h2 id="pop-t">' + t('data') + '</h2>' + [1, 2, 3, 4, 5].map(function (n) { return '<p>' + t('data_' + n) + '</p>'; }).join('') + '<div class="go"><button type="button" class="btn" data-act="' + (v ? 'rejoin' : 'close') + '">' + t('close') + '</button></div>'); },
+    rejoin: function () { joining(NOW.want); },
     join: function () { joining(); },
     'join-yes': function () { var w = NOW.want; shut(); signed({ act: 'join', id: NOW.id, article: w.article, value: w.value }); },
     une: function () { openInvitation((tab('invitation') || {}).secret, true); },

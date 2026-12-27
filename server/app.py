@@ -492,6 +492,16 @@ def admin_remove(r, item_id):
     return {}
 
 
+def admin_communities(r):
+    """Les signalements des communautés. Fermées, il n'y a rien à lire."""
+    return {"open": communautes.is_open(), "items": communautes.reported(r.db) if communautes.is_open() else []}
+
+
+def admin_community(r, item_id):
+    communautes.settle(r.db, item_id, r.json().get("do"))
+    return {}
+
+
 # Qui peut appeler : tout le monde (0), une personne connectée (1), ou une personne qui a aussi indiqué
 # nationalité, sexe et année de naissance (2). Lire demande seulement d'être connecté : c'est le mode lecteur
 # (« Pour lire, une clé d'accès suffit »). Noter, écrire, pousser, signaler ou donner sa voix demande le niveau 2.
@@ -571,6 +581,8 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("POST", r"/api/admin/fabrique", TEAM, admin_publish),
     ("PUT", r"/api/admin/fabrique/" + ID, TEAM, admin_decide),
     ("DELETE", r"/api/admin/fabrique/" + ID, TEAM, admin_remove),
+    ("GET", r"/api/admin/communautes", TEAM, admin_communities),
+    ("PUT", r"/api/admin/communautes/" + ID, TEAM, admin_community),
 ) + communautes.ROUTES]
 
 _ready = set()
