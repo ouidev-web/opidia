@@ -7,11 +7,13 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<!-- Plus strict que le reste du site : cette page ne charge rien ailleurs, et n'a aucun programme écrit dedans. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <!-- L'aperçu d'un lien dans une messagerie : le même pour toutes les communautés. L'invitation est après le « # », que le navigateur n'envoie à personne. -->
 <meta property="og:title" content="Une communauté sur Opidia">
 <meta property="og:description" content="Une invitation à lire, et à choisir ensemble les articles qui comptent.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="communautes.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app/communautes.css">
 </head>
 <body>
 <header class="top">
@@ -24,6 +26,6 @@
 <dialog class="pop" id="pop" aria-labelledby="pop-t"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript><p>Cette page a besoin de JavaScript. This page needs JavaScript.</p></noscript>
-<script src="communautes.js"></script>
+<script src="app/communautes.js"></script>
 </body>
 </html>

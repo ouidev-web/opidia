@@ -4,7 +4,6 @@
   A-LIRE-EN-PREMIER.md   la notice, pas à pas
   site/                  les pages, pour Amplify (dont code.txt, le code du serveur que chacun peut lire)
   opidia-api.zip         l'API, pour AWS Lambda (à envoyer tel quel, sans le décompresser)
-  site-communautes/      les pages de la Une des communautés, un service à part, fermé sans réglage (voir la notice)
   code/                  le code complet, celui qui est publié. La notice n'y est pas
 
 Rien de ce qui est dans data/ (base, clé secrète), outils/ (MongoDB) ou archive/ ne part.
@@ -16,7 +15,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from server.local import COMMUNITIES_CSP, SITE_CSP  # noqa: E402  les mêmes règles de sécurité qu'en local
+from server.local import SITE_CSP  # noqa: E402  la même règle de sécurité qu'en local
 from server import source, version  # noqa: E402
 
 HEADERS = [
@@ -27,9 +26,6 @@ HEADERS = [
     ("Strict-Transport-Security", "max-age=31536000"),      # toujours en HTTPS, pendant un an
     ("Cache-Control", "public, max-age=0, must-revalidate"),
 ]
-
-# La Une des communautés : ses pages ne chargent rien ailleurs, et n'ont aucun programme écrit dans la page.
-COMMUNITIES_HEADERS = [("Content-Security-Policy", COMMUNITIES_CSP)] + HEADERS[1:] + [("X-Robots-Tag", "noindex")]
 
 PAGE_404 = """<!DOCTYPE html>
 <html lang="fr">
@@ -52,7 +48,7 @@ p{margin:0}a{color:inherit;font-weight:700}
 </html>
 """
 
-CODE = ("server", "communautes", "tests", "textes", "tools", "web", "run.py", "Lancer Opidia.command", "LISEZ-MOI.md",
+CODE = ("server", "tests", "textes", "tools", "web", "run.py", "Lancer Opidia.command", "LISEZ-MOI.md",
         "PROPOSITION-REGLES.md", "requirements.txt", ".gitignore")
 SKIP = ("__pycache__", ".DS_Store", ".pyc")
 
@@ -104,16 +100,6 @@ def site() -> dict:
             for path in files_in("web")}
 
 
-def communities() -> dict:
-    """Les pages de la Une des communautés, à servir à leur propre adresse."""
-    return {"site-communautes/" + os.path.relpath(path, "communautes").replace(os.sep, "/"): read(path)
-            for path in files_in("communautes")}
-
-
-def headers(pairs) -> bytes:
-    return ("/*\n" + "".join("  %s: %s\n" % pair for pair in pairs)).encode("utf-8")
-
-
 def check_version() -> None:
     """Le numéro affiché par les pages doit être celui que le serveur annonce : sinon, pas de zip."""
     for path in version.PAGES:
@@ -127,15 +113,13 @@ def main():
     check_version()
     files = {
         "A-LIRE-EN-PREMIER.md": read("publication/A-LIRE-EN-PREMIER.md").replace(
-            b"__CSP__", HEADERS[0][1].encode("utf-8")).replace(b"__CSP_COMMUNAUTES__", COMMUNITIES_CSP.encode("utf-8")),
+            b"__CSP__", HEADERS[0][1].encode("utf-8")),
         "opidia-api.zip": api_zip(),
-        "site/_headers": headers(HEADERS),
-        "site-communautes/_headers": headers(COMMUNITIES_HEADERS),
+        "site/_headers": ("/*\n" + "".join("  %s: %s\n" % pair for pair in HEADERS)).encode("utf-8"),
         "site/404.html": PAGE_404.encode("utf-8"),
         "site/code.txt": source.page(),
     }
     files.update(site())
-    files.update(communities())
     files.update(("code/" + path, read(path)) for part in CODE for path in files_in(part))
     target = os.path.join(ROOT, "publication", "opidia-org.zip")
     with zipfile.ZipFile(target, "w") as archive:

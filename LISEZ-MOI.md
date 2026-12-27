@@ -229,7 +229,9 @@ Les règles appliquées :
   apparaît alors aussi sur la page du sujet et prend sa catégorie. La photo d'un article est
   celle du journal, et rien d'autre : si le journal n'en donne pas (Le Monde refuse les robots),
   l'article s'affiche sans image. L'image du sujet sur Wikipédia ne la remplace plus : on la
-  prenait pour celle de l'article. Pour un article
+  prenait pour celle de l'article. Si le journal ne répondait pas au moment du partage, l'application
+  redemande la photo quand elle montre l'article, une fois par heure au plus ; un refus, lui, n'est pas
+  redemandé (`read_again`, dans `server/posts.py`). Pour un article
   déjà partagé sans sujet, la personne qui l'a partagé peut l'ajouter depuis la page de
   l'article, une seule fois ;
 - « Mes journaux » (Réglages) : les articles des journaux choisis ont leur liste, à côté de la
@@ -254,22 +256,20 @@ suivre est dans la notice, en tête de ce zip.
 ## La Une des communautés
 
 Un groupe a sa propre Une : une personne la crée avec un premier article, envoie une invitation, et chacun propose des
-articles et les range avec ▲ et ▼. **Fermée par défaut** : sans la variable `OPIDIA_COMMUNAUTES`, rien ne s'affiche dans l'app et
-le service ne démarre pas.
+articles et les range avec ▲ et ▼. **Fermée par défaut** : sans `OPIDIA_COMMUNAUTES=oui`, rien ne s'affiche dans l'app et l'API répond
+« Adresse inconnue ».
 
-L'essayer sur un Mac : `OPIDIA_COMMUNAUTES=http://127.0.0.1:8793 python3 run.py`, puis « Autre », « Mes communautés ». C'est une autre
-adresse, exprès : le navigateur n'y envoie jamais le cookie du compte.
+L'essayer sur un Mac : `OPIDIA_COMMUNAUTES=oui python3 run.py`, puis « Autre », « Mes communautés ».
 
-- Le service (`server/communautes.py`) a sa base (`OPIDIA_COMMUNAUTES_DB`, sinon le nom de la base suivi de `_communautes`) et n'importe aucun fichier
-  qui connaît les comptes. Un accès tiré au hasard par groupe ; rien de commun entre deux groupes, ni avec le compte.
-- Une seule clé d'accès, celle d'Opidia. La web app transmet au navigateur une valeur au hasard, dans la partie de l'adresse qui suit « # » :
-  aucun des deux serveurs ne la reçoit.
-- Ce que le service garde, et combien de temps : en tête de `server/communautes.py`. Ses limites aussi : il vérifie l'invitation, pas
-  l'inscription à Opidia, et il compte des accès, pas des personnes vérifiées.
+- Le serveur : `server/communautes.py`, dans la même API et la même base, sous `/api/groupes`. La page : `web/communautes.html`.
+- La base ne dit pas quel compte est dans quel groupe. Un membre y est rangé sous un code, calculé à partir du compte et du groupe avec
+  `OPIDIA_SECRET`, qui n'est pas dans la base. Une copie de la base seule ne permet pas de refaire ce lien ; la base et le secret ensemble, si.
+  Changer `OPIDIA_SECRET` fait perdre à tout le monde l'accès à ses groupes.
+- On lit une invitation sans compte. Pour participer, il faut un compte ; il compte une fois par groupe, sur tous ses appareils.
+- Les photos des articles passent par le serveur, qui ne les garde pas : le journal ne voit pas qui lit.
+- Ce qui est gardé, combien de temps, et les autres limites : en tête de `server/communautes.py`.
+- Supprimer son compte fait sortir de tous ses groupes.
 - L'équipe : `python3 tools/communautes.py` montre les signalements, retire un article, ferme une communauté.
-- En ligne : une seconde fonction Lambda, avec le même paquet que l'API et le gestionnaire `server.aws_communautes.handler`. Ses cinq variables
-  sont en tête de `server/aws_communautes.py` ; s'il en manque une, elle ne répond à rien. Il lui faut un sous-domaine et une base à part.
-  Les pages de `communautes/` se servent avec la règle `COMMUNITIES_CSP` de `server/local.py`.
 
 ## La Fabrique et les pionniers
 
@@ -329,7 +329,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/clickstream.py`, `server/clickstream.json` | Les pages proches de celles qu'on a notées. Le fichier est fabriqué par `tools/pile_clickstream.py` |
 | `server/posts.py` | Commentaires, articles, textes longs, ▲ et ▼, signalements, posts, profil |
 | `server/une.py` | La Une : quels articles, et dans quel ordre |
-| `server/communautes.py`, `communautes/` | La Une des communautés : le service à part, et ses pages. `tools/communautes.py` : les signalements, pour l'équipe |
+| `server/communautes.py`, `web/communautes.html`, `web/app/communautes.js` | La Une des communautés : le serveur et sa page. `tools/communautes.py` : les signalements, pour l'équipe |
 | `server/medias.py`, `server/medias.txt` | Les médias dont on peut partager un article, et ce qui distingue un article d'un accueil. La liste est fabriquée par `tools/medias.py` à partir d'un tableau `.xlsx` et de `tools/medias_ajouts.txt` |
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
 | `server/fabrique.py` | La Fabrique : les cinq axes, les questions, les discussions, les propositions et leurs notes, les décisions et les coulisses |
@@ -417,6 +417,11 @@ première liste par pays, celle du Maroc). Aucune variable et aucune collection 
 La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pages proches, la liste des médias acceptés, les photos dans
 « Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
 (4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
+
+La version 2026.12.31 (27 décembre 2026) redemande la photo d'un article quand le journal ne répondait pas au moment du partage, et range derrière
+un « i » qui a noté les pages d'un classement. La Une des communautés passe dans la même API et la même base qu'Opidia ; elle reste fermée sans
+réglage. Aucune variable de plus, et rien de plus dans la base tant que les communautés sont fermées, sauf `silent` sur un article (le journal ne
+répondait pas).
 
 Les résultats qui s'annoncent (`topics.news`, `GET` et `PUT /api/news`). Une note donnée quand le sujet n'a pas encore
 assez de notes porte la marque `wait`, dans `ratings`. Quand le résultat s'ouvre, l'écran « Noter » le dit à cette

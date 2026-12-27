@@ -12,7 +12,7 @@ import unicodedata
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, fabrique, ia, medias, press, standing, topics, une
+from . import accounts, communautes, fabrique, ia, medias, press, standing, topics, une
 from .db import ApiError, clean_text, hit, iso, now, recount
 
 MAX_TEXT = 1000
@@ -197,7 +197,7 @@ def _previewed(db, url: str) -> dict:
     if not found:
         found = press.look(url)
         if found is None:
-            return {"title": "", "image": ""}
+            return {"title": "", "image": "", "silent": True}
         keep = datetime.timedelta(minutes=10) if found.get("missing") else datetime.timedelta(days=1)
         db.previews.replace_one({"_id": press.key(url)}, dict(found, expires_at=now() + keep), upsert=True)
     if found.get("missing"):
@@ -254,7 +254,8 @@ def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
     title = found["title"] or clean_text(title, press.MAX_TITLE, "title").replace("\n", " ")
     item = {"_id": secrets.token_hex(12), "key": press.key(url), "url": url, "title": title,
             "typed": not found["title"],
-            "image": found["image"], "source": press.source(url), "topic": topic or None, "section": section,
+            "image": found["image"], "silent": bool(found.get("silent")),
+            "source": press.source(url), "topic": topic or None, "section": section,
             "account": account["_id"], "at": now(), "up": 0, "down": 0, "score": 0, "comments": 0,
             "hidden": False}
     try:
@@ -265,13 +266,37 @@ def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
     return item, True
 
 
+def _silent(item: dict) -> bool:
+    """Sans photo, et le journal n'a pas dit non : il ne répondait pas quand l'article a été partagé. (Les articles partagés avant cette
+    règle ne disent pas pourquoi ils n'ont pas de photo : on le demande une fois.)"""
+    return not item.get("image") and item.get("silent", True)
+
+
+def read_again(db, item_id: str) -> dict:
+    """Relit la page d'un article resté sans photo parce que le journal ne répondait pas. L'application le demande quand elle le montre ; une
+    fois par heure au plus. Si le journal refuse, ou n'a pas de photo, on ne redemande plus.
+    Comme au partage, le titre du journal passe avant celui de la personne."""
+    item = _visible(db, "link", item_id)
+    if _silent(item) and hit(db, "relire|" + item["_id"], 1, 3600):
+        try:
+            found = _previewed(db, item["url"])
+        except ApiError:          # la page n'existe plus
+            found = {"title": "", "image": ""}
+        change = {"image": found["image"], "silent": bool(found.get("silent"))}
+        if found["title"]:
+            change.update(title=found["title"], typed=False)
+        db.links.update_one({"_id": item["_id"]}, {"$set": change})
+        item.update(change)
+    return {"image": item.get("image", ""), "title": item["title"], "typed": bool(item.get("typed"))}
+
+
 def link_views(db, account: dict, items, lang: str) -> list:
     authors, pushes = _authors(db, items), _my_pushes(db, account, items)
     titles = _topic_titles(db, [i["topic"] for i in items], lang)
     levels, recent = standing.levels(db, authors), une.recent(db, [i["_id"] for i in items])
     return [dict(_common(i, account, authors, pushes, levels), type="link", title=i["title"], url=i["url"],
                  typed=bool(i.get("typed")),       # le titre vient de la personne qui partage, pas du journal
-                 image=i.get("image", ""), source=i["source"], comments=i["comments"], topic=titles.get(i["topic"]),
+                 image=i.get("image", ""), silent=_silent(i), source=i["source"], comments=i["comments"], topic=titles.get(i["topic"]),
                  up=i.get("up", 0), down=i.get("down", 0), une=une.place(*recent.get(i["_id"], (0, 0))))
             for i in items]
 
@@ -622,7 +647,7 @@ def _total_score(collection, person: dict) -> int:
 
 def delete_account(db, account: dict) -> None:
     """Efface le compte, ses notes, ses réactions, ses signalements, ses voix, ses connexions et ce qu'il a écrit dans la
-    Fabrique. Le texte de ses commentaires et de ses textes longs est vidé. Un article de presse partagé reste, sans auteur.
+    Fabrique ; et le fait sortir de ses communautés, comme un départ (communautes.py). Le texte de ses commentaires et de ses textes longs est vidé. Un article de presse partagé reste, sans auteur.
 
     Charte : « Vous pourrez quitter Opidia, supprimer votre compte et demander l'effacement de vos données. » Il n'y a ni
     délai ni demande à écrire : l'effacement se fait pendant l'appel. Restent ce qui n'a jamais porté le compte (les
@@ -650,6 +675,7 @@ def delete_account(db, account: dict) -> None:
     db.links.update_many(me, {"$set": {"account": None}})
     db.reports.delete_many(me)
     fabrique.forget(db, account["_id"])
+    communautes.forget(db, account)
     standing.forget(db, account["_id"])
     db.sessions.delete_many(me)
     db.accounts.delete_one({"_id": account["_id"]})

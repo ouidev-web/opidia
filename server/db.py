@@ -40,6 +40,8 @@ Collections :
              que l'équipe a décidé (server/fabrique.py)
   fabrique_notes  la note d'un compte sur une proposition : une seule, avec l'identifiant du compte, la date et l'heure
   fabrique_checks  pour une proposition mise en place, la réponse d'un compte : est-ce bien ce qui avait été décidé ?
+  groupes, groupes_…  la Une des communautés, si elle est ouverte. Un membre y a un code par groupe, jamais son compte
+             (server/communautes.py)
   limits     compteurs contre les abus, effacés tout seuls
 
 Le champ `turn`, sur un sujet, un article, un commentaire, un texte long ou une ligne de standings : le numéro
@@ -152,12 +154,11 @@ def _one_each(collection, field: str) -> None:
 def hit(db, name: str, maximum: int, seconds: int) -> bool:
     """Compte un essai. Renvoie False quand il y en a eu plus de `maximum`
     pendant la période en cours (une période dure `seconds`)."""
-    moment = now()
-    period = int(moment.timestamp()) // seconds
+    period = int(now().timestamp()) // seconds
     doc = db.limits.find_one_and_update(
         {"_id": "%s|%d" % (name, period)},
         {"$inc": {"n": 1},
-         "$setOnInsert": {"expires_at": moment + datetime.timedelta(seconds=2 * seconds)}},
+         "$setOnInsert": {"expires_at": datetime.datetime.fromtimestamp((period + 2) * seconds, datetime.timezone.utc)}},       # sans l'heure exacte d'un geste
         upsert=True, return_document=ReturnDocument.AFTER)
     return doc["n"] <= maximum
 

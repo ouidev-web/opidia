@@ -26,7 +26,7 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("posts.py", "les articles, les commentaires, les textes longs"),
     ("une.py", "la Une : quels articles, et dans quel ordre"),
     ("medias.py", "les médias dont on peut partager un article"),
-    ("communautes.py", "la Une des communautés : un service à part, sans compte"),
+    ("communautes.py", "la Une des communautés : ce qui est gardé, et ce qui ne relie pas un compte à un groupe"),
     ("fabrique.py", "la Fabrique : les questions par thème, les propositions, leurs notes, et les réponses de l'équipe"),
     ("standing.py", "le nombre de messages permis à chacun, les voix reçues, les statuts"),
     ("app.py", "toutes les demandes que le serveur accepte (la liste est à la fin)"),
@@ -36,7 +36,6 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("wiki.py", "les questions posées à Wikipédia et à Wikidata"),
     ("towns.py", "la ville, si la personne donne son code postal"),
     ("aws.py", "l'entrée du serveur en ligne"),
-    ("aws_communautes.py", "l'entrée en ligne de la Une des communautés, à part"),
     ("version.py", "le numéro de version"),
     ("source.py", "la fabrication de cette page"),
     ("categories.py", "le rangement des sujets par catégorie"),
@@ -56,7 +55,7 @@ des fichiers du serveur, chaque fois qu'une version est préparée. Personne ne 
 
 CE QU'IL N'Y A PAS ICI
 - Le code des pages. Le navigateur le reçoit tel quel, et chacun peut l'ouvrir : /index.html, /app.html,
-  /app/app.js, /app/apercu.js et /admin.html, à l'adresse du site.
+  /app/app.js, /app/apercu.js, /communautes.html, /app/communautes.js et /admin.html, à l'adresse du site.
 - Les valeurs secrètes : l'adresse de la base, la clé qui protège les connexions et la clé de l'équipe.
 - La liste des sujets proposés au départ, celle des thèmes (themes.json), celle des médias (l'app la montre), les
   liens entre pages Wikipédia (clickstream.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
@@ -73,8 +72,8 @@ OÙ CHERCHER
 - D'où peut venir un article : listed et article dans medias.py.
 - Ce qui choisit les cartes à noter : deck dans pile.py, propose dans priorites.py pour les centres d'intérêt, et near dans clickstream.py.
 - Ce qui fait l'ordre de la Une : front et score dans une.py, puis links, push et _refresh_score dans posts.py.
-- Ce que garde la Une des communautés, et pourquoi elle ne connaît pas le compte : le début de communautes.py. Elle tourne à part, et seulement
-  si l'équipe l'ouvre.
+- Ce que garde la Une des communautés, et pourquoi la base ne dit pas quel compte est dans quel groupe : le début de communautes.py, puis
+  code dans communautes.py. Elle est fermée tant que l'équipe ne l'ouvre pas.
 - Le nombre de messages permis à chacun : LEVELS dans standing.py.
 - Ce que change le badge de pionnier, et comment une place passe au suivant : _pioneer et pass_on dans accounts.py, write et note dans fabrique.py.
 - Ce qu'efface la suppression d'un compte : delete_account dans posts.py.

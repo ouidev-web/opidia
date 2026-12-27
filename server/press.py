@@ -21,6 +21,7 @@ import ssl
 import time
 import zlib
 from html.parser import HTMLParser
+from typing import NamedTuple
 from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit, urlunsplit
 
 from .db import ApiError
@@ -30,7 +31,15 @@ TIMEOUT = 5                     # secondes, pour chaque échange
 TOTAL = 9                       # secondes, pour tout lire
 MAX_PAGE = 2 * 1024 * 1024      # l'en-tête de certains journaux dépasse 700 Ko
 MAX_REDIRECTS = 4
+PAGE = "text/html"
+PICTURES = ("image/jpeg", "image/png", "image/webp", "image/gif", "image/avif")
+MAX_PICTURE = 3 * 1024 * 1024   # une réponse d'AWS Lambda ne dépasse pas 6 Mo, et une photo y prend un tiers de place en plus
 MAX_TITLE = 200
+
+
+class Picture(NamedTuple):
+    kind: str           # « image/jpeg »
+    data: bytes
 
 
 class Unreadable(Exception):
@@ -151,9 +160,8 @@ def _connect(parts):
     return connection
 
 
-def fetch(url: str) -> tuple:
-    """(adresse finale, début de la page). S'arrête à la fin de l'en-tête."""
-    end = time.monotonic() + TOTAL
+def _ask(url: str, accept: str) -> tuple:
+    """(adresse finale, connexion, réponse), une fois les redirections suivies. La connexion est à fermer après usage."""
     for _ in range(MAX_REDIRECTS + 1):
         parts = _public(url)
         if parts is None:
@@ -163,24 +171,59 @@ def fetch(url: str) -> tuple:
             connection = _connect(parts)
             path = (parts.path or "/") + ("?" + parts.query if parts.query else "")
             connection.request("GET", re.sub(r"[^\x21-\x7e]", lambda m: urlencode({"": m[0]})[1:], path),
-                               headers={"User-Agent": user_agent(), "Accept": "text/html",
+                               headers={"User-Agent": user_agent(), "Accept": accept,
                                         "Accept-Language": "fr,en;q=0.8,*;q=0.5",
-                                        "Accept-Encoding": "gzip", "Connection": "close"})
+                                        "Accept-Encoding": "gzip" if accept == PAGE else "identity", "Connection": "close"})
             response = connection.getresponse()
-            if response.status in (301, 302, 303, 307, 308):
-                url = urljoin(url, response.getheader("Location") or "").split("#")[0]
-                continue
-            kind = response.getheader("Content-Type") or ""
-            if response.status != 200 or "html" not in kind.lower():
-                raise Unreadable("réponse %d" % response.status, final=response.status < 500,
-                                 missing=response.status in (404, 410))
-            return url, _text(_head(response, end), kind)
-        except (OSError, http.client.HTTPException, zlib.error, ValueError) as error:
-            raise Unreadable(str(error))
-        finally:
+            if response.status not in (301, 302, 303, 307, 308):
+                return url, connection, response
+            url = urljoin(url, response.getheader("Location") or "").split("#")[0]
+        except (OSError, http.client.HTTPException, ValueError) as error:
             if connection:
                 connection.close()
+            raise Unreadable(str(error))
+        connection.close()
     raise Unreadable("trop de redirections", final=True)
+
+
+def fetch(url: str) -> tuple:
+    """(adresse finale, début de la page). S'arrête à la fin de l'en-tête."""
+    end = time.monotonic() + TOTAL
+    url, connection, response = _ask(url, PAGE)
+    try:
+        kind = response.getheader("Content-Type") or ""
+        if response.status != 200 or "html" not in kind.lower():
+            # 429 : « trop de demandes ». Ce n'est pas un refus, on pourra réessayer.
+            raise Unreadable("réponse %d" % response.status, final=response.status < 500 and response.status != 429,
+                             missing=response.status in (404, 410))
+        return url, _text(_head(response, end), kind)
+    except (OSError, http.client.HTTPException, zlib.error, ValueError) as error:
+        raise Unreadable(str(error))
+    finally:
+        connection.close()
+
+
+def picture(url: str) -> Picture:
+    """La photo d'un article, lue chez le journal par ce serveur : le journal ne voit pas qui l'affiche. Rien n'en est gardé."""
+    end = time.monotonic() + TOTAL
+    _, connection, response = _ask(url, "image/webp,image/jpeg,image/png")
+    try:
+        kind = (response.getheader("Content-Type") or "").split(";")[0].strip().lower()
+        if response.status != 200 or kind not in PICTURES:
+            raise Unreadable("pas une photo")
+        data = bytearray()
+        while time.monotonic() < end:
+            chunk = response.read1(65536)
+            if not chunk:
+                return Picture(kind, bytes(data))
+            data += chunk
+            if len(data) > MAX_PICTURE:
+                break
+        raise Unreadable("photo trop lourde, ou trop lente")
+    except (OSError, http.client.HTTPException, ValueError) as error:
+        raise Unreadable(str(error))
+    finally:
+        connection.close()
 
 
 def _head(response, end: float) -> bytes:

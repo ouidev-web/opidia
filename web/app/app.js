@@ -193,7 +193,7 @@
     dk_hint: ['Glissez un peu pour 0, plus loin pour ±3 ou ±10. Vers le haut pour « Pas d\'avis ».', 'Swipe a little for 0, further for ±3 or ±10. Up for “No opinion”.'], last_none: ['Pas encore de note', 'No rating yet'], dk_undo: ["Revenir à la carte d'avant", 'Back to the previous card'],
     dk_rank: ['Voir le classement', 'See the ranking'],
     so: ['Trier', 'Sort'], so_median: ['Les mieux jugées', 'Best judged'], so_low: ['Les moins bien jugées', 'Worst judged'], so_median_m: ['Les mieux jugés', 'Best judged'], so_low_m: ['Les moins bien jugés', 'Worst judged'], so_new: ['En ce moment', 'Trending now'], so_score: ['Score pop', 'Pop score'], so_n: ['Les plus notées', 'Most rated'], so_n_m: ['Les plus notés', 'Most rated'],
-    rank_who_p: ['Avis de tous les participants ayant noté chaque personnalité.', 'Opinions of all participants who rated each public figure.'], rank_who_t: ['Avis de tous les participants ayant noté chaque sujet.', 'Opinions of all participants who rated each topic.'],
+    info_rank_t: ['Qui a noté ?', 'Who rated?'], rank_who_p: ['Avis de tous les participants ayant noté chaque personnalité.', 'Opinions of all participants who rated each public figure.'], rank_who_t: ['Avis de tous les participants ayant noté chaque sujet.', 'Opinions of all participants who rated each topic.'],
     rank_whole: ["Les notes portent sur la personne entière, pas sur l'un de ses métiers : une personnalité qui a deux rôles paraît dans les deux classements, avec les mêmes notes.", 'Ratings are about the whole person, not about one of their jobs: someone with two roles appears in both rankings, with the same ratings.'],
     rk_rest: ['Autres pages', 'Other pages'], rk_open: ['Explorer', 'Explore'], rk_res_one: ['{0} résultat', '{0} result'], rk_res: ['{0} résultats', '{0} results'], rk_wait: ['{0} en attente', '{0} waiting'], rk_more: ['Voir la suite', 'See more'],
     rank_go_p: ['Noter ces personnalités', 'Rate these public figures'], rank_go_t: ['Noter ces sujets', 'Rate these topics'], rank_deck: ['Vos cartes : {0}', 'Your cards: {0}'],
@@ -318,7 +318,7 @@
     p_posts: ['Publications', 'Posts'], p_none: ['Aucune publication.', 'No post yet.'],
     rename: ['Changer de pseudo', 'Change my name'], new_name: ['Nouveau pseudo', 'New name'], save: ['Enregistrer', 'Save'], renamed: ['Pseudo changé', 'Name changed'],
     comm: ['Mes communautés', 'My communities'], m_comm: ['La Une d\'un groupe, choisie ensemble', 'A group\'s front page, chosen together'], comm_to: ['Proposer à une communauté', 'Suggest to a community'],
-    comm_del: ['Vos communautés ne sont pas reliées à votre compte : le supprimer ne vous en fait pas sortir.', 'Your communities are not linked to your account: deleting it does not make you leave them.'], comm_man: ['Gérer mes communautés sur cet appareil', 'Manage my communities on this device'],
+    comm_del: ['Vous sortez aussi de vos communautés. Ce que vous y avez proposé s\'efface, sauf un article qu\'une autre personne soutient.', 'You also leave your communities. What you suggested there is erased, except an article that someone else supports.'], comm_man: ['Voir mes communautés', 'See my communities'],
     signout: ['Se déconnecter', 'Sign out'], delete_me: ['Supprimer mon compte', 'Delete my account'],
     delete_why: ['Vos notes, vos commentaires et vos informations seront effacés. On ne peut pas revenir en arrière.', 'Your ratings, your comments and your details will be erased. This cannot be undone.'], delete_yes: ['Oui, tout effacer', 'Yes, erase everything'],
     b_title: ['Votre solde', 'Your balance'], b_chip: ['Il vous reste {0} commentaires cette semaine.', 'You have {0} comments left this week.'],
@@ -415,27 +415,9 @@
   }
   function message(err) { return t(err && STR['e_' + err.error] ? 'e_' + err.error : 'e_server'); }
 
-  /* La Une des communautés : un service à part, à sa propre adresse (server/communautes.py, communautes/communautes.js). COMM est cette adresse, donnée
-     par le serveur ; vide, elle est fermée et rien n'en parle ici.
-     Pour l'ouvrir, on lui donne une seule chose : une valeur tirée au hasard dans ce navigateur, une par compte, qui ne part vers aucun serveur (elle est
-     après le « # »). Le serveur d'Opidia ne sait donc pas quelles communautés s'ouvrent avec elle, ni qu'elle existe. */
-  var COMM = '';
-  function commDoor(asked) {
-    var key = 'opidia-porte-' + ME.shelf, value = load(key), i, s = '', bytes;
-    if (!value) {
-      bytes = crypto.getRandomValues(new Uint8Array(32));
-      for (i = 0; i < 32; i++) s += String.fromCharCode(bytes[i]);
-      store(key, value = btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
-    }
-    store('opidia-communautes', ME.shelf);          /* pour qui elles sont ouvertes : à la sortie, ou si un autre compte entre, on les referme */
-    location.replace(COMM + '/#p=' + value + '&n=' + asked);
-  }
-  /* Sortir du compte referme aussi les communautés, dans tous les onglets, puis revient ici. Le compte supprimé, la valeur s'efface. */
-  function commQuit(how, next) {
-    var key = 'opidia-porte-' + ME.shelf, value = load(key), open = COMM && load('opidia-communautes');
-    try { localStorage.removeItem('opidia-communautes'); if (how === 'accueil') localStorage.removeItem(key); } catch (err) {}
-    location.href = open ? COMM + '/#verrou=' + how + (how === 'accueil' && value ? '&p=' + value : '') : next;
-  }
+  /* La Une des communautés (server/communautes.py) a sa page, communautes.html. COMM dit si elle est ouverte ; sinon, rien n'en parle ici. */
+  var COMM = false;
+  function quit(next) { try { sessionStorage.removeItem('opidia-groupe'); } catch (err) {} location.href = next; }          /* en sortant du compte, l'invitation gardée par l'onglet s'efface */
 
   var toastTimer;
   function toast(text, label, action) {
@@ -509,7 +491,7 @@
     nav.innerHTML = (list || []).map(function (n) { return '<a href="#' + n + '" data-act="tab-go"' + (n === here ? ' aria-current="page"' : '') + '>' + t(n) + '</a>'; }).join('');
   }
   function arrowsButton() { return '<button type="button" class="info" data-act="arrows" aria-label="' + esc(t('ar_info')) + '" title="' + esc(t('ar_info')) + '">i</button>'; }
-  function infoButton(key) { return '<button type="button" class="info" data-act="info" data-v="' + key + '" aria-label="' + t('info') + '" title="' + t('info') + '">i</button>'; }
+  function infoButton(key) { var name = esc(t(key === 'rank' ? 'info_rank_t' : 'info')); return '<button type="button" class="info" data-act="info" data-v="' + key + '" aria-label="' + name + '" title="' + name + '">i</button>'; }
   function kindSeg() { return seg('kind', t('popularity'), S.kind, KINDS.map(function (k) { return [k, t(k)]; })); }
   function picker(id, label, current, options) {
     return '<label class="sr" for="' + id + '">' + esc(label) + '</label><select id="' + id + '" class="pick">' + options.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === current ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
@@ -674,6 +656,20 @@
     return '<li class="op" data-kind="blog" data-id="' + x.id + '"><a class="bl-go" href="#blog/' + x.id + '"><small>' + mins(x) + '</small><b dir="auto">' + esc(x.title) + '</b><span dir="auto">' + esc(x.text) + '</span></a>' +
       '<div class="op-by">' + avatar(x.author.pseudo, 'sm') + '<div>' + who(x.author, x.at, x.level) + '</div></div>' +
       '<div class="acts">' + pushBox(x) + talkPill('#blog/' + x.id, x.comments, many('n_comment', 'n_comments', x.comments)) + dots(x) + '</div></li>';
+  }
+  /* Un article sans photo, parce que le journal ne répondait pas quand on l'a partagé : le serveur relit sa page (server/posts.py, read_again), et la
+     photo prend sa place à l'écran. Un journal qui refuse n'est pas redemandé. */
+  var ASKED = {};
+  function lookAgain(items) {
+    if (!ME.complete) return;
+    items.filter(function (x) { return x.silent && !ASKED[x.id]; }).slice(0, 4).forEach(function (x) {
+      ASKED[x.id] = 1;
+      api('POST', 'links/' + x.id + '/photo').then(function (d) {
+        var el = main.querySelector('[data-kind="link"][data-id="' + x.id + '"]');
+        x.image = d.image; x.title = d.title; x.typed = d.typed;
+        if (d.image && el) el.outerHTML = el.matches('.art') ? articlePage(x) : el.matches('.hero') ? hero(x) : newsCard(x, el.matches('.numbered'));
+      }, function () {});
+    });
   }
   function post(x) { return x.type === 'link' ? newsCard(x, 0) : x.type === 'blog' ? blogCard(x) : opinion(x); }
   /* Écrire un texte long. Le brouillon reste sur l'appareil : changer d'écran ou fermer la page ne fait rien perdre. */
@@ -1165,13 +1161,15 @@
     return '<div class="empty rk-none"><p><b>' + t('rank_none') + '</b></p><div class="dk-go">' + (d.group ? '<button type="button" class="btn" data-act="rank-rate">' + t(d.kind === 'people' ? 'rank_go_p' : 'rank_go_t') + '</button>' : '<a class="btn" href="#rate">' + t('rate') + '</a>') +
       (d.country ? '<button type="button" class="btn quiet" data-act="rank-wide">' + t('dk_wide') + '</button>' : '') + '</div></div>';
   }
+  /* Qui a noté, et si les comptes sont vérifiés : derrière le « i » du classement. La page d'un résultat l'écrit toujours sous le résultat. */
+  function whoRated() { return t(S.kind === 'people' ? 'rank_who_p' : 'rank_who_t') + (PHASE === 'test' ? '' : ' ' + t('unverified')); }
   function board(d) {
     var how = $('board') && $('board').querySelector('.how') && $('board').querySelector('.how').open, people = d.kind === 'people', sets = [], any, title = scopeName(d, d.role ? t('r-' + d.role) : d.group ? t(d.group) : t('rank'));
     BOARD = d;
     (d.sets || []).forEach(function (g) { sets = sets.concat(g.sets.filter(function (x) { return x.id; })); });
     any = d.rows ? d.results >= RANKED : sets.some(function (x) { return x.results >= RANKED; });
     var head = (d.role ? '<a class="back" href="#rank/' + d.group + '" data-act="back">← ' + t(d.group) + '</a>' : d.group ? '<a class="back" href="#rank" data-act="back">← ' + t('rank') + '</a>' : '') +
-      '<h1 class="' + (d.group ? 'h' : 'sr') + '" tabindex="-1">' + esc(title) + '</h1>' + (d.group ? '' : '<div class="bar">' + kindSeg() + '</div>') + '<p class="sub">' + t(people ? 'rank_who_p' : 'rank_who_t') + (PHASE === 'test' ? '' : ' ' + t('unverified')) + '</p>' + rankBar(d);
+      (d.group ? '<div class="set-h">' : '') + '<h1 class="' + (d.group ? 'h' : 'sr') + '" tabindex="-1">' + esc(title) + '</h1>' + (d.group ? '' : '<div class="bar">' + kindSeg()) + infoButton('rank') + '</div>' + rankBar(d);
     var hint = '<p class="sub">' + (d.rows ? '<b>' + many('rk_res_one', 'rk_res', d.results) + (d.total > d.results ? ' · ' + t('rk_wait', num(d.total - d.results)) : '') + '</b> ' : '') + t('swipe_hint') + '</p><details class="how"' + (how ? ' open' : '') + '><summary>' + t('rank_how_t') + '</summary><p>' + t('rank_how', d.min_notes) + '</p>' + (people ? '<p>' + t('rank_whole') + '</p>' : '') + '</details>';
     if (d.rows) return head + (any ? '' : noRank(d)) + (d.rows.length ? hint + setRows({ id: d.role, rows: d.rows, results: d.results }) : '') +
       (d.rows.length < d.total ? '<p class="rk-more"><button type="button" class="btn quiet" data-act="rank-more">' + t('rk_more') + '</button></p>' : '');
@@ -1626,8 +1624,9 @@
   function uneNote(d) { return S.news !== 'top' || !d.items.length || d.ranked >= BAL.rules.une.first ? '' : '<p class="note-l">' + (d.ranked ? many('un_few_one', 'un_few', d.ranked) : t('un_none', num(BAL.rules.une.enough))) + '</p>'; }
   function viewNews() {
     return listPage('news', 0).then(function (d) {
+      lookAgain(d.items);
       return '<h1 class="sr">' + t('news') + '</h1><div class="lead-in"><p><b>' + t('news_t') + '</b> ' + t('news_sub') + '<span class="how"><button type="button" class="lnk" data-act="une">' + t('un_t') + '</button>' + arrowsButton() + '</span></p><div class="share-go">' + shareLeft() + shareButton() + '</div></div><div class="slot" id="share-slot"></div>' +
-        '<div class="opts">' + seg('list', t('sort'), S.news, [['top', t('news')], ['recent', t('n_recent')], ['mine', t('pp_t')]]) + (COMM ? '<a class="comm-l" href="' + esc(COMM) + '/#opidia">' + t('comm') + ' ›</a>' : '') + '</div>' + uneNote(d) +
+        '<div class="opts">' + seg('list', t('sort'), S.news, [['top', t('news')], ['recent', t('n_recent')], ['mine', t('pp_t')]]) + (COMM ? '<a class="comm-l" href="communautes.html">' + t('comm') + ' ›</a>' : '') + '</div>' + uneNote(d) +
         (S.news === 'mine' && d.papers.length ? '<p class="note-l">' + esc(t('pp_on', d.papers.join(', '))) + ' <a href="#settings">' + t('edit') + '</a></p>' : '') +
         (d.items.length ? (S.news === 'top' ? hero(d.items[0]) : '') + '<ol id="list" class="nlist">' + newsItems(d) + '</ol>' + moreButton(d, 1) : S.news === 'mine' && !d.papers.length ? '<p class="empty">' + t('pp_pick') + ' <a href="#settings">' + t('pp_set') + '</a></p>' : empty(t(S.news === 'mine' ? 'pp_empty' : 'news_empty')));
     });
@@ -1661,6 +1660,7 @@
   function viewLink(id) {
     return api('GET', 'links/' + id).then(function (d) {
       talk = { kind: 'link', target: id, section: d.section };
+      lookAgain([d]);
       return '<a class="back" href="#news" data-act="back">' + t('back') + '</a>' + articlePage(d) + threadHead() + '<div id="thread"></div>' + dockForm();
     });
   }
@@ -1925,7 +1925,7 @@
   }
   function viewMore() {
     function go(name, title, text) { return '<li><a href="#' + name + '">' + (name === 'me' ? avatar(ME.pseudo, 'sm') : icon(name)) + '<span><b>' + esc(title) + '</b><small>' + esc(text) + '</small></span><i aria-hidden="true">›</i></a></li>'; }
-    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + (COMM ? '<li><a href="' + esc(COMM) + '/#opidia">' + icon('comm') + '<span><b>' + t('comm') + '</b><small>' + t('m_comm') + '</small></span><i aria-hidden="true">›</i></a></li>' : '') + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
+    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + (COMM ? '<li><a href="communautes.html">' + icon('comm') + '<span><b>' + t('comm') + '</b><small>' + t('m_comm') + '</small></span><i aria-hidden="true">›</i></a></li>' : '') + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
       '<li class="m-lang">' + icon('language') + '<b id="m-lang">' + t('language') + '</b><div class="lang" role="group" aria-labelledby="m-lang">' + [['fr', 'Français'], ['en', 'English']].map(function (l) { return '<button type="button" data-lang="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (l[0] === LANG) + '">' + l[1] + '</button>'; }).join('') + '</div></li></ul>' + soon());
   }
   /* « Votre avis sur Opidia » : un mot à l'équipe, gardé sans le compte (server/admin.py). */
@@ -2419,7 +2419,7 @@
     },
     info: function (el, v) {
       var title = { pile: t('pl_t'), papers: t('pp_t') }[v] || t('info_' + v + '_t');
-      popup('<h2 id="pop-t">' + title + '</h2><p>' + t('info_' + v) + '</p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">' + t('ok') + '</button></div>');
+      popup('<h2 id="pop-t">' + title + '</h2><p>' + (v === 'rank' ? whoRated() : t('info_' + v)) + '</p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">' + t('ok') + '</button></div>');
     },
     tldr: function (el) {
       var box = $('tldr'), target = talk.target;
@@ -2634,14 +2634,14 @@
       if (slot.firstChild) slot.querySelector('input').select();
     },
     who: function () { askWho(); },
-    signout: function () { api('DELETE', 'session').then(function () { skipForget(true); store(DRAFT, ''); commQuit('entrer', 'index.html#sign-up'); }, oops); },
-    'comm-to': function (el) { location.href = COMM + '/#u=' + encodeURIComponent(el.getAttribute('data-v').split(/[?#]/)[0]); },
+    signout: function () { api('DELETE', 'session').then(function () { skipForget(true); store(DRAFT, ''); quit('index.html#sign-up'); }, oops); },
+    'comm-to': function (el) { location.href = 'communautes.html#u=' + encodeURIComponent(el.getAttribute('data-v').split(/[?#]/)[0]); },
     'delete': function () {
-      $('bye').innerHTML = '<div class="card" style="margin-top:10px"><p>' + t('delete_why') + '</p>' + (COMM && load('opidia-communautes') ? '<p style="margin-top:10px">' + t('comm_del') + ' <a href="' + esc(COMM) + '/#opidia">' + t('comm_man') + '</a></p>' : '') + '<div class="opts" style="margin:14px 0 0"><button type="button" class="btn danger" data-act="delete-yes">' + t('delete_yes') + '</button><button type="button" class="btn quiet" data-act="delete-no">' + t('cancel') + '</button></div></div>';
+      $('bye').innerHTML = '<div class="card" style="margin-top:10px"><p>' + t('delete_why') + '</p>' + (COMM ? '<p style="margin-top:10px">' + t('comm_del') + ' <a href="communautes.html">' + t('comm_man') + '</a></p>' : '') + '<div class="opts" style="margin:14px 0 0"><button type="button" class="btn danger" data-act="delete-yes">' + t('delete_yes') + '</button><button type="button" class="btn quiet" data-act="delete-no">' + t('cancel') + '</button></div></div>';
       $('bye').scrollIntoView({ block: 'center' });
     },
     'delete-no': function () { $('bye').innerHTML = ''; },
-    'delete-yes': function (el) { el.disabled = true; api('DELETE', 'me').then(function () { skipForget(true); store(DRAFT, ''); commQuit('accueil', 'index.html'); }, function (err) { el.disabled = false; oops(err); }); }
+    'delete-yes': function (el) { el.disabled = true; api('DELETE', 'me').then(function () { skipForget(true); store(DRAFT, ''); quit('index.html'); }, function (err) { el.disabled = false; oops(err); }); }
   };
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-act]'), box = e.target.closest('.dots');
@@ -2802,15 +2802,9 @@
   tabs();
   function start() {
     api('GET', 'me').then(function (d) {
-      var asked = /^#groupes\/([\w-]{8,40})$/.exec(location.hash), open = load('opidia-communautes');
-      PHASE = d.phase || 'test'; COMM = d.communautes || '';
-      if (!d.account || (!d.account.complete && PHASE === 'test')) {
-        if (asked) try { sessionStorage.setItem('opidia-back', location.hash); } catch (err) {}          /* après la connexion, on revient au même endroit */
-        location.replace('index.html#sign-up'); return;
-      }
+      PHASE = d.phase || 'test'; COMM = !!d.communautes;
+      if (!d.account || (!d.account.complete && PHASE === 'test')) { location.replace('index.html#sign-up'); return; }
       ME = d.account;
-      if (asked && COMM) { commDoor(asked[1]); return; }
-      if (COMM && open && open !== ME.shelf) { store('opidia-communautes', ''); location.replace(COMM + '/#verrou=app'); return; }          /* un autre compte : les communautés de la personne d'avant se referment */
       skipStart(); flowStart(); FAB = d.fabrique || 0; AI = +d.ai || 0; tabs(); setBalance(d.balance);
       ACTS.retry = function () { render(); };
       render();

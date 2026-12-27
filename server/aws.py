@@ -63,6 +63,8 @@ def handler(event, context):
     status, out, payload = handle(Request(
         event["requestContext"]["http"]["method"], event.get("rawPath") or "/",
         event.get("rawQueryString") or "", headers, raw, _visitor_ip(headers, event, bool(ORIGIN))))
-    return {"statusCode": STATUS.get(status, status), "body": payload.decode("utf-8"), "isBase64Encoded": False,
+    picture = dict(out)["Content-Type"].startswith("image/")
+    return {"statusCode": STATUS.get(status, status), "isBase64Encoded": picture,
+            "body": base64.b64encode(payload).decode() if picture else payload.decode("utf-8"),
             "headers": {k: v for k, v in out if k != "Set-Cookie"},
             "cookies": [v for k, v in out if k == "Set-Cookie"]}

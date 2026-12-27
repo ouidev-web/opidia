@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote
 
 from pymongo.errors import PyMongoError
 
-from . import accounts, admin, fabrique, ia, medias, passkey, pile, posts, standing, topics, towns, wiki
+from . import accounts, admin, communautes, fabrique, ia, medias, passkey, pile, posts, press, standing, topics, towns, wiki
 from .version import CODE, VERSION
 from .countries import COUNTRIES
 from .db import ApiError, database, ensure_indexes
@@ -112,9 +112,8 @@ def me(r):
 
 
 def communities() -> dict:
-    """L'adresse de la Une des communautés, un service à part (communautes.py). Sans réglage, elle est fermée : rien n'en est dit."""
-    where = (os.environ.get("OPIDIA_COMMUNAUTES") or "").rstrip("/")
-    return {"communautes": where} if where else {}
+    """La Une des communautés (communautes.py). Fermée, rien n'en est dit."""
+    return {"communautes": True} if communautes.is_open() else {}
 
 
 def pioneers(r):
@@ -345,6 +344,10 @@ def link(r, item_id):
     return posts.link(r.db, r.account, item_id, r.lang)
 
 
+def link_photo(r, item_id):
+    return posts.read_again(r.db, item_id)
+
+
 def delete_link(r, item_id):
     posts.delete_link(r.db, r.account, item_id)
     return {}
@@ -537,6 +540,7 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("GET", r"/api/links/" + ID, 1, link),
     ("PUT", r"/api/links/" + ID, 2, link_topic),
     ("DELETE", r"/api/links/" + ID, 2, delete_link),
+    ("POST", r"/api/links/" + ID + "/photo", 1, link_photo),
     ("GET", r"/api/links/" + ID + "/comments", 1, link_comments),
     ("GET", r"/api/blogs", 1, blogs),
     ("POST", r"/api/blogs", 2, write_blog),
@@ -567,7 +571,7 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("POST", r"/api/admin/fabrique", TEAM, admin_publish),
     ("PUT", r"/api/admin/fabrique/" + ID, TEAM, admin_decide),
     ("DELETE", r"/api/admin/fabrique/" + ID, TEAM, admin_remove),
-)]
+) + communautes.ROUTES]
 
 _ready = set()
 
@@ -582,6 +586,8 @@ def prepare(db) -> None:
         topics.load_seed(db)
         standing.migrate(db)
         fabrique.migrate(db)
+        if communautes.is_open():
+            communautes.prepare(db)
         _ready.add(db.name)
 
 
@@ -621,6 +627,8 @@ def handle(r: Request):
     except Exception:
         traceback.print_exc(file=sys.stderr)
         status, payload = 500, {"error": "server", "message": "Erreur interne du serveur."}
+    if isinstance(payload, press.Picture):          # une photo : le navigateur la garde un jour
+        return status, [("Content-Type", payload.kind), ("Cache-Control", "private, max-age=86400")] + list(HEADERS[2:]), payload.data
     headers = list(HEADERS)
     if r.cookie:
         headers.append(("Set-Cookie", r.cookie))

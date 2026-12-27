@@ -55,6 +55,7 @@ def setUpModule():
 def empty_base(db):
     """Une base vide pour chaque test. Refaire tous les index à chaque fois est long : on vide les collections.
     Si le test d'avant a touché aux index, la base entière est refaite."""
+    from server import communautes
     base = db.database()
     assert base.name == "opidia_tests", base.name
 
@@ -65,6 +66,7 @@ def empty_base(db):
                                        for name, kept in now.items()) or not set(MONGO["indexes"]) <= set(now):
         db.client().drop_database("opidia_tests")
         db.ensure_indexes(base)
+        communautes.prepare(base)
         MONGO["indexes"] = indexes()
         return
     for name in now:
@@ -2026,6 +2028,36 @@ class Posts(ApiTest):
         shown = self.bob.ok("GET", "/api/links/" + item)
         self.assertEqual((shown["title"], shown["typed"]), ("Paru à l'instant", False))
 
+    def test_a_photo_missed_by_accident_is_asked_again(self):
+        """Le journal ne répondait pas au moment du partage : l'article ne reste pas sans photo pour toujours."""
+        url, photo = "https://journal.fr/un-article-de-test", "https://journal.fr/a.jpg"
+        self.papers[url] = None
+        item = self.ana.ok("POST", "/api/links", {"url": url, "title": "Mon titre"})["id"]
+        again = lambda: self.bob.ok("POST", "/api/links/%s/photo" % item)
+        self.assertTrue(self.bob.ok("GET", "/api/links")["items"][0]["silent"])
+        self.assertEqual(again(), {"image": "", "title": "Mon titre", "typed": True})          # toujours en panne
+        self.papers[url] = '<meta property="og:title" content="Le vrai titre"><meta property="og:image" content="%s">' % photo
+        self.assertEqual(again()["image"], "")                                                # une fois par heure au plus
+        self.db.limits.delete_many({})
+        self.assertEqual(again(), {"image": photo, "title": "Le vrai titre", "typed": False})
+        shown = self.ana.ok("GET", "/api/links/" + item)
+        self.assertEqual((shown["image"], shown["title"], shown["silent"]), (photo, "Le vrai titre", False))
+
+    def test_a_refusal_is_not_asked_again(self):
+        from server import press
+        url = "https://journal.fr/un-article-reserve-aux-lecteurs"                              # absent de self.papers : réponse 403
+        item = self.ana.ok("POST", "/api/links", {"url": url, "title": "Mon titre"})["id"]
+        self.assertFalse(self.bob.ok("GET", "/api/links/" + item)["silent"])
+        self.db.links.update_one({"_id": item}, {"$unset": {"silent": ""}})                     # un article d'avant cette règle : on demande une fois
+        self.db.previews.delete_many({})
+        self.assertTrue(self.bob.ok("GET", "/api/links/" + item)["silent"])
+        self.bob.ok("POST", "/api/links/%s/photo" % item)
+        self.assertFalse(self.bob.ok("GET", "/api/links/" + item)["silent"])
+        self.db.limits.delete_many({})
+        self.db.previews.delete_many({})
+        press.fetch = lambda asked: self.fail("ne devait pas être redemandé")
+        self.assertEqual(self.bob.ok("POST", "/api/links/%s/photo" % item), {"image": "", "title": "Mon titre", "typed": True})
+
     def test_a_page_is_read_once(self):
         calls = []
         real = self.read_paper
@@ -3364,6 +3396,11 @@ class Newspapers(unittest.TestCase):
                          "/down": (503, [("Content-Type", "text/html")], b"x"),
                          "/gone": (404, [("Content-Type", "text/html")], b"x"),
                          "/closed": (403, [("Content-Type", "text/html")], b"x"),
+                         "/busy": (429, [("Content-Type", "text/html")], b"x"),
+                         "/moved.jpg": (302, [("Location", "/a.jpg")], b""),
+                         "/a.jpg": (200, [("Content-Type", "image/jpeg; charset=utf-8")], b"\xff\xd8photo"),
+                         "/heavy.jpg": (200, [("Content-Type", "image/jpeg")], b"x" * (press.MAX_PICTURE + 1)),
+                         "/a.svg": (200, [("Content-Type", "image/svg+xml")], b"<svg onload='x()'/>"),
                          "/%C3%A9t%C3%A9": (200, [("Content-Type", "text/html; charset=iso-8859-1"),
                                                  ("Content-Encoding", "gzip")],
                                            gzip.compress('<head><meta name="og:title" content="L\'été"></head>'.encode("latin-1") + b"y" * 10 ** 7))}
@@ -3400,6 +3437,12 @@ class Newspapers(unittest.TestCase):
             self.assertEqual(press.look("http://journal.example.com/gone"), {"title": "", "image": "", "missing": True})
             self.assertEqual(press.look("http://journal.example.com/closed"), {"title": "", "image": ""})
             self.assertIsNone(press.look("http://journal.example.com/down"))
+            self.assertIsNone(press.look("http://journal.example.com/busy"))          # « trop de demandes » n'est pas un refus
+            # une photo : lue jusqu'au bout, jamais un dessin qui contient du code, jamais une page, jamais trop lourde
+            self.assertEqual(press.picture("http://journal.example.com/moved.jpg"), ("image/jpeg", b"\xff\xd8photo"))
+            for path in ("heavy.jpg", "a.svg", "%C3%A9t%C3%A9", "closed", "out", "loop"):
+                with self.assertRaises(press.Unreadable, msg=path):
+                    press.picture("http://journal.example.com/" + path)
         finally:
             press._connect = real
             server.shutdown()
@@ -4440,59 +4483,18 @@ class StartingList(unittest.TestCase):
             self.assertIsNone(by_id[qid]["closed"], qid)
 
 
-class Browser:
-    """Un navigateur devant la Une des communautés. Il range les cookies par chemin, comme un vrai, et calcule la valeur locale de chaque groupe
-    à partir d'une valeur tirée au hasard, comme communautes.js."""
-
-    def __init__(self, ip="10.1.0.1"):
-        import secrets
-        self.ip, self.door, self.jar, self.sent = ip, secrets.token_urlsafe(32), {}, []
-
-    def local(self, group):
-        import hashlib
-        return _b64(hashlib.sha256(("%s|%s" % (self.door, group)).encode()).digest())
-
-    def call(self, method, path, body=None, more=None):
-        from server.communautes import Request, handle
-        group = (re.match(r"/api/g/([^/]+)", path) or ["", ""])[1]
-        cookies = ["%s=%s" % (name, value) for (where, name), value in self.jar.items() if path == where or path.startswith(where + "/")]
-        headers = dict({"X-Opidia-Local": self.local(group)} if group else {}, Cookie="; ".join(cookies))
-        headers.update(more or {})
-        self.sent.append(cookies)
-        status, out, data = handle(Request(method, path, "", headers, b"" if body is None else json.dumps(body).encode("utf-8"), self.ip))
-        for name, value in out:
-            if name == "Set-Cookie":
-                self.options = value
-                pair, where = value.split(";")[0].split("=", 1), re.search(r"Path=([^;]+)", value).group(1)
-                if "Max-Age=0" in value:
-                    self.jar.pop((where, pair[0]), None)
-                else:
-                    self.jar[where, pair[0]] = pair[1]
-        return status, json.loads(data.decode("utf-8"))
-
-    def ok(self, method, path, body=None):
-        status, data = self.call(method, path, body)
-        if status != 200:
-            raise AssertionError("%s %s : %s %s" % (method, path, status, data))
-        return data
-
-
 class Communities(ApiTest):
-    """La Une des communautés (server/communautes.py) : ce qu'elle garde, ce qu'elle montre, et ce qu'elle ne sait pas."""
+    """La Une des communautés (server/communautes.py) : ce qu'elle garde, ce qu'elle montre, et ce qu'une copie de la base ne dit pas."""
 
     def setUp(self):
+        self._open = mock.patch.dict(os.environ, {"OPIDIA_COMMUNAUTES": "oui"})
+        self._open.start()
         super().setUp()
-        from server import communautes, db
-        self.groups = db.database("opidia_tests_communautes")
-        for name in self.groups.list_collection_names():
-            self.groups[name].delete_many({})
-        self._base, communautes.BASE = communautes.BASE, self.groups.name
-        self.owner = Browser()
+        self.owner = self.person()
 
     def tearDown(self):
-        from server import communautes
-        communautes.BASE = self._base
         super().tearDown()
+        self._open.stop()
 
     def found(self, code, answer):
         self.assertEqual(code, answer[1].get("error"), answer)
@@ -4505,107 +4507,134 @@ class Communities(ApiTest):
     def make(self, who=None, n=1, name="La promo"):
         """Une communauté inventée : (son adresse dans l'API, son invitation)."""
         import secrets
-        path = "/api/g/" + secrets.token_hex(12)
+        path = "/api/groupes/" + secrets.token_hex(12)
         return path, (who or self.owner).ok("PUT", path, {"name": name, "url": self.paper(n)})["invite"]
 
     def join(self, path, invite, n=1):
-        found = [Browser() for _ in range(n)]
+        found = [self.person() for _ in range(n)]
         for who in found:
             who.ok("POST", path + "/entrer", {"invite": invite})
         return found[0] if n == 1 else found
 
     def older(self, minutes=20):
         """Le temps passe : les réactions données jusqu'ici comptent dans l'ordre."""
-        for x in self.groups.reactions.find():
-            self.groups.reactions.update_one({"_id": x["_id"]}, {"$set": {"until": x["until"] - datetime.timedelta(minutes=minutes)}})
+        for x in self.db.groupes_reactions.find():
+            self.db.groupes_reactions.update_one({"_id": x["_id"]}, {"$set": {"until": x["until"] - datetime.timedelta(minutes=minutes)}})
 
-    def test_the_service_cannot_reach_the_accounts(self):
-        """Ni communautes.py, ni aucun des fichiers qu'il utilise, ne connaît les comptes ; et sa base n'est pas celle d'Opidia."""
-        from server import communautes, db
-        seen, wait = set(), ["aws_communautes"]
-        while wait:
-            name = wait.pop()
-            if name in seen:
-                continue
-            seen.add(name)
-            with open(os.path.join(ROOT, "server", name + ".py"), encoding="utf-8") as handle:
-                code = handle.read()
-            for line in re.findall(r"^\s*from \. import (.+)$", code, re.M):
-                wait += [x.strip() for x in line.split(",")]
-            wait += re.findall(r"^\s*from \.(\w+) import", code, re.M)
-        self.assertEqual({"aws_communautes", "communautes", "db", "medias", "press", "une", "wiki"}, seen)
-        self.assertNotEqual(db.DB_NAME, self._base)
+    def dump(self, inside):
+        """Ce que contient une copie de la base : les collections des groupes, ou toutes les autres."""
+        return json.dumps({name: list(self.db[name].find()) for name in self.db.list_collection_names()
+                           if name.startswith("groupes") == inside}, default=str, ensure_ascii=False)
 
-    def test_the_account_never_enters_the_community(self):
-        """Même si le navigateur envoyait la connexion d'Opidia, rien n'en serait lu ni gardé. Et le service général n'apprend rien."""
-        person, account = self.person(), self.db.accounts.find_one()
-        before = {name: self.db[name].count_documents({}) for name in self.db.list_collection_names()}
+    def test_a_stolen_base_does_not_link_an_account_to_a_group(self):
+        """Une copie de la base : rien, d'un côté, ne se retrouve de l'autre. Il faudrait aussi OPIDIA_SECRET."""
+        from server import accounts, communautes
+        first, one = self.make(n=1)
+        second, two = self.make(n=2, name="La ville")
+        me = self.join(first, one)
+        me.ok("POST", second + "/entrer", {"invite": two})
+        me.ok("PUT", "/api/topics/Q90/rating", {"value": 3})                    # une note, comme tout le monde
+        for path, n in ((first, 1), (second, 2)):
+            theirs = self.db.groupes_articles.find_one({"url": self.paper(n)})["_id"]
+            me.ok("PUT", path + "/articles/" + theirs, {"value": 1})
+            me.ok("POST", path + "/articles/%s/signaler" % theirs)
+            me.ok("POST", path + "/articles", {"url": self.paper(n + 2)})
+        people = list(self.db.accounts.find())
+        groups, rest = self.dump(True), self.dump(False)
+        self.assertEqual(2, len(people))
+        for account in people:                                                  # dans les groupes : rien du compte
+            for value in (account["_id"], account["pseudo"], account["pseudo_key"], account["code"], accounts.shelf(account)):
+                self.assertNotIn(str(value), groups)
+        for who in (me, self.owner):
+            self.assertNotIn(who.cookie.split("=")[1], groups)
+        self.assertNotIn(self.db.sessions.find_one()["_id"], groups)
+        codes = [x["_id"] for x in self.db.groupes_acces.find()]                # ailleurs : ni groupe, ni code, sauf les compteurs contre les abus
+        self.assertEqual((4, 4), (len(codes), len(set(codes))))                 # deux personnes, deux groupes : quatre codes sans rien de commun
+        elsewhere = {name: list(self.db[name].find()) for name in self.db.list_collection_names() if not name.startswith("groupes") and name != "limits"}
+        for value in codes + [first[-24:], second[-24:]]:
+            self.assertNotIn(value, json.dumps(elsewhere, default=str))
+        for x in self.db.limits.find():                                         # un compteur ne porte jamais les deux à la fois, ni l'heure exacte
+            self.assertFalse(any(c in x["_id"] for c in codes) and any(str(a["_id"]) in x["_id"] for a in people), x)
+            self.assertEqual(0, x["expires_at"].timestamp() % 60, x)
+        self.assertNotIn(first[-24:], rest)
+        account = self.db.accounts.find_one({"pseudo": me.pseudo})
+        self.assertIn(communautes.code(account, first[-24:]), codes)            # avec le secret du serveur, le lien se refait ; avec un autre, non
+        with mock.patch.dict(os.environ, {"OPIDIA_SECRET": "un-autre-secret-pour-l-essai-seulement"}):
+            self.assertNotIn(communautes.code(account, first[-24:]), codes)
+
+    def test_the_same_person_on_two_devices(self):
+        """Elle retrouve ses groupes avec son compte, et elle compte une seule fois."""
         path, invite = self.make()
-        who = Browser()
-        self.assertEqual(200, who.call("POST", path + "/entrer", {"invite": invite}, {"Cookie": person.cookie})[0])
-        kept = json.dumps({name: list(self.groups[name].find()) for name in self.groups.list_collection_names()}, default=str, ensure_ascii=False)
-        for value in (str(account["_id"]), account["pseudo"], person.cookie.split("=")[1], self.owner.door, who.door, who.ip, invite):
-            self.assertNotIn(value, kept)
-        self.assertEqual(before, {name: self.db[name].count_documents({}) for name in self.db.list_collection_names()})
+        me = self.join(path, invite)
+        phone = Person("10.9.0.1")
+        phone.ok("POST", "/api/session", {"code": me.code})
+        self.assertEqual([{"id": path[-24:], "name": "La promo"}], phone.ok("GET", "/api/groupes")["items"])
+        article = phone.ok("GET", path)["items"][0]["id"]
+        for who in (me, phone, me):
+            who.ok("POST", path + "/entrer", {"invite": invite})
+            who.ok("PUT", path + "/articles/" + article, {"value": 1})
+        self.assertEqual((2, 1), (self.db.groupes_acces.count_documents({}), self.db.groupes_reactions.count_documents({})))
+        self.assertEqual([], self.person().ok("GET", "/api/groupes")["items"])
+        phone.ok("DELETE", "/api/session")
+        self.found("sign_in", phone.call("GET", path))
+
+    def test_my_communities(self):
+        second, two = self.make(n=2, name="la ville")
+        first, one = self.make(n=1, name="Atelier")
+        self.assertEqual(["Atelier", "la ville"], [x["name"] for x in self.owner.ok("GET", "/api/groupes")["items"]])
+        me = self.join(first, one)
+        self.assertEqual(["Atelier"], [x["name"] for x in me.ok("GET", "/api/groupes")["items"]])
+        me.ok("DELETE", first)
+        self.assertEqual([], me.ok("GET", "/api/groupes")["items"])
+
+    def test_deleting_the_account_leaves_every_community(self):
+        path, invite = self.make()
+        second, two = self.make(n=2, name="La ville")
+        me = self.join(path, invite)
+        me.ok("POST", second + "/entrer", {"invite": two})
+        me.ok("POST", path + "/articles", {"url": self.paper(3)})
+        me.ok("PUT", second + "/articles/" + self.owner.ok("GET", second)["items"][0]["id"], {"value": 1})
+        codes = [x["_id"] for x in self.db.groupes_acces.find({"manage": False})]
+        self.assertEqual(2, len(codes))
+        me.ok("DELETE", "/api/me")
+        kept = self.dump(True) + json.dumps(list(self.db.limits.find()), default=str)
+        self.assertFalse([x for x in codes if x in kept])
+        self.assertEqual([1], [int(x["url"][-1]) for x in self.owner.ok("GET", path)["items"]])
+        self.owner.ok("DELETE", "/api/me")                                      # la dernière personne : les deux groupes s'effacent
+        self.assertEqual({"groupes_apercus"}, {name for name in self.db.list_collection_names() if name.startswith("groupes") and self.db[name].count_documents({})})
+
+    def test_a_new_account_is_enough_and_no_account_only_reads(self):
+        path, invite = self.make()
+        nobody = Person("10.9.0.2")
+        self.assertEqual("La promo", nobody.ok("POST", "/api/groupes/ouvrir", {"invite": invite})["name"])
+        for call in (("GET", "/api/groupes"), ("GET", path), ("POST", path + "/entrer", {"invite": invite}), ("PUT", "/api/groupes/" + "a" * 24, {"name": "x"}),
+                     ("POST", "/api/groupes/apercu", {"url": self.paper(2)})):
+            self.assertEqual((401, "sign_in"), (lambda a: (a[0], a[1]["error"]))(nobody.call(*call)))
+        nobody.ok("POST", "/api/account", {"code": "777123"})                   # un compte neuf, sans les trois questions
+        nobody.ok("POST", path + "/entrer", {"invite": invite})
+        self.assertEqual("La promo", nobody.ok("GET", path)["name"])
 
     def test_an_invitation_reads_without_leaving_a_trace(self):
         path, invite = self.make()
         self.owner.ok("POST", path + "/articles", {"url": self.paper(2)})
-        before = {name: self.groups[name].count_documents({}) for name in self.groups.list_collection_names() if name != "limits"}
-        reader = Browser()
-        seen = reader.ok("POST", "/api/ouvrir", {"invite": invite})
+        before = {name: self.db[name].count_documents({}) for name in self.db.list_collection_names() if name.startswith("groupes")}
+        reader = self.person()
+        seen = reader.ok("POST", "/api/groupes/ouvrir", {"invite": invite})
         self.assertEqual({"id", "name", "first"}, set(seen))
         self.assertEqual("La promo", seen["name"])
-        self.assertEqual({"id", "url", "title", "source", "day"}, set(seen["first"]))
-        self.assertEqual(2, len(reader.ok("POST", "/api/ouvrir", {"invite": invite, "all": True})["items"]))      # la Une, si on la demande
-        self.assertEqual({}, reader.jar)
-        self.assertEqual(before, {name: self.groups[name].count_documents({}) for name in before})
+        self.assertEqual({"id", "url", "title", "source", "photo", "day"}, set(seen["first"]))
+        self.assertEqual(2, len(reader.ok("POST", "/api/groupes/ouvrir", {"invite": invite, "all": True})["items"]))      # la Une, si on la demande
+        self.assertEqual(before, {name: self.db[name].count_documents({}) for name in before})
         self.found("no_access", reader.call("GET", path))                      # lire l'invitation ne donne pas d'accès
-        self.found("invite", reader.call("POST", "/api/ouvrir", {"invite": "x" * 32}))
-        self.found("invite", reader.call("POST", "/api/ouvrir", {}))
-
-    def test_two_communities_know_nothing_in_common(self):
-        """La même personne dans deux groupes : deux accès sans rien de commun, et l'un n'ouvre pas l'autre."""
-        first, one = self.make(n=1)
-        second, two = self.make(Browser("10.1.0.2"), 2)
-        me = Browser()
-        me.ok("POST", first + "/entrer", {"invite": one})
-        me.ok("POST", second + "/entrer", {"invite": two})
-        self.assertIn("HttpOnly; SameSite=Strict", me.options)
-        self.assertIn("; Secure", me.options)
-        a, b = [self.groups.acces.find_one({"group": path[-24:], "manage": False}) for path in (first, second)]
-        self.assertFalse({a[k] for k in ("_id", "key", "lock")} & {b[k] for k in ("_id", "key", "lock")})
-        me.sent = []
-        me.ok("GET", first)
-        self.assertEqual(1, len(me.sent[0]))                                   # le cookie de l'autre groupe reste dans le navigateur
-        (where, name), secret = next((k, v) for k, v in me.jar.items() if k[0] == first)
-        thief = Browser()
-        thief.jar[second, name] = secret
-        thief.local = lambda group: me.local(first[-24:])
-        self.found("no_access", thief.call("GET", second))
-        self.assertEqual(4, self.groups.acces.count_documents({}))
-        me.ok("POST", first + "/entrer", {"invite": one})                      # déjà membre : pas de deuxième accès
-        self.assertEqual(4, self.groups.acces.count_documents({}))
-
-    def test_the_next_person_on_the_same_browser_opens_nothing(self):
-        path, invite = self.make()
-        me = self.join(path, invite)
-        kept, mine = dict(me.jar), me.door
-        me.door = Browser().door                                               # une autre personne, le même navigateur
-        self.found("no_access", me.call("GET", path))
-        me.ok("POST", path + "/entrer", {"invite": invite})                    # elle entre à son tour, avec son propre accès
-        self.assertEqual(2, len(me.jar))
-        me.door = mine                                                         # la première revient avec sa clé : elle retrouve le sien
-        me.ok("GET", path)
-        self.assertEqual(kept, {k: v for k, v in me.jar.items() if k in kept})
-        self.assertEqual(3, self.groups.acces.count_documents({}))
+        self.found("invite", reader.call("POST", "/api/groupes/ouvrir", {"invite": "x" * 32}))
+        self.found("invite", reader.call("POST", "/api/groupes/ouvrir", {}))
 
     def test_an_article_is_a_public_address_and_nothing_else(self):
         path, invite = self.make()
         url = self.paper(3)
         added = self.owner.ok("POST", path + "/articles", {"url": url + "?utm_source=x&cadeau=abc123#comments"})
         self.assertTrue(added["new"])
-        self.assertEqual(url, self.groups.articles.find_one({"_id": added["id"]})["url"])
+        self.assertEqual(url, self.db.groupes_articles.find_one({"_id": added["id"]})["url"])
         for wrong, code in (("https://example.org/un-texte-bien-a-moi-2026", "not_listed"), ("https://a1.fr/politique", "not_article"),
                             ("https://a1.fr/p?id=123456", "not_article"), ("http://127.0.0.1:8793/#i=secret", "url"), ("", "url"),
                             ("https://moi:secret@a1.fr/une-nouvelle-bien-longue-1", "url")):
@@ -4614,7 +4643,7 @@ class Communities(ApiTest):
         self.found("link_missing", self.owner.call("POST", path + "/articles", {"url": "https://a4.fr/un-article-qui-n-existe-pas"}))
         quiet = self.owner.ok("POST", path + "/articles", {"url": "https://a6.fr/le-metro-de-nuit-arrive", "title": "Mon titre"})
         self.assertEqual("Le metro de nuit arrive", quiet["title"])            # le journal refuse les robots : les mots de l'adresse, jamais ceux d'une personne
-        self.groups.bloques.insert_one({"_id": "a5.fr/une-nouvelle-bien-longue-5"})
+        self.db.groupes_bloques.insert_one({"_id": "a5.fr/une-nouvelle-bien-longue-5"})
         self.found("link_hidden", self.owner.call("POST", path + "/articles", {"url": self.paper(5)}))
 
     def test_an_article_already_there_stays_in_its_place(self):
@@ -4636,17 +4665,17 @@ class Communities(ApiTest):
             self.found("value", me.call("PUT", spot, {"value": wrong}))
         me.ok("PUT", spot, {"value": 1})
         self.older()
-        until = self.groups.reactions.find_one()["until"]
+        until = self.db.groupes_reactions.find_one()["until"]
         me.ok("PUT", spot, {"value": 1})                                       # le même choix, répété : son délai ne bouge pas
-        self.assertEqual(until, self.groups.reactions.find_one()["until"])
+        self.assertEqual(until, self.db.groupes_reactions.find_one()["until"])
         me.ok("PUT", spot, {"value": -1})
-        self.assertEqual([-1], [x["value"] for x in self.groups.reactions.find()])
+        self.assertEqual([-1], [x["value"] for x in self.db.groupes_reactions.find()])
         self.assertEqual(-1, me.ok("GET", path)["items"][0]["my"])
         self.assertEqual(0, self.owner.ok("GET", path)["items"][0]["my"])
         me.ok("PUT", spot, {"value": 0})
-        self.assertIsNone(self.groups.reactions.find_one())
+        self.assertIsNone(self.db.groupes_reactions.find_one())
         self.assertEqual({"_id", "article", "access", "group", "value", "until"},
-                         (me.ok("PUT", spot, {"value": 1}), set(self.groups.reactions.find_one()))[1])
+                         (me.ok("PUT", spot, {"value": 1}), set(self.db.groupes_reactions.find_one()))[1])
 
     def test_under_five_nothing_tells_who_reacted(self):
         path, invite = self.make()
@@ -4663,7 +4692,7 @@ class Communities(ApiTest):
         self.older()
         after = self.owner.ok("GET", path)["items"]
         self.assertEqual([(items[1]["id"], 1), (items[0]["id"], None)], [(x["id"], x["rank"]) for x in after])
-        self.assertEqual({"id", "url", "title", "source", "day", "my", "own", "rank", "also"}, set(after[0]))      # aucun nombre
+        self.assertEqual({"id", "url", "title", "source", "photo", "day", "my", "own", "rank", "also"}, set(after[0]))      # aucun nombre
         five[0].ok("DELETE", path)                                             # un départ repasse sous cinq : plus de rang
         self.assertEqual(before, self.owner.ok("GET", path))
 
@@ -4694,24 +4723,23 @@ class Communities(ApiTest):
         me, other = self.join(path, invite, 2)
         alone = me.ok("POST", path + "/articles", {"url": self.paper(2)})["id"]
         liked = me.ok("POST", path + "/articles", {"url": self.paper(3)})["id"]
-        elsewhere, two = self.make(Browser(), 4, "La ville")
+        elsewhere, two = self.make(self.person(), 4, "La ville")
         me.ok("POST", elsewhere + "/entrer", {"invite": two})
-        first = self.groups.articles.find_one({"group": path[-24:], "url": self.paper(1)})["_id"]
+        first = self.db.groupes_articles.find_one({"group": path[-24:], "url": self.paper(1)})["_id"]
         me.ok("PUT", path + "/articles/" + first, {"value": 1})
         other.ok("PUT", path + "/articles/" + first, {"value": 1})
         other.ok("PUT", path + "/articles/" + liked, {"value": 1})
         other.ok("PUT", path + "/articles/" + alone, {"value": -1})
         me.ok("POST", path + "/articles/%s/signaler" % liked, {"remove": True})
-        who = self.groups.articles.find_one({"_id": alone})["by"]
+        who = self.db.groupes_articles.find_one({"_id": alone})["by"]
         told = me.ok("GET", path + "/depart")
         self.assertEqual((1, [liked], False, False), (told["removed"], [x["id"] for x in told["kept"]], told["manage"], told["last"]))
         me.ok("DELETE", path)
-        kept = json.dumps({name: list(self.groups[name].find()) for name in self.groups.list_collection_names()}, default=str)
-        self.assertNotIn(who, kept)                                            # plus aucune trace de cet accès
-        self.assertIsNone(self.groups.articles.find_one({"_id": alone}))
-        self.assertIsNone(self.groups.articles.find_one({"_id": liked})["by"])
-        self.assertTrue(self.groups.signalements.find_one({"article": liked, "remove": True}))
-        self.assertEqual(2, self.groups.reactions.count_documents({"value": 1}))      # les choix des autres restent
+        self.assertNotIn(who, self.dump(True) + self.dump(False))              # plus aucune trace de ce membre
+        self.assertIsNone(self.db.groupes_articles.find_one({"_id": alone}))
+        self.assertIsNone(self.db.groupes_articles.find_one({"_id": liked})["by"])
+        self.assertTrue(self.db.groupes_signalements.find_one({"article": liked, "remove": True}))
+        self.assertEqual(2, self.db.groupes_reactions.count_documents({"value": 1}))      # les choix des autres restent
         self.found("no_access", me.call("GET", path))
         self.assertEqual("La ville", me.ok("GET", elsewhere)["name"])          # l'autre groupe n'a pas bougé
         me.ok("POST", path + "/entrer", {"invite": invite})                    # l'invitation vaut encore, comme pour toute autre personne
@@ -4726,28 +4754,27 @@ class Communities(ApiTest):
             self.assertEqual(500, me.call("DELETE", path)[0])
         self.found("no_access", me.call("GET", path))                          # l'accès ne sert plus, même si tout n'est pas effacé
         self.assertEqual(1, len(self.owner.ok("GET", path)["items"]))          # la visite suivante finit le ménage
-        self.assertEqual(1, self.groups.acces.count_documents({}))
+        self.assertEqual(1, self.db.groupes_acces.count_documents({}))
 
     def test_the_last_one_out_closes_the_community(self):
         path, invite = self.make()
         self.assertTrue(self.owner.ok("GET", path + "/depart")["last"])
         self.owner.ok("DELETE", path)
-        self.assertEqual({"apercus", "limits"} & set(self.groups.list_collection_names()),
-                         {name for name in self.groups.list_collection_names() if self.groups[name].count_documents({})})
-        self.found("invite", Browser().call("POST", "/api/ouvrir", {"invite": invite}))
+        self.assertEqual({"groupes_apercus"}, {name for name in self.db.list_collection_names() if name.startswith("groupes") and self.db[name].count_documents({})})
+        self.found("invite", self.person().call("POST", "/api/groupes/ouvrir", {"invite": invite}))
 
     def test_the_manager_leaves(self):
         path, invite = self.make()
         me, other = self.join(path, invite, 2)
         code = self.owner.ok("POST", path + "/confier")["code"]
         self.found("not_manager", me.call("POST", path + "/confier"))
-        self.found("invite", Browser().call("POST", "/api/ouvrir", {"invite": code}))      # confier la gestion n'est pas inviter
+        self.found("invite", self.person().call("POST", "/api/groupes/ouvrir", {"invite": code}))      # confier la gestion n'est pas inviter
         self.found("invite", me.call("POST", path + "/gerer", {"code": invite}))
         me.ok("POST", path + "/gerer", {"code": code})
         self.found("invite", other.call("POST", path + "/gerer", {"code": code}))          # une seule fois
         self.assertEqual([True, False, False], [x.ok("GET", path)["manage"] for x in (me, other, self.owner)])
         me.ok("DELETE", path)
-        self.found("invite", Browser().call("POST", path + "/entrer", {"invite": invite}))
+        self.found("invite", self.person().call("POST", path + "/entrer", {"invite": invite}))
         self.assertEqual("La promo", other.ok("GET", path)["name"])            # les personnes déjà là gardent leur accès
         self.found("not_manager", other.call("POST", path + "/invitation"))
 
@@ -4755,42 +4782,36 @@ class Communities(ApiTest):
         path, invite = self.make()
         me = self.join(path, invite)
         new = self.owner.ok("POST", path + "/invitation", {"renew": True})["invite"]
-        for call in (("POST", "/api/ouvrir"), ("POST", path + "/entrer")):
-            self.found("invite", Browser().call(*call, {"invite": invite}))
+        for call in (("POST", "/api/groupes/ouvrir"), ("POST", path + "/entrer")):
+            self.found("invite", self.person().call(*call, {"invite": invite}))
         me.ok("GET", path)
         self.found("not_manager", me.call("DELETE", path + "/invitation"))
-        self.groups.invitations.update_many({}, {"$set": {"until": datetime.datetime.now(datetime.timezone.utc)}})
-        self.found("invite", Browser().call("POST", "/api/ouvrir", {"invite": new}))
+        self.db.groupes_invitations.update_many({}, {"$set": {"until": datetime.datetime.now(datetime.timezone.utc)}})
+        self.found("invite", self.person().call("POST", "/api/groupes/ouvrir", {"invite": new}))
         self.owner.ok("DELETE", path + "/invitation")
         self.assertEqual(0, self.owner.ok("GET", path)["invites"])
-        self.assertNotIn(new, json.dumps(list(self.groups.invitations.find()), default=str))
-        elsewhere, two = self.make(Browser(), 4)
-        self.found("invite", Browser().call("POST", path + "/entrer", {"invite": two}))      # l'invitation d'un autre groupe
+        self.assertNotIn(new, json.dumps(list(self.db.groupes_invitations.find()), default=str))
+        elsewhere, two = self.make(self.person(), 4)
+        self.found("invite", self.person().call("POST", path + "/entrer", {"invite": two}))      # l'invitation d'un autre groupe
 
     def test_an_access_without_visits_ends_like_a_departure(self):
         path, invite = self.make()
         me = self.join(path, invite)
         me.ok("POST", path + "/articles", {"url": self.paper(2)})
         now = datetime.datetime.now(datetime.timezone.utc)
-        for doc in self.groups.acces.find():
+        for doc in self.db.groupes_acces.find():
             self.assertTrue(datetime.timedelta(days=29) <= doc["until"] - now <= datetime.timedelta(days=30))
             self.assertEqual((0, 0), (doc["until"].hour, doc["until"].minute))             # le jour d'une visite, pas l'heure
-        self.groups.acces.update_one({"manage": False}, {"$set": {"until": now}})
+        self.db.groupes_acces.update_one({"manage": False}, {"$set": {"until": now}})
         self.found("no_access", me.call("GET", path))
         self.assertEqual(1, len(self.owner.ok("GET", path)["items"]))
-        self.assertEqual(1, self.groups.acces.count_documents({}))
-        self.groups.acces.update_one({}, {"$set": {"until": now + datetime.timedelta(days=3)}})
-        self.owner.ok("GET", path)                                             # une visite prolonge l'accès, son cookie et le groupe
-        self.assertGreater(self.groups.acces.find_one()["until"], now + datetime.timedelta(days=28))
-        self.assertIn("Max-Age=2592000", self.owner.options)
-
-    def test_forgetting_here_changes_nothing_there(self):
-        path, invite = self.make()
-        me = self.join(path, invite)
-        me.ok("POST", path + "/oublier")
-        self.assertEqual({}, me.jar)
-        self.assertEqual(2, self.groups.acces.count_documents({}))
-        self.found("no_access", me.call("GET", path))
+        self.assertEqual(1, self.db.groupes_acces.count_documents({}))
+        self.db.groupes_acces.update_one({}, {"$set": {"until": now + datetime.timedelta(days=3)}})
+        self.owner.ok("GET", path)                                             # une visite prolonge l'accès et le groupe
+        self.assertGreater(self.db.groupes_acces.find_one()["until"], now + datetime.timedelta(days=28))
+        self.db.groupes_acces.update_one({}, {"$set": {"until": now}})
+        me.ok("GET", "/api/groupes")
+        self.found("no_access", self.owner.call("GET", path))
 
     def test_the_welcome_article_is_never_replaced_alone(self):
         path, invite = self.make()
@@ -4798,28 +4819,30 @@ class Communities(ApiTest):
         first = self.owner.ok("GET", path)["first"]
         self.assertNotEqual(other, first)
         self.assertTrue(self.owner.ok("DELETE", path + "/articles/" + first)["removed"])
-        self.assertIsNone(Browser().ok("POST", "/api/ouvrir", {"invite": invite})["first"])
+        self.assertIsNone(self.person().ok("POST", "/api/groupes/ouvrir", {"invite": invite})["first"])
         self.assertIsNone(self.owner.ok("GET", path)["first"])
         me = self.join(path, invite)
         self.found("not_manager", me.call("PUT", path + "/accueil", {"article": other}))
         self.found("not_yours", me.call("DELETE", path + "/articles/" + other))
         self.owner.ok("PUT", path + "/accueil", {"article": other})
-        self.assertEqual(other, Browser().ok("POST", "/api/ouvrir", {"invite": invite})["first"]["id"])
+        self.assertEqual(other, self.person().ok("POST", "/api/groupes/ouvrir", {"invite": invite})["first"]["id"])
 
     def test_creating_twice_or_failing_leaves_one_or_none(self):
         path, invite = self.make()
         again = self.owner.ok("PUT", path, {"name": "La promo", "url": self.paper(1)})     # le même envoi, répété
         self.assertNotEqual(invite, again["invite"])
-        self.assertEqual((1, 1), (self.groups.groupes.count_documents({}), self.groups.acces.count_documents({})))
-        self.found("no_access", Browser().call("PUT", path, {"name": "Autre", "url": self.paper(2)}))
+        self.assertEqual((1, 1), (self.db.groupes.count_documents({}), self.db.groupes_acces.count_documents({})))
+        self.found("no_access", self.person().call("PUT", path, {"name": "Autre", "url": self.paper(2)}))
         from server import communautes
         with mock.patch.object(communautes, "_add", side_effect=RuntimeError), mock.patch("sys.stderr"):
-            who = Browser()
-            self.assertEqual(500, who.call("PUT", "/api/g/" + "a" * 24, {"name": "Autre", "url": self.paper(2)})[0])
-        self.assertEqual({}, who.jar)
-        self.assertEqual((1, 1), (self.groups.groupes.count_documents({}), self.groups.acces.count_documents({})))
+            who = self.person()
+            self.assertEqual(500, who.call("PUT", "/api/groupes/" + "a" * 24, {"name": "Autre", "url": self.paper(2)})[0])
+        self.assertEqual([], who.ok("GET", "/api/groupes")["items"])
+        self.found("not_manager", self.join(path, invite).call("PUT", path, {"name": "La promo", "url": self.paper(1)}))      # répéter la création n'est pas un moyen d'inviter
+        self.db.groupes_acces.delete_many({"manage": False})
+        self.assertEqual((1, 1), (self.db.groupes.count_documents({}), self.db.groupes_acces.count_documents({})))
         for wrong in ("", " " * 5, "x" * 61, None):
-            self.assertEqual(400, self.owner.call("PUT", "/api/g/" + "b" * 24, {"name": wrong, "url": self.paper(1)})[0])
+            self.assertEqual(400, self.owner.call("PUT", "/api/groupes/" + "b" * 24, {"name": wrong, "url": self.paper(1)})[0])
 
     def test_a_report_reaches_the_team_and_hides_nothing(self):
         path, invite = self.make()
@@ -4827,10 +4850,10 @@ class Communities(ApiTest):
         for _ in range(2):
             me.ok("POST", path + "/articles/%s/signaler" % article)
             me.ok("POST", path + "/signaler")
-        self.assertEqual(2, self.groups.signalements.count_documents({}))
+        self.assertEqual(2, self.db.groupes_signalements.count_documents({}))
         self.assertEqual(1, len(self.owner.ok("GET", path)["items"]))
         me.ok("DELETE", path)
-        self.assertEqual([None, None], [x.get("access") for x in self.groups.signalements.find()])
+        self.assertEqual([None, None], [x.get("access") for x in self.db.groupes_signalements.find()])
 
     def test_the_base_keeps_no_exact_moment(self):
         """Ni dans un numéro, ni dans une date : une réaction et un partage faits au même instant ailleurs ne se retrouvent pas."""
@@ -4840,115 +4863,99 @@ class Communities(ApiTest):
         me.ok("PUT", path + "/articles/" + ids[0], {"value": 1})
         me.ok("POST", path + "/articles/%s/signaler" % ids[0])
         self.assertEqual(ids[::-1], [x["id"] for x in self.owner.ok("GET", path)["items"]][:2])
-        for name in self.groups.list_collection_names():
-            for x in self.groups[name].find():
+        for name in (x for x in self.db.list_collection_names() if x.startswith("groupes")):
+            for x in self.db[name].find():
                 self.assertIsInstance(x["_id"], str, name)
-        self.assertEqual({0}, {x["at"].minute for x in self.groups.articles.find()})
-        self.assertEqual({0}, {x["until"].minute % 15 + x["until"].second for x in self.groups.reactions.find()})
+        self.assertEqual({0}, {x["at"].minute for x in self.db.groupes_articles.find()})
+        self.assertEqual({0}, {x["until"].minute % 15 + x["until"].second for x in self.db.groupes_reactions.find()})
+        self.assertEqual({0}, {x["until"].minute + x["until"].second + x["until"].microsecond for x in self.db.groupes_apercus.find()})
 
     def test_the_team_tool(self):
         """tools/communautes.py : lire les signalements, retirer un article partout, fermer une communauté."""
         from tools import communautes as tool
-        (one, invite), (two, _) = self.make(), self.make(Browser(), name="La ville")
+        (one, invite), (two, _) = self.make(), self.make(self.person(), name="La ville")
         me, article = self.join(one, invite), self.owner.ok("GET", one)["items"][0]["id"]
-        self.assertEqual([], tool.reports(self.groups))
+        self.assertEqual([], tool.reports(self.db))
         me.ok("POST", one + "/articles/%s/signaler" % article)
         me.ok("POST", one + "/signaler")
         self.owner.ok("POST", one + "/articles/%s/signaler" % article, {"remove": True})
-        seen = tool.reports(self.groups)
+        seen = tool.reports(self.db)
         self.assertEqual([(article, 2, True), (one.split("/")[-1], 1, False)], [(x["id"], x["n"], x["remove"]) for x in seen])
         self.assertFalse([x for x in seen if "access" in x])
-        self.assertEqual(2, tool.remove(self.groups, article))
-        self.assertEqual(0, tool.remove(self.groups, article))
+        self.assertEqual(2, tool.remove(self.db, article))
+        self.assertEqual(0, tool.remove(self.db, article))
         self.assertNotEqual(200, self.owner.call("POST", one + "/articles", {"url": self.paper(1)})[0])
-        self.assertTrue(tool.close(self.groups, one.split("/")[-1]))
-        self.assertFalse(tool.close(self.groups, one.split("/")[-1]))
-        self.assertEqual(["La ville"], [x["name"] for x in self.groups.groupes.find()])
+        self.assertTrue(tool.close(self.db, one.split("/")[-1]))
+        self.assertFalse(tool.close(self.db, one.split("/")[-1]))
+        self.assertEqual(["La ville"], [x["name"] for x in self.db.groupes.find()])
 
-    def test_the_entry_on_aws(self):
-        """server/aws_communautes.py : fermée tant qu'un réglage manque, jamais sur la base des comptes, et muette dans les journaux."""
-        import contextlib
-        import io
-        import secrets
-        from server import aws_communautes as entry, communautes, db
-        lock, path = "valeur-d-essai-sans-valeur", "/api/g/" + secrets.token_hex(12)
-        local = {"x-opidia-local": secrets.token_urlsafe(32), "x-opidia-origin": lock}
-
-        def call(method, where, data=None, cookies=(), headers=local):
-            return entry.handler({"rawPath": where, "cookies": list(cookies), "body": json.dumps(data) if data is not None else None, "headers": headers,
-                                  "requestContext": {"http": {"method": method, "sourceIp": "1.2.3.4"}}}, None)
-        settings = dict.fromkeys(entry.NEEDED, "x")
-        settings.update(OPIDIA_ORIGIN=lock, OPIDIA_SITE="https://opidia.example", MONGODB_URI=os.environ.get("MONGODB_URI") or "x")
-        written = io.StringIO()
-        with mock.patch.dict(os.environ, settings), contextlib.redirect_stdout(written), contextlib.redirect_stderr(written):
-            os.environ.pop("OPIDIA_INSECURE_COOKIE", None)
-            for name in entry.NEEDED:
-                with mock.patch.dict(os.environ, {name: ""}):
-                    answer = call("GET", "/api/site")
-                    self.assertEqual(503, answer["statusCode"])
-                    self.assertIn(name, answer["body"])
-            with mock.patch.object(communautes, "BASE", db.DB_NAME):
-                self.assertEqual(503, call("GET", "/api/site")["statusCode"])
-            for headers in ({}, {"x-opidia-origin": "autre"}):
-                self.assertEqual((409, "origin"), (lambda a: (a["statusCode"], json.loads(a["body"])["error"]))(call("GET", "/api/site", headers=headers)))
-            self.assertEqual({"site": "https://opidia.example"}, json.loads(call("GET", "/api/site")["body"]))
-            made = call("PUT", path, {"name": "La promo", "url": self.paper(1)})
-            self.assertEqual(200, made["statusCode"], made["body"])
-            self.assertNotIn("Set-Cookie", made["headers"])
-            cookie = made["cookies"][0]
-            for part in ("Secure", "HttpOnly", "SameSite=Strict", "Path=" + path):
-                self.assertIn(part, cookie)
-            seen = call("GET", path, cookies=[cookie.split(";")[0]])
-            self.assertEqual("La promo", json.loads(seen["body"])["name"])
-            self.assertEqual(409, call("GET", path)["statusCode"])                              # sans l'accès : un statut que CloudFront laisse passer
-            self.assertEqual(410, call("GET", "/api/me")["statusCode"])                          # rien d'Opidia ne répond ici
-        self.assertEqual("", written.getvalue())
-
-    def test_the_pages_load_nothing_from_elsewhere(self):
-        """communautes/ : aucune ressource d'ailleurs, aucun programme dans la page, aucune clé demandée par ce service, aucun cookie lu."""
-        folder = os.path.join(ROOT, "communautes")
+    def test_the_page_loads_nothing_from_elsewhere(self):
+        """communautes.html : aucune ressource d'ailleurs, aucun programme dans la page, aucune clé demandée, aucun cookie lu. Et elle part avec le site."""
         text = {}
-        for name in os.listdir(folder):
-            with open(os.path.join(folder, name), encoding="utf-8") as f:
+        for name in ("communautes.html", "app/communautes.js", "app/communautes.css"):
+            with open(os.path.join(ROOT, "web", name), encoding="utf-8") as f:
                 text[name] = f.read()
         from tools import publier
-        self.assertEqual({"site-communautes/" + name for name in text}, set(publier.communities()))        # leur propre dossier dans le zip
-        self.assertFalse([name for name in publier.site() if "communautes" in name])                       # et rien dans celui d'Opidia
-        page, script = text["index.html"], text["communautes.js"]
-        self.assertEqual({"favicon.svg", "communautes.css", "communautes.js"}, set(re.findall(r'(?:src|href)="([^"]+)"', page)) - {"#", "#main"})
+        self.assertEqual({"site/" + name for name in text}, {name for name in publier.site() if "communautes" in name})
+        page, script = text["communautes.html"], text["app/communautes.js"]
+        self.assertEqual({"/favicon.svg", "app/communautes.css", "app/communautes.js"}, set(re.findall(r'(?:src|href)="([^"]+)"', page)) - {"#", "#main"})
+        self.assertIn("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'", page)
         self.assertNotRegex(page, r"<script(?! src=)|<style| style=| on\w+=")
-        self.assertNotRegex(text["communautes.css"], r"@import|url\((?!['\"]?data:)")
+        self.assertNotRegex(text["app/communautes.css"], r"@import|url\((?!['\"]?data:)")
         script = re.sub(r"/\*.*?\*/", "", script, flags=re.S)
-        for word in ("navigator.credentials", "document.cookie", "sendBeacon", "XMLHttpRequest", "innerHTML +=", "eval("):
+        for word in ("navigator.credentials", "document.cookie", "sendBeacon", "XMLHttpRequest", "innerHTML +=", "eval(", " style="):
             self.assertNotIn(word, script)
         self.assertEqual([], re.findall(r"""['"]https?://[^'"]+""", script))
 
     def test_too_many_requests_without_keeping_the_address(self):
         path, invite = self.make()
-        who = Browser("203.0.113.9")
-        codes = [who.call("POST", "/api/ouvrir", {"invite": invite})[0] for _ in range(301)]
+        who = Person("203.0.113.9")
+        codes = [who.call("POST", "/api/groupes/ouvrir", {"invite": invite})[0] for _ in range(301)]
         self.assertEqual((200, 429), (codes[299], codes[300]))
-        kept = json.dumps(list(self.groups.limits.find()), default=str)
-        self.assertNotIn("203.0.113.9", kept)
+        kept = json.dumps(list(self.db.limits.find()), default=str)
         self.assertNotIn(path[-24:], kept)
+        self.assertNotIn("203.0.113.9", kept)
 
-    def test_the_errors_say_neither_the_group_nor_who(self):
-        import io
-        from server import communautes
+    def test_the_newspaper_does_not_see_who_shows_its_photo(self):
+        """La photo passe par le serveur ; la page ne reçoit jamais son adresse chez le journal."""
+        import base64
+        from server import aws, press
+        from server.app import Request, handle
         path, invite = self.make()
-        with mock.patch.object(communautes, "_une", side_effect=RuntimeError(path)), mock.patch("sys.stderr", io.StringIO()) as log:
-            self.assertEqual(500, self.owner.call("GET", path)[0])
-            self.assertIn("RuntimeError", log.getvalue())
-            self.assertNotIn(path[-24:], log.getvalue())
+        self.papers[self.paper(2)] = '<meta property="og:title" content="Avec une photo"><meta property="og:image" content="https://img.a2.fr/p.jpg">'
+        added = self.owner.ok("POST", path + "/articles", {"url": "https://a2.fr/une-nouvelle-bien-longue-2"})["id"]
+        shown = self.owner.ok("GET", path)
+        self.assertEqual({"Avec une photo": True, "Une nouvelle numéro 1 parmi beaucoup": False}, {x["title"]: x["photo"] for x in shown["items"]})
+        self.assertNotIn("img.a2.fr", json.dumps(shown))
+        asked = []
 
-    def test_closed_the_app_does_not_mention_it(self):
-        kept = os.environ.pop("OPIDIA_COMMUNAUTES", None)
-        for path in ("/api/version", "/api/me"):
-            self.assertNotIn("communautes", Person().ok("GET", path))
-        with mock.patch.dict(os.environ, {"OPIDIA_COMMUNAUTES": "https://groupes.example/"}):
-            self.assertEqual("https://groupes.example", Person().ok("GET", "/api/version")["communautes"])
-        if kept:
-            os.environ["OPIDIA_COMMUNAUTES"] = kept
+        def picture(url):
+            asked.append(url)
+            return press.Picture("image/jpeg", b"\xff\xd8photo")
+        with mock.patch.object(press, "picture", picture):
+            status, headers, data = handle(Request("GET", "/api/groupes/photo/" + added))       # sans compte : une invitation se lit avant de s'inscrire
+            self.assertEqual((200, b"\xff\xd8photo", ["https://img.a2.fr/p.jpg"]), (status, data, asked))
+            self.assertEqual(("image/jpeg", "nosniff"), (dict(headers)["Content-Type"], dict(headers)["X-Content-Type-Options"]))
+            answer = aws.handler({"rawPath": "/api/groupes/photo/" + added, "headers": {}, "requestContext": {"http": {"method": "GET", "sourceIp": "1.2.3.4"}}}, None)
+            self.assertEqual((True, b"\xff\xd8photo"), (answer["isBase64Encoded"], base64.b64decode(answer["body"])))
+        first = [x["id"] for x in shown["items"] if not x["photo"]][0]
+        for wrong in (first, "0" * 24):
+            self.found("no_photo", self.owner.call("GET", "/api/groupes/photo/" + wrong))
+        with mock.patch.object(press, "picture", side_effect=press.Unreadable("panne")):
+            self.found("no_photo", self.owner.call("GET", "/api/groupes/photo/" + added))
+        with mock.patch.dict(os.environ, {"OPIDIA_COMMUNAUTES": "non"}):
+            self.found("address", self.owner.call("GET", "/api/groupes/photo/" + added))
+
+    def test_closed_nothing_opens_and_nothing_is_said(self):
+        path, invite = self.make()
+        for value in ("", "non", "https://groupes.example"):                    # une ancienne valeur, une adresse, ne l'ouvre pas
+            with mock.patch.dict(os.environ, {"OPIDIA_COMMUNAUTES": value}):
+                for where in ("/api/version", "/api/me"):
+                    self.assertNotIn("communautes", self.owner.ok("GET", where))
+                for call in (("GET", "/api/groupes"), ("GET", path), ("POST", "/api/groupes/ouvrir", {"invite": invite})):
+                    self.assertEqual((404, "address"), (lambda a: (a[0], a[1]["error"]))(self.owner.call(*call)))
+        for where in ("/api/version", "/api/me"):
+            self.assertIs(True, self.owner.ok("GET", where)["communautes"])
 
 
 if __name__ == "__main__":

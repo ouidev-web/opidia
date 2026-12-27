@@ -1623,7 +1623,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       </section>
       <section id="su-in" hidden>
         <p class="lead" id="su-hello" data-live></p>
-        <p class="su-go"><a class="btn" href="app.html">Open Opidia</a><button class="btn quiet" type="button" id="su-out">Sign out</button></p>
+        <p class="su-go"><a class="btn" id="su-go" href="app.html">Open Opidia</a><button class="btn quiet" type="button" id="su-out">Sign out</button></p>
       </section>
       <section id="su-off" hidden>
         <p class="lead">The server is not answering.</p>
@@ -2037,7 +2037,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">Figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2026.12.30</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2026.12.31</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span></div></div>
 
@@ -4052,13 +4052,12 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     key_unknown: 'No account matches this passkey. It may have been deleted: you can create an account.', key_taken: 'This passkey already has an account. Choose "Sign in".',
     key_none: 'This browser does not know passkeys. Update it, or try another device.', key_stopped: 'Nothing was done: the request was cancelled, or it took too long.',
     key_site: 'Passkeys do not work at this address.' };
-  var suGroups = '';      /* where the communities' front pages live, a separate service (server/communautes.py); empty: closed */
   function stage(phase) {   /* "test" or "pilote": shows the passages marked data-only for this stage */
     if (phase === 'test') document.documentElement.setAttribute('data-phase', phase); else document.documentElement.removeAttribute('data-phase');
   }
   fetch('/api/version').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d) return;
-    stage(d.phase); suGroups = d.communautes || '';
+    stage(d.phase);
     if (typeof d.code === 'string' && /^https:\/\//.test(d.code)) {   /* the code is published: the links marked data-code-link lead to it */
       document.documentElement.setAttribute('data-code', '');
       document.querySelectorAll('a[data-code-link]').forEach(function (a) { a.href = d.code; });
@@ -4072,17 +4071,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     ['su-key', 'su-code', 'su-who', 'su-in', 'su-off'].forEach(function (id) { $(id).hidden = id !== step; });
     $('su-note').hidden = step !== 'su-key' && step !== 'su-code';      /* the three phases are read before creating the account; they do not push the questions down the screen */
     $('su-why').hidden = $('su-later').hidden = SU.phase === 'test';
-    $('su-back').hidden = $('su-note').hidden || !/^#groupes/.test(suMark('opidia-back'));      /* sent here by a community: say what the passkey is for, and where one goes next */
+    $('su-back').hidden = $('su-note').hidden || suMark('opidia-back') !== '#groupes';      /* sent here by a community: say what the passkey is for, and where one goes next */
   }
   function suMark(name, value) {   /* a mark that lives as long as the tab; read with no value, removed with '' */
     try { if (value === undefined) return sessionStorage.getItem(name) || ''; if (value) sessionStorage.setItem(name, value); else sessionStorage.removeItem(name); } catch (err) {}
     return '';
-  }
-  function suLeave() {      /* signing out closes the communities too, in every tab, then comes back here (lock, communautes/communautes.js) */
-    var open = '';
-    try { open = suGroups && localStorage.getItem('opidia-communautes'); localStorage.removeItem('opidia-communautes'); } catch (err) {}
-    if (open) location.href = suGroups + '/#verrou=entrer';
-    return !!open;
   }
   var suShelf = '';          /* où l'application range les cartes passées de ce compte et la suite de ses thèmes, dans ce navigateur (skipKey et flowKey, web/app/app.js) */
   function suState(account) {
@@ -4136,10 +4129,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function suEnter() {   /* into the app, on the screen the person came from when the app sent them here */
     var back = suMark('opidia-back');
     suMark('opidia-back', ''); suMark('opidia-ask', '');
-    location.href = 'app.html' + (/^#[\w\/.%-]*$/.test(back) ? back : '');
+    location.href = back === '#groupes' ? 'communautes.html' : 'app.html' + (/^#[\w\/.%-]*$/.test(back) ? back : '');
   }
   $('su-down').addEventListener('click', function () { $('su').scrollIntoView({ block: 'start' }); $(SU.phase === 'test' ? 'su-digits' : 'su-b3').focus({ preventScroll: true }); });
   $('su-later').addEventListener('click', function (e) { e.preventDefault(); suEnter(); });
+  $('su-go').addEventListener('click', function (e) { e.preventDefault(); suEnter(); });
   function suAfter(account) {   /* signed in: the three questions now (test version, or sent by the app), or straight into the app */
     if (account.complete || !(SU.phase === 'test' || SU.ask)) { suEnter(); return; }
     if (SU.countries.length) { suState(account); $('su-country').focus(); } else suCheck();
@@ -4207,7 +4201,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (p.zip && p.state !== 'down' && !code) { suError('su-e2', { error: p.state !== 'ok' ? 'zip' : p.list.length ? 'town' : 'town_none' }); $(p.list.length ? 'su-towns' : 'su-zip').focus(); return; }
     suSend(this, 'su-e2', 'PUT', 'me', { country: $('su-country').value, sex: sex.value, birth: year, town: code ? { zip: p.zip, code: code } : null }, suEnter);
   });
-  $('su-out').addEventListener('click', function () { suApi('DELETE', 'session').then(function () { try { localStorage.removeItem('opidia-passees-' + suShelf); localStorage.removeItem('opidia-suite-' + suShelf); } catch (err) {} if (suLeave()) return; suState(null); }, function () { suShow('su-off'); }); });
+  $('su-out').addEventListener('click', function () { suApi('DELETE', 'session').then(function () { try { localStorage.removeItem('opidia-passees-' + suShelf); localStorage.removeItem('opidia-suite-' + suShelf); sessionStorage.removeItem('opidia-groupe'); } catch (err) {} suState(null); }, function () { suShow('su-off'); }); });
   $('su-again').addEventListener('click', suCheck);
 
   /* ---------- Custom feed page: one setting to try ---------- */
