@@ -418,6 +418,11 @@ La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pa
 « Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
 (4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
 
+La version 2027.01.06 réunit les fils de la Une sur une seule ligne, dans l'en-tête : La Une, Pour vous, Communautés, Points chauds, Derniers arrivés
+(`subnav` dans `web/app/app.js`, et la même ligne dans `web/app/communautes.js`). Sur un téléphone, cette ligne défile de côté, et glisser le doigt de côté sur
+l'écran ouvre le fil voisin. « Communautés » mène droit à la Une de qui n'a qu'une communauté (`communautes.html#une`). Un titre long agrandit la grande carte
+de la Une au lieu de sortir de la photo. Rien ne change dans le serveur, sauf son numéro : aucune variable de plus, rien de neuf dans la base.
+
 La version 2027.01.05 resserre le deuxième rôle d'une personnalité : il n'est donné que si le public la connaît presque autant pour lui que
 pour le premier (`server/ia.py`). « Dirigeants » réunit les personnes connues pour une entreprise. Le catalogue est en version 29 : les fiches
 à deux rôles ont été relues, 734 deuxièmes rôles sont retirés, aucun premier rôle ne change. `roles.VERSION` passe à 4 : une page hors catalogue

@@ -24,11 +24,15 @@ button,input{font:inherit;color:inherit} button{cursor:pointer}
 /* Pour une personne connectée : le sous-menu « La Une · Communautés » et les onglets de l'application, comme dans app.css */
 .sub-nav{display:flex;flex:0 1 auto;gap:3px;min-width:0;margin:0 auto;padding:4px;border-radius:15px;background:var(--panel)}
 .sub-nav a{flex:1 1 auto;min-width:0;padding:8px 14px;overflow:hidden;border-radius:11px;color:var(--muted);font-size:.92rem;font-weight:700;text-align:center;text-decoration:none;text-overflow:ellipsis;white-space:nowrap} .sub-nav a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 1px 5px rgb(0 0 0/.14)}
+/* Les fils de la Une sur une seule ligne, comme dans l'application (app.css, « .sub-nav.feeds ») : chaque nom garde sa largeur ; trop longue, la ligne défile de côté et son bord s'estompe. */
+.sub-nav.feeds{position:relative;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain} .sub-nav.feeds::-webkit-scrollbar{display:none} .sub-nav.feeds a{flex:none;overflow:visible}
+.sub-nav.sn-more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)} .sub-nav.sn-more::after{content:"";flex:0 0 16px}
+.sub-nav.sn-more.sn-back{-webkit-mask-image:linear-gradient(to right,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
 .tabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;margin:0 -16px 18px;padding:0 16px;border-bottom:1px solid var(--rule);background:var(--paper)}
 .tabs a{display:flex;flex:1;align-items:center;justify-content:center;gap:7px;padding:12px 4px;border-bottom:2.5px solid transparent;color:var(--muted);font-size:.95rem;font-weight:600;text-decoration:none} .tabs a[aria-current]{border-color:var(--ink);color:var(--ink)}
 .tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:620px){
-  .top{min-height:56px;padding:8px 0} .has-sub.top{gap:8px} .has-sub .logo span{display:none} .has-sub .logo svg{width:27px;height:27px;margin:0} .sub-nav{flex:1 1 auto;margin:0} .sub-nav a{padding:8px 6px;font-size:.86rem}
+  .top{min-height:56px;padding:8px 0} .has-sub.top{gap:8px} .has-sub .logo span{display:none} .has-sub .logo svg{width:27px;height:27px;margin:0} .sub-nav{flex:1 1 auto;margin:0} .sub-nav a{padding:8px 6px;font-size:.86rem} .sub-nav.feeds a{padding:8px;font-size:.84rem;letter-spacing:0}
   .tabs{position:fixed;top:auto;left:0;right:0;bottom:0;margin:0;padding:0 6px env(safe-area-inset-bottom);border-top:1px solid var(--rule);border-bottom:0}
   .tabs a{flex-direction:column;gap:2px;padding:8px 2px 7px;border:0;font-size:.7rem} .tabs svg{width:23px;height:23px}
   .inside{padding-bottom:calc(96px + env(safe-area-inset-bottom))} .inside .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -37,7 +41,7 @@ button,input{font:inherit;color:inherit} button{cursor:pointer}
 /* Passer d'une communauté à l'autre */
 .mine{display:flex;gap:6px;margin:0 -16px 14px;padding:2px 16px;overflow-x:auto;scrollbar-width:none} .mine::-webkit-scrollbar{display:none}
 .mine a{flex:none;display:inline-flex;align-items:center;max-width:15rem;min-height:36px;padding:5px 14px;border:1px solid var(--rule);border-radius:999px;font-size:.86rem;font-weight:600;text-decoration:none}
-.mine a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .mine a[aria-current]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.mine a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .mine a[aria-current]{border-color:var(--ink);background:var(--ink);color:var(--paper)} .mine .new{border-style:dashed;color:var(--muted)}
 
 h1{margin:4px 0 6px;font-size:1.55rem;font-weight:800;overflow-wrap:anywhere} h1+.mut{margin:0 0 16px}
 .sec{margin:28px 0 2px;font-size:1.08rem;font-weight:800} .over{color:var(--muted);font-size:.86rem;font-weight:600}

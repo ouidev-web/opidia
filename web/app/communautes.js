@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var STR = {
-    title: ['Communautés · Opidia', 'Communities · Opidia'], comms: ['Communautés', 'Communities'], brief: ['En bref', 'TL;DR'], brief_wait: ["L'IA lit l'article…", 'The AI is reading the article…'], brief_by: ["Résumé écrit par une IA à partir de l'article de {0}. Elle peut se tromper : c'est l'article qui fait foi.", 'Summary written by an AI from the article of {0}. It can be wrong: the article is what counts.'], brief_none: ["Pas de résumé : {0} ne laisse pas lire assez de cet article. Lisez-le sur son site.", 'No summary: {0} does not let us read enough of this article. Read it on its site.'],
+    title: ['Communautés · Opidia', 'Communities · Opidia'], comms: ['Communautés', 'Communities'], t_mine: ['Pour vous', 'For you'], t_recent: ['Derniers arrivés', 'Latest'], add_one: ['Nouvelle', 'New'], brief: ['En bref', 'TL;DR'], brief_wait: ["L'IA lit l'article…", 'The AI is reading the article…'], brief_by: ["Résumé écrit par une IA à partir de l'article de {0}. Elle peut se tromper : c'est l'article qui fait foi.", 'Summary written by an AI from the article of {0}. It can be wrong: the article is what counts.'], brief_none: ["Pas de résumé : {0} ne laisse pas lire assez de cet article. Lisez-le sur son site.", 'No summary: {0} does not let us read enough of this article. Read it on its site.'],
     data_6: ["« En bref » : quand quelqu'un le demande, le serveur d'Opidia lit l'article chez le journal et envoie son texte à une IA, qui écrit le résumé. Rien sur vous ni sur la communauté ne part avec. Le résumé est gardé 7 jours.", '"TL;DR": when someone asks for it, the Opidia server reads the article at the newspaper and sends its text to an AI, which writes the summary. Nothing about you or the community goes with it. The summary is kept for 7 days.'], t_news: ['La Une', 'Front page'], t_heat: ['Points chauds', 'Hot spots'], t_rate: ['Popularité', 'Popularity'], t_search: ['Chercher', 'Search'], t_feed: ['Opinion', 'Opinion'], t_reco: ['MyIA', 'MyAI'], all: ['Tout Opidia', 'All of Opidia'], close: ['Fermer', 'Close'], cancel: ['Annuler', 'Cancel'], retry: ['Réessayer', 'Try again'], wait: ['Un instant…', 'One moment…'],
     mine: ['Mes communautés', 'My communities'], mine_t: ['La Une d\'un groupe, choisie par celles et ceux qui la lisent.', 'A group\'s front page, chosen by the people who read it.'],
     mine_0: ['Aucune communauté pour le moment. Ouvrez une invitation, ou créez la vôtre.', 'No community for now. Open an invitation, or create your own.'],
@@ -139,16 +139,25 @@
      l'onglet « La Une ». Sans compte (une invitation ouverte), ni onglets ni sous-menu : seulement « Tout Opidia ». */
   var TABS = [['news', 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7'], ['rate', 'M3 17l6-6 4 4 8-9M15 6h6v6'], ['search', 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5'],
     ['feed', 'M20.5 11.5c0 4.1-3.8 7.5-8.5 7.5-1.3 0-2.6-.3-3.7-.8L3.5 19.5l1.4-3.9A7 7 0 0 1 3.5 11.5C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.5z'], ['reco', 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z']];
+  /* La ligne des fils de la Une, comme dans l'application (web/app/app.js, subnav) : trop longue pour un téléphone, elle défile de côté, « Communautés » au milieu. */
+  function strip() {
+    var nav = $('sub'), now = nav.querySelector('[aria-current]');
+    nav.classList.remove('sn-more', 'sn-back');
+    if (nav.scrollWidth > nav.clientWidth + 2) nav.classList.add('sn-more');
+    nav.scrollLeft = now.offsetLeft - (nav.clientWidth - now.offsetWidth) / 2;
+    nav.classList.toggle('sn-back', nav.scrollLeft > 6);
+  }
   function frame() {
     var inside = !!WHO;
     document.documentElement.lang = LANG; document.title = t('title');
     $('top').classList.toggle('has-sub', inside); document.body.classList.toggle('inside', inside);
     $('sub').hidden = $('tabs').hidden = !inside; $('sub').setAttribute('aria-label', t('t_news')); $('tabs').setAttribute('aria-label', 'Opidia');
-    $('sub').innerHTML = '<a href="app.html#news">' + t('t_news') + '</a><a href="#" aria-current="page">' + t('comms') + '</a><a href="app.html#heat">' + t('t_heat') + '</a>';
+    $('sub').innerHTML = '<a href="app.html#news">' + t('t_news') + '</a><a href="app.html#news/mine">' + t('t_mine') + '</a><a href="#une" aria-current="page">' + t('comms') + '</a><a href="app.html#heat">' + t('t_heat') + '</a><a href="app.html#news/recent">' + t('t_recent') + '</a>';
+    if (inside) strip();
     $('tabs').innerHTML = TABS.map(function (x, i) { return '<a href="app.html#' + x[0] + '"' + (i ? '' : ' aria-current="page"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + x[1] + '"/></svg>' + t('t_' + x[0]) + '</a>'; }).join('');
     $('all').textContent = t('all') + ' ›'; $('all').href = 'index.html'; $('all').hidden = inside;
     $('mine').hidden = !NOW || !MINE.length; $('mine').setAttribute('aria-label', t('mine'));
-    $('mine').innerHTML = MINE.map(function (x) { return '<a href="#g=' + x.id + '"' + (NOW && NOW.id === x.id ? ' aria-current="page"' : '') + '><span dir="auto">' + esc(x.name) + '</span></a>'; }).join('');
+    $('mine').innerHTML = MINE.map(function (x) { return '<a href="#g=' + x.id + '"' + (NOW && NOW.id === x.id ? ' aria-current="page"' : '') + '><span dir="auto">' + esc(x.name) + '</span></a>'; }).join('') + '<a class="new" href="#">+ ' + t('add_one') + '</a>';
     $('foot').innerHTML = '<div class="row"><a href="index.html">' + t('about') + '</a><button type="button" class="lnk" data-act="data">' + t('data') + '</button><button type="button" class="lnk" data-act="lang" lang="' + (LANG === 'en' ? 'fr' : 'en') + '">' + (LANG === 'en' ? 'Français' : 'English') + '</button></div>';
   }
   function show(html) { frame(); main.innerHTML = html; var h = main.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (!MARK) window.scrollTo(0, 0); }
@@ -233,6 +242,10 @@
     if (h.i) { history.replaceState(null, '', '#'); openInvitation(h.i, false); return; }          /* le secret quitte l'adresse avant la première demande */
     if (h.u) { tab('article', h.u); history.replaceState(null, '', '#proposer'); choose(); return; }
     if (here === '#proposer') { choose(); return; }
+    if (here === '#une') {          /* « Communautés », dans l'en-tête : qui n'a qu'une communauté arrive droit sur sa Une */
+      history.replaceState(null, '', MINE.length === 1 ? '#g=' + MINE[0].id : '#');
+      if (MINE.length === 1) { route(); return; }
+    }
     if (!/^[0-9a-f]{24}$/.test(h.g || '')) { home(); return; }
     if (!WHO) { if (invitation && invitation.group === h.g) openInvitation(invitation.secret, false); else closed(here); return; }
     call('GET', 'groupes/' + h.g).then(function (d) {
@@ -368,6 +381,31 @@
     FORMS[f.getAttribute('data-form')](f).then(function () { b.disabled = false; }, function (err) { b.disabled = false; out.textContent = message(err); });
   });
   window.addEventListener('hashchange', route);
+  $('sub').addEventListener('scroll', function () { this.classList.toggle('sn-back', this.scrollLeft > 6); }, { passive: true });
+  $('sub').addEventListener('wheel', function (e) { if (this.classList.contains('sn-more') && !e.deltaX && e.deltaY) { this.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });          /* à la souris : la molette fait défiler la ligne des fils */
+  /* Glisser le doigt de côté ouvre le fil voisin de l'en-tête, comme dans l'application : même geste net, mêmes endroits laissés tranquilles. */
+  (function () {
+    var from = null;
+    function aside(el) { for (; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; }
+    document.addEventListener('touchstart', function (e) {
+      var p = e.touches[0], el = e.target;
+      from = null;
+      if (e.touches.length !== 1 || $('sub').hidden || $('pop').open) return;
+      if (p.clientX < 24 || p.clientX > innerWidth - 24 || !el.closest || el.closest('input, textarea, select, [contenteditable]') || aside(el)) return;
+      if ([].some.call(main.querySelectorAll('input:not([readonly]), textarea'), function (i) { return i.value; })) return;          /* un lien ou un nom est en train d'être écrit : il ne se perd pas */
+      from = { x: p.clientX, y: p.clientY, at: Date.now() };
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) from = null; }, { passive: true });
+    document.addEventListener('touchcancel', function () { from = null; }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      var p = e.changedTouches[0], dx, dy, was = from, all = [].slice.call($('sub').querySelectorAll('a')), to;
+      from = null;
+      if (!was) return;
+      dx = p.clientX - was.x; dy = p.clientY - was.y;
+      to = all[all.indexOf($('sub').querySelector('[aria-current]')) + (dx < 0 ? 1 : -1)];
+      if (to && Math.abs(dx) >= 64 && Math.abs(dx) > 2.2 * Math.abs(dy) && Date.now() - was.at < 700) to.click();
+    }, { passive: true });
+  })();
   /* Une déconnexion, ou une autre personne, dans un autre onglet : ce qui est à l'écran se ferme ici aussi. */
   function check() {
     if (document.hidden || !WHO) return;

@@ -211,12 +211,16 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .sub-nav{display:flex;flex:0 1 auto;gap:3px;min-width:0;margin:0 auto;padding:4px;border-radius:15px;background:var(--panel)} .sub-nav[hidden]{display:none}
 .sub-nav a{flex:1 1 auto;min-width:0;padding:8px 14px;overflow:hidden;border-radius:11px;color:var(--muted);font-size:.92rem;font-weight:700;text-align:center;text-decoration:none;text-overflow:ellipsis;white-space:nowrap} .sub-nav a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 1px 5px rgb(0 0 0/.14)}
 .has-sub .bal{margin-left:0}
+/* La Une : ses fils sur une seule ligne. Chaque nom garde sa largeur. Si la ligne est plus longue que la place (« sn-more », posé par subnav), elle défile de côté et son bord s'estompe du côté où il reste des noms. */
+.sub-nav.feeds{position:relative;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain} .sub-nav.feeds::-webkit-scrollbar{display:none} .sub-nav.feeds a{flex:none;overflow:visible}
+.sub-nav.sn-more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)} .sub-nav.sn-more::after{content:"";flex:0 0 16px}
+.sub-nav.sn-more.sn-back{-webkit-mask-image:linear-gradient(to right,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
 @media (max-width:620px){
   .top{min-height:56px;padding:8px 0} .has-sub.top{gap:8px}
   .has-sub .logo span,.has-sub .tag,.has-sub .bal b,.has-sub .bal>.ico{display:none} .has-sub .logo svg{width:27px;height:27px;margin:0} .has-sub .bal{padding:3px}
-  .sub-nav{flex:1 1 auto;margin:0} .sub-nav a{padding:8px 6px;font-size:.86rem}
+  .sub-nav{flex:1 1 auto;margin:0} .sub-nav a{padding:8px 2px;font-size:clamp(.68rem,3.35vw,.86rem)} .sub-nav.feeds a{padding:8px;font-size:.84rem;letter-spacing:0}          /* trois noms entiers : la taille suit la largeur de l'écran, la place libre se répartit entre les noms */
 }
-@media (max-width:380px){.sub-nav a{padding:8px 3px;font-size:.8rem}} @media (max-width:340px){.sub-nav{gap:0;padding:3px} .sub-nav a{padding:8px 1px;font-size:.71rem;letter-spacing:-.015em}}
+@media (max-width:340px){.sub-nav{gap:0;padding:3px} .sub-nav a{padding:8px 1px;letter-spacing:-.015em}}
 .bar{display:flex;align-items:center;gap:8px;margin:0 0 12px} .bar .seg{flex:none}
 /* Un rappel sous la ligne de choix : le réglage qui trie ce qu'on voit, et le lien pour le changer */
 .note-l{margin:-4px 0 12px;color:var(--muted);font-size:.84rem;line-height:1.4} .note-l a{margin-left:4px;color:var(--ink);font-weight:700;text-underline-offset:.18em}
@@ -338,11 +342,11 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .lead .sheet .shot{margin:0;border-radius:0}
 .look .about{margin-top:14px} .about .lab{margin:0 0 6px;font-size:.88rem;font-weight:700} .about label+p{margin-top:7px} .about-list ol{margin-top:4px} .about .lnk{margin-top:4px}
 .hero{margin:0 0 4px;overflow:hidden;border:1px solid var(--rule);border-radius:22px} .hero:has(.menu:not([hidden])){overflow:visible} .hero .press{overflow:hidden;border-radius:21px 21px 0 0}          /* le menu « ⋯ » dépasse de la carte */
-.hero .press{position:relative;margin:0;color:#fff} .hero .cv{display:block;width:100%;aspect-ratio:1.5;max-height:360px} .hero .press::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgb(0 0 0/.88),rgb(0 0 0/.08) 62%,rgb(0 0 0/.28))}
-.hero-badge{position:absolute;top:12px;left:12px;z-index:1;padding:4px 12px;border-radius:999px;background:var(--paper);color:var(--ink);font-size:.72rem;font-weight:800}
-.hero-txt{position:absolute;left:16px;right:16px;bottom:14px;z-index:1} .hero-txt small{display:block;margin:0 0 5px;font:700 .92rem/1.2 var(--logo)} .hero-txt b{display:block;font:700 1.5rem/1.14 var(--logo);overflow-wrap:anywhere} .hero .press:hover span{text-decoration:none} .hero .press:hover b{text-decoration:underline}
+.hero .press{position:relative;display:grid;margin:0;color:#fff} .hero .press::before{content:"";grid-area:1/1;align-self:start;width:100%;aspect-ratio:1.5;max-height:360px} .hero .cv{position:absolute;inset:0;display:block} .hero .press::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgb(0 0 0/.88),rgb(0 0 0/.08) 62%,rgb(0 0 0/.28))}          /* « ::before » donne la hauteur de la photo quand le titre est court ; un titre long agrandit la carte, il ne sort plus de la photo */
+.hero-badge{position:absolute;top:12px;left:12px;z-index:2;padding:4px 12px;border-radius:999px;background:var(--paper);color:var(--ink);font-size:.72rem;font-weight:800}
+.hero-txt{grid-area:1/1;align-self:end;position:relative;z-index:1;padding:46px 16px 14px;background:linear-gradient(to top,rgb(0 0 0/.6) calc(100% - 52px),rgb(0 0 0/0));text-shadow:0 1px 3px rgb(0 0 0/.5)} .hero-txt small{display:block;margin:0 0 5px;font:700 .92rem/1.2 var(--logo)} .hero-txt b{display:block;font:700 1.5rem/1.14 var(--logo);overflow-wrap:anywhere} .hero .press:hover span{text-decoration:none} .hero .press:hover b{text-decoration:underline}
 .hero-foot{padding:10px 14px 14px} .hero-foot .on{margin:2px 0 0}
-.hero.noimg .cv,.hero.noimg .press::after{display:none} .hero.noimg .press{display:block;padding:14px 16px 2px;color:var(--ink)} .hero.noimg .hero-badge{position:static;display:inline-block;margin:0 0 10px;background:var(--ink);color:var(--paper)} .hero.noimg .hero-txt{position:static} .hero.noimg .hero-txt small{color:var(--muted)}
+.hero.noimg .cv,.hero.noimg .press::before,.hero.noimg .press::after{display:none} .hero.noimg .press{display:block;padding:14px 16px 2px;color:var(--ink)} .hero.noimg .hero-badge{position:static;display:inline-block;margin:0 0 10px;background:var(--ink);color:var(--paper)} .hero.noimg .hero-txt{position:static;padding:0;background:none;text-shadow:none} .hero.noimg .hero-txt small{color:var(--muted)}
 .ncard{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)} .ncard.numbered{grid-template-columns:24px minmax(0,1fr) 88px;gap:10px}
 .n-found{display:inline-block;margin:0 0 6px;padding:2px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--muted);font-size:.72rem;font-weight:700}
 .lead-in .how{display:flex;align-items:center;gap:8px;margin-top:2px} .art-n{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:8px 0 0} .how .info,.art-n .info{width:24px;height:24px;font-size:.84rem} .share-go{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 10px} .share-go small{color:var(--muted);font-size:.76rem}
@@ -463,7 +467,7 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
   .pf-row{flex-wrap:nowrap;margin:0 -16px 8px;padding:0 16px;overflow-x:auto;scrollbar-width:none} .pf-row>*{flex:none!important}
   .card-rate{margin-bottom:10px} #deck .rate5 [data-lv]{--d:48px} .deck-hint{margin-top:7px;font-size:.7rem;line-height:1.3} .deck-hint .s,.deck-hint.passed .g{display:none} .deck-hint.passed .s{display:inline}          /* peu de place : l'aide du geste, ou celle de « Passer » juste après l'avoir touché */
 }
-@media (max-width:620px){.lead-in{gap:8px 12px;padding:10px 13px} .lead-in .btn{padding:.5em 1.1em;font-size:.88rem} .hero .cv{aspect-ratio:1.85}}          /* la une : le premier titre, sa source et sa date plus tôt à l'écran */
+@media (max-width:620px){.lead-in{gap:8px 12px;padding:10px 13px} .lead-in .btn{padding:.5em 1.1em;font-size:.88rem} .hero .press::before{aspect-ratio:1.85} .hero-txt b{font-size:1.34rem;line-height:1.16}}          /* la une : le premier titre, sa source et sa date plus tôt à l'écran */
 .seal-res{flex:none}
 @container (max-height:262px){.face .seal{gap:6px;padding:8px} .face .seal-me{gap:3px} .face .seal-me i{width:46px;height:46px;border-width:2.5px} .face .seal-me b{font-size:1.12rem} .face .seal-me small{font-size:.8rem} .face .seal-res em{padding-top:6px} .face .seal-p{padding-bottom:7px} .face .mini.wait{margin-bottom:7px}}          /* petite carte : on garde le visage, le mot et l'avis général */
 
@@ -540,15 +544,12 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .form .fb-k label{position:relative;font-weight:600} .form .fb-k input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .fb-k span{display:block;padding:8px 14px;border:1px solid var(--rule);border-radius:999px} .fb-k :checked+span{border-color:var(--ink);background:var(--ink);color:var(--paper)} .fb-k :focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 /* Les communautés de la personne, au-dessus de la Une : leurs noms sur une ligne qu'on fait défiler, et de quoi en créer une */
-.cm{display:flex;align-items:center;gap:6px;margin:0 -16px 12px;padding:2px 16px;overflow-x:auto;scrollbar-width:none} .cm::-webkit-scrollbar{display:none}
-.cm b{flex:none;margin-right:2px;font-size:.86rem}
-.cm a{flex:none;display:inline-flex;align-items:center;max-width:14rem;min-height:36px;padding:5px 14px;border:1px solid var(--rule);border-radius:999px;font-size:.86rem;font-weight:600;text-decoration:none}
-.cm a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cm a:hover{border-color:var(--muted)} .cm .cm-new{border-style:dashed;color:var(--muted)}
 .cm-0{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:11px 13px;border-radius:16px;background:var(--panel);font-size:.86rem;line-height:1.4}
 .cm-0 p{flex:1;min-width:0;color:var(--muted)} .cm-0 b{display:block;color:var(--ink);font-size:.95rem} .cm-0 .btn{flex:none;padding:.5em 1.1em;font-size:.88rem;text-decoration:none}
 /* Après la première visite d'un écran, son texte de présentation se range derrière un « i » : il reste l'action */
 .lead-s{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 12px} .lead-s .btn{padding:.5em 1.1em;font-size:.88rem}
-.nw-row{align-items:center} .nw-row .share-go{margin-left:auto} @media (max-width:520px){.nw-row .share-go small{display:none}} .nw-row .btn{padding:.5em 1.1em;font-size:.88rem;background:var(--ink);color:var(--paper)}
+.nw-row{flex-wrap:nowrap;align-items:center} .nw-row.mine{flex-wrap:wrap} .pf-row.nw-row>.pick{flex:0 1 auto!important;min-width:0} .nw-row .share-go{flex:none;margin-left:auto}          /* une seule ligne : la liste des catégories se resserre avant que le bouton ne passe dessous ; « Pour vous » a un bouton de plus et peut passer à la ligne */
+@media (max-width:520px){.nw-row .share-go small{display:none}} .nw-row .btn{padding:.5em 1.1em;font-size:.88rem;background:var(--ink);color:var(--paper)} @media (max-width:380px){.nw-row .btn{padding:.5em .85em;font-size:.84rem}}
 .lead-p{color:var(--muted);font-size:.95rem;line-height:1.45} .lead-p b{display:block;margin:0 0 4px;color:var(--ink);font-size:1.15rem}
 .pop .how{display:flex;align-items:center;gap:8px;margin-top:10px} .wl-go li{padding-bottom:10px}
 /* « Suivre », à droite du lien de retour ; et la liste « Mes suivis » */
