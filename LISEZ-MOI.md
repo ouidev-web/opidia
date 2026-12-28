@@ -418,6 +418,12 @@ La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pa
 « Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
 (4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
 
+La version 2027.01.05 resserre le deuxième rôle d'une personnalité : il n'est donné que si le public la connaît presque autant pour lui que
+pour le premier (`server/ia.py`). « Dirigeants » réunit les personnes connues pour une entreprise. Le catalogue est en version 29 : les fiches
+à deux rôles ont été relues, 734 deuxièmes rôles sont retirés, aucun premier rôle ne change. `roles.VERSION` passe à 4 : une page hors catalogue
+est relue par l'IA à sa prochaine ouverture. Les liens entre pages (`server/clickstream.json`) sont recalculés. Aucune variable de plus, aucune
+collection de plus.
+
 La version 2027.01.04 met la Une en premier : c'est le premier onglet et l'écran d'arrivée, avec ses communautés et ses points chauds. Chaque
 article montre sa catégorie, et la liste se filtre par catégorie. « Pour vous » réunit les journaux et les catégories qu'on a choisis soi-même.
 « En bref » résume un article quand quelqu'un le demande (`server/bref.py`), à la Une comme dans une communauté. « Suivre » garde un sujet,

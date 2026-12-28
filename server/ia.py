@@ -47,7 +47,7 @@ Tu reçois sa fiche Wikipédia : un titre, une courte description et le début d
 
 « role1 » : le rôle pour lequel le public connaît le plus cette personne, d'après la fiche. Le rôle public peut passer avant le métier d'origine : une avocate qui tient une chronique régulière est d'abord « commentateur ».
 
-« role2 » : un second rôle distinct et important, écrit dans la fiche. Deux mots pour la même activité ne font pas deux rôles. Jamais « autre_personne », jamais le même que « role1 ». Au moindre doute, null.
+« role2 » : null pour la plupart des personnes. Un second rôle seulement si le public connaît cette personne presque autant pour lui que pour le premier : une seconde carrière publique, menée pendant des années, que la fiche met en avant. Ne font pas un second rôle : une formation ou un diplôme, un corps de fonctionnaires, un métier exercé avant d'être connu, un poste occupé un temps, une activité à côté du premier rôle (un sportif devenu dirigeant de club, un vidéaste qui a créé sa marque, un journaliste qui dirige sa rédaction, un acteur qui produit ses films), une étape vers le premier rôle (militant puis élu, ministre puis chef de gouvernement). Deux mots pour la même activité ne font pas deux rôles. Jamais « autre_personne », jamais le même que « role1 ». Au moindre doute, null.
 
 « preuve1 » et « preuve2 » : pour chaque rôle, trois à douze mots recopiés à l'identique de la fiche, qui le justifient. Pas de preuve dans la fiche : pas de rôle.
 
@@ -55,10 +55,12 @@ Tu reçois sa fiche Wikipédia : un titre, une courte description et le début d
 
 Règles de priorité :
 - Chef d'État ou de gouvernement d'un pays, en fonction ou ancien : « chef_etat » en premier, quel que soit le métier cité avant. Un pape ou un chef religieux reste « religieux ».
-- Élu, ministre, candidat à une élection ou chef de parti, aujourd'hui ou pendant une longue partie de sa vie : « responsable_politique » en premier, même si la fiche cite d'abord un autre métier (journaliste, avocat, acteur…). L'ancien métier va en second rôle.
+- Élu, ministre, candidat à une élection ou chef de parti, aujourd'hui ou pendant une longue partie de sa vie : « responsable_politique » en premier, même si la fiche cite d'abord un autre métier (journaliste, avocat, acteur…). L'ancien métier ne va en second rôle que si le public a d'abord connu cette personne pour lui.
 - Roi, reine, empereur, prince, princesse ou membre d'une famille royale : « souverain ». L'épouse ou l'époux d'un président n'en est pas un : « celebrite ».
 - Le patinage, la danse sur glace, la gymnastique, la natation synchronisée sont des sports : « autre_sportif », jamais « danseur ».
 - Un sélectionneur ou un entraîneur est « entraineur ». Un militaire n'est pas un militant.
+- « dirigeant » : seulement une personne connue du public parce qu'elle dirige, possède ou a fondé une entreprise. Un poste dans l'administration ou dans un cabinet ministériel, un emploi dans une entreprise, la présidence d'une association, d'un syndicat ou d'un organisme public ne suffisent pas. Qui dirige un club ou une fédération de sport est « entraineur ».
+- Une personne en politique (« chef_etat », « responsable_politique ») n'a « dirigeant » en second rôle que si elle dirige une entreprise aujourd'hui, ou si le public la connaissait déjà comme chef d'entreprise avant son entrée en politique.
 - L'ordre des mots de la fiche suit souvent l'ordre de la carrière, pas celui de la notoriété : choisis le rôle qui fait que cette personne a une page, pas le premier cité.
 
 Rôles :

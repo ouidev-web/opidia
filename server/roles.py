@@ -18,7 +18,8 @@ Changer cette liste ? Augmenter VERSION : les pages rangées par l'IA le seront 
 """
 from __future__ import annotations
 
-VERSION = 3      # 2 : l'IA donne aussi le pays de la personne ; 3 : les sujets ont une rubrique (23 décembre 2026)
+VERSION = 4      # 2 : l'IA donne aussi le pays de la personne ; 3 : les sujets ont une rubrique (23 décembre 2026) ;
+                 # 4 : le deuxième rôle est donné moins souvent, « dirigeant » veut dire connu pour une entreprise (28 décembre 2026)
 
 # Un classement par rôle ne se propose que s'il y a au moins ce nombre de pages notées dedans.
 MIN_PAGES = 3
@@ -62,7 +63,7 @@ _ROLES = (
     ("createur_web", "p-media", "vidéastes, streamers, influenceurs"),
     ("celebrite", "p-media",
      "personnes connues par leur vie publique ou leur entourage : miss, téléréalité, conjoints, proches"),
-    ("dirigeant", "p-business", "chefs d'entreprise, entrepreneurs, investisseurs, banquiers"),
+    ("dirigeant", "p-business", "chefs d'entreprise, entrepreneurs, investisseurs, banquiers, connus pour leur entreprise"),
     ("scientifique", "p-science", "chercheurs, médecins, ingénieurs, mathématiciens, astronautes, inventeurs"),
     ("intellectuel", "p-science", "philosophes, historiens, sociologues, économistes, essayistes"),
     ("religieux", "p-spiritual", "papes, prêtres, imams, rabbins, saints, prophètes, fondateurs de religion"),
@@ -322,6 +323,9 @@ BY_HAND = {
     "Q19947657": ("scientifique",),  # Rajaâ Cherkaoui El Moursli
     "Q3571949": ("humoriste", "animateur",),  # Yassine Belattar
     "Q131675555": ("humoriste",),  # Meryem Benoua
+    # Relecture du 28 décembre 2026
+    "Q190608": ("footballeur",),  # Rui Costa
+    "Q28741861": ("responsable_politique",),  # John McEntee
 }
 
 # ------------------------------------------------- le pays, corrigé à la main

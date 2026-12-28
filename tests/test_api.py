@@ -4182,9 +4182,10 @@ class Roles(ApiTest):
         self.assertEqual(len(self.sent), 1)                     # rangé une fois : on ne redemande pas
 
     def test_a_topic_keeps_its_category_when_no_rubric_fits_or_the_proof_is_invented(self):
+        from server import roles
         topic = self.open_thing({"rubrique": "autre_sujet", "preuve": ""})
         self.assertEqual((topic["roles"], topic["kind"]), ([], "things"))
-        self.assertEqual(self.db.topics.find_one({"_id": "Q99990002"})["role_version"], 3)
+        self.assertEqual(self.db.topics.find_one({"_id": "Q99990002"})["role_version"], roles.VERSION)
         other = self.open_thing({"rubrique": "dessert", "preuve": "une tarte aux pommes"}, "Q99990003", "Autre tarte du test")
         self.assertEqual((other["roles"], "role_version" in self.db.topics.find_one({"_id": "Q99990003"})), ([], False))
         self.person().ok("PUT", "/api/topics/Q99990003/rating", {"value": 3})      # elle se note quand même
