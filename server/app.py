@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote
 
 from pymongo.errors import PyMongoError
 
-from . import accounts, admin, communautes, fabrique, ia, medias, passkey, pile, posts, press, standing, topics, towns, wiki
+from . import accounts, admin, communautes, fabrique, ia, medias, passkey, pile, posts, press, standing, suivis, topics, towns, wiki
 from .version import CODE, VERSION
 from .countries import COUNTRIES
 from .db import ApiError, database, ensure_indexes
@@ -106,6 +106,7 @@ def me(r):
             "balance": standing.balance(r.db, r.account) if r.account else None,
             "countries": list(COUNTRIES), "min_age": accounts.MIN_AGE,
             "phase": accounts.PHASE, "version": VERSION, **communities(),
+            "saved": suivis.keys(r.account) if r.account else [],                # « Mes suivis » : de quoi dessiner le bouton
             "fabrique": fabrique.news(r.db, r.account) if r.account else 0,      # ce qui a bougé dans la Fabrique
             # « En bref » : à partir de combien de commentaires le bouton s'affiche ; 0 si l'IA n'est pas branchée
             "ai": posts.SUMMARY_MIN if ia.available() else 0}
@@ -248,9 +249,19 @@ def pile_fit(r):
     return {"account": accounts.private_view(dict(r.account, fit=True))}
 
 
+def saved(r):
+    """« Mes suivis » : les pages gardées pour y revenir (suivis.py)."""
+    if r.method == "PUT":
+        data = r.json()
+        return suivis.follow(r.db, r.account, data.get("kind"), data.get("id"), data.get("on"))
+    return suivis.mine(r.db, r.account, r.lang)
+
+
 def papers(r):
-    """« Mes journaux » : choisir ceux dont on veut une liste à part."""
-    return posts.set_papers(r.db, r.account, r.json().get("papers")) if r.method == "PUT" else posts.papers(r.db, r.account)
+    """« Pour vous » : choisir les journaux et les catégories dont on veut une liste à part."""
+    if r.method == "PUT":
+        return posts.set_papers(r.db, r.account, r.json().get("papers"), r.json().get("sections"))
+    return posts.papers(r.db, r.account)
 
 
 def summary(r):
@@ -317,7 +328,16 @@ def delete_comment(r, item_id):
 
 
 def links(r):
-    return posts.links(r.db, r.account, r.lang, r.param("topic"), r.param("sort", "top"), r.page)
+    return posts.links(r.db, r.account, r.lang, r.param("topic"), r.param("sort", "top"), r.page, r.param("section"))
+
+
+def link_brief(r, item_id):
+    """« En bref » : le résumé d'un article."""
+    return posts.brief(r.db, r.account, item_id, r.lang)
+
+
+def links_hot(r):
+    return posts.hot(r.db, r.account, r.lang)
 
 
 def press_list(r):
@@ -533,6 +553,8 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("PUT", r"/api/pile", 1, pile_rules),
     ("POST", r"/api/pile", 1, pile_rules),
     ("POST", r"/api/pile/fit", 1, pile_fit),
+    ("GET", r"/api/saved", 1, saved),
+    ("PUT", r"/api/saved", 1, saved),
     ("GET", r"/api/papers", 1, papers),
     ("PUT", r"/api/papers", 1, papers),
     ("GET", r"/api/medias", 1, press_list),
@@ -545,6 +567,8 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("GET", r"/api/topics/" + QID + "/comments", 1, topic_comments),
     ("GET", r"/api/topics/" + QID + "/history", 1, topic_history),
     ("GET", r"/api/links", 1, links),
+    ("GET", r"/api/links/hot", 1, links_hot),
+    ("POST", r"/api/links/" + ID + "/brief", 1, link_brief),
     ("POST", r"/api/links", 2, share),
     ("POST", r"/api/preview", 2, preview),
     ("GET", r"/api/links/" + ID, 1, link),

@@ -418,6 +418,12 @@ La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pa
 « Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
 (4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
 
+La version 2027.01.04 met la Une en premier : c'est le premier onglet et l'écran d'arrivée, avec ses communautés et ses points chauds. Chaque
+article montre sa catégorie, et la liste se filtre par catégorie. « Pour vous » réunit les journaux et les catégories qu'on a choisis soi-même.
+« En bref » résume un article quand quelqu'un le demande (`server/bref.py`), à la Une comme dans une communauté. « Suivre » garde un sujet,
+une personnalité ou un article pour y revenir (`server/suivis.py`). Aucune variable de plus. Dans la base : un champ `saved` et un champ
+`news_sections` dans les comptes qui s'en servent, et les résumés d'articles dans `summaries`.
+
 La version 2027.01.03 corrige l'affichage sur un petit téléphone : le menu « … », le lien vers les communautés et les cartes d'Opinion. Aucune variable de plus, rien de
 neuf dans la base.
 

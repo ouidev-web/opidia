@@ -25,6 +25,8 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("clickstream.py", "les pages proches de celles qu'on a notées, d'après les lectures de Wikipédia"),
     ("posts.py", "les articles, les commentaires, les textes longs"),
     ("une.py", "la Une : quels articles, et dans quel ordre"),
+    ("suivis.py", "les pages qu'une personne garde pour y revenir, visibles d'elle seule"),
+    ("bref.py", "« En bref » : le résumé d'un article par l'IA, ce qui part chez elle et ce qui est gardé"),
     ("medias.py", "les médias dont on peut partager un article"),
     ("communautes.py", "la Une des communautés : ce qui est gardé, et ce qui ne relie pas un compte à un groupe"),
     ("fabrique.py", "la Fabrique : les questions par thème, les propositions, leurs notes, et les réponses de l'équipe"),

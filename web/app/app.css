@@ -170,11 +170,11 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .lead{padding-bottom:18px;border-bottom:1px solid var(--rule)} .lead .slot{margin-top:12px}
 .art .shot{margin:0 0 14px;border-radius:18px} .art-src{margin:0 0 6px;color:var(--muted);font:700 .92rem/1.2 var(--logo)}
 .art-t{margin:0;font-size:1.3rem;font-weight:800;line-height:1.22;letter-spacing:-.015em;overflow-wrap:anywhere} .art .typed{margin-top:8px}
-.art-go{margin:16px 0 0} .art-go .btn{display:block;padding:.7em 1.2em;text-align:center}
+.art-go{display:flex;align-items:stretch;gap:8px;margin:16px 0 0} .art-go .btn{display:block;flex:1 1 auto;padding:.7em 1.2em;text-align:center} .art-go .pill{flex:none;height:auto;color:var(--ink)} #brief .tldr-box{margin:14px 0 0}
 .art-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:14px} .art-meta .by,.art-meta .acts{margin:0} .art-meta .dots{margin-left:0}
 .about-l{display:flex;align-items:center;gap:12px;margin-top:14px;padding:9px 12px;border:1px solid var(--rule);border-radius:14px;text-decoration:none} .about-l:hover{border-color:var(--muted)} .about-l .thumb{width:40px;height:40px;border-radius:10px}
 .about-l>span:not(.thumb){min-width:0} .about-l small{display:block;color:var(--muted);font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase} .about-l b{display:block;overflow:hidden;font-weight:700;text-overflow:ellipsis;white-space:nowrap} .about-l>i{margin-left:auto;color:var(--muted);font-style:normal}
-@media (min-width:621px){.art-go .btn{display:inline-block}}
+@media (min-width:621px){.art-go .btn{display:inline-block;flex:0 1 auto}}
 /* Au-dessus des commentaires : leur nombre et « En bref », le résumé écrit par l'IA quand on le demande */
 .th-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 8px} .th-h .h{margin:0} .th-h.solo{justify-content:flex-end;margin:0 0 10px} .th-h.solo:has([hidden]){display:none}
 .tldr .ico{width:16px;height:16px} .tldr[disabled]{opacity:.5}
@@ -216,7 +216,7 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
   .has-sub .logo span,.has-sub .tag,.has-sub .bal b,.has-sub .bal>.ico{display:none} .has-sub .logo svg{width:27px;height:27px;margin:0} .has-sub .bal{padding:3px}
   .sub-nav{flex:1 1 auto;margin:0} .sub-nav a{padding:8px 6px;font-size:.86rem}
 }
-@media (max-width:380px){.sub-nav a{padding:8px 3px;font-size:.8rem}} @media (max-width:340px){.sub-nav{gap:0;padding:3px} .sub-nav a{padding:8px 2px;font-size:.74rem;letter-spacing:-.01em}}
+@media (max-width:380px){.sub-nav a{padding:8px 3px;font-size:.8rem}} @media (max-width:340px){.sub-nav{gap:0;padding:3px} .sub-nav a{padding:8px 1px;font-size:.71rem;letter-spacing:-.015em}}
 .bar{display:flex;align-items:center;gap:8px;margin:0 0 12px} .bar .seg{flex:none}
 /* Un rappel sous la ligne de choix : le réglage qui trie ce qu'on voit, et le lien pour le changer */
 .note-l{margin:-4px 0 12px;color:var(--muted);font-size:.84rem;line-height:1.4} .note-l a{margin-left:4px;color:var(--ink);font-weight:700;text-underline-offset:.18em}
@@ -533,12 +533,31 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .hm-two h2{padding-bottom:7px;border-bottom:1px solid var(--rule);font-size:.86rem;font-weight:800}
 .hm-two a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 8px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:.86rem;text-decoration:none}
 .hm-two a span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;line-height:1.25;overflow-wrap:anywhere} .hm-two a b{flex:none;font-variant-numeric:tabular-nums}
-.hm-two .sub{margin:9px 0 0}
+.hm-two .sub{margin:9px 0 0} .hm-two.heat-up{grid-template-columns:minmax(0,1fr)} .heat-up small{flex:none;color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums}
 /* « Votre avis sur Opidia » */
 .fb-t{margin:0 0 16px;font-size:1.02rem;line-height:1.5} #fb-ok:focus{outline:none} #fb-ok b{color:var(--ink);font-size:1.1rem}
 .fb-k{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0} .fb-k legend{margin:0 0 7px;padding:0;font-size:.88rem;font-weight:700}
 .form .fb-k label{position:relative;font-weight:600} .form .fb-k input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .fb-k span{display:block;padding:8px 14px;border:1px solid var(--rule);border-radius:999px} .fb-k :checked+span{border-color:var(--ink);background:var(--ink);color:var(--paper)} .fb-k :focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
-/* L'entrée vers les communautés, quand elles sont ouvertes : un lien discret, à droite */
+/* Les communautés de la personne, au-dessus de la Une : leurs noms sur une ligne qu'on fait défiler, et de quoi en créer une */
+.cm{display:flex;align-items:center;gap:6px;margin:0 -16px 12px;padding:2px 16px;overflow-x:auto;scrollbar-width:none} .cm::-webkit-scrollbar{display:none}
+.cm b{flex:none;margin-right:2px;font-size:.86rem}
+.cm a{flex:none;display:inline-flex;align-items:center;max-width:14rem;min-height:36px;padding:5px 14px;border:1px solid var(--rule);border-radius:999px;font-size:.86rem;font-weight:600;text-decoration:none}
+.cm a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cm a:hover{border-color:var(--muted)} .cm .cm-new{border-style:dashed;color:var(--muted)}
+.cm-0{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:11px 13px;border-radius:16px;background:var(--panel);font-size:.86rem;line-height:1.4}
+.cm-0 p{flex:1;min-width:0;color:var(--muted)} .cm-0 b{display:block;color:var(--ink);font-size:.95rem} .cm-0 .btn{flex:none;padding:.5em 1.1em;font-size:.88rem;text-decoration:none}
+/* Après la première visite d'un écran, son texte de présentation se range derrière un « i » : il reste l'action */
+.lead-s{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 12px} .lead-s .btn{padding:.5em 1.1em;font-size:.88rem}
+.nw-row{align-items:center} .nw-row .share-go{margin-left:auto} @media (max-width:520px){.nw-row .share-go small{display:none}} .nw-row .btn{padding:.5em 1.1em;font-size:.88rem;background:var(--ink);color:var(--paper)}
+.lead-p{color:var(--muted);font-size:.95rem;line-height:1.45} .lead-p b{display:block;margin:0 0 4px;color:var(--ink);font-size:1.15rem}
+.pop .how{display:flex;align-items:center;gap:8px;margin-top:10px} .wl-go li{padding-bottom:10px}
+/* « Suivre », à droite du lien de retour ; et la liste « Mes suivis » */
+.back-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 10px} .back-row .back{margin:0}
+.fol{color:var(--ink)} .fol .ico{width:16px;height:16px} .fol[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)} .fol[aria-pressed="true"] .ico{fill:currentColor}
+.sv li{border-bottom:1px solid var(--rule)} .sv-a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:66px;padding:10px 0;text-decoration:none}
+/* La catégorie d'un article, devant le nom du journal */
+.n-sec{font:700 .9em/1.2 var(--sans);font-style:normal}
+.pop-h{margin:16px 0 8px;font-size:.92rem;font-weight:800}
+/* Sur la page d'un article, proposer cet article à une communauté : un lien discret, à droite */
 .comm-l{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:.86rem;font-weight:600;text-decoration:none} .comm-l:hover{color:var(--ink);text-decoration:underline}
 @media (hover:none){.press:hover span,.hero .press:hover b,.ncard .press:hover b{text-decoration:none}}          /* au doigt, le survol reste après un toucher : au retour du journal, tout le titre restait souligné */

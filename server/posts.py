@@ -12,7 +12,7 @@ import unicodedata
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, communautes, fabrique, ia, medias, press, standing, topics, une
+from . import accounts, bref, communautes, fabrique, ia, medias, press, standing, topics, une
 from .db import ApiError, clean_text, hit, iso, now, recount
 
 MAX_TEXT = 1000
@@ -183,6 +183,16 @@ def summary(db, account: dict, kind, target, lang: str) -> dict:
     return {"text": kept["text"], "n": kept["n"], "at": iso(kept["at"])}
 
 
+def brief(db, account: dict, link_id, lang: str) -> dict:
+    """« En bref » sur un article : son résumé, écrit par l'IA quand quelqu'un le demande, puis gardé quelques jours (bref.py)."""
+    link = _visible(db, "link", link_id)
+
+    def turn():
+        if not hit(db, "summary|" + account["_id"], MAX_SUMMARIES_PER_HOUR, 3600):
+            raise ApiError(429, "too_many", "Vous demandez beaucoup de résumés. Réessayez plus tard.")
+    return bref.of(db, link["url"], link["title"], link["source"], lang, turn)
+
+
 # -------------------------------------------------------- articles de presse
 #
 # Pas encore construit : le rectificatif. Un article partagé ne suit pas les corrections du journal.
@@ -296,9 +306,36 @@ def link_views(db, account: dict, items, lang: str) -> list:
     levels, recent = standing.levels(db, authors), une.recent(db, [i["_id"] for i in items])
     return [dict(_common(i, account, authors, pushes, levels), type="link", title=i["title"], url=i["url"],
                  typed=bool(i.get("typed")),       # le titre vient de la personne qui partage, pas du journal
-                 image=i.get("image", ""), silent=_silent(i), source=i["source"], comments=i["comments"], topic=titles.get(i["topic"]),
+                 image=i.get("image", ""), silent=_silent(i), source=i["source"], section=i.get("section") or standing.DEFAULT,
+                 comments=i["comments"], topic=titles.get(i["topic"]),
                  up=i.get("up", 0), down=i.get("down", 0), une=une.place(*recent.get(i["_id"], (0, 0))))
             for i in items]
+
+
+HOT_EACH = 6            # articles montrés par catégorie dans les points chauds
+
+
+def hot(db, account: dict, lang: str) -> dict:
+    """Les points chauds de l'actualité : où sont allés les ▲ et les ▼ donnés depuis une.HOURS heures.
+
+    Par catégorie, les HOT_EACH articles qui en ont reçu le plus, avec leur nombre de participants (« new »), ceux des dernières
+    24 heures (« day » : ce qui monte) et la part de ▲ parmi eux (« share », en pour cent ; None en dessous de une.ENOUGH
+    participants, comme pour entrer au classement). Ce sont les mêmes ▲ et ▼ que ceux de la Une, regardés autrement : rien d'autre
+    n'est compté, et la carte est la même pour tout le monde."""
+    seen = une.recent(db)
+    today = {g["_id"]: g["n"] for g in db.pushes.aggregate([
+        {"$match": {"at": {"$gte": now() - datetime.timedelta(hours=24)}, "item": {"$in": list(seen)}}}, {"$group": {"_id": "$item", "n": {"$sum": 1}}}])}
+    found = db.links.find(dict(une.listed(db), _id={"$in": list(seen)}, hidden=False)).sort("at", -1)
+    by = {}
+    for row in link_views(db, account, list(found), lang):
+        up, down = seen[row["id"]]
+        row.update(new=up + down, day=today.get(row["id"], 0), share=round(100 * up / (up + down)) if up + down >= une.ENOUGH else None)
+        by.setdefault(row["section"], []).append(row)
+    order = {name: i for i, name in enumerate(topics.SECTIONS)}
+    groups = sorted(({"group": name, "new": sum(r["new"] for r in rows), "total": len(rows),
+                      "rows": sorted(rows, key=lambda r: -r["new"])[:HOT_EACH]} for name, rows in by.items()),
+                    key=lambda g: (-g["new"], order.get(g["group"], len(order))))
+    return {"days": une.HOURS // 24, "enough": une.ENOUGH, "new": sum(g["new"] for g in groups), "groups": groups}
 
 
 def _topic_titles(db, ids, lang: str) -> dict:
@@ -317,39 +354,62 @@ def papers(db, account: dict) -> dict:
                                 {"$sort": {"n": -1, "_id": 1}}, {"$limit": PAPERS_SHOWN}])
     known = [{"id": p["_id"], "n": p["n"]} for p in found]
     there = {p["id"] for p in known}
-    return {"mine": mine, "known": known + [{"id": p, "n": 0} for p in mine if p not in there]}
+    return {"mine": mine, "known": known + [{"id": p, "n": 0} for p in mine if p not in there], "sections": _sections(account)}
 
 
-def set_papers(db, account: dict, value) -> dict:
-    """Les journaux réunis sous « Mes journaux », à côté de la une. Personne d'autre ne le voit."""
-    if not isinstance(value, list) or len(value) > MAX_PAPERS or any(
-            not isinstance(p, str) or not re.fullmatch(r"([a-z0-9-]+\.)+[a-z][a-z0-9-]+", p) for p in value):
+def _sections(account: dict) -> list:
+    """Les catégories d'articles que la personne a choisies pour « Pour vous », dans l'ordre de la liste."""
+    mine = account.get("news_sections") or []
+    return [s for s in topics.SECTIONS if s in mine]
+
+
+def set_papers(db, account: dict, value=None, sections=None) -> dict:
+    """Ce que la personne réunit sous « Pour vous », à côté de la Une : des journaux, des catégories d'articles, ou les deux.
+    Une demande change l'un sans toucher à l'autre. Personne d'autre ne le voit."""
+    if value is None and sections is None:
         raise ApiError(400, "papers", "Choisissez des journaux de la liste.")
-    mine = sorted(set(value))
-    db.accounts.update_one({"_id": account["_id"]}, {"$set": {"papers": mine}} if mine else {"$unset": {"papers": ""}})
-    return papers(db, dict(account, papers=mine))
+    kept = dict(account)
+    if value is not None:
+        if not isinstance(value, list) or len(value) > MAX_PAPERS or any(
+                not isinstance(p, str) or not re.fullmatch(r"([a-z0-9-]+\.)+[a-z][a-z0-9-]+", p) for p in value):
+            raise ApiError(400, "papers", "Choisissez des journaux de la liste.")
+        kept["papers"] = sorted(set(value))
+    if sections is not None:
+        if not isinstance(sections, list) or any(not isinstance(s, str) or s not in topics.SECTIONS for s in sections):
+            raise ApiError(400, "section", "Catégorie inconnue.")
+        kept["news_sections"] = [s for s in topics.SECTIONS if s in sections]
+    change = {k: kept.get(k) for k in ("papers", "news_sections") if kept.get(k)}
+    gone = {k: "" for k in ("papers", "news_sections") if not kept.get(k)}
+    db.accounts.update_one({"_id": account["_id"]}, dict({"$set": change} if change else {}, **({"$unset": gone} if gone else {})))
+    return papers(db, kept)
 
 
-def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page: int = 0) -> dict:
+def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page: int = 0, section: str = "") -> dict:
     """La Une, ou les articles d'un sujet.
 
     Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » C'est sort="top", rangée par une.py. Aucun réglage de la
-    personne n'y entre : la Une est la même pour tous. « Mes journaux » est une autre liste, sort="mine" : le même classement, parmi les
-    seuls journaux que la personne a choisis. Et sort="recent" donne les articles dans leur ordre d'arrivée : aucun soutien n'y compte.
+    personne n'y entre : la Une est la même pour tous. « Pour vous » est une autre liste, sort="mine" : le même classement, parmi les
+    seuls journaux et les seules catégories que la personne a choisis elle-même. Ses notes n'y entrent pas. Et sort="recent" donne les
+    articles dans leur ordre d'arrivée : aucun soutien n'y compte.
+    `section` : une seule catégorie, dans la liste demandée. La Une d'une catégorie est la même pour tous, elle aussi.
     Ces trois listes ne montrent que des médias de la liste (medias.py).
     `ranked` : le nombre d'articles au classement. Tant qu'il est petit, l'app dit que la Une se construit."""
-    mine, more, out = list(account.get("papers") or []), {}, {}
+    mine, wanted, more, out = list(account.get("papers") or []), _sections(account), {}, {}
+    only = {"section": section} if section in topics.SECTIONS else {}
     if topic:
         found = une.of_topic(db, topic, page, PAGE)
     elif sort == "recent":
-        found = list(db.links.find(dict(une.listed(db), hidden=False)).sort("at", -1).skip(page * PAGE).limit(PAGE + 1))
+        found = list(db.links.find(dict(une.listed(db), hidden=False, **only)).sort("at", -1).skip(page * PAGE).limit(PAGE + 1))
     elif sort == "mine":
-        found = une.among(db, {"source": {"$in": [p for p in mine if medias.listed(p)]}}, page, PAGE)
+        picked = [{"source": {"$in": [p for p in mine if medias.listed(p)]}}] if mine else []
+        if wanted:
+            picked.append({"section": {"$in": wanted}})
+        found = une.among(db, {"$and": [une.listed(db), {"$or": picked}, only]}, page, PAGE) if picked else []
     else:
-        front = une.front(db, page, PAGE)
+        front = une.front(db, page, PAGE, only)
         found, more, out = front["items"], front["more"], {"ranked": front["ranked"]}
     items = [dict(x, **more.get(x["id"], {})) for x in link_views(db, account, found[:PAGE], lang)]
-    return dict(out, items=items, more=len(found) > PAGE, papers=mine)
+    return dict(out, items=items, more=len(found) > PAGE, papers=mine, sections=wanted)
 
 
 def link(db, account: dict, item_id: str, lang: str) -> dict:

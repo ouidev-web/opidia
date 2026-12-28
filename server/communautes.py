@@ -22,6 +22,7 @@ Ce qui est gardé, et jusqu'à quand :
   groupes_apercus       le titre et l'adresse de la photo donnés par le journal, sans le groupe ; deux heures au plus
   groupes_signalements  ce que lit l'équipe (admin.html, tools/communautes.py) ; KEEP jours
   groupes_bloques       les adresses retirées par l'équipe
+  summaries             « En bref » : le résumé d'un article, rangé sous son adresse, sans le groupe ; bref.DAYS jours (bref.py)
 Les photos passent par ce serveur (photo) : le journal ne voit pas qui les affiche, et le serveur ne les garde pas.
 Ouverte, sauf si le réglage OPIDIA_COMMUNAUTES vaut autre chose que « oui » (is_open).
 """
@@ -36,7 +37,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, medias, press, une
+from . import accounts, bref, medias, press, une
 from .db import ApiError, clean_text, hit, now
 
 MAX_NAME = 60
@@ -473,6 +474,15 @@ def photo(r, article):
     raise ApiError(404, "no_photo", "Pas de photo pour cet article.")
 
 
+def brief(r, article):
+    """« En bref » : le résumé d'un article, écrit par l'IA quand quelqu'un le demande (bref.py). Sans compte, comme l'invitation et la photo :
+    l'article est désigné par un numéro tiré au hasard. Le résumé est rangé sous l'adresse de l'article, sans le groupe."""
+    item = r.db.groupes_articles.find_one({"_id": article, "until": {"$gt": now()}}, {"url": 1, "title": 1, "source": 1})
+    if item is None:
+        raise ApiError(404, "article", "Cet article n'est plus là.")
+    return bref.of(r.db, item["url"], item["title"], item["source"], r.lang, lambda: _calm(r, "bref", 60))
+
+
 def before_leaving(r, group):
     """Ce que deviendront ses propositions, avant de confirmer le départ."""
     access = _member(r, group)
@@ -547,6 +557,7 @@ ROUTES = tuple((method, pattern, who, _when_open(function)) for method, pattern,
     ("POST", r"/api/groupes/ouvrir", 0, open_invite),
     ("POST", r"/api/groupes/apercu", 1, look),
     ("GET", r"/api/groupes/photo/(" + ID + ")", 0, photo),
+    ("POST", r"/api/groupes/bref/(" + ID + ")", 0, brief),
     ("PUT", G, 1, create),
     ("GET", G, 1, show),
     ("DELETE", G, 1, leave),

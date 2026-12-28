@@ -1839,6 +1839,103 @@ class Posts(ApiTest):
             self.error((400, "papers"), self.bob.call("PUT", "/api/papers", {"papers": bad}))
         self.assertTrue(one)
 
+    def test_one_category_at_a_time_and_my_own_choices(self):
+        """La liste montrée se réduit à une catégorie ; « Pour vous » réunit les catégories et les journaux choisis. La Une ne change pas."""
+        one = self.ana.ok("POST", "/api/links", {"url": "https://www.lemonde.fr/article/un-2000.html", "title": "Un article de sport", "section": "sports"})["id"]
+        two = self.bob.ok("POST", "/api/links", {"url": "https://www.lefigaro.fr/article/deux-2000.html", "title": "Un article de culture", "section": "culture"})["id"]
+        seen = self.bob.ok("GET", "/api/links")
+        self.assertEqual(({x["id"]: x["section"] for x in seen["items"]}, seen["sections"]), ({one: "sports", two: "culture"}, []))
+        self.assertEqual(self.bob.ok("GET", "/api/links/" + one)["section"], "sports")
+        for sort in ("top", "recent"):
+            self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=%s&section=sports" % sort)["items"]], [one])
+            self.assertEqual(self.bob.ok("GET", "/api/links?sort=%s&section=health" % sort)["items"], [])
+            self.assertEqual(len(self.bob.ok("GET", "/api/links?sort=%s&section=inconnue" % sort)["items"]), 2)      # pas une catégorie : pas de filtre
+        self.assertEqual(self.bob.ok("GET", "/api/links?sort=mine")["items"], [])          # rien de choisi : rien
+        kept = self.bob.ok("PUT", "/api/papers", {"sections": ["culture", "culture"]})
+        self.assertEqual((kept["sections"], kept["mine"]), (["culture"], []))
+        mine = self.bob.ok("GET", "/api/links?sort=mine")
+        self.assertEqual(([x["id"] for x in mine["items"]], mine["sections"]), ([two], ["culture"]))
+        self.bob.ok("PUT", "/api/papers", {"papers": ["lemonde.fr"]})                      # un journal en plus : les catégories restent
+        self.assertEqual({x["id"] for x in self.bob.ok("GET", "/api/links?sort=mine")["items"]}, {one, two})
+        self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=mine&section=sports")["items"]], [one])
+        self.assertEqual(self.bob.ok("GET", "/api/papers")["sections"], ["culture"])
+        self.assertEqual(self.ana.ok("GET", "/api/links?sort=mine")["items"], [])          # le réglage n'est qu'à lui
+        for sort in ("top", "recent"):          # la Une et les derniers arrivés : les mêmes pour tous
+            self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=" + sort)["items"]],
+                             [x["id"] for x in self.ana.ok("GET", "/api/links?sort=" + sort)["items"]])
+        self.assertFalse({"sections", "news_sections", "papers"} & set(self.ana.ok("GET", "/api/people/" + self.bob.pseudo)))
+        self.bob.ok("PUT", "/api/papers", {"sections": []})
+        self.assertEqual((self.db.accounts.count_documents({"news_sections": {"$exists": True}}), self.bob.ok("GET", "/api/papers")["mine"]), (0, ["lemonde.fr"]))
+        for bad in ("sports", ["inconnue"], [1], [{"$ne": ""}]):
+            self.error((400, "section"), self.bob.call("PUT", "/api/papers", {"sections": bad}))
+
+    def test_hot_spots_of_the_news_show_where_the_arrows_went(self):
+        """Par catégorie, les articles qui ont reçu des ▲ et des ▼ depuis trois jours ; la part de ▲ ne se dit qu'avec assez de participants."""
+        one = self.ana.ok("POST", "/api/links", {"url": "https://www.lemonde.fr/article/un-4000.html", "title": "Du sport", "section": "sports"})["id"]
+        two = self.bob.ok("POST", "/api/links", {"url": "https://www.lefigaro.fr/article/deux-4000.html", "title": "De la culture", "section": "culture"})["id"]
+        people = [self.person() for _ in range(5)]
+        people[1].ok("POST", "/api/links", {"url": "https://www.lefigaro.fr/article/trois-4000.html", "title": "Sans aucune flèche", "section": "culture"})
+        self.assertEqual(self.ana.ok("GET", "/api/links/hot")["groups"], [])
+        for i, who in enumerate(people):
+            who.ok("PUT", "/api/push", {"kind": "link", "id": one, "value": 1 if i < 4 else -1})
+        people[0].ok("PUT", "/api/push", {"kind": "link", "id": two, "value": -1})
+
+        def told(who):
+            seen = who.ok("GET", "/api/links/hot")
+            return (seen["days"], seen["enough"], seen["new"]), [(g["group"], g["new"], [(r["id"], r["new"], r["share"]) for r in g["rows"]]) for g in seen["groups"]]
+        self.assertEqual(told(self.ana), ((3, 5, 6), [("sports", 5, [(one, 5, 80)]), ("culture", 1, [(two, 1, None)])]))
+        self.db.pushes.update_many({"item": one, "value": 1}, {"$set": {"at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=30)}})
+        self.assertEqual([(r["new"], r["day"]) for g in self.ana.ok("GET", "/api/links/hot")["groups"] for r in g["rows"]], [(5, 1), (1, 1)])      # ce qui monte : les dernières 24 heures
+        self.assertEqual(told(self.bob), told(self.ana))          # la même carte pour tout le monde
+        old = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=4)
+        self.db.pushes.update_many({"item": two}, {"$set": {"at": old}})          # un ▼ d'il y a quatre jours ne compte plus
+        self.assertEqual([g["group"] for g in self.ana.ok("GET", "/api/links/hot")["groups"]], ["sports"])
+        self.db.links.update_one({"_id": one}, {"$set": {"hidden": True}})
+        self.assertEqual(self.ana.ok("GET", "/api/links/hot")["groups"], [])
+
+    def test_following_a_page_keeps_it_for_me_alone_and_counts_for_nothing(self):
+        """« Mes suivis » : un sujet ou un article gardé pour y revenir. La liste dit l'avis général du jour où le suivi a commencé."""
+        from server import suivis
+        link = self.ana.ok("POST", "/api/links", {"url": "https://www.lemonde.fr/article/un-3000.html", "title": "Un article à suivre", "section": "sports"})["id"]
+        self.ana.ok("PUT", "/api/topics/Q90/rating", {"value": 3})
+        before = self.db.topics.find_one({"_id": "Q90"})["stats"]
+        self.assertEqual((self.bob.ok("GET", "/api/me")["saved"], self.bob.ok("GET", "/api/saved")["items"]), ([], []))
+        kept = self.bob.ok("PUT", "/api/saved", {"kind": "topic", "id": "Q90", "on": True})
+        self.assertEqual((kept["saved"], kept["keys"]), (True, ["topic|Q90"]))
+        self.bob.ok("PUT", "/api/saved", {"kind": "topic", "id": "Q90", "on": True})           # deux fois : une seule ligne
+        self.bob.ok("PUT", "/api/saved", {"kind": "link", "id": link, "on": True})
+        self.assertEqual(sorted(self.bob.ok("GET", "/api/me")["saved"]), sorted(["topic|Q90", "link|" + link]))
+        mine = self.bob.ok("GET", "/api/saved")["items"]
+        self.assertEqual([(x["type"], x["id"]) for x in mine], [("link", link), ("topic", "Q90")])        # la plus récente d'abord
+        self.assertEqual((mine[1]["median"], mine[1]["was"], mine[0]["section"]), (3, {"median": 3, "split": False}, "sports"))
+        for who in (self.person(), self.person()):          # l'avis général change : la liste montre celui d'aujourd'hui, et garde celui du début
+            who.ok("PUT", "/api/topics/Q90/rating", {"value": -10})
+        page = self.bob.ok("GET", "/api/saved")["items"][1]
+        self.assertEqual((page["median"], page["was"]), (-10, {"median": 3, "split": False}))
+        # suivre n'est pas noter, et personne d'autre ne le voit
+        self.assertEqual(self.db.topics.find_one({"_id": "Q90"})["stats"]["n"], before["n"] + 2)
+        self.assertFalse(self.bob.ok("GET", "/api/topics/Q90")["rated"])
+        self.assertEqual((self.ana.ok("GET", "/api/saved")["items"], self.ana.ok("GET", "/api/me")["saved"]), ([], []))
+        self.assertNotIn("saved", self.ana.ok("GET", "/api/people/" + self.bob.pseudo))
+        self.assertNotIn("saved", self.ana.ok("GET", "/api/links/" + link))
+        # un article retiré, une page fermée : ils quittent la liste
+        self.ana.ok("DELETE", "/api/links/" + link)
+        self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/saved")["items"]], ["Q90"])
+        self.db.topics.update_one({"_id": "Q90"}, {"$set": {"closed": "religion"}})
+        self.assertEqual(self.bob.ok("GET", "/api/saved")["items"], [])
+        self.error((403, "closed"), self.ana.call("PUT", "/api/saved", {"kind": "topic", "id": "Q90", "on": True}))
+        self.db.topics.update_one({"_id": "Q90"}, {"$set": {"closed": None}})
+        self.error((404, "item"), self.ana.call("PUT", "/api/saved", {"kind": "link", "id": link, "on": True}))
+        for bad in ({"kind": "comment", "id": "Q90", "on": True}, {"kind": "topic", "id": {"$ne": ""}, "on": True}, {"kind": "topic", "id": "Q0000404", "on": True}, {"id": "Q90"}):
+            self.assertIn(self.ana.call("PUT", "/api/saved", bad)[0], (400, 404))
+        # ne plus suivre ; la dernière page retirée, rien n'en reste dans le compte
+        self.assertEqual(self.bob.ok("PUT", "/api/saved", {"kind": "topic", "id": "Q90", "on": False})["keys"], ["link|" + link])
+        self.bob.ok("PUT", "/api/saved", {"kind": "link", "id": link, "on": False})
+        self.assertEqual((self.db.accounts.count_documents({"saved": {"$exists": True}}), self.bob.ok("GET", "/api/me")["saved"]), (0, []))
+        with mock.patch.object(suivis, "MOST", 1):
+            self.bob.ok("PUT", "/api/saved", {"kind": "topic", "id": "Q90", "on": True})
+            self.error((409, "saved_full"), self.bob.call("PUT", "/api/saved", {"kind": "topic", "id": "Q7889", "on": True}))
+
     def test_the_summary_of_comments_sends_their_text_and_nothing_else(self):
         from server import ia, posts
         sent = []
@@ -1879,6 +1976,67 @@ class Posts(ApiTest):
         self.say(self.bob, "Encore un mot")                                 # sans clé, ou si l'IA ne répond pas : on le dit
         self.assertFalse(self.ana.ok("GET", "/api/me")["ai"])
         self.error((503, "summary_off"), self.ana.call("POST", "/api/summary", {"kind": "topic", "target": "Q90"}))
+
+    def test_the_summary_of_an_article_is_asked_once_and_sends_only_the_article(self):
+        """« En bref » sur un article : le texte lu chez le journal part chez l'IA, rien d'autre ; le résumé est gardé, un refus du journal aussi."""
+        from server import ia, posts, press
+        link = self.ana.ok("POST", "/api/links", {"url": "https://www.lemonde.fr/article/un-5000.html", "title": "Le tramway arrive en ville"})["id"]
+        other = self.bob.ok("POST", "/api/links", {"url": "https://www.lefigaro.fr/article/deux-5000.html", "title": "Un article fermé"})["id"]
+        self.error((503, "summary_off"), self.bob.call("POST", "/api/links/%s/brief" % link))          # pas d'IA branchée
+        text = "Le tramway roulera au printemps, selon la mairie. " * 12
+        page = "<html><head><title>x</title></head><body><nav><p>" + "Un menu qui n'est pas l'article. " * 5 + "</p></nav><article><p>Court.</p><p>" \
+            + text + "</p><figure><figcaption><p>" + "Une légende de photo assez longue pour compter. " * 3 + "</p></figcaption></figure><script>var p = '<p>" \
+            + "du code, pas du texte. " * 6 + "</p>';</script></article></body></html>"
+        self.assertEqual(press.read_text(page), text.strip())
+        self.assertEqual(press.read_text("<article><p>" + "Trois lignes seulement, le reste est réservé aux abonnés. " * 2 + "</p></article>"), "")
+        sent, read = [], []
+
+        def fake(body, key, timeout=None):
+            sent.append(body)
+            return {"choices": [{"message": {"content": "  Le tramway roulera au printemps, selon la mairie.  "}}]}
+
+        def fetch(url):
+            read.append(url)
+            return {"un-5000": text.strip(), "deux-5000": ""}.get(url.rsplit("/", 1)[1][:-5])
+        with mock.patch.dict(os.environ, {"OPIDIA_AI_KEY": "clef-de-test"}), mock.patch.object(ia, "_send", fake), mock.patch.object(press, "article", fetch):
+            got = self.bob.ok("POST", "/api/links/%s/brief" % link)
+            self.assertEqual((got["text"], got["source"]), ("Le tramway roulera au printemps, selon la mairie.", "lemonde.fr"))
+            self.assertEqual(self.ana.ok("POST", "/api/links/%s/brief" % link)["text"], got["text"])
+            self.assertEqual((len(sent), len(read)), (1, 1))                    # gardé : ni le journal ni l'IA ne sont redemandés
+            said = json.loads(sent[0]["messages"][1]["content"])
+            self.assertEqual((sorted(said), said["titre"], said["texte"]), (["texte", "titre"], "Le tramway arrive en ville", text.strip()))
+            self.assertNotIn(self.bob.pseudo, json.dumps(sent[0], ensure_ascii=False))
+            self.ana.ok("POST", "/api/links/%s/brief?lang=en" % link)           # une autre langue : un autre résumé
+            self.assertEqual(len(sent), 2)
+            for _ in range(2):          # le journal ne donne pas son article : pas de résumé, et on ne lui redemande pas
+                self.assertEqual(self.bob.ok("POST", "/api/links/%s/brief" % other)["text"], "")
+            self.assertEqual((len(sent), len(read)), (2, 3))
+            self.db.summaries.update_many({"kind": "article"}, {"$set": {"until": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=1)}})
+            self.bob.ok("POST", "/api/links/%s/brief" % link)                   # gardé sept jours, puis effacé : on le récrit
+            self.assertEqual(self.db.summaries.count_documents({"kind": "article"}), 1)
+            self.assertEqual(len(sent), 3)
+            with mock.patch.object(ia, "_send", lambda *a, **k: {"choices": [{"message": {"content": "RIEN."}}]}):
+                self.db.summaries.delete_many({})
+                self.assertEqual(self.bob.ok("POST", "/api/links/%s/brief" % link)["text"], "")
+            self.db.summaries.delete_many({})
+            with mock.patch.object(press, "article", lambda url: None):        # le journal ne répond pas : on réessaiera, rien n'est retenu
+                self.error((503, "summary_off"), self.bob.call("POST", "/api/links/%s/brief" % link))
+            self.assertEqual(self.db.summaries.count_documents({}), 0)
+            self.bob.ok("POST", "/api/links/%s/brief" % link)
+            self.error((404, "item"), self.bob.call("POST", "/api/links/%s/brief" % ("0" * 24)))
+            # dans une communauté, le même article : le même résumé, sans compte, et sans redemander ni au journal ni à l'IA
+            from server import communautes
+            there, later = "cd" * 12, datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1)
+            self.db.groupes_articles.insert_one({"_id": there, "group": "ab" * 12, "key": "essai", "url": "https://www.lemonde.fr/article/un-5000.html",
+                                                 "title": "Le tramway arrive en ville", "source": "lemonde.fr", "until": later})
+            calls = (len(sent), len(read))
+            self.assertEqual(Person().ok("POST", "/api/groupes/bref/" + there)["text"], "Le tramway roulera au printemps, selon la mairie.")
+            self.assertEqual((len(sent), len(read)), calls)
+            self.error((404, "article"), Person().call("POST", "/api/groupes/bref/" + "0" * 24))
+            self.assertTrue(communautes.is_open())
+        kept = self.db.summaries.find_one({"kind": "article"})                  # rangé sous l'adresse de l'article : ni compte, ni lieu
+        self.assertEqual(sorted(kept), ["_id", "at", "kind", "text", "until"])
+        self.assertNotIn(link, kept["_id"])
 
     def test_search_in_opinions(self):
         from urllib.parse import quote

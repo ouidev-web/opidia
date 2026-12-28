@@ -13,6 +13,7 @@ compris les redirections, et la connexion se fait à l'adresse IP qui a été v�
 """
 from __future__ import annotations
 
+import html
 import http.client
 import ipaddress
 import re
@@ -35,6 +36,8 @@ PAGE = "text/html"
 PICTURES = ("image/jpeg", "image/png", "image/webp", "image/gif", "image/avif")
 MAX_PICTURE = 3 * 1024 * 1024   # une réponse d'AWS Lambda ne dépasse pas 6 Mo, et une photo y prend un tiers de place en plus
 MAX_TITLE = 200
+MAX_TEXT = 6000                 # caractères du texte d'un article lus pour son résumé
+MIN_TEXT = 400                  # en dessous, la page ne donne pas l'article (réservé aux abonnés, par exemple) : pas de résumé
 
 
 class Picture(NamedTuple):
@@ -199,6 +202,56 @@ def fetch(url: str) -> tuple:
         return url, _text(_head(response, end), kind)
     except (OSError, http.client.HTTPException, zlib.error, ValueError) as error:
         raise Unreadable(str(error))
+    finally:
+        connection.close()
+
+
+def _body(response, end: float) -> bytes:
+    """Toute la page, jusqu'à MAX_PAGE."""
+    gzipped = (response.getheader("Content-Encoding") or "").lower() == "gzip"
+    unzip = zlib.decompressobj(31) if gzipped else None
+    page = bytearray()
+    while len(page) < MAX_PAGE and time.monotonic() < end:
+        chunk = response.read1(65536)
+        if not chunk:
+            break
+        page += unzip.decompress(chunk, MAX_PAGE) if unzip else chunk
+    return bytes(page[:MAX_PAGE])
+
+
+_PARAGRAPH = re.compile(r"<p\b[^>]*>(.*?)</p>", re.IGNORECASE | re.DOTALL)
+_ARTICLE = re.compile(r"<article\b.*?</article>", re.IGNORECASE | re.DOTALL)
+_NOT_TEXT = re.compile(r"<(script|style|figure|figcaption|aside|nav|form|button)\b.*?</\1>", re.IGNORECASE | re.DOTALL)
+
+
+def read_text(page: str) -> str:
+    """Le texte de l'article dans cette page : ses paragraphes, sans les menus ni les légendes. Vide s'il n'y en a pas assez pour un résumé."""
+    found = max(_ARTICLE.findall(page), key=len, default=page)
+    lines, room = [], MAX_TEXT
+    for inside in _PARAGRAPH.findall(_NOT_TEXT.sub(" ", found)):
+        line = " ".join(html.unescape(re.sub(r"<[^>]*>", " ", inside)).split())
+        if len(line) >= 60 and room > 0:          # une vraie phrase, pas un bouton ni une signature
+            lines.append(line[:room])
+            room -= len(line)
+    text = "\n".join(lines)
+    return text if len(text) >= MIN_TEXT else ""
+
+
+def article(url: str):
+    """Le texte de l'article, lu chez le journal sous notre vrai nom, comme son titre. Vide si le journal ne le donne pas (il refuse, ou
+    la page n'en montre que quelques lignes) ; None si la page ne répond pas maintenant. Rien n'en est gardé ici."""
+    end = time.monotonic() + TOTAL
+    try:
+        _, connection, response = _ask(url, PAGE)
+    except Unreadable as error:
+        return "" if error.final else None
+    try:
+        kind = response.getheader("Content-Type") or ""
+        if response.status != 200 or "html" not in kind.lower():
+            return None if response.status >= 500 or response.status == 429 else ""
+        return read_text(_text(_body(response, end), kind))
+    except (OSError, http.client.HTTPException, zlib.error, ValueError):
+        return None
     finally:
         connection.close()
 

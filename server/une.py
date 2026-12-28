@@ -158,9 +158,10 @@ def compose(items: list, drawn: list) -> tuple:
     return out, found
 
 
-def front(db, page: int, size: int) -> dict:
-    """Une page de la Une. `rank` : la place au classement ; `found` : « À découvrir » ; `also` : les autres journaux, même événement."""
-    press = listed(db)
+def front(db, page: int, size: int, only=None) -> dict:
+    """Une page de la Une. `rank` : la place au classement ; `found` : « À découvrir » ; `also` : les autres journaux, même événement.
+    `only` : une seule catégorie ({"section": …}). Le calcul est le même, parmi ses articles."""
+    press = dict(listed(db), **(only or {}))
     ranked = admitted(db, press)
     there = {x["_id"] for x in ranked}
     rest = dict(press, hidden=False, **{"$expr": {"$not": [_REFUSED]}})
@@ -180,8 +181,8 @@ def front(db, page: int, size: int) -> dict:
 
 
 def among(db, query: dict, page: int, size: int) -> list:
-    """« Mes journaux » : le même classement parmi les journaux choisis, puis leurs autres articles, du plus récent au plus ancien.
-    La personne a choisi ces journaux : pas de tirage au sort, pas de limite par journal, et rien n'est réuni."""
+    """« Pour vous » : le même classement parmi les journaux et les catégories choisis, puis leurs autres articles, du plus récent au plus
+    ancien. La personne les a choisis elle-même : pas de tirage au sort, pas de limite par journal, et rien n'est réuni."""
     ranked = admitted(db, query)
     start = page * size
     items = ranked[start:start + size + 1]

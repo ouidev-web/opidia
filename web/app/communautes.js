@@ -7,7 +7,8 @@
 (function () {
   'use strict';
   var STR = {
-    title: ['Communautés · Opidia', 'Communities · Opidia'], all: ['Tout Opidia', 'All of Opidia'], close: ['Fermer', 'Close'], cancel: ['Annuler', 'Cancel'], retry: ['Réessayer', 'Try again'], wait: ['Un instant…', 'One moment…'],
+    title: ['Communautés · Opidia', 'Communities · Opidia'], comms: ['Communautés', 'Communities'], brief: ['En bref', 'TL;DR'], brief_wait: ["L'IA lit l'article…", 'The AI is reading the article…'], brief_by: ["Résumé écrit par une IA à partir de l'article de {0}. Elle peut se tromper : c'est l'article qui fait foi.", 'Summary written by an AI from the article of {0}. It can be wrong: the article is what counts.'], brief_none: ["Pas de résumé : {0} ne laisse pas lire assez de cet article. Lisez-le sur son site.", 'No summary: {0} does not let us read enough of this article. Read it on its site.'],
+    data_6: ["« En bref » : quand quelqu'un le demande, le serveur d'Opidia lit l'article chez le journal et envoie son texte à une IA, qui écrit le résumé. Rien sur vous ni sur la communauté ne part avec. Le résumé est gardé 7 jours.", '"TL;DR": when someone asks for it, the Opidia server reads the article at the newspaper and sends its text to an AI, which writes the summary. Nothing about you or the community goes with it. The summary is kept for 7 days.'], t_news: ['La Une', 'Front page'], t_heat: ['Points chauds', 'Hot spots'], t_rate: ['Popularité', 'Popularity'], t_search: ['Chercher', 'Search'], t_feed: ['Opinion', 'Opinion'], t_reco: ['MyIA', 'MyAI'], all: ['Tout Opidia', 'All of Opidia'], close: ['Fermer', 'Close'], cancel: ['Annuler', 'Cancel'], retry: ['Réessayer', 'Try again'], wait: ['Un instant…', 'One moment…'],
     mine: ['Mes communautés', 'My communities'], mine_t: ['La Une d\'un groupe, choisie par celles et ceux qui la lisent.', 'A group\'s front page, chosen by the people who read it.'],
     mine_0: ['Aucune communauté pour le moment. Ouvrez une invitation, ou créez la vôtre.', 'No community for now. Open an invitation, or create your own.'],
     shut: ['Vos communautés s\'ouvrent avec votre clé Opidia, la même pour toutes.', 'Your communities open with your Opidia passkey, the same one for all of them.'], open: ['Entrer avec ma clé', 'Enter with my passkey'],
@@ -61,9 +62,9 @@
     e_offline: ['Pas de réponse. Vérifiez votre connexion.', 'No answer. Check your connection.'], e_server: ['Quelque chose n\'a pas marché. Réessayez.', 'Something went wrong. Try again.']
   };
   STR.e_sign_in = STR.shut; STR.e_text = STR.e_name;
-  var ICO = { up: 'M12 4l7.5 8H15v8H9v-8H4.5z', down: 'M12 20l-7.5-8H9V4h6v8h4.5z', dots: 'M5.5 12h.01M12 12h.01M18.5 12h.01' };
+  var ICO = { spark: 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z', up: 'M12 4l7.5 8H15v8H9v-8H4.5z', down: 'M12 20l-7.5-8H9V4h6v8h4.5z', dots: 'M5.5 12h.01M12 12h.01M18.5 12h.01' };
   var $ = function (id) { return document.getElementById(id); }, main = $('main');
-  var LANG, WHO = '', MINE = [], turn = 0, NOW = null, MARK = '', PICK = null;          /* WHO : la personne connectée, ou '' ; MINE : ses communautés ; NOW : celle à l'écran ; MARK : l'article à montrer ; PICK : l'article à proposer */
+  var LANG, WHO = '', AI = 0, MINE = [], turn = 0, NOW = null, MARK = '', PICK = null;          /* WHO : la personne connectée, ou '' ; MINE : ses communautés ; NOW : celle à l'écran ; MARK : l'article à montrer ; PICK : l'article à proposer */
 
   /* ------------------------------------------------------------ outils */
   function t(key) { var s = STR[key][LANG === 'en' ? 1 : 0], a = arguments; return s.replace(/\{(\d)\}/g, function (m, n) { return a[+n + 1]; }).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
@@ -134,9 +135,18 @@
   function go(to) { if ((location.hash || '#') === to) route(); else location.hash = to; }
 
   /* ------------------------------------------------------------ morceaux d'écran */
+  /* Les onglets de l'application (web/app/app.js, BAR), avec les mêmes dessins : pour une personne connectée, cette page est le second écran de
+     l'onglet « La Une ». Sans compte (une invitation ouverte), ni onglets ni sous-menu : seulement « Tout Opidia ». */
+  var TABS = [['news', 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7'], ['rate', 'M3 17l6-6 4 4 8-9M15 6h6v6'], ['search', 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5'],
+    ['feed', 'M20.5 11.5c0 4.1-3.8 7.5-8.5 7.5-1.3 0-2.6-.3-3.7-.8L3.5 19.5l1.4-3.9A7 7 0 0 1 3.5 11.5C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.5z'], ['reco', 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z']];
   function frame() {
+    var inside = !!WHO;
     document.documentElement.lang = LANG; document.title = t('title');
-    $('all').textContent = t('all') + ' ›'; $('all').href = WHO ? 'app.html#news' : 'index.html'; $('all').hidden = false;
+    $('top').classList.toggle('has-sub', inside); document.body.classList.toggle('inside', inside);
+    $('sub').hidden = $('tabs').hidden = !inside; $('sub').setAttribute('aria-label', t('t_news')); $('tabs').setAttribute('aria-label', 'Opidia');
+    $('sub').innerHTML = '<a href="app.html#news">' + t('t_news') + '</a><a href="#" aria-current="page">' + t('comms') + '</a><a href="app.html#heat">' + t('t_heat') + '</a>';
+    $('tabs').innerHTML = TABS.map(function (x, i) { return '<a href="app.html#' + x[0] + '"' + (i ? '' : ' aria-current="page"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + x[1] + '"/></svg>' + t('t_' + x[0]) + '</a>'; }).join('');
+    $('all').textContent = t('all') + ' ›'; $('all').href = 'index.html'; $('all').hidden = inside;
     $('mine').hidden = !NOW || !MINE.length; $('mine').setAttribute('aria-label', t('mine'));
     $('mine').innerHTML = MINE.map(function (x) { return '<a href="#g=' + x.id + '"' + (NOW && NOW.id === x.id ? ' aria-current="page"' : '') + '><span dir="auto">' + esc(x.name) + '</span></a>'; }).join('');
     $('foot').innerHTML = '<div class="row"><a href="index.html">' + t('about') + '</a><button type="button" class="lnk" data-act="data">' + t('data') + '</button><button type="button" class="lnk" data-act="lang" lang="' + (LANG === 'en' ? 'fr' : 'en') + '">' + (LANG === 'en' ? 'Français' : 'English') + '</button></div>';
@@ -149,11 +159,13 @@
     function one(v, name) { return '<button type="button" data-act="push" data-v="' + v + '" aria-pressed="' + (x.my === v) + '" aria-label="' + t(name) + '" title="' + t(x.own ? 'own_push' : name) + '"' + (x.own ? ' disabled' : '') + '>' + ico(name) + '</button>'; }
     return '<span class="push" data-on="' + (x.my || 0) + '" data-id="' + x.id + '">' + one(1, 'up') + one(-1, 'down') + '</span>';
   }
+  /* « En bref » : le résumé de l'article, écrit par l'IA quand on le demande (server/bref.py). Rien n'est demandé avant ce geste. */
+  function briefButton(x) { return AI ? '<button type="button" class="brief" data-act="brief" data-v="' + x.id + '">' + ico('spark') + '<span>' + t('brief') + '</span></button>' : ''; }
   function card(x) {
     var member = NOW && NOW.member, notes = [day(x.day)].concat(x.own ? t('own') : [], member && NOW.first === x.id ? t('is_first') : []);
     return '<li class="card' + (x.rank ? ' ranked' : '') + (x.photo ? ' pic' : '') + '" data-id="' + x.id + '">' + (x.rank ? '<span class="rank">' + x.rank + '</span>' : '') + '<div>' + press(x, '<small>' + esc(x.source) + ' ' + OUT + '</small><b>' + esc(x.title) + '</b>') +
-      '<p class="meta">' + notes.join(' · ') + '</p><div class="acts">' + arrows(x) + (member ? '<button type="button" class="more" data-act="article" data-v="' + x.id + '" aria-label="⋯ ' + esc(x.title) + '">' + ico('dots') + '</button>' : '') + '</div>' +
-      (x.also && x.also.length ? '<p class="meta">' + t('also') + '</p><ul class="also">' + x.also.map(function (o) { return '<li><a href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer nofollow" title="' + esc(o.title) + '">' + esc(o.source) + ' ' + OUT + '</a>' + arrows(o) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + photo(x) + '</li>';
+      '<p class="meta">' + notes.join(' · ') + '</p><div class="acts">' + arrows(x) + briefButton(x) + (member ? '<button type="button" class="more" data-act="article" data-v="' + x.id + '" aria-label="⋯ ' + esc(x.title) + '">' + ico('dots') + '</button>' : '') + '</div>' +
+      (x.also && x.also.length ? '<p class="meta">' + t('also') + '</p><ul class="also">' + x.also.map(function (o) { return '<li><a href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer nofollow" title="' + esc(o.title) + '">' + esc(o.source) + ' ' + OUT + '</a>' + arrows(o) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + photo(x) + '<div class="brief-box" data-brief="' + x.id + '"></div></li>';
   }
   /* Les lectures retenues d'un côté, les propositions récentes de l'autre */
   function une(items) {
@@ -184,7 +196,7 @@
   function reader(d) {          /* une invitation ouverte : lire d'abord. Rien n'est enregistré. */
     NOW = { id: d.id, name: d.name, member: false };
     show('<p class="over">' + t('inv_t') + '</p><h1 dir="auto">' + esc(d.name) + '</h1>' +
-      (d.first ? '<div class="first">' + photo(d.first) + '<small>' + esc(d.first.source) + '</small><h2 dir="auto">' + esc(d.first.title) + '</h2><div class="row"><a class="btn" href="' + esc(d.first.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(d.first.source)) + ' ' + OUT + '</a>' + arrows(d.first) + '</div></div>' : '<p class="empty">' + t('first_gone') + '</p>') +
+      (d.first ? '<div class="first">' + photo(d.first) + '<small>' + esc(d.first.source) + '</small><h2 dir="auto">' + esc(d.first.title) + '</h2><div class="row"><a class="btn" href="' + esc(d.first.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(d.first.source)) + ' ' + OUT + '</a>' + arrows(d.first) + briefButton(d.first) + '</div><div class="brief-box" data-brief="' + d.first.id + '"></div></div>' : '<p class="empty">' + t('first_gone') + '</p>') +
       '<div class="go"><button type="button" class="btn" data-act="join">' + t('join') + '</button>' + (d.items ? '' : '<button type="button" class="btn quiet" data-act="une">' + t('group_une') + '</button>') + '</div><p class="mut small panel">' + t('warn') + '</p>' + (d.items ? une(d.items) : '') +
       '<p><button type="button" class="lnk" data-act="wipe">' + t('wipe') + '</button></p>');
   }
@@ -262,7 +274,18 @@
     open: function (v) { ask({ act: 'go', to: v || '#' }); },
     lang: function () { LANG = LANG === 'en' ? 'fr' : 'en'; try { localStorage.setItem('opidia-lang', LANG); } catch (err) {} route(); },
     why: function () { popup('<h2 id="pop-t">' + t('why') + '</h2><p>' + t('why_1') + '</p><p>' + t('why_2') + '</p><p>' + t('why_3') + '</p><p>' + t('why_4') + '</p><div class="go"><button type="button" class="btn" data-act="close">' + t('close') + '</button></div>'); },
-    data: function (v) { popup('<h2 id="pop-t">' + t('data') + '</h2>' + [1, 2, 3, 4, 5].map(function (n) { return '<p>' + t('data_' + n) + '</p>'; }).join('') + '<div class="go"><button type="button" class="btn" data-act="' + (v ? 'rejoin' : 'close') + '">' + t('close') + '</button></div>'); },
+    brief: function (v, el) {
+      var box = el.closest('.card, .first').querySelector('[data-brief="' + v + '"]');
+      if (el.disabled || !box) return;
+      el.disabled = true; box.innerHTML = '<p class="meta">' + t('brief_wait') + '</p>';
+      call('POST', 'groupes/bref/' + v + '?lang=' + LANG).then(function (d) {
+        if (!box.isConnected) return;
+        el.hidden = true;
+        box.innerHTML = '<section class="brief-t" tabindex="-1"><h3>' + ico('spark') + t('brief') + '</h3>' + (d.text ? '<p dir="auto">' + esc(d.text) + '</p><p class="meta">' + t('brief_by', esc(d.source)) + '</p>' : '<p>' + t('brief_none', esc(d.source)) + '</p>') + '</section>';
+        box.firstChild.focus({ preventScroll: true });
+      }, function (err) { el.disabled = false; box.innerHTML = ''; oops(err); });
+    },
+    data: function (v) { popup('<h2 id="pop-t">' + t('data') + '</h2>' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<p>' + t('data_' + n) + '</p>'; }).join('') + '<div class="go"><button type="button" class="btn" data-act="' + (v ? 'rejoin' : 'close') + '">' + t('close') + '</button></div>'); },
     rejoin: function () { joining(NOW.want); },
     join: function () { joining(); },
     'join-yes': function () { var w = NOW.want; shut(); signed({ act: 'join', id: NOW.id, article: w.article, value: w.value }); },
@@ -357,7 +380,7 @@
   function start() {
     call('GET', 'me').then(function (d) {
       if (!d.communautes) { show('<p class="empty">' + t('off') + '</p>'); return; }
-      WHO = d.account ? d.account.shelf : '';
+      WHO = d.account ? d.account.shelf : ''; AI = +d.ai || 0;          /* AI : l'IA est branchée, « En bref » se montre */
       return list().then(function () {
         var todo = tab('todo');
         tab('todo', null);          /* une seule fois, et seulement au retour de la connexion */

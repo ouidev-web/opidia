@@ -35,7 +35,8 @@ Collections :
              raisons cochées, la langue, le jour. Pas qui a répondu
   fits       « Ces suggestions vous correspondent-elles ? » : trois totaux, un par réponse. Pas qui a répondu
   summaries  « En bref » : le résumé des commentaires d'un fil écrit par l'IA, gardé tant que le fil ne change
-             pas, effacé dès qu'un de ses commentaires est supprimé. Pas qui l'a demandé
+             pas, effacé dès qu'un de ses commentaires est supprimé ; et le résumé d'un article, rangé sous
+             son adresse, effacé après quelques jours (server/bref.py). Pas qui l'a demandé
   fabrique   la Fabrique d'Opidia : les questions et les nouvelles de l'équipe, les discussions, les propositions, et ce
              que l'équipe a décidé (server/fabrique.py)
   fabrique_notes  la note d'un compte sur une proposition : une seule, avec l'identifiant du compte, la date et l'heure
