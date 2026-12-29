@@ -217,7 +217,7 @@ def rank(r):
 
 
 def hot(r):
-    return topics.hot(r.db, r.account, r.lang, r.param("kind", "people"), r.param("period", "week"))
+    return topics.hot(r.db, r.account, r.lang, r.param("kind", "people"), r.param("period", "week"), r.param("group"))
 
 
 def deck(r):

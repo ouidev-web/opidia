@@ -35,6 +35,7 @@ SPLIT = 0.4             # « avis divisés » : au moins 4 notes sur 10 négativ
 WEEK = 7                # jours : ce qu'on appelle « tendance »
 PERIODS = {"day": 1, "week": WEEK, "month": 30}     # les périodes des points chauds, en jours
 HOT_GROUPS, HOT_EACH = 6, 3                         # sur la carte : catégories, et sujets par catégorie
+HOT_MORE = 12                                       # sujets sur la carte d'une seule catégorie
 SORTS = ("median", "low", "new", "score", "n")
 TOP, LIST = 3, 50               # premiers d'une catégorie, lignes d'un classement
 NO_EXTRACT = {"pages.%s.extract" % lang: 0 for lang in wiki.LANGS}      # une liste n'affiche pas les résumés : inutile de les lire
@@ -1007,7 +1008,7 @@ def _clear(n: int, counts: dict) -> set:
     return out
 
 
-def hot(db, account: dict, lang: str, kind: str = "people", period: str = "week") -> dict:
+def hot(db, account: dict, lang: str, kind: str = "people", period: str = "week", group: str = "") -> dict:
     """Les points chauds : où sont allées les notes de la période, et ce qu'elles disent.
 
     Par catégorie, les HOT_EACH sujets qui ont reçu le plus de notes depuis un jour, une semaine ou un
@@ -1015,7 +1016,8 @@ def hot(db, account: dict, lang: str, kind: str = "people", period: str = "week"
     cinq notes, c'est elle qui donne la couleur) et leur moyenne (« mean », de -10 à +10). Une note
     changée pendant la période compte comme une note de la période, avec sa nouvelle valeur ; « Aucun
     intérêt » n'est pas une note. Médiane et moyenne valent None tant que _clear ne permet pas de les donner.
-    Personnalités et sujets à part ; au plus HOT_GROUPS catégories, les plus notées d'abord."""
+    Personnalités et sujets à part ; au plus HOT_GROUPS catégories, les plus notées d'abord. Avec group :
+    cette catégorie seule, et ses HOT_MORE sujets les plus notés, sous les mêmes règles."""
     kind = kind if kind in KINDS else "people"
     period = period if period in PERIODS else "week"
     moment = now()
@@ -1042,10 +1044,13 @@ def hot(db, account: dict, lang: str, kind: str = "people", period: str = "week"
         row["verdict"] = said_now["median"] if told else None
         row["mean"] = round(said_now["score"] / said_now["n"], 1) if told else None
         by.setdefault(row["group"], []).append(row)
-    order = {group: i for i, group in enumerate(GROUPS[kind])}
-    groups = sorted(({"group": group, "new": sum(r["new"] for r in rows), "total": len(rows),
-                      "rows": sorted(rows, key=lambda r: (-r["new"], -r["n"], r["title"]))[:HOT_EACH]}
-                     for group, rows in by.items()),
+    order = {name: i for i, name in enumerate(GROUPS[kind])}
+    if group in order:
+        by = {group: by[group]} if group in by else {}
+    each = HOT_MORE if group in order else HOT_EACH
+    groups = sorted(({"group": name, "new": sum(r["new"] for r in rows), "total": len(rows),
+                      "rows": sorted(rows, key=lambda r: (-r["new"], -r["n"], r["title"]))[:each]}
+                     for name, rows in by.items()),
                     key=lambda g: (-g["new"], order.get(g["group"], len(order))))
     return {"kind": kind, "period": period, "days": PERIODS[period], "min_notes": MIN_NOTES,
             "new": sum(g["new"] for g in groups), "groups": groups[:HOT_GROUPS]}

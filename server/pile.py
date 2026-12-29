@@ -46,7 +46,7 @@ SPREAD = 12             # la sélection de départ : tirée et variée par tranc
 NEVER = ("Q130240908", "Q2313220", "Q112175271",
          "Q2847186", "Q3079785", "Q16195662", "Q117824774", "Q2821147")
 SKIP_MAX = 500          # cartes passées qu'on accepte d'écarter en une demande ; au-delà, la pile se lit par lots (deck, scan)
-BOTH = "both"           # « Pour vous » : personnalités et sujets réunis, d'après les centres d'intérêt
+BOTH = "both"           # personnalités et sujets réunis : l'aperçu de « Mes centres d'intérêt »
 ALL = "all"             # « Tous les pays », choisi par la personne. Rien (""), c'est qu'elle n'a pas encore choisi
 
 # suggest : trois pages parmi les plus notées, puis une à qui il manque peu de notes pour un résultat ; la première des trois laisse sa
@@ -355,7 +355,7 @@ _BEFORE = {"n": "known", "start": "known"}          # `why`, pour une page ouver
 
 def _there(db, kind: str, groups, fine, life: str, country: str) -> list:
     """Toutes les pages d'une sélection, juste de quoi les ranger. La liste de ce pays, si la page y est : devant les autres, dans son
-    ordre. Pour « Pour vous », les deux familles, chacune avec sa propre recherche."""
+    ordre. Pour BOTH, les deux familles, chacune avec sa propre recherche."""
     found = [t for k in (topics.KINDS if kind == BOTH else (kind,))
              for t in db.topics.find(topics.narrow(k, groups, fine, life, country, offered=True), _LIGHT) if t["_id"] not in NEVER]
     for t in found:
@@ -386,7 +386,8 @@ def deck(db, account: dict, lang: str, kind: str = "people", group: str = "", as
 
     total : les cartes de la sélection, notées ou non. left : celles qui restent. order : l'ordre demandé peut n'avoir plus rien
     à proposer alors qu'il reste des cartes (« Bientôt un résultat ») ; `cards` est alors vide et `left` ne l'est pas.
-    flow : les cartes suivent les centres d'intérêt ; total et left ne comptent alors que leurs thèmes. held : elles les suivraient,
+    flow : les cartes suivent les centres d'intérêt ; total et left ne comptent alors que leurs thèmes. Quand les thèmes n'ont plus de
+    carte dans cette famille, les autres suggestions prennent la suite, dans le même pays. held : elles les suivraient,
     mais une catégorie ou un rôle choisi dans les filtres passe avant. again : après combien de notes redemander des cartes, pour
     qu'elles suivent les dernières pages notées ; 0 : l'ordre demandé ne les regarde pas."""
     asked, own = asked or {}, _own(account)
@@ -410,7 +411,7 @@ def deck(db, account: dict, lang: str, kind: str = "people", group: str = "", as
     if scan is not None and (type(scan) is not int or scan < 0):
         raise ApiError(400, "pile", "Rang inconnu.")
     rated = _rated(db, account)
-    found = _there(db, kind, [group] if group else mine, [] if group else fine, life, country)
+    found = there = _there(db, kind, [group] if group else mine, [] if group else fine, life, country)
     wanted = {t["_id"] for t in found if not flow or not set(own["interest_order"]).isdisjoint(priorites.themes_of(t))}
     total, done = len(wanted), set(rated)
     found = [t for t in found if t["_id"] not in done]
@@ -420,6 +421,8 @@ def deck(db, account: dict, lang: str, kind: str = "people", group: str = "", as
         found = [t for t in found if t["_id"] in only]
     found = [t for t in found if t["_id"] not in skip]
     left = sum(1 for t in found if t["_id"] in wanted)
+    if flow and not mixed and not left:
+        flow, total, left = False, len(there), len(found)
     lively = not asked.get("review") and (flow or own["order"] == "suggest")
     noted = _noted(db, account) if lively else []
     if flow:

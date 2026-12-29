@@ -1326,6 +1326,22 @@ class Interests(ApiTest):
         seen = self.deck(who)                               # plus rien dans les thèmes : la pile s'arrête, sans se remplir de découvertes
         self.assertEqual((seen["cards"], seen["left"], seen["total"], seen["flow"]), ([], 0, 0, True))
 
+    def test_the_suggestions_start_with_the_themes_then_go_on(self):
+        who = self.person()
+        self.choose(who, ["foot"])
+        seen = self.deck(who, "people")                     # les thèmes d'abord
+        self.assertEqual((seen["flow"], seen["total"], {self.role[c["id"]] for c in seen["cards"]}), (True, 40, {"footballeur"}))
+        seen = self.deck(who, "things")                     # aucun sujet dans ce thème : les suggestions, comme sans thème
+        self.assertEqual((seen["flow"], seen["total"], seen["left"], len(seen["cards"]) > 0), (False, 160, 160, True))
+        foot = [q for q, role in self.role.items() if role == "footballeur"]
+        seen = self.deck(who, "people", skip=foot)          # le thème est épuisé : les autres personnalités prennent la suite
+        self.assertEqual((seen["flow"], seen["total"], seen["left"], seen["skipped"]), (False, 120, 80, 40))
+        self.assertTrue({self.role[c["id"]] for c in seen["cards"]} <= {"acteur", "chanteur"})
+        self.assertNotIn("state", seen["cards"][0])
+        self.choose(who, ["foot"], country="BE")            # toujours dans le pays choisi
+        seen = self.deck(who, "people")
+        self.assertEqual((seen["cards"], seen["left"], seen["total"], seen["flow"]), ([], 0, 0, False))
+
     def test_what_is_shown_before_saving_is_what_comes(self):
         who = self.person()
         want = {"kind": "both", "groups": [], "roles": [], "order": "suggest", "rules": ["known", "near", "any"], "life": "", "country": "MA",
@@ -1850,6 +1866,27 @@ class HotSpots(ApiTest):
         self.assertEqual(seen["new"], 4)
         self.assertEqual([(g["group"], g["new"], g["total"], [r["id"] for r in g["rows"]]) for g in seen["groups"]],
                          [("places", 3, 2, ["Q90"])])
+
+    def test_one_category_of_the_map_shows_more_of_it(self):
+        from server import topics
+        one, two = self.person(), self.person()
+        for who in (one, two):
+            self.rate(who, 3)
+        self.rate(one, 3, "Q101625")
+        self.rate(one, 3, "Q7889")
+        each = topics.HOT_EACH
+        try:
+            topics.HOT_EACH = 1
+            whole = self.hot(one)
+            seen = one.ok("GET", "/api/hot?kind=things&period=week&group=places")
+            other = one.ok("GET", "/api/hot?kind=things&period=week&group=inconnue")
+            empty = one.ok("GET", "/api/hot?kind=things&period=week&group=health")
+        finally:
+            topics.HOT_EACH = each
+        self.assertEqual([(g["group"], g["new"], g["total"], [r["id"] for r in g["rows"]]) for g in seen["groups"]], [("places", 3, 2, ["Q90", "Q101625"])])
+        self.assertEqual((seen["new"], empty["groups"]), (3, []))
+        self.assertEqual(seen["groups"][0]["rows"][0], whole["groups"][0]["rows"][0])         # la même case, avec les mêmes règles
+        self.assertEqual(other, whole)
         self.assertEqual(self.hot(self.person(), "people")["groups"], [])
 
 

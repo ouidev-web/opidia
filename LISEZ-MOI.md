@@ -155,9 +155,9 @@ Les règles appliquées :
   vingt et un, dans l'ordre, et la part de découvertes (0, 10, 20 ou 30 %). Rien n'est coché d'avance, et « Choisir plus tard » suffit. Le premier thème ouvre
   la pile, une carte par thème passe avant toute répétition, puis les places se partagent selon l'ordre (50, 30 et 20 sur 100 pour
   trois thèmes). Une découverte vient d'un thème tiré au sort hors des choix. La carte dit toujours de quel thème elle vient. Ce qu'on
-  a noté, et comment, ne change jamais les thèmes. Trois vues alors : « Pour vous » (personnalités et sujets mêlés), « Personnalités »,
-  « Sujets ». Un filtre de catégorie ou de rôle passe avant les thèmes, et l'écran le dit ; un autre ordre que « Suggestions » ne les
-  regarde pas. Le serveur garde le choix, pas la suite : l'état tient dans le navigateur (`opidia-suite-…`) et revient avec chaque
+  a noté, et comment, ne change jamais les thèmes. Dans « Personnalités » comme dans « Sujets », « Suggestions » commence par les cartes de
+  ces thèmes ; quand ils n'en ont plus, les autres suggestions prennent la suite, dans le même pays. Un filtre de catégorie ou de rôle
+  passe avant les thèmes ; un autre ordre que « Suggestions » ne les regarde pas. Le serveur garde le choix, pas la suite : l'état tient dans le navigateur (`opidia-suite-…`) et revient avec chaque
   demande. Changer les thèmes ou leur ordre recommence la suite. Après dix cartes, une question, une seule fois : « Ces suggestions
   vous correspondent-elles ? » ; trois totaux dans le suivi, sans le compte (`server/admin.py`, `fit`) ;
 - les pages proches (`server/clickstream.py`, `server/clickstream.json`) : celles que les lecteurs de Wikipédia ouvrent l'une après l'autre, d'après les
@@ -444,6 +444,11 @@ La version 2027.01.12 (29 décembre 2026) raccourcit l'entrée « 2021 » de « 
 
 La version 2027.01.13 (29 décembre 2026) règle les tailles et les espaces du haut de l'accueil (`web/index.html`) : le logo un peu plus petit, la
 phrase sous la devise en petit et sur une seule ligne sur un écran large, des espaces réguliers jusqu'à la recherche. Le serveur ne change que de numéro.
+
+La version 2027.01.18 (30 décembre 2026) allège « Noter » et ouvre les catégories de la carte. Les réglages des cartes tiennent sur une ligne ; le pays, et
+« en vie ou disparues », sont dans la fenêtre « Filtres ». « Suggestions » commence par les cartes des centres d'intérêt, puis continue avec les autres
+(`server/pile.py`, `deck`). Les résultats nouveaux sont annoncés en bas de « Classement ». Dans « Points chauds », une flèche à côté du titre d'une
+catégorie la montre seule, avec douze cases au plus (`GET /api/hot?group=…`, `server/topics.py`, `hot`), puis mène à son classement. Le bouton du site dit « Entrer ».
 
 La version 2027.01.17 (29 décembre 2026) raccourcit les textes de l'app : une ligne courte, puis un « i » qui ouvre l'explication entière (`tip` et `note`,
 dans `web/app/app.js` et `web/app/communautes.js`). La fenêtre se ferme par une croix ou en touchant à côté ; dans une fenêtre déjà ouverte, le texte se
