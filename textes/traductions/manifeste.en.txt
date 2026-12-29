@@ -1,0 +1,403 @@
+# Le manifeste en anglais : une traduction, passage par passage. Le texte français reste le seul texte d'origine.
+# Chaque passage tient en deux lignes : « FR » le passage tel qu'il est écrit dans textes/fondateurs/manifeste.html,
+# « EN » sa traduction, avec les mêmes liens et les mêmes appels de note. Une ligne vide sépare les passages.
+# tools/manifeste.py relit ce fichier à chaque mise en place et dit quel passage n'a plus, ou pas encore, de traduction.
+
+FR Aller au texte
+EN Skip to the text
+
+FR Le manifeste
+EN The manifesto
+
+FR Les sept piliers
+EN The seven pillars
+
+FR La charte
+EN The charter
+
+FR Transparence
+EN Transparency
+
+FR Sommaire
+EN Contents
+
+FR La charte fondatrice
+EN The founding charter
+
+FR Transparence et vérification
+EN Transparency and verification
+
+FR Dans le manifeste
+EN In the manifesto
+
+FR Ouverture · Le Havre, 1936
+EN Opening · Le Havre, 1936
+
+FR I. L’avis que je viens d’effacer
+EN I. The opinion I just deleted
+
+FR II. Le droit de compter
+EN II. The right to count
+
+FR III. Le pari d’Opidia
+EN III. Opidia’s wager
+
+FR IV. Autant d’IA que de personnes
+EN IV. As many AIs as people
+
+FR V. Le prix du conseil
+EN V. The price of advice
+
+FR Épilogue · À huit
+EN Epilogue · The eight of us
+
+FR À vous de juger
+EN You be the judge
+
+FR Pour approfondir
+EN Going further
+
+FR Les questions ouvertes
+EN The open questions
+
+FR Refaire le calcul
+EN Redo the calculation
+
+FR Demander à mon IA
+EN Ask my AI
+
+FR Les 19 sources et précisions
+EN The 19 sources and notes
+
+FR Imprimer cette page
+EN Print this page
+
+FR Manifeste fondateur · Décembre 2026
+EN Founding manifesto · December 2026
+
+FR La souveraineté <em>du jugement</em>
+EN The sovereignty <em>of judgment</em>
+
+FR Du jugement individuel au jugement majoritaire
+EN From individual judgment to majority judgment
+
+FR Opinion publique et bénéfice individuel <br>à l’ère de la superintelligence
+EN Public opinion and individual benefit <br>in the age of superintelligence
+
+FR Lire le manifeste  ↓
+EN Read the manifesto  ↓
+
+FR Comment vérifier nos promesses ?
+EN How can you check our promises?
+
+FR Environ 8 minutes de lecture
+EN About an 8-minute read
+
+FR Ouverture
+EN Opening
+
+FR « You can see the future first in San Francisco. » En juin 2024, Leopold Aschenbrenner ouvre ainsi <em>Situational Awareness</em>. Il y évoque des centres de calcul à mille milliards de dollars. Seules quelques centaines de personnes, estime-t-il, entrevoient ce qui se prépare.<sup><a id="v5-appel-1-1" href="transparence.html#v5-note-1" aria-label="Note 1">1</a></sup>
+EN “You can see the future first in San Francisco.” That is how Leopold Aschenbrenner opens <em>Situational Awareness</em>, in June 2024. He describes computing clusters worth a trillion dollars. Only a few hundred people, by his estimate, have a sense of what is coming.<sup><a id="v5-appel-1-1" href="transparence.html#v5-note-1" aria-label="Note 1">1</a></sup>
+
+FR Imaginons qu’un jour une superintelligence juge mieux que chacun d’entre nous.
+EN Let us imagine that one day a superintelligence judges better than any one of us.
+
+FR <strong>Faudra-t-il pour autant céder la souveraineté de notre jugement ?</strong>
+EN <strong>Would we then have to give up the sovereignty of our judgment?</strong>
+
+FR <strong>Comment bénéficier d’une telle technologie sans que ceux qui la détiennent décident à notre place ?</strong>
+EN <strong>How can we benefit from such a technology without those who hold it deciding in our place?</strong>
+
+FR Ma réponse commence sur une plage du Havre.
+EN My answer begins on a beach in Le Havre.
+
+FR À l’été 1936, Solange Caille a douze ans. Elle voit la mer pour la première fois. Ses parents aussi. Quatre-vingts ans plus tard, elle se souvient encore des rayures bleues et blanches de son maillot de bain.<sup><a id="v5-appel-2-1" href="transparence.html#v5-note-2" aria-label="Note 2">2</a></sup>
+EN In the summer of 1936, Solange Caille is twelve. She sees the sea for the first time. So do her parents. Eighty years later, she still remembers the blue and white stripes of her swimsuit.<sup><a id="v5-appel-2-1" href="transparence.html#v5-note-2" aria-label="Note 2">2</a></sup>
+
+FR Son père, menuisier, vient d’occuper son usine. À l’annonce des congés payés, il court acheter les billets de train. Ils partent à huit.<sup><a id="v5-appel-2-2" href="transparence.html#v5-note-2" aria-label="Note 2">2</a>, <a id="v5-appel-3-1" href="transparence.html#v5-note-3" aria-label="Note 3">3</a></sup>
+EN Her father, a carpenter, has just occupied his factory. When paid holidays are announced, he runs to buy the train tickets. Eight of them set off.<sup><a id="v5-appel-2-2" href="transparence.html#v5-note-2" aria-label="Note 2">2</a>, <a id="v5-appel-3-1" href="transparence.html#v5-note-3" aria-label="Note 3">3</a></sup>
+
+FR Le train reliait Paris au Havre depuis 1847.<sup><a id="v5-appel-4-1" href="transparence.html#v5-note-4" aria-label="Note 4">4</a></sup> Il manquait au père de Solange le droit de partir sans perdre son salaire.
+EN The train had linked Paris to Le Havre since 1847.<sup><a id="v5-appel-4-1" href="transparence.html#v5-note-4" aria-label="Note 4">4</a></sup> What Solange’s father lacked was the right to leave without losing his pay.
+
+FR Si demain une IA conçue à San Francisco me permet de faire en une heure ce qui m’en prenait huit, <strong>à qui appartiendront les sept heures gagnées ?</strong>
+EN If tomorrow an AI designed in San Francisco lets me do in one hour what used to take me eight, <strong>who will the seven hours saved belong to?</strong>
+
+FR En 1936, la France a fait du temps libre un choix de société. J’aimerais qu’elle ait la même ambition pour l’intelligence artificielle.
+EN In 1936, France made free time a choice of society. I would like it to have the same ambition for artificial intelligence.
+
+FR <strong>Combien sommes-nous à le souhaiter ?</strong> J’aimerais voir cette opinion dans une statistique publique. J’y compterais pour une voix. Écrire tout un manifeste ne devrait pas m’en donner une de plus.
+EN <strong>How many of us want this?</strong> I would like to see that opinion in a public statistic. I would count in it for one voice. Writing a whole manifesto should not give me a second one.
+
+FR <strong>Je suis plus convaincu que jamais que l’avenir de l’intelligence artificielle dépendra autant du pouvoir de ses utilisateurs que de la puissance de ses modèles.</strong>
+EN <strong>I am more convinced than ever that the future of artificial intelligence will depend as much on the power of its users as on the power of its models.</strong>
+
+FR Sur Opidia, votre opinion compte dans le débat public. Elle pourra aussi guider l’IA qui vous conseille.
+EN On Opidia, your opinion counts in the public debate. It will also be able to guide the AI that advises you.
+
+FR <span>I</span>L’avis que je viens d’effacer
+EN <span>I</span>The opinion I just deleted
+
+FR Imaginons deux millions de messages sur X à propos de l’IA. Mon fil m’en montre vingt.
+EN Imagine two million posts on X about AI. My feed shows me twenty.
+
+FR Combien de personnes derrière ces messages ? Combien de robots ?
+EN How many people are behind these posts? How many bots?
+
+FR Je commence à écrire. Puis j’efface.
+EN I start to write. Then I delete it.
+
+FR Mon avis ne figure dans aucun de ces deux millions de messages. Mon IA l’a peut-être deviné. Et celui qui en détient les clés est peut-être le seul à le savoir.
+EN My opinion is in none of those two million posts. My AI may have guessed it. And whoever holds its keys may be the only one who knows.
+
+FR Mon opinion pourrait déjà servir à m’influencer sans jamais avoir compté dans le débat public.
+EN My opinion could already be used to influence me without ever having counted in the public debate.
+
+FR Paris, la semaine de quatre jours, Parcoursup… Sur Opidia, vous pouvez noter en un geste des sujets et des personnalités qui ont une page Wikipédia.
+EN Paris, the four-day week, Parcoursup… On Opidia, you can rate in one gesture topics and public figures that have a Wikipedia page.
+
+FR Que pensent de Parcoursup les jeunes à qui personne n’a tendu le micro ? Leur avis compte, même s’ils n’écrivent jamais un mot.
+EN What do young people think of Parcoursup, France’s university admissions platform, when no one has handed them the microphone? Their opinion counts, even if they never write a word.
+
+FR Ensemble, vous choisissez aussi les articles qui méritent la Une. Une enquête essentielle peut enfin sortir de la page 27.
+EN Together, you also choose the articles that deserve the front page. An essential investigation can at last leave page 27.
+
+FR <span>II</span>Le droit de compter
+EN <span>II</span>The right to count
+
+FR Deux amis préfèrent le premier film au second. L’un a adoré les deux. L’autre les a détestés. Même classement, deux jugements opposés.
+EN Two friends prefer the first film to the second. One loved both. The other hated both. The same ranking, two opposite judgments.
+
+FR La <strong>théorie du jugement majoritaire</strong> de Michel Balinski et Rida Laraki part d’une idée simple. Avant de classer les films, demandons aux spectateurs ce qu’ils ont pensé de chacun.<sup><a id="v5-appel-5-1" href="transparence.html#v5-note-5" aria-label="Note 5">5</a></sup>
+EN The <strong>theory of majority judgment</strong> of Michel Balinski and Rida Laraki starts from a simple idea. Before ranking the films, let us ask the viewers what they thought of each one.<sup><a id="v5-appel-5-1" href="transparence.html#v5-note-5" aria-label="Note 5">5</a></sup>
+
+FR Sur Opidia, on range les notes de −10 à +10. Celle du milieu, la médiane, donne la mention majoritaire.
+EN On Opidia, the ratings are lined up from −10 to +10. The one in the middle, the median, gives the majority grade.
+
+FR Les réseaux sociaux nous disent combien de personnes suivent un influenceur. <strong>Combien pensent qu’il exerce une mauvaise influence ?</strong>
+EN Social networks tell us how many people follow an influencer. <strong>How many think that influence is a bad one?</strong>
+
+FR Il donne +10 à un chanteur. Vous aussi. Il a deux millions d’abonnés, vous n’en avez aucun. Vos notes ont le même poids.
+EN The influencer gives a singer +10. So do you. They have two million followers, you have none. Your ratings carry the same weight.
+
+FR Ce chanteur fait-il l’unanimité ? <span>1 000 avis fictifs</span>
+EN Does everyone agree about this singer? <span>1,000 fictional opinions</span>
+
+FR 60 %
+EN 60%
+
+FR 600 notes à −3
+EN 600 ratings of −3
+
+FR 40 %
+EN 40%
+
+FR 400 notes à +10
+EN 400 ratings of +10
+
+FR Moyenne <b>+2,2</b>
+EN Average <b>+2.2</b>
+
+FR Médiane <b>−3</b>
+EN Median <b>−3</b>
+
+FR Sur Opidia <b>Avis divisés</b>
+EN On Opidia <b>Divided</b>
+
+FR La moyenne est positive. Six personnes sur dix ont pourtant donné une note négative. Opidia affiche ici « Avis divisés ». La médiane donne une tendance, le graphique rend le désaccord visible.<sup><a id="v5-appel-6-1" href="transparence.html#v5-note-6" aria-label="Note 6">6</a></sup> <a href="transparence.html#calcul">Refaire le calcul</a>
+EN The average is positive. Yet six people in ten gave a negative rating. Here Opidia shows “Divided”. The median gives a tendency; the chart makes the disagreement visible.<sup><a id="v5-appel-6-1" href="transparence.html#v5-note-6" aria-label="Note 6">6</a></sup> <a href="transparence.html#calcul">Redo the calculation</a>
+
+FR Et votre +10 ? Si vous le souhaitez, MyIA, votre IA personnelle, pourra vous prévenir dès l’ouverture des réservations pour son prochain concert près de chez vous.
+EN And your +10? If you wish, MyAI, your personal AI, will be able to tell you as soon as bookings open for the singer’s next concert near you.
+
+FR Ma voix compte autant que la vôtre dans ce qui nous est commun. Dans ce qui me regarde, j’ai le dernier mot.
+EN My voice counts as much as yours in what we share. In what concerns me alone, I have the last word.
+
+FR <span>III</span>Le pari d’Opidia
+EN <span>III</span>Opidia’s wager
+
+FR Dans <em>Capital</em>, Albert Meige résume son inquiétude. « Avec l’IA, on n’a pas besoin de choisir entre Orwell et Huxley. On a les deux. »<sup><a id="v5-appel-7-1" href="transparence.html#v5-note-7" aria-label="Note 7">7</a></sup>
+EN In <em>Capital</em>, Albert Meige sums up his concern. “With AI, we do not need to choose between Orwell and Huxley. We get both.”<sup><a id="v5-appel-7-1" href="transparence.html#v5-note-7" aria-label="Note 7">7</a></sup>
+
+FR <strong>Nous croyons qu’il est encore possible d’échapper aux deux.</strong>
+EN <strong>We believe it is still possible to escape both.</strong>
+
+FR Je peux me taire par peur d’être surveillé. Je peux aussi me laisser distraire au point de renoncer à choisir ce qui mérite mon attention.
+EN I can stay silent for fear of being watched. I can also let myself be distracted to the point of giving up choosing what deserves my attention.
+
+FR <strong>La vérification protège l’égalité des voix. L’anonymat protège la liberté de parole.</strong>
+EN <strong>Verification protects the equality of voices. Anonymity protects freedom of speech.</strong>
+
+FR Si je présente deux fois ma pièce d’identité, Opidia doit pouvoir me dire « Vous avez déjà un compte. » Mais si je demande « Lequel ? », ma pièce d’identité ne doit pas permettre de le retrouver.
+EN If I show my ID twice, Opidia must be able to tell me “You already have an account.” But if I ask “Which one?”, my ID must not make it possible to find it.
+
+FR Dans le pilote, vos notes sont liées à un compte sous pseudonyme. <a href="transparence.html#identite">La vérification d’identité viendra ensuite.</a><sup><a id="v5-appel-8-1" href="transparence.html#v5-note-8" aria-label="Note 8">8</a>, <a id="v5-appel-9-1" href="transparence.html#v5-note-9" aria-label="Note 9">9</a></sup>
+EN In the pilot, your ratings are linked to an account under a pseudonym. <a href="transparence.html#identite">Identity verification will come next.</a><sup><a id="v5-appel-8-1" href="transparence.html#v5-note-8" aria-label="Note 8">8</a>, <a id="v5-appel-9-1" href="transparence.html#v5-note-9" aria-label="Note 9">9</a></sup>
+
+FR La souveraineté cognitive
+EN Cognitive sovereignty
+
+FR Je donne +10 à la semaine de quatre jours. Si mon fil ne me montre que ceux qui s’en félicitent, il m’enferme dans une bulle cognitive. J’aimerais lire ceux qui y ont renoncé.
+EN I give the four-day week +10. If my feed only shows me those who are glad of it, it locks me in a cognitive bubble. I would like to read those who gave it up.
+
+FR <strong>Mon +10 dit ce que je pense. Il ne dit pas ce que je veux lire.</strong>
+EN <strong>My +10 says what I think. It does not say what I want to read.</strong>
+
+FR Une IA peut prédire avec une précision remarquable ce sur quoi je vais cliquer et se tromper complètement sur ce que je souhaite devenir.
+EN An AI can predict with remarkable accuracy what I am going to click on, and be completely wrong about who I wish to become.
+
+FR Vous déciderez quelle place accorder aux avis contraires dans votre fil. Pour MyIA, vous choisirez parmi plusieurs modèles open source et pourrez en modifier les paramètres.
+EN You will decide how much room to give opposing views in your feed. For MyAI, you will choose among several open source models and will be able to change their settings.
+
+FR Si Opidia peut un jour rivaliser avec les grands acteurs américains et chinois de l’IA, ce sera en redonnant le pouvoir à celui qui demande conseil.
+EN If Opidia can one day compete with the major American and Chinese players in AI, it will be by giving power back to the person who asks for advice.
+
+FR Nos données sont un capital. Ce capital doit nous appartenir et nous profiter.
+EN Our data is capital. That capital must belong to us and benefit us.
+
+FR Avec votre accord, MyIA s’appuiera sur vos opinions pour vous conseiller un livre, un film, une émission, une sortie ou un voyage. Ses recommandations seront 100 % non commerciales.
+EN With your agreement, MyAI will rely on your opinions to recommend a book, a film, a programme, an outing or a trip. Its recommendations will be 100% non-commercial.
+
+FR <span>IV</span>Autant d’IA que de personnes
+EN <span>IV</span>As many AIs as people
+
+FR Chez Lecy, l’entreprise que j’ai fondée, nous aidons les commerçants à comprendre pourquoi une IA recommande leur adresse ou celle d’en face.
+EN At Lecy, the company I founded, we help shopkeepers understand why an AI recommends their shop or the one across the street.
+
+FR <strong>Pourquoi le consommateur ne pourrait-il pas définir lui-même les critères que tant d’entreprises essaient de deviner ?</strong>
+EN <strong>Why couldn’t consumers themselves define the criteria that so many companies are trying to guess?</strong>
+
+FR Quand l’IA vous suggère trois adresses parmi des milliers, quels paramètres ont guidé son choix ?
+EN When the AI suggests three places out of thousands, which settings guided its choice?
+
+FR Réinventer la démocratie
+EN Reinventing democracy
+
+FR Cent millions de personnes cochent, dans les réglages de leur IA, la case « À prix égal, privilégier la livraison la plus rapide ».
+EN A hundred million people tick, in the settings of their AI, the box “At the same price, favour the fastest delivery”.
+
+FR Imaginez maintenant que le concepteur de l’IA ait coché la case par défaut. Personne n’a touché au réglage.
+EN Now imagine that the designer of the AI ticked the box by default. No one touched the setting.
+
+FR <strong>Les ventes pourraient être identiques. Dans le second cas, une seule préférence aurait été appliquée cent millions de fois.</strong>
+EN <strong>The sales could be identical. In the second case, a single preference would have been applied a hundred million times.</strong>
+
+FR Réinventer la démocratie, c’est aussi préserver le pouvoir que nous exerçons à chaque achat, entre deux élections.
+EN Reinventing democracy also means preserving the power we exercise with every purchase, between two elections.
+
+FR Je voudrais que la main invisible du marché reste invisible. Même à San Francisco.
+EN I would like the invisible hand of the market to stay invisible. Even in San Francisco.
+
+FR Si les quelques centaines de personnes qu’évoque Aschenbrenner peuvent la diriger, elle est simplement cachée à tous les autres.
+EN If the few hundred people Aschenbrenner mentions can steer it, it is simply hidden from everyone else.
+
+FR Et chez nous, <a href="transparence.html#reglages">qui choisira les réglages</a> de ceux qui n’y toucheront jamais ?
+EN And at Opidia, <a href="transparence.html#reglages">who will choose the settings</a> of those who will never touch them?
+
+FR <span>V</span>Le prix du conseil
+EN <span>V</span>The price of advice
+
+FR Avec Odessia, le voyageur pouvait planifier son séjour gratuitement. La start-up, rachetée par OpenAI, percevait une commission sur certaines réservations.<sup><a id="v5-appel-odessia-1" href="transparence.html#v5-note-odessia" aria-label="Note 14">14</a></sup>
+EN With Odessia, travellers could plan their trip for free. The start-up, acquired by OpenAI, took a commission on some bookings.<sup><a id="v5-appel-odessia-1" href="transparence.html#v5-note-odessia" aria-label="Note 14">14</a></sup>
+
+FR Qui paiera MyIA le jour où elle vous recommandera un concert gratuit sur la plage du Havre ?
+EN Who will pay MyAI the day it recommends a free concert on the beach at Le Havre?
+
+FR Une ville pourra nous payer pour savoir quels artistes ses habitants aimeraient voir sur scène. Elle ne pourra jamais nous payer pour que MyIA vous recommande son festival.
+EN A city will be able to pay us to find out which artists its residents would like to see on stage. It will never be able to pay us for MyAI to recommend its festival to you.
+
+FR Opidia ne touchera aucune commission sur vos achats.
+EN Opidia will take no commission on your purchases.
+
+FR Nous cherchons encore comment financer MyIA. Nous savons déjà pour qui elle travaille.
+EN We are still working out how to fund MyAI. We already know who it works for.
+
+FR Et si Opidia finissait à son tour par détenir le monopole du conseil ? Vous devez pouvoir changer de modèle et quitter Opidia en emportant vos préférences et vos réglages.
+EN And what if Opidia in turn ended up holding a monopoly on advice? You must be able to change models and to leave Opidia, taking your preferences and your settings with you.
+
+FR Avec les premiers membres et les futurs investisseurs, nous discuterons des <a href="transparence.html#financement">moyens de financer Opidia</a>. Notre <a href="charte.html#charte">charte fondatrice</a> indique ce que nous refuserons de vendre.
+EN With the first members and the future investors, we will discuss the <a href="transparence.html#financement">ways of funding Opidia</a>. Our <a href="charte.html#charte">founding charter</a> states what we will refuse to sell.
+
+FR Épilogue
+EN Epilogue
+
+FR À huit
+EN The eight of us
+
+FR En 2020, dans la première présentation d’Opidia, nous avions écrit « réinventer la démocratie » et « démocratiser l’IA ».<sup><a id="v5-appel-14-1" href="transparence.html#v5-note-14" aria-label="Note 19">19</a></sup>
+EN In 2020, in the first presentation of Opidia, we had written “reinvent democracy” and “democratise AI”.<sup><a id="v5-appel-14-1" href="transparence.html#v5-note-14" aria-label="Note 19">19</a></sup>
+
+FR Après deux ans de travail avec mon ami d’enfance, j’ai quitté mon CDI en 2021. En 2022, j’ai renoncé. Le projet me dépassait.
+EN After two years of work with my childhood friend, I left my permanent job in 2021. In 2022, I gave up. The project was beyond me.
+
+FR Je voulais mettre l’IA à la portée de chacun. Je n’avais pas prévu qu’en m’aidant à écrire du code, elle mettrait un jour Opidia à ma portée.
+EN I wanted to put AI within everyone’s reach. I had not foreseen that by helping me write code, it would one day put Opidia within mine.
+
+FR Le jugement majoritaire, les modèles ouverts, les moteurs de recommandation… Tout cela existait déjà. Alors, qu’apportons-nous ?
+EN Majority judgment, open models, recommendation engines… All of that already existed. So what are we bringing?
+
+FR Je repense au père de Solange.
+EN I think again of Solange’s father.
+
+FR Le train aussi existait déjà.
+EN The train already existed too.
+
+FR Pour obtenir le droit de partir en vacances, le père de Solange a eu besoin de ses camarades. Il n’appartenait qu’à sa famille de choisir la mer.
+EN To win the right to go on holiday, Solange’s father needed his comrades. Choosing the sea was for his family alone.
+
+FR Aujourd’hui, une compagnie ferroviaire pourrait demander à son IA « Combien ce père de famille serait-il prêt à payer pour huit billets ? »
+EN Today, a railway company could ask its AI “How much would this father be willing to pay for eight tickets?”
+
+FR J’aimerais que le père de Solange puisse demander à la sienne « Avec ce qu’il me reste ce mois-ci, on peut aller voir la mer à huit ? »
+EN I would like Solange’s father to be able to ask his own “With what I have left this month, can the eight of us go and see the sea?”
+
+FR Pour mettre autant d’intelligence au service de celui qui achète le billet que de celui qui le vend, <strong>qu’est-ce qu’on attend ?</strong>
+EN To put as much intelligence at the service of the one who buys the ticket as of the one who sells it, <strong>what are we waiting for?</strong>
+
+FR Je ne vous écris ni en chercheur ni en futurologue. Je crois que nous sommes nombreux à vouloir retrouver notre voix dans le débat public et garder la main sur notre IA.
+EN I am writing to you neither as a researcher nor as a futurologist. I believe many of us want to find our voice again in the public debate and keep control of our AI.
+
+FR <strong>On peut être d’accord avec chaque ligne de ce manifeste et n’avoir aucune raison d’ouvrir Opidia une deuxième fois.</strong>
+EN <strong>You can agree with every line of this manifesto and have no reason to open Opidia a second time.</strong>
+
+FR En cette fin d’année 2026, je mets entre vos mains la <a href="https://opidia.org/">première version d’Opidia</a>. Ce que vous en ferez, ce que vous laisserez de côté et ce que vous nous direz guideront la suite.
+EN As 2026 draws to a close, I am placing the <a href="https://opidia.org/">first version of Opidia</a> in your hands. What you do with it, what you leave aside and what you tell us will guide what comes next.
+
+FR Je vous ai montré mille avis fictifs. <strong>Qui viendra quand le compteur sera à zéro ?</strong>
+EN I have shown you a thousand fictional opinions. <strong>Who will come when the counter is at zero?</strong>
+
+FR Vous pouvez déjà noter des sujets, les commenter et partager des articles. Pour bâtir les autres <a href="piliers.html#piliers">piliers d’Opidia</a>, nous avons besoin de vous.
+EN You can already rate topics, comment on them and share articles. To build the other <a href="piliers.html#piliers">pillars of Opidia</a>, we need you.
+
+FR <strong>Je pourrais demander à mille IA de deviner ce que vous pensez. Il me manquerait toujours votre avis.</strong>
+EN <strong>I could ask a thousand AIs to guess what you think. I would still be missing your opinion.</strong>
+
+FR J’invite nos cent premiers membres à ouvrir le débat sur le futur forum d’Opidia. Jusqu’où soumettre les choses au jugement collectif ? À qui vendre des études d’opinion ? Qui défendra l’indépendance d’Opidia, y compris face à ses dirigeants ?
+EN I invite our first hundred members to open the debate on Opidia’s future forum. How far should things be put to collective judgment? To whom should opinion studies be sold? Who will defend Opidia’s independence, including against its own leaders?
+
+FR <strong>Il serait tout de même curieux de vouloir réinventer la démocratie en ayant décidé de tout avant votre arrivée.</strong>
+EN <strong>It would be rather odd, after all, to want to reinvent democracy having decided everything before you arrived.</strong>
+
+FR Où que vous soyez, si vous y croyez, <a href="https://opidia.org/#sign-up">rejoignez-nous</a>. À nous de faire le travail.
+EN Wherever you are, if you believe in it, <a href="https://opidia.org/#sign-up">join us</a>. The work is ours to do.
+
+FR Et si personne n’y trouve d’intérêt ? J’aurai au moins la satisfaction d’avoir essayé de donner vie à une idée que je trouve belle et juste.
+EN And if no one finds it of interest? I will at least have the satisfaction of having tried to bring to life an idea I find beautiful and right.
+
+FR Si je crois à la souveraineté de votre jugement, je dois commencer par respecter celui que vous porterez sur Opidia.
+EN If I believe in the sovereignty of your judgment, I must begin by respecting the one you will pass on Opidia.
+
+FR À chacun sa voix.<em>À l’humain le dernier mot.</em>
+EN To each their own voice.<em>To humans the last word.</em>
+
+FR Fondateur d’Opidia
+EN Founder of Opidia
+
+FR À l’enfant que j’étais, à mes neveux et à tous les enfants du monde.
+EN To the child I was, to my nephews and to all the children of the world.
+
+FR À lire ensuite
+EN Read next
+
+FR Haut de page ↑
+EN Top of page ↑

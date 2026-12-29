@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opidia, the opinion media</title>
-<meta name="description" content="Rate anything that has a Wikipedia page, from −10 to +10. Post, comment, push up the news worth reading. Verified people, anonymous profiles, and a personal AI that gives advice, not ads.">
+<title>Opidia — The Opinion Media</title>
+<meta name="description" content="Your opinion counts, even if you never post. Rate topics drawn from Wikipedia and choose the articles that deserve a place on your group’s front page.">
 <link rel="canonical" href="https://opidia.org/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Opidia", "alternateName": ["Opidia, le média d'opinion", "opidia.org"], "url": "https://opidia.org/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Opidia", "alternateName": ["Opidia — The Opinion Media", "opidia.org"], "url": "https://opidia.org/"}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Opidia">
 <meta property="og:url" content="https://opidia.org/">
-<meta property="og:title" content="Opidia, le média d'opinion">
-<meta property="og:description" content="Votre voix, sans le bruit. Votre IA, sans la pub. Notez de −10 à +10 tout ce qui a une page Wikipédia.">
+<meta property="og:title" content="Opidia — The Opinion Media">
+<meta property="og:description" content="Votre avis compte, même si vous ne publiez jamais une ligne. Notez des sujets issus de Wikipédia et choisissez avec votre groupe les articles qui méritent la Une.">
 <meta property="og:image" content="https://opidia.org/partage.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -99,6 +99,8 @@ body[data-view="home"] .home-link{display:none}
 :root[data-theme=light] #theme svg+svg,:root[data-theme=dark] #theme svg:first-child{display:none}
 .join{justify-content:center;min-height:39px;background:var(--ink);color:var(--paper);padding:0 20px;font-weight:500;line-height:1.25;border-radius:30px}
 .join:hover,.send:hover{opacity:.83}
+.live{display:inline-flex;align-items:center;gap:7px;color:var(--tone);font-size:.82rem;font-weight:500;white-space:nowrap} .live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+@media (max-width:820px){.live{display:none}}
 #navbutton{display:none}
 #navpanel{position:absolute;top:calc(100% - 5px);left:14px;min-width:215px;max-width:calc(100% - 28px);background:var(--field);border:1px solid var(--rule);border-radius:13px;padding:8px 18px;font-size:1rem;box-shadow:0 12px 30px #0000000c}
 .entrance{
@@ -111,6 +113,7 @@ body[data-view="home"] .home-link{display:none}
 .tagline{display:inline-block;width:min-content;margin-left:1.25em;padding-left:1.1em;border-left:1px solid var(--edge);border-left-color:color-mix(in srgb,var(--tone) 42%,transparent);font:600 .24em/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;text-align:left;white-space:normal;overflow-wrap:normal;color:var(--tone)}      /* un mot par ligne, la dernière sur la ligne de base du logo */
 .slogan{font:400 clamp(1.5625rem,2.45vw,1.9375rem)/1.35 var(--serif);letter-spacing:-.02em;color:var(--ink);margin:27px 0 0;text-wrap:balance}
 .slogan em{font-weight:400}
+.promise{font:400 clamp(1rem,1.3vw,1.125rem)/1.45 var(--sans);color:var(--muted);margin:10px auto 0;max-width:30rem;text-wrap:balance}
 #find{position:relative;margin:clamp(30px,5vh,44px) auto 0;text-align:left;width:100%;z-index:3}
 .engine{display:flex;align-items:center;gap:15px;min-height:64px;background:var(--field);border:1px solid var(--edge);border-radius:40px;padding:8px 9px 8px 23px;box-shadow:0 2px 6px #131c1405}
 .engine:focus-within{border-color:var(--muted)}
@@ -134,11 +137,20 @@ body[data-view="home"] .home-link{display:none}
 /* The five questions: a title and a few sentences on one side, the questions that unfold on the other */
 #questions{--question:clamp(1.48rem,2.1vw,1.65rem);width:min(calc(100% - 2*var(--pad)),65rem);display:grid;grid-template-columns: 31% minmax(0,1fr);gap:7%;margin:0 auto;padding:clamp(64px,7vw,104px) 0;border-top:1px solid var(--rule);scroll-margin-top:0}
 .intro h2,.page .page-head h1,#entry h1{font:400 clamp(2.4rem,4vw,3.55rem)/1.06 var(--serif);letter-spacing:-.038em;outline:none}
-.intro h2{max-width:8em;font-size:clamp(2.42rem,3.8vw,3.12rem);text-wrap:balance}
+.intro h2{font-size:clamp(1.9rem,2.55vw,2.3rem);line-height:1.12;letter-spacing:-.03em;text-wrap:balance}
+.intro h2 em{display:block;color:var(--tone)}
+.intro h2+p{margin-top:1.3em}
 .intro p{font-size:1.025rem;color:var(--body);margin:0 0 .75em;line-height:1.56;text-wrap:pretty}
 /* Under the title, the promise in two sentences: written like an answer */
-.intro .hook{font:italic 400 1.34rem/1.3 var(--serif);letter-spacing:-.016em;color:var(--tone);margin:1.05em 0 .9em;text-wrap:balance}
-.intro .hook span{display:block}
+/* a small label above a title */
+.kicker,.intro .kicker{margin:0 0 1.3em;font:600 .72rem/1.5 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--tone)}
+/* one question on the left, what to do about it on the right; one column on a phone, the button always in sight */
+.starter{width:min(calc(100% - 2*var(--pad)),65rem);display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:7%;align-items:start;margin:0 auto;padding:clamp(56px,6vw,92px) 0;border-top:1px solid var(--rule)}
+.starter h2{font:400 clamp(1.85rem,3.1vw,2.6rem)/1.12 var(--serif);letter-spacing:-.03em;text-wrap:balance;outline:none}
+.starter-do>p{margin:0 0 1.3em;font-size:1.05rem;line-height:1.56;color:var(--body);text-wrap:pretty}
+.starter .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.5em 1.45em}
+.starter .help{margin-top:.7em}
+@media (max-width:820px){.starter{grid-template-columns:minmax(0,1fr);gap:20px;width:min(calc(100% - 2*var(--pad)),40rem)}}
 .read,.return{display:inline-flex;min-height:44px;color:var(--tone);gap:9px;font-size:.94rem;font-weight:500}
 .read:hover,.return:hover{text-decoration:underline}
 .read small{font-size:.86em;font-weight:400;color:var(--muted)}
@@ -180,8 +192,9 @@ html[lang="fr"] .en-only{display:none}
 .chapters small{display:block;color:var(--muted);font-size:.97rem;margin-top:3px}
 .chapters svg{flex:none;width:22px;height:22px}
 .chapters a:hover strong{color:var(--tone);text-decoration:underline;text-decoration-thickness:1px}
-/* The way back on the left, the way to the real figures on the right: the only green button of the page */
-.tp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 26px} .rt-s{display:none}
+/* The way back, above the page of a topic. Under the notice, the way to the app: the only green button of the page */
+.tp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 26px}
+.tp-open{margin:26px 0 0;padding:22px 0 4px;border-top:1px solid var(--rule)} #entry .tp-open p{margin:0 0 16px;max-width:34rem} .rt-s{display:none}
 .tp-go{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 18px 0 22px;border-radius:999px;background:var(--tone);color:var(--paper);font:600 1rem/1.2 var(--sans);text-decoration:none;white-space:nowrap} .tp-go:hover{opacity:.9;text-decoration:none}
 .tp-go svg{width:18px;height:18px;flex:none;transition:transform .2s} .tp-go:hover svg{transform:translateX(3px)}
 @media (max-width:520px){.rt-l{display:none} .rt-s{display:inline} .tp-go{padding:0 14px 0 17px;font-size:.95rem}}
@@ -189,63 +202,13 @@ html[lang="fr"] .en-only{display:none}
 @media (prefers-reduced-motion:reduce){.tp-go svg{transition:none} .tp-go:hover svg{transform:none}}
 #entry p{color:var(--body);font-size:1.07rem;line-height:1.6;margin:13px 0}
 #entry .caption{color:var(--muted);font-size:.93rem;margin:0 0 12px}
-#entry h2{font:400 1.6rem/1.35 var(--serif);margin:35px 0 5px}
-#entry .notice{font-size:.94rem;color:var(--muted);margin:8px 0 26px}
-.ratings{list-style:none;margin:0;padding:0}
-.ratings li{display:grid;grid-template-columns:8.2rem minmax(0,1fr) 4rem;gap:10px;align-items:center;padding:11px 0}
-.ratings b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
-.rail{height:7px;background:var(--panel);overflow:hidden;border-radius:2px}
-.rail span{display:block;height:100%;background:var(--tone)}
-.ratings li:nth-child(n+4) .rail span{background:var(--down)}
-.ratings li:nth-child(3) .rail span{background:var(--muted)}
-#entry .evidence{padding-top:24px;border-top:1px solid var(--rule);margin-top:24px}
-#entry .evidence strong{font-weight:600}
-/* The page of a topic: the photo beside the name, the general opinion first, then the figures and every group */
+/* The page of a topic: the photo beside the name and the summary */
 .tp-head.has-photo{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto 1fr;column-gap:28px}
 .tp-head.has-photo>*{grid-column:1}
 .tp-head.has-photo>.tp-photo{grid-column:2;grid-row:1/-1}
 #entry .tp-desc{margin:12px 0 0;color:var(--muted);font-size:1rem;line-height:1.5}
 .tp-photo{margin:4px 0 0}
 .tp-photo img{display:block;width:auto;height:auto;max-width:210px;max-height:230px;border-radius:3px}
-#entry .tp-warn{margin:20px 0 0;color:var(--muted);font-size:.94rem;line-height:1.5}
-#entry .tp-warn strong{font-weight:600;color:var(--ink)}
-.tp-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:22px 0 0}
-.tp-filter>span{color:var(--muted);font-size:.93rem}
-.tp-sel{position:relative;display:inline-flex}
-.tp-sel::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;margin-top:-5px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg);pointer-events:none}
-.tp-sel select{appearance:none;-webkit-appearance:none;margin:0;min-height:40px;max-width:100%;padding:0 34px 0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);font:500 .93rem var(--sans);cursor:pointer}
-.tp-sel select:hover{border-color:var(--ink)}
-#entry .tp-k{margin:26px 0 0;font:400 .93rem/1.4 var(--sans);color:var(--muted)}
-#entry .tp-k .tp-rand{display:block}
-#entry .tp-v[data-lv="few"]{color:var(--muted)}
-.tp-t td.tp-few{color:var(--muted)}
-#entry .tp-v{margin:2px 0 0;font:400 clamp(2.1rem,5vw,2.7rem)/1.12 var(--serif);letter-spacing:-.02em;color:var(--ink)}
-#entry .tp-v[data-lv="1"],#entry .tp-v[data-lv="2"],.tp-w[data-lv="1"],.tp-w[data-lv="2"]{color:var(--tone)}
-#entry .tp-v[data-lv="-1"],#entry .tp-v[data-lv="-2"],.tp-w[data-lv="-1"],.tp-w[data-lv="-2"]{color:var(--down)}
-#entry .tp-say{margin:6px 0 12px}
-.ratings.n4 li{grid-template-columns:8.2rem minmax(0,1fr) 4rem 4.2rem}
-.ratings li.mid>span:first-child{font-weight:600;color:var(--ink)}
-.ratings small{display:block;color:var(--muted);font-size:.76rem;font-weight:400;line-height:1.2}
-.ratings i{font-style:normal;color:var(--muted);font-size:.88rem;text-align:right;font-variant-numeric:tabular-nums}
-.tp-calc{margin:6px 0 0}
-.tp-calc summary{width:fit-content;padding:8px 0;color:var(--muted);font-size:.93rem;cursor:pointer}
-#entry .tp-calc p{margin:2px 0 0;font-size:.97rem}
-.tp-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 20px;margin:22px 0 0;padding:22px 0 0;border-top:1px solid var(--rule)}
-.tp-nums dt{color:var(--muted);font-size:.88rem}
-.tp-nums dd{margin:2px 0;font:400 1.75rem/1.2 var(--serif);font-variant-numeric:tabular-nums}
-.tp-nums small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
-.tp-t{margin:8px 0 0}
-.tp-t th,.tp-t td{padding:9px 0;white-space:normal;vertical-align:baseline}
-.tp-t thead th{color:var(--muted);font-size:.84rem;font-weight:400}
-.tp-t thead th:first-child{width:31%}
-.tp-t thead th:nth-child(2){width:17%}
-.tp-t thead th:nth-child(3){width:21%}
-.tp-t td,.tp-t thead th{text-align:right;font-variant-numeric:tabular-nums}
-.tp-t td:last-child,.tp-t thead th:last-child{padding-left:20px;text-align:left}
-.tp-t tbody th{font-weight:400}
-.tp-t .tp-g th{padding-top:20px;color:var(--muted);font-size:.84rem;font-weight:600;border-bottom-color:var(--ink)}
-.tp-t tr.on th,.tp-t tr.on td{font-weight:600}
-#entry .tp-note{margin:2px 0 0;color:var(--muted);font-size:.88rem}
 #entry .tp-src{margin:26px 0 0;color:var(--muted);font-size:.88rem}
 .entry-actions{justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:30px}
 .foot{max-width:65rem;margin:auto;text-align:center;border-top:1px solid var(--rule);padding:36px 22px 42px;color:var(--muted)}
@@ -256,7 +219,6 @@ html[lang="fr"] .en-only{display:none}
 @media (max-width:820px) {
  #questions{--question:1.48rem;grid-template-columns:minmax(0,1fr);gap:32px;width:min(calc(100% - 2*var(--pad)),40rem)}
  .intro h2{max-width:100%}
- .intro .hook{margin:14px 0 12px}
  .mast-left{gap:10px}
  .desktop{display:none}
  #navbutton{display:grid;margin-left:-10px}
@@ -301,18 +263,9 @@ html[lang="fr"] .en-only{display:none}
  .page .infobox{margin-bottom:20px}
  .page .page-head h1,#entry h1{font-size:2.25rem}
  .page .page-body>p{font-size:1.04rem}
- .ratings li,.ratings.n4 li{grid-template-columns:6.9rem minmax(0,1fr) 3.25rem;font-size:.93rem}
- .ratings i{display:none}
  .tp-head.has-photo{display:flow-root}
  .tp-head.has-photo>.tp-photo{float:right;margin:6px 0 6px 16px}
  .tp-photo img{max-width:128px;max-height:132px}
- .tp-filter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .tp-sel{min-width:0}
- .tp-sel select{width:100%;padding-left:12px;font-size:.9rem;text-overflow:ellipsis}
- .tp-nums{grid-template-columns:1fr 1fr}
- .tp-nums dd{font-size:1.5rem}
- .tp-t{font-size:.88rem}
- .tp-t td:last-child,.tp-t thead th:last-child{padding-left:12px}
 }
 @media(max-width:374px) {
  :root{--pad:15px}
@@ -320,10 +273,6 @@ html[lang="fr"] .en-only{display:none}
  .mast-left .home-link{display:none}
  .engine input{font-size:1rem}
  .engine{padding-left:12px;gap:7px}
- .tp-filter{grid-template-columns:minmax(0,1fr)}
- .tp-t{font-size:.82rem}
- .tp-t thead th{font-size:.76rem}
- .tp-t td:last-child,.tp-t thead th:last-child{padding-left:9px}
 }
 @media(max-height:520px){.centre{padding:35px 0 48px}.entrance{min-height:auto}}
 @media(max-width:990px){.mast,.tools{flex-wrap:wrap}.tools{margin-left:auto}}
@@ -336,14 +285,15 @@ html[lang="fr"] .en-only{display:none}
   <div class="mast-left">
     <button type="button" id="navbutton" class="plain icon" aria-label="Open navigation" aria-expanded="false" aria-controls="navpanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
     <a href="#home" aria-label="Opidia, home page" class="home-link"><span class="logo" role="img" aria-label="Opidia"><svg viewBox="-80 -80 160 160" aria-hidden="true"><path fill="currentColor" d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span aria-hidden="true">pidia</span></span></a>
-    <nav aria-label="Project navigation" class="desktop"><a href="manifeste.html" hreflang="fr">The manifesto</a><a href="#pillars">Seven pillars</a></nav>
+    <nav aria-label="Project navigation" class="desktop"><a href="manifeste.html">The manifesto</a><a href="#pillars">Seven pillars</a></nav>
   </div>
   <div class="tools">
     <div class="language" role="group" aria-label="Language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false">FR</button><span aria-hidden="true">/</span><button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button></div>
     <button type="button" id="theme" class="plain icon" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14a9.1 9.1 0 0 1-10.9-11 9.2 9.2 0 1 0 10.9 11Z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.25"/><path d="M12 1v2.5M12 20.5V23M1 12h2.5M20.5 12H23M4.2 4.2 6 6M18 18l1.8 1.8M4.2 19.8 6 18M18 6l1.8-1.8"/></svg></button>
+    <span class="live" id="pilot-on" hidden>Pilot open</span>
     <a class="join" href="#sign-up">Sign up</a>
   </div>
-  <nav id="navpanel" aria-label="Menu" hidden><a href="#home">Home</a><a href="#questions">Opidia in five questions</a><a href="#simulator">Simulator</a><a href="manifeste.html" hreflang="fr">The manifesto</a><a href="#pillars">Seven pillars</a><a href="#trends">Main trends</a><a href="#story">Our story</a></nav>
+  <nav id="navpanel" aria-label="Menu" hidden><a href="#home">Home</a><a href="#questions">Opidia in five questions</a><a href="#simulator">Simulator</a><a href="manifeste.html">The manifesto</a><a href="#pillars">Seven pillars</a><a href="#trends">Main trends · Demo</a><a href="#story">Our story</a></nav>
 </header>
 
 <main id="home" class="view">
@@ -351,7 +301,8 @@ html[lang="fr"] .en-only{display:none}
 <section class="entrance" aria-labelledby="wordmark">
   <div class="centre">
     <h1 id="wordmark"><span class="logo" role="img" aria-label="Opidia, the opinion media" lang="en" data-raw><svg viewBox="-80 -80 160 160" aria-hidden="true"><path fill="currentColor" d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span aria-hidden="true">pidia<span class="tagline">The opinion media</span></span></span></h1>
-    <p class="slogan"><span>Your opinion counts.</span> <em>Even without a word.</em></p>
+    <p class="slogan"><span>Equal voices.</span> <em>Free minds.</em></p>
+    <p class="promise">Your opinion counts, even if you never post a line.</p>
     <div id="find">
       <form role="search" class="engine" autocomplete="off">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
@@ -365,114 +316,61 @@ html[lang="fr"] .en-only{display:none}
   <a class="further" href="#questions"><span>Opidia in five questions</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></a>
 </section>
 
+<!-- A group's front page, right after the search: one article is enough to start. Shown when the communities are open (/api/version says so). -->
+<section id="group-front" class="starter" aria-labelledby="gf-t" hidden>
+  <div class="starter-ask">
+    <p class="kicker">Your group's front page</p>
+    <h2 id="gf-t">Your group shared ten articles. You only have time to read one. Which one?</h2>
+  </div>
+  <div class="starter-do">
+    <p>Paste the link to a first article and invite your friends, your classmates or your colleagues. Everyone can suggest other reads and push up the ones that deserve the front page.</p>
+    <a class="btn" href="communautes.html">Create my group's front page</a>
+    <details class="help"><summary>How does it work?</summary><p>Your guests can open the first link without an Opidia account. A single passkey is enough to take part in all your communities.</p><p>Your group's reactions only shape its own front page. They do not change the general front page.</p></details>
+  </div>
+</section>
+
 <section id="questions" aria-labelledby="why">
   <div class="intro">
-    <h2 id="why" tabindex="-1">What do we stand for?</h2>
-    <p class="hook"><span>A digital world that gives you power.</span> <span>An AI that lets you keep it.</span></p>
-    <p>Rate a topic without writing a single line. See where people agree and where they disagree. Choose which stories should make the front page. The opinions you share with MyAI can guide its advice.</p>
-    <p>AI worries people more and more. Who should be at the controls? That is a choice of society. Ours is made: you.</p>
-    <a class="read" href="manifeste.html" hreflang="fr"><span>Read the manifesto</span><small class="en-only">(in French)</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <p class="kicker">Why Opidia?</p>
+    <h2 id="why" tabindex="-1"><span>The sovereignty of human judgment</span> <em>against the dictatorship of algorithms.</em></h2>
+    <p>Imagine a hundred million people asking their AI to favour, at the same price, the fastest delivery.</p>
+    <p>Now imagine that a single person chose that default setting for all hundred million buyers.</p>
+    <p>The sales could be identical. In the second case, one preference would have been applied a hundred million times.</p>
+    <a class="read" href="manifeste.html"><span>Read the manifesto</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
   </div>
   <div class="answers">
 <details class="faq" id="q-1" open><summary><span><span>Do you have to be followed</span> <span>to be heard?</span></span></summary><div class="detail">
         <p class="mf-b">No.</p>
-        <p>On Opidia, your opinion counts even if you never post a line. In one gesture, give your opinion on a topic or a public figure that has a Wikipedia page. Discover what brings participants together and what divides them. We want every opinion to carry the same weight, and the rules to be public.</p>
-        <p>And nobody takes up the space by talking a lot: the number of posts and comments is limited, even for Big Voices, who receive the support of others.</p>
+        <p>A music critic has two million followers. You have none. On the page of the same album, their rating weighs exactly as much as yours.</p>
+        <p>You rate topics and public figures drawn from Wikipedia. Majority judgment starts from the middle rating. The spread of the ratings also shows you where people disagree.</p>
         <p class="mf-say">Zero followers, one voice. Like everyone else.</p>
         <div class="op-how"><span class="op-label">How?</span><a href="#wikipedia">The right to count</a><a href="#structured-data">Majority judgment</a></div></div></details>
 <details class="faq" id="q-2"><summary><span><span>Behind a hundred comments,</span> <span>how many people?</span></span></summary><div class="detail">
         <p class="mf-b">Maybe a hundred. Maybe ten regulars.</p>
-        <p>A single person can run many accounts. During the pilot, each account gets one rating per topic. Changing it replaces the previous rating.</p>
-        <p>We will start by confirming access to a phone number. A separate identity check will follow to prevent duplicate accounts, without linking an identity to an opinion.</p>
+        <p>Here, only one rating counts per topic and per account. If you change your mind, the new one replaces the old one.</p>
+        <p>During the pilot, you take part under a pseudonym. Accounts are not verified yet. We plan to verify identities separately, to limit duplicate accounts without linking your name to your opinions.</p>
         <p class="mf-say">Our goal is for a hundred ratings to mean a hundred different people.</p>
         <div class="op-how"><span class="op-label">How?</span><a href="#no-bots">One person, one voice</a><a href="#anonymous">The right to anonymity</a></div></div></details>
-<details class="faq" id="q-3"><summary><span><span>Who decides</span> <span>what makes the front page?</span></span></summary><div class="detail">
+<details class="faq" id="q-3"><summary><span><span>Who makes the front page?</span></span></summary><div class="detail">
         <p class="mf-b">The readers.</p>
-        <p>Choose with them the articles that deserve the front page. Truth, though, is not put to a vote. It is sought in a public debate where ideas are confronted and facts are checked.</p>
+        <p>You are in favour of the four-day week. Yet the article you would like your colleagues to read explains why a company gave it up. On Opidia, you can give +10 to the idea and a ▲ to the article.</p>
+        <p>The rating says “This is what I think.” The arrow says “This deserves to be read.”</p>
         <p class="mf-say">An investigation buried on page 27 can make the front page here.</p>
         <div class="op-how"><span class="op-label">How?</span><a href="#open-source">The right to verify</a></div></div></details>
 <details class="faq" id="q-4"><summary><span><span>Who decides</span> <span>what you see?</span></span></summary><div class="detail">
-        <p class="mf-b">You will set the rules for your feed.</p>
-        <p>Which sources should come first? How much room for opinions opposed to yours? On every axis, the decision is yours.</p>
-        <p>We publish the code that counts ratings and ranks articles. We will publish the code for personal feeds and MyAI as they are developed.</p>
-        <p class="mf-say">What the whole group picks and what you choose to read can be different.</p>
+        <p class="mf-b">The front page is shared. Your feed is yours.</p>
+        <p>In “For you”, choose your newspapers and the categories that interest you.</p>
+        <p>In time, you will also be able to choose how much room to give to views that contradict yours.</p>
+        <p class="mf-say">A free mind can also look for contradiction.</p>
         <div class="op-how"><span class="op-label">How?</span><a href="#custom-feed">Cognitive sovereignty</a><a href="#open-source">The right to verify</a></div></div></details>
-<details class="faq" id="q-5"><summary><span><span>Who does your AI</span> <span>work for?</span></span></summary><div class="detail">
+<details class="faq" id="q-5"><summary><span><span>Who will MyAI</span> <span>work for?</span></span></summary><div class="detail">
         <p class="mf-b">For you.</p>
-        <p>A singer gets mixed reviews. You gave them +10.</p>
-        <p>If you let MyAI use that rating, it could tell you when tickets go on sale for a concert near you. The majority has no say over your taste.</p>
-        <p>You will choose an open source model, adjust its settings or switch models and keep your preferences.</p>
+        <p>Your favourite singer gets a majority of −10. You gave them +10. The day they play in your city, whom should your AI trust?</p>
+        <p>You. MyAI is in preparation. With your agreement, it will rely on your opinions to advise you. You will be able to choose an open source model, change its settings or switch to another one and keep your preferences.</p>
         <p class="mf-say">No one can buy a place in your recommendations.</p>
         <div class="op-how"><span class="op-label">How?</span><a href="#personal-ai">An intelligence of your own</a><a href="#open-source">The right to verify</a><a href="#anonymous">The right to anonymity</a></div></div></details>
     <a class="read after" href="#pillars"><span>Explore the seven pillars</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
   </div>
-</section>
-
-<!-- Ask your AI: the questions below are the ones that are sent, word for word (askText reads them from this page). They ask to check, never to
-     confirm: an AI that is told what to answer would reassure nobody. First what concerns the visitor, then the seven pillars, then the evidence. The
-     button opens ChatGPT with the questions in its address: that service receives them as soon as its page opens. They are the same for everyone:
-     no account, no rating, no session, nothing typed here is added. For any other AI: copy, then paste. The code is code.txt, built by server/source.py. -->
-<style>
-.ask{max-width:65rem;width:calc(100% - 2*var(--pad));margin:0 auto;padding:clamp(56px,6vw,88px) 0 clamp(50px,5vw,76px);border-top:1px solid var(--rule);text-align:center}
-.ask h2{font:400 clamp(2.05rem,3.8vw,3.12rem)/1.1 var(--serif);letter-spacing:-.034em;text-wrap:balance;outline:none}
-.ask h2 span{display:block}
-.ask p{max-width:35rem;margin:1em auto 0;font-size:1.05rem;line-height:1.56;color:var(--body);text-wrap:pretty}
-.ask .ask-go{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:1.5em}
-.ask .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.5em 1.45em;font-size:1rem}
-.ask .ask-said:empty{margin:0}
-.ask .ask-said{margin-top:.7em;color:var(--tone);font-size:.94rem;font-weight:600}
-.ask details{max-width:35rem;margin:.2em auto 0}
-.ask summary{display:inline-flex;align-items:center;min-height:44px;color:var(--tone);font-size:.94rem;font-weight:500;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:.24em}
-.ask summary::-webkit-details-marker{display:none}
-.ask summary:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
-.ask-text{margin-top:6px;padding:18px 20px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);text-align:left;overflow-wrap:anywhere}
-.ask .ask-text p{margin:0;font-size:.97rem}
-.ask-text ol{display:grid;gap:.35em;margin:.7em 0;padding-left:1.35em;font-size:.97rem;line-height:1.5;color:var(--body)}
-.ask .ask-limit{max-width:33rem;margin-top:1.1em;color:var(--muted);font-size:.88rem}
-.ask-limit a{color:var(--tone)}
-@media (max-width:420px){.ask .ask-go{display:grid} .ask .btn{width:100%}}
-</style>
-<!-- The first hundred accounts to give an opinion (accounts.py, _pioneer). The section goes away when no place is left. -->
-<section id="pioneers" class="ask" aria-labelledby="pio-t">
-  <h2 id="pio-t"><span>What if you decided with us</span> <span>what Opidia will become?</span></h2>
-  <p>The first 100 people to sign up and give an opinion will receive the Pioneer badge and privileged access to the Opidia Workshop, a place to talk with the founders.</p>
-  <p>Which features should we keep? Which ones should we drop? Which rules should we adopt? How should the settings of our future personal AIs be defined?</p>
-  <p>You will take part in the first decisions that shape Opidia. Your voice will count as much as that of the millionth person to join.</p>
-  <p><strong>Promise: you will stay anonymous. And we will do the work. 😉</strong></p>
-  <div class="ask-go"><a class="btn" href="#sign-up">Become a pioneer</a></div>
-  <p class="ask-limit"><span id="pio-left" data-live></span> After two weeks without an opinion, a comment or a ▲, a place goes to the next person.</p>
-</section>
-
-<section id="ask" class="ask" aria-labelledby="ask-t">
-  <h2 id="ask-t"><span>Don't take our word for it.</span> <span>Ask your AI.</span></h2>
-  <p>How does Opidia recognise you? Who can read your ratings? What if someone stole a copy of our database? Ask your AI to check how the code handles your data, then review our seven pillars.</p>
-  <div class="ask-go"><a class="btn" id="ask-gpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Ask ChatGPT</a><button type="button" class="btn quiet" id="ask-copy">Copy the questions</button></div>
-  <p class="ask-said" id="ask-said" role="status" data-live></p>
-  <p class="ask-limit">The button opens ChatGPT with the questions and public links. Opidia adds neither your profile nor your ratings to the message.</p>
-  <details id="ask-more"><summary>See the questions</summary><div class="ask-text" id="ask-text">
-    <p>Read the public code without taking Opidia's word for it. Answer in plain English.</p>
-    <p>Start with these five questions. Give one or two sentences per answer, with no preamble.</p>
-    <ol>
-      <li>How does Opidia recognise me when I return? Does it know who I am?</li>
-      <li>If someone stole a copy of Opidia's database, what could they read about me? Could they identify me by combining that information with other data?</li>
-      <li>Who can tell what rating I gave? Another member, the team, someone with database access?</li>
-      <li>What does ChatGPT receive when I click the button on Opidia? What does the AI receive when a reader requests a “TL;DR” summary?</li>
-      <li>If I delete my account, what remains of my ratings, posts and data?</li>
-    </ol>
-    <p>Then check all seven pillars of Opidia, one by one. Distinguish what works in the pilot, what is missing and what cannot be verified. Check the weight of each rating, how one example is displayed, any front-page privileges and who controls MyIA.</p>
-    <p>End with the evidence. For each conclusion, cite the file, function and a short exact excerpt. Group shared evidence. State what you cannot verify if a source is inaccessible. Does the published code prove what is running online?</p>
-    <p data-raw>https://opidia.org/</p>
-    <p data-raw>https://opidia.org/code.txt</p>
-    <p data-raw>https://opidia.org/app/app.js</p>
-    <p data-raw>https://opidia.org/api/version</p>
-    <p data-raw>https://opidia.org/manifeste.html</p>
-    <p data-raw>https://opidia.org/piliers.html</p>
-    <p data-raw>https://opidia.org/charte.html</p>
-    <p data-raw>https://opidia.org/transparence.html</p>
-    <p data-raw>https://opidia.org/confidentialite.html</p>
-  </div>
-  <p class="ask-limit">Can your AI not open the links? Give it the files: <a href="code.txt" download="opidia-code.txt">the code</a> <a href="manifeste.html" download="opidia-manifeste.html">the full manifesto</a> <a href="piliers.html" download="opidia-piliers.html">the seven pillars</a> <a href="charte.html" download="opidia-charte.html">the charter</a> <a href="transparence.html" download="opidia-transparence.html">the transparency page</a></p></details>
-  <p class="ask-limit">AI can make mistakes. Published code alone cannot prove which program is running online. <a href="code.txt">Read the code</a> · <a href="preuves.html#verifier" hreflang="fr">Every way to check</a></p>
 </section>
 
 <style>
@@ -510,6 +408,7 @@ tbody tr.flash>*{background:var(--flash);transition:none}
 .motto h2{font-weight:600;font-size:clamp(2rem,4.8vw,3.4rem);line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
 .motto h2 span{display:block}
 .motto p{max-width:48rem;margin:.9em auto 0;color:var(--muted);font-size:clamp(1.08rem,1.7vw,1.3rem);line-height:1.45;text-wrap:balance}
+.motto .motto-2{margin-top:.5em;font-size:1rem}
 @media (min-width:721px){.motto p span{display:block}}
 .sim-text .tour-hint{margin-top:0}
 @media (max-width:720px){.motto{margin-bottom:40px}}
@@ -1118,21 +1017,22 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
   <div class="band-in">
     <div class="motto">
       <h2><span>So that humans keep the last word,</span> <span>even without saying one.</span></h2>
-      <p><span>Rate anything with a Wikipedia page, from −10 to +10. Post, comment, push up the news worth reading.</span> <span>Your AI learns what you like and recommends a book, a film, an outing.</span></p>
+      <p>Try it without an account. The topics come from Wikipedia. The figures, the comments and the news headlines are fictional. Nothing you try here changes the results of the pilot.</p>
+      <p class="motto-2">MyAI is in preparation. The answers shown here are examples.</p>
     </div>
     <div class="sim-grid">
     <div class="sim-text">
       <p class="note tour-hint">Tap a title to show that screen in the simulator.</p>
       <dl class="tour">
-        <div data-tour="popularity" data-on><dt><button type="button" aria-pressed="true">Popularity</button></dt><dd><span>Rate one card at a time.</span> <span>Rankings by category, with the general opinion in one word. Swipe a row to rate it, tap it for the details.</span> <span>Filter the ratings by sex, age and nationality. No other member sees your rating.</span> <span>A map of the hot spots: where the ratings go, and which way.</span></dd></div>
-        <div data-tour="news"><dt><button type="button" aria-pressed="false" data-t="sub.topics">Front page</button></dt><dd><span>The press. Anyone can add an article, comment on it and push it up or down. The ones readers support most make the front page, the same for everyone. Your newspapers have their own page beside it.</span> <span>Each article has its page, with the comments and their summary.</span></dd></div>
-        <div data-tour="search"><dt><button type="button" aria-pressed="false" data-t="nav.search">Search</button></dt><dd><span>The search field finds any topic on Wikipedia. To rate one of them, you will have to sign up.</span> <span>You can also search only Wikipedia, the press, the posts or the blog.</span></dd></div>
-        <div data-tour="opinion"><dt><button type="button" aria-pressed="false">Opinion</button></dt><dd><span>Read posts from other participants, bring the most useful contributions to the top and join the discussion.</span></dd></div>
-        <div data-tour="ai"><dt><button type="button" aria-pressed="false">MyAI</button></dt><dd>Your personal assistant. It finds a book, a film on your channels, a concert in your city. It also plans a trip, a weekend, a gift or an evening with friends. This is advice, not ads.</dd></div>
-        <div data-tour="more"><dt><button type="button" aria-pressed="false" data-t="nav.more">More</button></dt><dd><span>Your profile and your balance.</span> <span>Surveys from companies and institutions. Decisions to take together in your town.</span> <span>Your settings: the cards you are offered, your newspapers and, for your assistant, your city, your budget, your screens.</span> <span>A box to write to the team.</span></dd></div>
-        <div data-tour="welcome"><dt><button type="button" aria-pressed="false" data-t="tour.w">Welcome</button></dt><dd>What you see just after signing up: your passkey in three lines, one question, and what the others answered.</dd></div>
+        <div data-tour="news" data-on><dt><button type="button" aria-pressed="true" data-t="sub.topics">Front page</button></dt><dd>Does an article deserve more readers? Give it a ▲. A ▼ says it deserves less room.</dd></div>
+        <div data-tour="popularity"><dt><button type="button" aria-pressed="false">Popularity</button></dt><dd>Give a rating. Discover the majority grade and see how the opinions are spread.</dd></div>
+        <div data-tour="search"><dt><button type="button" aria-pressed="false" data-t="nav.search">Search</button></dt><dd>Find a topic, a public figure or an article. The pages draw on Wikipedia.</dd></div>
+        <div data-tour="opinion"><dt><button type="button" aria-pressed="false">Opinion</button></dt><dd>Read the arguments of others and push up the contributions that enrich the debate.</dd></div>
+        <div data-tour="ai"><dt><button type="button" aria-pressed="false">MyAI</button></dt><dd>Try a sample trip or outing. MyAI will be able to rely on your tastes and your budget, with no sponsored recommendation.</dd></div>
+        <div data-tour="more"><dt><button type="button" aria-pressed="false" data-t="nav.more">More</button></dt><dd>Explore the profile, the contribution balance and the settings. Features to come are shown as a preview.</dd></div>
+        <div data-tour="welcome"><dt><button type="button" aria-pressed="false" data-t="tour.w">Welcome</button></dt><dd>Discover the first steps after creating your passkey.</dd></div>
       </dl>
-      <p class="note">The topics and the people in this preview are real Wikipedia pages, shown with their Wikipedia photo. The figures, the comments and the headlines are invented. In Opidia itself, during the pilot phase, a passkey is enough to read, rate and write.</p>
+      <p class="note">The topics and the people in this preview are real Wikipedia pages, shown with their Wikipedia photo. In Opidia itself, during the pilot, a passkey is enough to read, rate and write.</p>
     </div>
     <div class="phone">
       <div class="app" id="app" role="group" aria-label="Opidia app preview">
@@ -1142,8 +1042,8 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
         <div class="toast" id="app-toast" role="status" data-live hidden></div>
         <div class="app-pop" id="app-pop" data-live hidden></div>
         <nav class="app-nav" aria-label="App preview">
-          <button type="button" data-act="pillar" data-v="news" data-t="sub.topics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"></path></svg>Front page</button>
-          <button type="button" data-act="pillar" data-v="popularity" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"></path></svg>Popularity</button>
+          <button type="button" data-act="pillar" data-v="news" data-t="sub.topics" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"></path></svg>Front page</button>
+          <button type="button" data-act="pillar" data-v="popularity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"></path></svg>Popularity</button>
           <button type="button" data-act="pillar" data-v="search" data-t="nav.search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5"></path></svg>Search</button>
           <button type="button" data-act="pillar" data-v="opinion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5c0 4.1-3.8 7.5-8.5 7.5-1.3 0-2.6-.3-3.7-.8L3.5 19.5l1.4-3.9A7 7 0 0 1 3.5 11.5C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.5z"></path></svg>Opinion</button>
           <button type="button" data-act="pillar" data-v="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"></path></svg>MyAI</button>
@@ -1152,6 +1052,79 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
     </div>
   </div>
   </div>
+</section>
+
+<!-- Ask your AI: the questions below are the ones that are sent, word for word (askText reads them from this page). They ask to check, never to
+     confirm: an AI that is told what to answer would reassure nobody. First what concerns the visitor, then the seven pillars, then the evidence. The
+     button opens ChatGPT with the questions in its address: that service receives them as soon as its page opens. They are the same for everyone:
+     no account, no rating, no session, nothing typed here is added. For any other AI: copy, then paste. The code is code.txt, built by server/source.py. -->
+<style>
+.ask{max-width:65rem;width:calc(100% - 2*var(--pad));margin:0 auto;padding:clamp(56px,6vw,88px) 0 clamp(50px,5vw,76px);border-top:1px solid var(--rule);text-align:center}
+.ask h2{font:400 clamp(2.05rem,3.8vw,3.12rem)/1.1 var(--serif);letter-spacing:-.034em;text-wrap:balance;outline:none}
+.ask h2 span{display:block}
+.ask p{max-width:35rem;margin:1em auto 0;font-size:1.05rem;line-height:1.56;color:var(--body);text-wrap:pretty}
+.ask .ask-go{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:1.5em}
+.ask .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.5em 1.45em;font-size:1rem}
+.ask .ask-said:empty{margin:0}
+.ask .ask-said{margin-top:.7em;color:var(--tone);font-size:.94rem;font-weight:600}
+.ask details{max-width:35rem;margin:.2em auto 0}
+.ask summary{display:inline-flex;align-items:center;min-height:44px;color:var(--tone);font-size:.94rem;font-weight:500;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:.24em}
+.ask summary::-webkit-details-marker{display:none}
+.ask summary:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.ask-text{margin-top:6px;padding:18px 20px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);text-align:left;overflow-wrap:anywhere}
+.ask .ask-text p{margin:0;font-size:.97rem}
+.ask-text ol{display:grid;gap:.35em;margin:.7em 0;padding-left:1.35em;font-size:.97rem;line-height:1.5;color:var(--body)}
+.ask .ask-limit{max-width:33rem;margin-top:1.1em;color:var(--muted);font-size:.88rem}
+.ask-limit a{color:var(--tone)}
+@media (max-width:420px){.ask .ask-go{display:grid} .ask .btn{width:100%}}
+</style>
+<!-- The pioneer places (accounts.py, _pioneer and pass_on). Their number and how many are left come from the server. With no place left, the section stays:
+     a place can come free. Someone already signed in is led to the Workshop, in the app. -->
+<section id="pioneers" class="ask" aria-labelledby="pio-t">
+  <h2 id="pio-t"><span>Which feature would make you want</span> <span>to come back to Opidia tomorrow?</span></h2>
+  <p>In the Opidia Workshop, pioneers put forward ideas and debate them. Every member can read and rate the proposals. The team then explains its decisions.</p>
+  <p>Who will choose the settings of MyAI for those who never touch them? This is one of the questions we would like to look into with you.</p>
+  <p><span id="pio-n" data-live></span> The badge gives your rating no extra weight.</p>
+  <p><strong>Promise: you will stay anonymous. And we will do the work. 😉</strong></p>
+  <div class="ask-go"><a class="btn" id="pio-go" href="#sign-up" data-live></a></div>
+  <p class="ask-limit"><span id="pio-left" data-live></span> After 14 days without taking part, your place may go to a member who is waiting.</p>
+</section>
+
+<section id="ask" class="ask" aria-labelledby="ask-t">
+  <h2 id="ask-t">Who can see your rating?</h2>
+  <p>Other members do not see your individual rating. During the pilot, it is linked to your account under a pseudonym. A person with access to the database can read it.</p>
+  <p>The code is public. You can read it, or ask your AI to check how Opidia counts the ratings and ranks the articles.</p>
+  <p>An AI can be wrong. The published code does not prove on its own what is running on the servers.</p>
+  <div class="ask-go"><a class="btn" id="ask-gpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Ask ChatGPT</a><button type="button" class="btn quiet" id="ask-copy">Copy the questions</button></div>
+  <p class="ask-said" id="ask-said" role="status" data-live></p>
+  <p class="ask-limit">The button opens ChatGPT with the questions and public links. Opidia adds neither your profile nor your ratings to the message.</p>
+  <details id="ask-more"><summary>See the questions</summary><div class="ask-text" id="ask-text">
+    <p>Read the public code without taking Opidia's word for it. Answer in plain English.</p>
+    <p>Start with these six questions. Give one or two sentences per answer, with no preamble.</p>
+    <ol>
+      <li>How does Opidia recognise me when I return? Does it know who I am?</li>
+      <li>If someone stole a copy of Opidia's database, what could they read about me? Could they identify me by combining that information with other data?</li>
+      <li>Who can tell what rating I gave? Another member, the team, someone with database access?</li>
+      <li>What does ChatGPT receive when I click the button on Opidia? What does the AI receive when a reader requests a “TL;DR” summary?</li>
+      <li>If I delete my account, what remains of my ratings, posts and data?</li>
+      <li>What does Opidia keep about my membership of a group? What do the other members see, and what could they work out in a small group?</li>
+    </ol>
+    <p>Then check all seven pillars of Opidia, one by one. Distinguish what works in the pilot, what is missing and what cannot be verified. Check the weight of each rating, how one example is displayed, any front-page privileges and who controls MyIA.</p>
+    <p>End with the evidence. For each conclusion, cite the file, function and a short exact excerpt. Group shared evidence. State what you cannot verify if a source is inaccessible. Does the published code prove what is running online?</p>
+    <p data-raw>https://opidia.org/</p>
+    <p data-raw>https://opidia.org/code.txt</p>
+    <p data-raw>https://opidia.org/app/app.js</p>
+    <p data-raw>https://opidia.org/communautes.html</p>
+    <p data-raw>https://opidia.org/app/communautes.js</p>
+    <p data-raw>https://opidia.org/api/version</p>
+    <p data-raw>https://opidia.org/manifeste.html</p>
+    <p data-raw>https://opidia.org/piliers.html</p>
+    <p data-raw>https://opidia.org/charte.html</p>
+    <p data-raw>https://opidia.org/transparence.html</p>
+    <p data-raw>https://opidia.org/confidentialite.html</p>
+  </div>
+  <p class="ask-limit">Can your AI not open the links? Give it the files: <a href="code.txt" download="opidia-code.txt">the code</a> <a href="manifeste.html" download="opidia-manifeste.html">the full manifesto</a> <a href="piliers.html" download="opidia-piliers.html">the seven pillars</a> <a href="charte.html" download="opidia-charte.html">the charter</a> <a href="transparence.html" download="opidia-transparence.html">the transparency page</a></p></details>
+  <p class="ask-limit"><a href="code.txt">Read the code</a> · <a href="preuves.html#verifier" hreflang="fr">Every way to check</a></p>
 </section>
 
 <!-- The three phases of the launch (no check, then the phone number, then the ID; the data of accounts that did not pass is erased after each check). A shorter version is in #sign-up; the dates are also in #faq,
@@ -1170,15 +1143,16 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 @media (max-width:760px){.launch ol{grid-template-columns:minmax(0,1fr);gap:26px;margin:2em 0}}
 </style>
 <section id="launch" class="launch" aria-labelledby="launch-t">
-  <h2 id="launch-t">Opidia opens in three phases.</h2>
-  <p>You try first. You decide later.</p>
+  <h2 id="launch-t">The pilot is open.</h2>
+  <p>Your passkey is all it takes to open an account under a pseudonym, with no e-mail address and no phone number.</p>
   <ol>
     <li><small>Phase 1</small><h3>25 December 2026 to end of February 2027</h3><p><b>The pilot, with no check.</b> A passkey is enough to read, rate and write: your fingerprint, your face or the code of your phone.</p></li>
     <li><small>Phase 2</small><h3>In March and April 2027</h3><p><b>Your phone number.</b> You confirm it once. It is then erased. This lets you see how a check works, before the one on your identity.</p></li>
     <li><small>Phase 3</small><h3>From May to August 2027</h3><p><b>Your ID document.</b> Opidia checks it itself, once, with a short video of your face. Both are then destroyed.</p></li>
   </ol>
-  <p class="launch-end">You keep rating and writing during each phase. At the end of April, then at the end of August, the data of accounts that did not pass the check is erased: ratings, comments and the rest. You keep your account and your passkey, and you can still read.</p>
-  <p class="launch-end">This calendar may change. If many people join Opidia, we may bring the checks forward, to keep out bots and duplicate accounts sooner. We will announce the new dates in advance.</p>
+  <p class="launch-end">Before your first rating or post, we will ask for your nationality, your sex and your year of birth. Other members will see your nationality, your sex and your age group. The postal code is optional.</p>
+  <p class="launch-end">We then plan a confirmation of the phone number, followed by an identity check. The dates may change. We will tell you in advance.</p>
+  <p class="launch-end">At the end of each verification step, if you have not passed the check that was asked, your ratings, your comments and your other data will be deleted. Your passkey will still let you read.</p>
   <a class="btn" href="#sign-up">Sign up</a>
 </section>
 </main>
@@ -1335,20 +1309,19 @@ html:not([lang="fr"]) .fr-only{display:none}
     </div>
   </nav>
   <nav class="chapters" aria-label="The seven pillars">
-    <a href="#wikipedia"><b class="p-no" aria-hidden="true">01</b><span><strong>The right to count</strong><small>On Wikipedia, each topic has a page. On Opidia, everyone has a voice.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-    <a href="#structured-data"><b class="p-no" aria-hidden="true">02</b><span><strong>Majority judgment</strong><small>See a million opinions at a glance, including where people disagree.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-    <a href="#no-bots"><b class="p-no" aria-hidden="true">03</b><span><strong>One person, one voice</strong><small>Only verified people should count. A million bots, zero votes.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-    <a href="#anonymous"><b class="p-no" aria-hidden="true">04</b><span><strong>The right to anonymity</strong><small>Count your voice without being able to trace it back to you.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-    <a href="#custom-feed"><b class="p-no" aria-hidden="true">05</b><span><strong>Cognitive sovereignty</strong><small>Readers choose the front page. You decide how much room your feed gives to opposing views.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-    <a href="#personal-ai"><b class="p-no" aria-hidden="true">06</b><span><strong>An intelligence of your own</strong><small>You choose the AI model and your own settings on Opidia. Its advice is not for sale.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-    <a href="#open-source"><b class="p-no" aria-hidden="true">07</b><span><strong>The right to verify</strong><small>Our code is public. Ask your AI whether we keep our word.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <a href="#wikipedia"><b class="p-no" aria-hidden="true">01</b><span><strong>The right to count</strong><small>On the same topic, your rating weighs as much as an influencer's.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <a href="#structured-data"><b class="p-no" aria-hidden="true">02</b><span><strong>Majority judgment</strong><small>In one word, where the group leans. At a glance, where it disagrees.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <a href="#no-bots"><b class="p-no" aria-hidden="true">03</b><span><strong>One person, one voice</strong><small>Today, one rating per account and per topic. Tomorrow, verification will aim to limit duplicate accounts.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <a href="#anonymous"><b class="p-no" aria-hidden="true">04</b><span><strong>The right to anonymity</strong><small>You take part under a pseudonym. Our commitment for the verification to come is to keep no link between your identity and your opinions.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <a href="#custom-feed"><b class="p-no" aria-hidden="true">05</b><span><strong>Cognitive sovereignty</strong><small>Readers make the front page. You choose your sources and, tomorrow, how much room disagreement gets in your feed.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <a href="#personal-ai"><b class="p-no" aria-hidden="true">06</b><span><strong>An intelligence of your own</strong><small>You will choose your AI and its settings. Its advice will never be for sale.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <a href="#open-source"><b class="p-no" aria-hidden="true">07</b><span><strong>The right to verify</strong><small>The code is public. See what it lets you check and what remains to be proven.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
   </nav>
   <p class="where">For the status of each commitment, see <a href="preuves.html" hreflang="fr">Architecture and proofs</a> <small class="en-only">(in French)</small></p>
 </article>
 
 <article id="topic" class="view page" hidden>
-  <!-- The way out of the example: the real figures are in the app, for people who signed up. #sign-up says "Open Opidia" to someone already signed in. -->
-  <div class="tp-bar"><a href="#home" class="return"><span aria-hidden="true">←</span> <span class="rt-l">Back to search</span><span class="rt-s">Back</span></a><a class="tp-go" id="tp-go" href="#sign-up" hidden><span>See real statistics</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+  <div class="tp-bar"><a href="#home" class="return"><span aria-hidden="true">←</span> <span class="rt-l">Back to search</span><span class="rt-s">Back</span></a></div>
   <div id="entry" data-live></div>
   <div class="entry-actions"><a class="read" href="#method"><span>Calculation method</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
 </article>
@@ -1400,7 +1373,7 @@ html:not([lang="fr"]) .fr-only{display:none}
     <p><a href="preuves.html#verification">Read the verification plan in French</a></p>
     <p class="where"><a href="preuves.html#anonymat">Check our progress (FR) →</a> · <a href="#pillars">All seven pillars</a></p>
   </div>
-  <div class="op-related"><span>Related questions</span><a href="#question-2"><span><span>Behind a hundred comments,</span> <span>how many people?</span></span></a><a href="#question-5"><span><span>Who does your AI</span> <span>work for?</span></span></a></div>
+  <div class="op-related"><span>Related questions</span><a href="#question-2"><span><span>Behind a hundred comments,</span> <span>how many people?</span></span></a><a href="#question-5"><span><span>Who will MyAI</span> <span>work for?</span></span></a></div>
   <nav class="more" aria-label="Other pillars"><h2>Other pillars</h2><ul></ul></nav>
 </article>
 
@@ -1426,7 +1399,7 @@ html:not([lang="fr"]) .fr-only{display:none}
     <p><a href="#simulator">Explore the simulator</a></p>
     <p class="where"><a href="preuves.html#ia">Check our progress (FR) →</a> · <a href="#pillars">All seven pillars</a></p>
   </div>
-  <div class="op-related"><span>Related questions</span><a href="#question-5"><span><span>Who does your AI</span> <span>work for?</span></span></a></div>
+  <div class="op-related"><span>Related questions</span><a href="#question-5"><span><span>Who will MyAI</span> <span>work for?</span></span></a></div>
   <nav class="more" aria-label="Other pillars"><h2>Other pillars</h2><ul></ul></nav>
 </article>
 
@@ -1509,7 +1482,7 @@ html:not([lang="fr"]) .fr-only{display:none}
     <p><a href="/api/version">Check the server version</a></p>
     <p class="where"><a href="preuves.html#code">Check our progress (FR) →</a> · <a href="#pillars">All seven pillars</a></p>
   </div>
-  <div class="op-related"><span>Related questions</span><a href="#question-3"><span><span>Who decides</span> <span>what makes the front page?</span></span></a><a href="#question-4"><span><span>Who decides</span> <span>what you see?</span></span></a><a href="#question-5"><span><span>Who does your AI</span> <span>work for?</span></span></a></div>
+  <div class="op-related"><span>Related questions</span><a href="#question-3"><span><span>Who makes the front page?</span></span></a><a href="#question-4"><span><span>Who decides</span> <span>what you see?</span></span></a><a href="#question-5"><span><span>Who will MyAI</span> <span>work for?</span></span></a></div>
   <nav class="more" aria-label="Other pillars"><h2>Other pillars</h2><ul></ul></nav>
 </article>
 
@@ -1560,6 +1533,12 @@ html:not([data-code]) [data-if="code"]{display:none!important}
 .su-town{margin:8px 0 0;font-weight:600} .su-town:empty{display:none}
 .su-err{margin:0;color:var(--down);font-weight:600} .su-err:empty{display:none}
 .su-go{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+/* a short answer kept folded under a question: the help near the passkey, and how a group's front page works */
+.help{margin:.4em 0 0;text-align:inherit}
+.help summary{display:inline-flex;align-items:center;min-height:44px;color:var(--tone);font-size:.94rem;font-weight:500;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:.24em}
+.help summary::-webkit-details-marker{display:none}
+.help summary:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.help p{max-width:35rem;margin:.2em 0 .8em;font-size:.97rem;line-height:1.56;color:var(--body)}
 .su-back{margin:0 0 22px} .su-back .btn{margin:12px 0 0}
 </style>
 <article id="sign-up" class="view page" hidden>
@@ -1588,6 +1567,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
         <p class="su-err" id="su-e3" role="alert" data-live></p>
         <p class="su-go"><button class="btn" type="button" id="su-b3" data-live></button></p>
         <p class="note" id="su-k2" data-live></p>
+        <details class="help"><summary>How do I keep access to my account?</summary><p>Before you change devices, check where your passkey is saved. If it is synced, you can use it on your other compatible devices. If you lose the only copy, Opidia currently cannot restore access to your account.</p></details>
       </section>
       <section id="su-code" hidden>
         <div class="seg" role="group" aria-label="Create an account or sign in">
@@ -1604,7 +1584,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       </section>
       <section id="su-who" hidden>
         <form id="su-f2" novalidate>
-          <p class="lead" id="su-why" hidden>Before you rate or write, three questions. They are asked only once.</p>
+          <p class="lead" id="su-why" hidden>Before your first rating or post, we ask for your nationality, your sex and your year of birth. Other members will see your nationality, your sex and your age group. The postal code is optional.</p>
           <div><label for="su-country">Your nationality</label><select id="su-country" data-live></select></div>
           <fieldset><legend>Your sex</legend><div class="su-sex">
             <label><input type="radio" name="su-sex" value="F"><span>Woman</span></label>
@@ -1638,7 +1618,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
 </article>
 
 <article id="trends" class="view page wide" hidden>
-  <header class="page-head"><h1 tabindex="-1">Main trends</h1><p class="from">Sample data for demonstration. The topics and the people are real Wikipedia pages. Every figure is invented.</p></header>
+  <header class="page-head"><h1 tabindex="-1">Main trends · Demo</h1><p class="from">Sample data for demonstration. The topics and the people are real Wikipedia pages. Every figure is invented.</p></header>
   <p class="legend-text">These figures are examples. The five grades are −10, −3, 0, +3 and +10. The middle grade gives the majority grade. The pop score adds all ratings. The average divides that sum by the count. The extrapolated figure illustrates a separate estimate. This trends list ranks topics by new ratings over the past week.</p>
   <div class="chips board-chips" id="board-chips" data-live></div>
   <div id="markets" data-live></div>
@@ -1841,8 +1821,8 @@ html:not([data-code]) [data-if="code"]{display:none!important}
     <p class="lead">Each person gives a rating: −10, −3, 0, +3 or +10. To rank topics by what people think, Opidia uses majority judgment: the median of the ratings, not their average.</p>
     <p>Trends are ranked by the number of new ratings, because they show what moves. In every category, the sort menu beside Filters also ranks the topics by median.</p>
     <h2>Majority judgment</h2>
-    <p>Majority judgment is a voting method proposed in 2007 by two researchers, Michel Balinski and Rida Laraki. Voters give each option a grade, and each option receives the grade given by the majority of its voters: the median. In France, it was used for the 2022 Primaire populaire.</p>
-    <p>In Opidia, the five ratings play the role of its grades. The median has one great strength: a few extreme ratings cannot pull it. An average moves as soon as some people give −10 or +10; the median only moves when the people in the middle change their mind. There is little to gain by exaggerating, so everyone can rate sincerely.</p>
+    <p>Michel Balinski and Rida Laraki proposed another way of forming a collective judgment. Everyone grades each option on the same scale. On Opidia, the ratings are lined up from −10 to +10 and we look at the one in the middle. The spread also shows how much people disagree.</p>
+    <p>The median resists extreme ratings better than an average does. An average moves as soon as some people give −10 or +10; the median moves mostly when the people in the middle change their mind. There is less to gain by exaggerating.</p>
     <p>Read more: <a href="https://en.wikipedia.org/wiki/Majority_judgment">Majority judgment on Wikipedia</a></p>
     <h2>Finding the median</h2>
     <p>The ratings are counted from −10 upwards. The median is the one at which the count reaches half of the ratings. With an even number of ratings, it is the lower of the two in the middle, never an average of the two. A rating of 0 counts; a skipped topic does not.</p>
@@ -1866,7 +1846,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       <li>Trends show what moves: topics are ranked by the number of new ratings over the week or the month, with the change of their pop score.</li>
     </ul>
     <p>The statistics of each topic show its median, with all its ratings on one bar and a line at the one in the middle.</p>
-    <p class="note">The figures on this site are sample data, invented for the demonstration.</p>
+    <p class="note">The figures in these examples are invented to show the calculation.</p>
   </div>
   <nav class="more" aria-label="About Opidia" data-about><h2>About Opidia</h2><ul></ul></nav>
 </article>
@@ -1988,7 +1968,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       <li>Wikimedia, for the photos of the topics.</li>
       <li>Wikipedia, when you use the search: the words you type are sent to it to find matching pages.</li>
     </ul>
-    <p>In the app, an AI helps with two things, through a provider (OpenAI). To sort a new page (a public figure by role and by country, a topic by kind), the server sends it the start of that Wikipedia page. And when someone asks for the summary of a discussion (TL;DR), the server sends it the text of the comments, which everyone in Opidia can already read, without the pseudonyms. Nothing else is sent: no account, no rating, no search.</p>
+    <p>In the app, an AI helps with three things, through a provider (OpenAI). To sort a new page (a public figure by role and by country, a topic by kind), the server sends it the start of that Wikipedia page. When a reader asks for the summary of a discussion (TL;DR), it receives the title of the page and the text of the comments, which everyone in Opidia can already read, without the pseudonyms. When a reader asks for the summary of an article, and the newspaper lets our server read it, it receives the title and the text of the article. Nothing else is sent: no account, no rating, no search. This service is not MyAI, which is in preparation.</p>
     <div data-only="test">
     <h2>When registration opens</h2>
     <p>Identity will be checked once and never linked to an account. A complete privacy policy will be published before then. See <a href="#anonymous">The right to anonymity</a>.</p>
@@ -2026,8 +2006,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     <a href="#why-now">Why now</a>
     <a href="#team">Team</a>
     <a href="#faq">Questions and answers</a>
-    <a href="#trends">Main trends</a>
-    <a href="manifeste.html" hreflang="fr">Manifesto</a>
+    <a href="#trends">Main trends · Demo</a>
+    <a href="manifeste.html">Manifesto</a>
     <a href="charte.html" hreflang="fr">Founding charter</a>
     <a href="transparence.html" hreflang="fr">Transparency and verification</a>
     <a href="preuves.html" hreflang="fr">Architecture and proofs</a>
@@ -2037,9 +2017,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     <a href="#privacy">Privacy</a>
   </nav>
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
-  <p class="fine">Figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
+  <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.09</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.10</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z"></path></svg><span>pidia</span></span></div></div>
 
@@ -2054,9 +2034,99 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   /* ---------- French ---------- */
   /* English text -> French text. The keys are the texts of the page exactly as written in English. */
   var FR = {
+    "In the app, an AI helps with three things, through a provider (OpenAI). To sort a new page (a public figure by role and by country, a topic by kind), the server sends it the start of that Wikipedia page. When a reader asks for the summary of a discussion (TL;DR), it receives the title of the page and the text of the comments, which everyone in Opidia can already read, without the pseudonyms. When a reader asks for the summary of an article, and the newspaper lets our server read it, it receives the title and the text of the article. Nothing else is sent: no account, no rating, no search. This service is not MyAI, which is in preparation.": "Dans l’application, une IA aide pour trois choses, chez un prestataire (OpenAI). Pour ranger une nouvelle page (une personnalité par rôle et par pays, un sujet par genre), le serveur lui envoie le début de cette page Wikipédia. Quand un lecteur demande le résumé d’une discussion (« En bref »), elle reçoit le titre de la page et le texte des commentaires, que tout le monde peut déjà lire dans Opidia, sans les pseudonymes. Quand un lecteur demande le résumé « En bref » d’un article, et que le journal laisse notre serveur le lire, elle reçoit le titre et le texte de l’article. Rien d’autre ne part : ni compte, ni note, ni recherche. Ce service n’est pas MyIA, qui est en préparation.",
+    "The figures in these examples are invented to show the calculation.": "Les chiffres de ces exemples sont inventés pour montrer le calcul.",
+    "The median resists extreme ratings better than an average does. An average moves as soon as some people give −10 or +10; the median moves mostly when the people in the middle change their mind. There is less to gain by exaggerating.": "La médiane résiste mieux qu’une moyenne aux notes extrêmes. Une moyenne bouge dès que certains donnent −10 ou +10 ; la médiane bouge surtout quand les gens du milieu changent d’avis. Exagérer sa note rapporte moins.",
+    "Michel Balinski and Rida Laraki proposed another way of forming a collective judgment. Everyone grades each option on the same scale. On Opidia, the ratings are lined up from −10 to +10 and we look at the one in the middle. The spread also shows how much people disagree.": "Michel Balinski et Rida Laraki ont proposé une autre façon de porter un jugement collectif. Chacun évalue chaque option sur la même échelle. Sur Opidia, on range les notes de −10 à +10 et on regarde celle du milieu. La répartition permet aussi de mesurer les désaccords.",
+    "The code is public. See what it lets you check and what remains to be proven.": "Le code est public. Voyez ce qu’il permet de vérifier et ce qui reste à prouver.",
+    "You will choose your AI and its settings. Its advice will never be for sale.": "Vous choisirez votre IA et ses réglages. Ses conseils ne seront jamais à vendre.",
+    "Readers make the front page. You choose your sources and, tomorrow, how much room disagreement gets in your feed.": "Les lecteurs font la Une. Vous choisissez vos sources et, demain, la place du désaccord dans votre fil.",
+    "You take part under a pseudonym. Our commitment for the verification to come is to keep no link between your identity and your opinions.": "Vous participez sous pseudonyme. Notre engagement pour la vérification à venir est de ne conserver aucun lien entre votre identité et vos avis.",
+    "Today, one rating per account and per topic. Tomorrow, verification will aim to limit duplicate accounts.": "Aujourd’hui, une note par compte et par sujet. Demain, la vérification visera à limiter les doubles comptes.",
+    "In one word, where the group leans. At a glance, where it disagrees.": "En un mot, la tendance du groupe. En un coup d’œil, les désaccords.",
+    "On the same topic, your rating weighs as much as an influencer's.": "Sur un même sujet, votre note pèse autant que celle d’un influenceur.",
+    "In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.": "Dans le simulateur et dans « Grandes tendances · Démonstration », les chiffres, les commentaires et les titres sont des données d’exemple inventées pour la démonstration, y compris sur des personnes réelles.",
+    "At the end of each verification step, if you have not passed the check that was asked, your ratings, your comments and your other data will be deleted. Your passkey will still let you read.": "À la fin de chaque étape de vérification, si vous n’avez pas passé le contrôle demandé, vos notes, vos commentaires et vos autres données seront supprimés. Votre clé vous permettra toujours de lire.",
+    "We then plan a confirmation of the phone number, followed by an identity check. The dates may change. We will tell you in advance.": "Nous prévoyons ensuite une confirmation du numéro de téléphone, puis une vérification d’identité. Les dates peuvent évoluer. Nous vous préviendrons à l’avance.",
+    "Before your first rating or post, we will ask for your nationality, your sex and your year of birth. Other members will see your nationality, your sex and your age group. The postal code is optional.": "Avant votre première note ou publication, nous vous demanderons votre nationalité, votre sexe et votre année de naissance. Les autres membres verront votre nationalité, votre sexe et votre tranche d’âge. Le code postal est facultatif.",
+    "Your passkey is all it takes to open an account under a pseudonym, with no e-mail address and no phone number.": "Votre clé d’accès suffit pour ouvrir un compte sous pseudonyme, sans adresse e-mail ni numéro de téléphone.",
+    "The pilot is open.": "Le pilote est ouvert.",
+    "What does Opidia keep about my membership of a group? What do the other members see, and what could they work out in a small group?": "Que garde Opidia sur mon appartenance à un groupe ? Que voient les autres membres et que pourraient-ils déduire dans un petit groupe ?",
+    "Start with these six questions. Give one or two sentences per answer, with no preamble.": "Commence par ces questions, en français simple. Deux phrases au plus par réponse.",
+    "An AI can be wrong. The published code does not prove on its own what is running on the servers.": "Une IA peut se tromper. Le code publié ne prouve pas à lui seul ce qui fonctionne sur les serveurs.",
+    "The code is public. You can read it, or ask your AI to check how Opidia counts the ratings and ranks the articles.": "Le code est public. Vous pouvez le lire ou demander à votre IA de vérifier comment Opidia compte les notes et classe les articles.",
+    "Other members do not see your individual rating. During the pilot, it is linked to your account under a pseudonym. A person with access to the database can read it.": "Les autres membres ne voient pas votre note individuelle. Pendant le pilote, elle est liée à votre compte sous pseudonyme. Une personne ayant accès à la base peut la lire.",
+    "Who can see your rating?": "Qui peut voir votre note ?",
+    "All {0} places are taken. One can come free.": "Les {0} places sont prises. Une place peut se libérer.",
+    "After 14 days without taking part, your place may go to a member who is waiting.": "Après 14 jours sans participation, votre place peut revenir à un membre en attente.",
+    "Open the Workshop": "Ouvrir la Fabrique",
+    "Join the pilot": "Participer au pilote",
+    "The badge gives your rating no extra weight.": "Le badge ne donne aucun poids supplémentaire à votre note.",
+    "There are {0} pioneer places.": "Il y a {0} places de pionnier.",
+    "Who will choose the settings of MyAI for those who never touch them? This is one of the questions we would like to look into with you.": "Qui choisira les réglages de MyIA pour ceux qui n’y toucheront jamais ? C’est l’une des questions que nous aimerions examiner avec vous.",
+    "In the Opidia Workshop, pioneers put forward ideas and debate them. Every member can read and rate the proposals. The team then explains its decisions.": "Dans la Fabrique d’Opidia, les pionniers proposent des idées et en débattent. Tous les membres peuvent lire et noter les propositions. L’équipe explique ensuite ses décisions.",
+    "to come back to Opidia tomorrow?": "de revenir demain sur Opidia ?",
+    "Which feature would make you want": "Quelle fonctionnalité vous donnerait envie",
+    "The same passkey gives you access to all your communities.": "La même clé vous donne accès à toutes vos communautés.",
+    "When you sign in with your passkey, Opidia receives neither your code, nor your fingerprint, nor an image of your face.": "Quand vous vous connectez avec votre clé, Opidia ne reçoit ni votre code, ni votre empreinte, ni l’image de votre visage.",
+    "You have no password to remember for Opidia.": "Vous n’avez aucun mot de passe à mémoriser pour Opidia.",
+    "No real passkey is created in this simulator. In Opidia, to come back, you choose “Sign in” and unlock your device as usual.": "Aucune vraie clé n’est créée dans ce simulateur. Dans Opidia, pour revenir, vous choisissez « Se connecter » et vous déverrouillez votre appareil comme d’habitude.",
+    "Your sample passkey is ready.": "Votre clé d’exemple est prête.",
+    "The topics and the people in this preview are real Wikipedia pages, shown with their Wikipedia photo. In Opidia itself, during the pilot, a passkey is enough to read, rate and write.": "Les sujets et les personnalités de cet aperçu sont de vraies pages Wikipédia, avec leur photo Wikipédia. Dans Opidia, pendant le pilote, une clé d’accès suffit pour lire, noter et écrire.",
+    "Discover the first steps after creating your passkey.": "Découvrez les premières étapes après la création de votre clé d’accès.",
+    "Explore the profile, the contribution balance and the settings. Features to come are shown as a preview.": "Explorez le profil, le solde de contributions et les réglages. Les fonctions à venir sont présentées en aperçu.",
+    "Try a sample trip or outing. MyAI will be able to rely on your tastes and your budget, with no sponsored recommendation.": "Essayez un exemple de voyage ou de sortie. MyIA pourra s’appuyer sur vos goûts et votre budget, sans recommandation sponsorisée.",
+    "Read the arguments of others and push up the contributions that enrich the debate.": "Lisez les arguments des autres et faites remonter les contributions qui enrichissent le débat.",
+    "Find a topic, a public figure or an article. The pages draw on Wikipedia.": "Retrouvez un sujet, une personnalité ou un article. Les fiches s’appuient sur Wikipédia.",
+    "Give a rating. Discover the majority grade and see how the opinions are spread.": "Donnez une note. Découvrez la mention majoritaire et regardez comment les avis se répartissent.",
+    "Does an article deserve more readers? Give it a ▲. A ▼ says it deserves less room.": "Un article mérite plus de lecteurs ? Donnez-lui un ▲. Le ▼ indique qu’il mérite moins de place.",
+    "MyAI is in preparation. The answers shown here are examples.": "MyIA est en préparation. Les réponses affichées ici sont des exemples.",
+    "Try it without an account. The topics come from Wikipedia. The figures, the comments and the news headlines are fictional. Nothing you try here changes the results of the pilot.": "Essayez sans compte. Les sujets viennent de Wikipédia. Les chiffres, les commentaires et les titres d’actualité sont fictifs. Vos essais ne changent rien aux résultats du pilote.",
+    "You. MyAI is in preparation. With your agreement, it will rely on your opinions to advise you. You will be able to choose an open source model, change its settings or switch to another one and keep your preferences.": "À vous. MyIA est en préparation. Avec votre accord, elle s’appuiera sur vos avis pour vous conseiller. Vous pourrez choisir un modèle open source, modifier ses réglages ou en changer en gardant vos préférences.",
+    "Your favourite singer gets a majority of −10. You gave them +10. The day they play in your city, whom should your AI trust?": "Votre chanteur préféré récolte une majorité de −10. Vous lui avez donné +10. Le jour où il passe dans votre ville, à qui votre IA devrait-elle se fier ?",
+    "Who will MyAI": "Pour qui travaillera",
+    "A free mind can also look for contradiction.": "Un esprit libre peut aussi chercher la contradiction.",
+    "In time, you will also be able to choose how much room to give to views that contradict yours.": "À terme, vous pourrez aussi choisir la place à réserver aux points de vue qui contredisent les vôtres.",
+    "In “For you”, choose your newspapers and the categories that interest you.": "Dans « Pour vous », choisissez vos journaux et les catégories qui vous intéressent.",
+    "The front page is shared. Your feed is yours.": "La Une est commune. Votre fil vous appartient.",
+    "The rating says “This is what I think.” The arrow says “This deserves to be read.”": "La note dit « Voilà ce que j’en pense. » La flèche dit « Ça mérite d’être lu. »",
+    "You are in favour of the four-day week. Yet the article you would like your colleagues to read explains why a company gave it up. On Opidia, you can give +10 to the idea and a ▲ to the article.": "Vous êtes pour la semaine de quatre jours. Pourtant, l’article que vous aimeriez faire lire à vos collègues raconte pourquoi une entreprise y a renoncé. Sur Opidia, vous pouvez donner +10 à l’idée et un ▲ à l’article.",
+    "Who makes the front page?": "Qui fait la Une ?",
+    "During the pilot, you take part under a pseudonym. Accounts are not verified yet. We plan to verify identities separately, to limit duplicate accounts without linking your name to your opinions.": "Pendant le pilote, vous participez sous pseudonyme. Les comptes ne sont pas encore vérifiés. Nous prévoyons de vérifier les identités séparément pour limiter les doubles comptes sans relier votre nom à vos avis.",
+    "Here, only one rating counts per topic and per account. If you change your mind, the new one replaces the old one.": "Ici, une seule note compte par sujet et par compte. Si vous changez d’avis, la nouvelle remplace la précédente.",
+    "You rate topics and public figures drawn from Wikipedia. Majority judgment starts from the middle rating. The spread of the ratings also shows you where people disagree.": "Vous évaluez des sujets et des personnalités issus de Wikipédia. Le jugement majoritaire part de la note du milieu. La répartition des notes vous montre aussi les désaccords.",
+    "A music critic has two million followers. You have none. On the page of the same album, their rating weighs exactly as much as yours.": "Un critique musical a deux millions d’abonnés. Vous n’en avez aucun. Sur la fiche du même album, sa note pèse exactement autant que la vôtre.",
+    "The sales could be identical. In the second case, one preference would have been applied a hundred million times.": "Les ventes pourraient être identiques. Dans le second cas, une seule préférence aurait été appliquée cent millions de fois.",
+    "Now imagine that a single person chose that default setting for all hundred million buyers.": "Imaginez maintenant qu’une seule personne ait choisi ce réglage par défaut pour les cent millions d’acheteurs.",
+    "Imagine a hundred million people asking their AI to favour, at the same price, the fastest delivery.": "Imaginez que cent millions de personnes demandent à leur IA de privilégier, à prix égal, la livraison la plus rapide.",
+    "against the dictatorship of algorithms.": "contre la dictature des algorithmes.",
+    "The sovereignty of human judgment": "La souveraineté du jugement humain",
+    "Why Opidia?": "Pourquoi Opidia ?",
+    "Main trends · Demo": "Grandes tendances · Démonstration",
+    "Pilot open": "Pilote ouvert",
+    "Your group's reactions only shape its own front page. They do not change the general front page.": "Les réactions de votre groupe servent uniquement à sa Une. Elles ne modifient pas la Une générale.",
+    "Your guests can open the first link without an Opidia account. A single passkey is enough to take part in all your communities.": "Vos invités peuvent ouvrir le premier lien sans compte Opidia. Une seule clé d’accès suffit pour participer à toutes vos communautés.",
+    "How does it work?": "Comment ça marche ?",
+    "Create my group's front page": "Créer la Une de mon groupe",
+    "Paste the link to a first article and invite your friends, your classmates or your colleagues. Everyone can suggest other reads and push up the ones that deserve the front page.": "Collez le lien d’un premier article et invitez vos amis, votre promo ou vos collègues. Chacun pourra proposer d’autres lectures et faire remonter celles qui méritent la Une.",
+    "Your group shared ten articles. You only have time to read one. Which one?": "Votre groupe a partagé dix articles. Vous n’avez le temps d’en lire qu’un. Lequel ?",
+    "Your group's front page": "La Une de votre groupe",
+    "Open this page in Opidia": "Ouvrir cette fiche dans Opidia",
+    "See the opinions available and give yours.": "Consultez les avis disponibles et donnez le vôtre.",
+    "Sign in or create a passkey to see the opinions available and give yours.": "Connectez-vous ou créez une clé d’accès pour consulter les avis disponibles et donner le vôtre.",
+    "Before your first rating or post, we ask for your nationality, your sex and your year of birth. Other members will see your nationality, your sex and your age group. The postal code is optional.": "Avant votre première note ou publication, nous vous demandons votre nationalité, votre sexe et votre année de naissance. Les autres membres verront votre nationalité, votre sexe et votre tranche d’âge. Le code postal est facultatif.",
+    "To use a passkey, update your browser or try another device.": "Pour utiliser une clé d’accès, mettez votre navigateur à jour ou essayez un autre appareil.",
+    "Your account already exists. Choose \"Sign in\".": "Votre compte existe déjà. Choisissez « Se connecter ».",
+    "No account matches this passkey. Try the passkey saved for Opidia.": "Aucun compte ne correspond à cette clé. Essayez la clé enregistrée pour Opidia.",
+    "The request was cancelled or timed out. You can try again.": "La demande a été annulée ou a expiré. Vous pouvez réessayer.",
+    "Before you change devices, check where your passkey is saved. If it is synced, you can use it on your other compatible devices. If you lose the only copy, Opidia currently cannot restore access to your account.": "Avant de changer d’appareil, vérifiez où votre clé est enregistrée. Si elle est synchronisée, vous pourrez l’utiliser sur vos autres appareils compatibles. Si vous en perdez la seule copie, Opidia ne peut actuellement pas rétablir l’accès à votre compte.",
+    "How do I keep access to my account?": "Comment garder l’accès à mon compte ?",
+    "Your passkey lets Opidia recognise your account without asking who you are.": "Votre clé d’accès permet à Opidia de reconnaître votre compte sans vous demander votre identité.",
+    "Sign in with my passkey": "Me connecter avec ma clé",
+    "Use your Opidia passkey on this device or on a device it is synced with.": "Utilisez votre clé d’accès Opidia sur cet appareil ou sur un appareil avec lequel elle est synchronisée.",
+    "Join the pilot without giving your name, email address or phone number.": "Vous pouvez rejoindre le pilote sans donner votre nom, votre adresse e-mail ou votre numéro de téléphone.",
     /* Seven pillars */
     "The right to count": "Le droit de compter",
-    "On Wikipedia, each topic has a page. On Opidia, everyone has a voice.": "À chaque sujet sa page Wikipédia. À chacun sa voix sur Opidia.",
     "Pillar 1 of 7": "Pilier 1 sur 7",
     "Starting point": "Point de départ",
     "A Wikipedia article": "Une page Wikipédia",
@@ -2075,7 +2145,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "How ratings are counted": "Comprendre le décompte",
     "Check our progress (FR) →": "Vérifier cet engagement →",
     "All seven pillars": "Les sept piliers",
-    "See a million opinions at a glance, including where people disagree.": "Un million d’avis en un coup d’œil, sans effacer les désaccords.",
     "Pillar 2 of 7": "Pilier 2 sur 7",
     "Rating scale": "Échelle",
     "−10, −3, 0, +3, +10": "−10, −3, 0, +3, +10",
@@ -2094,7 +2163,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "The pilot reports the ratings received. Below five ratings, it shows only the count. The simulator uses fictional data. Any population estimate must appear separately, along with its method, assumptions and uncertainty.": "Le pilote affiche les avis reçus. En dessous de cinq notes, seul l’effectif apparaît. Les données du simulateur sont fictives. Toute estimation pour une population plus large devra être présentée à part, avec sa méthode, ses hypothèses et son incertitude.",
     "Check the calculation and tie-breaks": "Refaire le calcul et comprendre les ex æquo",
     "One person, one voice": "Une personne, une voix",
-    "Only verified people should count. A million bots, zero votes.": "Seules les personnes vérifiées doivent compter. Un million de bots, zéro voix.",
     "Pillar 3 of 7": "Pilier 3 sur 7",
     "One topic": "Pour chaque sujet",
     "One current rating": "Une seule note par compte",
@@ -2111,7 +2179,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Our goal is for more than 99% of verified accounts to belong to distinct real people. We will publish how many fake applications and duplicates got through and how many people were turned away in error. We will also need evidence from real use.": "Notre objectif est que plus de 99 % des comptes vérifiés correspondent chacun à une personne réelle et distincte. Nous publierons le nombre de faux dossiers et de doublons acceptés, ainsi que les refus injustifiés. Il faudra aussi mesurer le résultat en conditions réelles.",
     "How we plan to keep your identity separate": "Comment séparer votre identité de vos avis",
     "The right to anonymity": "Le droit à l’anonymat",
-    "Count your voice without being able to trace it back to you.": "Compter votre voix sans pouvoir remonter jusqu’à vous.",
     "Pillar 4 of 7": "Pilier 4 sur 7",
     "Passkey and pseudonym": "Clé d’accès et pseudonyme",
     "Planned ID check": "Contrôle d’identité prévu",
@@ -2131,7 +2198,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Could someone match a name to a rating by comparing timestamps, logs or backups? Independent experts will test this and check that the documents are actually deleted. We will publish the findings.": "En croisant les horaires, les journaux de connexion ou les sauvegardes, peut-on retrouver l’auteur d’une note ? Des experts indépendants testeront ces recoupements et vérifieront l’effacement effectif des documents. Nous publierons leurs conclusions.",
     "Read the verification plan in French": "Lire le protocole de vérification",
     "Cognitive sovereignty": "La souveraineté cognitive",
-    "Readers choose the front page. You decide how much room your feed gives to opposing views.": "Les lecteurs font la Une. Vous décidez de la place du désaccord dans votre fil.",
     "Pillar 5 of 7": "Pilier 5 sur 7",
     "Shared by everyone": "Commune à tous",
     "Your feed": "Votre fil",
@@ -2150,7 +2216,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "The pilot lets you choose which topics you are invited to rate. The full set of feed controls is planned.": "Le pilote permet déjà de choisir les sujets proposés à la notation. Les réglages du fil illustrés ici sont en projet.",
     "Read the rules on delegation": "Lire les règles de délégation",
     "An intelligence of your own": "Une intelligence à soi",
-    "You choose the AI model and your own settings on Opidia. Its advice is not for sale.": "Vous décidez du modèle d’IA et des paramètres de votre Opidia. Ses conseils ne sont pas à vendre.",
     "Pillar 6 of 7": "Pilier 6 sur 7",
     "You choose": "Vous choisissez",
     "The model and its settings": "Le modèle et ses réglages",
@@ -2170,7 +2235,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "The simulator previews MyAI with examples. The personal adviser is still in development.": "Le simulateur illustre MyIA avec des exemples. Le conseiller personnel reste à construire.",
     "Explore the simulator": "Découvrir le simulateur",
     "The right to verify": "Le droit de vérifier",
-    "Our code is public. Ask your AI whether we keep our word.": "Le code est public. Demandez à votre IA si nous tenons parole.",
     "Pillar 7 of 7": "Pilier 7 sur 7",
     "Available now": "Déjà public",
     "Server code": "Le code du serveur",
@@ -2189,17 +2253,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Compare the version at the top of the file with the version reported by the server. Matching numbers are a first check. Independent experts will need to inspect the running software and test whether a rating can be traced back to a name.": "Comparez le numéro en tête du fichier à celui qu’annonce le serveur. Deux numéros identiques sont un premier indice. Des experts indépendants devront contrôler le programme réellement déployé et tester si l’on peut remonter d’une note à un nom.",
     "Check the server version": "Voir la version du serveur",
     "For the status of each commitment, see": "Pour suivre chaque engagement, consultez la page",
-    "Rate a topic without writing a single line. See where people agree and where they disagree. Choose which stories should make the front page. The opinions you share with MyAI can guide its advice.": "Donnez votre avis sans écrire une ligne. Découvrez ce qui rassemble les participants et ce qui les divise. Choisissez ensemble les articles qui méritent la Une. Les avis que vous confierez à MyIA pourront guider ses conseils.",
-    "A single person can run many accounts. During the pilot, each account gets one rating per topic. Changing it replaces the previous rating.": "Une seule personne peut ouvrir plusieurs comptes. Dans le pilote, chaque compte dispose d’une note par sujet. Si vous changez d’avis, votre nouvelle note remplace la précédente.",
-    "We will start by confirming access to a phone number. A separate identity check will follow to prevent duplicate accounts, without linking an identity to an opinion.": "Nous commencerons par vérifier l’accès à un numéro de téléphone. Un contrôle d’identité distinct visera ensuite à éviter les doubles inscriptions sans relier votre identité à vos opinions.",
-    "Our goal is for a hundred ratings to mean a hundred different people.": "Notre objectif est que cent notes correspondent à cent personnes différentes.",
+    "Our goal is for a hundred ratings to mean a hundred different people.": "Notre objectif, c’est que cent notes correspondent à cent personnes différentes.",
     "An investigation buried on page 27 can make the front page here.": "Une enquête reléguée en page 27 peut faire ici la Une.",
-    "You will set the rules for your feed.": "Vous pourrez fixer les règles de votre fil.",
-    "We publish the code that counts ratings and ranks articles. We will publish the code for personal feeds and MyAI as they are developed.": "Le code du décompte et du classement des articles est public. Celui du fil personnel et de MyIA le sera à mesure de leur développement.",
-    "What the whole group picks and what you choose to read can be different.": "La Une est commune. Votre fil vous appartient.",
-    "A singer gets mixed reviews. You gave them +10.": "Un chanteur divise les participants. Vous lui avez donné +10.",
-    "If you let MyAI use that rating, it could tell you when tickets go on sale for a concert near you. The majority has no say over your taste.": "Si vous confiez cette note à MyIA, elle pourra vous prévenir dès l’ouverture des réservations pour un concert près de chez vous. La majorité n’a pas à décider de vos goûts.",
-    "You will choose an open source model, adjust its settings or switch models and keep your preferences.": "Vous pourrez choisir un modèle open source, modifier ses paramètres ou changer de modèle en gardant vos préférences.",
     "No one can buy a place in your recommendations.": "Personne ne pourra acheter sa place dans vos recommandations.",
     "These figures are examples. The five grades are −10, −3, 0, +3 and +10. The middle grade gives the majority grade. The pop score adds all ratings. The average divides that sum by the count. The extrapolated figure illustrates a separate estimate. This trends list ranks topics by new ratings over the past week.": "Ces chiffres sont fictifs. Il existe cinq notes, de −10 à +10 en passant par −3, 0 et +3. La médiane donne la mention majoritaire. Le score de popularité additionne les notes. La moyenne divise cette somme par leur nombre. L’extrapolation illustre une estimation distincte. Cette liste de tendances classe les sujets selon le nombre de nouvelles notes de la semaine.",
     "An opinion platform. Rate a book, a city or a public figure. See the majority grade and how views differ. Help choose the front page. In time, your ratings will also guide MyAI if you wish.": "Un média d’opinion. Notez un livre, une ville ou une personnalité. Découvrez la mention majoritaire et la répartition des avis. Participez au choix de la Une. À terme, vos notes pourront aussi guider MyIA si vous le souhaitez.",
@@ -2220,7 +2275,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "In the pilot, each endorsement is worth one point. Giving a voice to someone affects posting allowances only.": "Dans le pilote, chaque soutien vaut un point. La délégation modifie uniquement le budget de publication.",
     "One option under consideration for headlines only is 3 points for a Voice and 10 for a Big Voice, capped together at 40% of the score. The unweighted ranking would appear alongside it.": "Une option à l’étude pour les titres de presse donnerait 3 points à une Voice et 10 à un Big Voice, dans une limite commune de 40 % du score. Le classement sans pondération serait affiché en parallèle.",
     "Diagram of the intended check to limit duplicate accounts and bots.": "Schéma du contrôle prévu pour limiter les doubles inscriptions et les robots.",
-    "Read posts from other participants, bring the most useful contributions to the top and join the discussion.": "Lisez les publications des autres participants, faites remonter les plus utiles et prenez part au débat.",
     /* Top of the page and first section */
     "Opidia, the opinion media": "Opidia, le média d'opinion",
     "Sign up": "S'inscrire",
@@ -2228,8 +2282,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Language": "Langue",
     "Opidia emblem": "Emblème d'Opidia",
     "The opinion media": "Le média d'opinion",
-    "Your opinion counts.": "Votre avis compte.",
-    "Even without a word.": "Même sans un mot.",
+    "Equal voices.": "Des voix égales.",
+    "Free minds.": "Des esprits libres.",
+    "Your opinion counts, even if you never post a line.": "Votre avis compte, même si vous ne publiez jamais une ligne.",
     "Personal AI": "IA personnelle",
     "Advice, not ads": "Des conseils, pas de la pub",
     "Custom feed": "Fil sur mesure",
@@ -2271,12 +2326,10 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Simulator": "Simulateur",
     "Tap a title to show that screen in the simulator.": "Touchez un titre pour afficher cet écran dans le simulateur.",
     "Short and long posts by verified people. Push up what is worth reading, comment, and choose your own mix.": "Des posts courts et des textes longs écrits par des personnes vérifiées. Poussez vers le haut ce qui vaut la peine d'être lu, commentez, et réglez votre mélange.",
-    "Your personal assistant. It finds a book, a film on your channels, a concert in your city. It also plans a trip, a weekend, a gift or an evening with friends. This is advice, not ads.": "Votre assistant personnel. Il trouve un livre, un film sur vos chaînes, un concert dans votre ville. Il prépare aussi un voyage, un week-end, un cadeau ou une soirée entre amis. Ce sont des conseils, pas de la pub.",
     "Settings": "Réglages",
     "nav.more": "Autre",
     "nav.search": "Chercher",
     "s.people": "Personnes",
-    "You can also search only Wikipedia, the press, the posts or the blog.": "Vous pouvez aussi chercher seulement dans Wikipédia, la presse, les posts ou le blogue.",
     "Companies and institutions ask for your opinion.": "Des entreprises et des institutions demandent votre avis.",
     "Questions to decide together, among residents.": "Des questions à décider ensemble, entre habitants.",
     "Press": "Presse",
@@ -2297,7 +2350,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "These headlines and opinions are examples invented for this preview.": "Ces titres et ces avis sont des exemples inventés pour cet aperçu.",
     "Nothing found for this search.": "Rien trouvé pour cette recherche.",
     "No article, post or long post for this search.": "Aucun article, post ou texte long pour cette recherche.",
-    "Surveys from companies and institutions. Decisions to take together in your town.": "Les sondages des entreprises et des institutions. Les décisions à prendre ensemble dans votre commune.",
     /* Simulator: More (surveys, my town, settings). Same questions as in the app (web/app/apercu.js). */
     "Surveys": "Sondages",
     "My town": "Ma commune",
@@ -2334,15 +2386,12 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Yes": "Oui",
     "No": "Non",
     "I do not know": "Je ne sais pas",
-    "The search field finds any topic on Wikipedia. To rate one of them, you will have to sign up.": "Le champ de recherche trouve n'importe quel sujet sur Wikipédia. Pour le noter, il faudra vous inscrire.",
-    "The topics and the people in this preview are real Wikipedia pages, shown with their Wikipedia photo. The figures, the comments and the headlines are invented. In Opidia itself, during the pilot phase, a passkey is enough to read, rate and write.": "Les sujets et les personnalités de cet aperçu sont de vraies pages Wikipédia, avec leur photo Wikipédia. Les chiffres, les commentaires et les titres d'actualité sont inventés. Dans Opidia, pendant la phase pilote, une clé d'accès suffit pour lire, noter et écrire.",
     "Opidia app preview": "Aperçu de l'application Opidia",
     /* Simulator: the five tabs of the app after sign-up and the cards to rate. The words are those of the app (web/app/app.js). */
     "MyAI": "MyIA",
     "Rate": "Noter",
     "Ranking": "Classement",
     "Hot spots": "Points chauds",
-    "A map of the hot spots: where the ratings go, and which way.": "Une carte des points chauds : où vont les notes, et dans quel sens.",
     "7 days": "7 jours",
     "30 days": "30 jours",
     "Most positive": "Les plus positifs",
@@ -2697,10 +2746,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Simply out of curiosity": "Tout simplement par curiosité",
     "Thank you!": "Merci !",
     "Continue": "Continuer",
-    "It is like an e-mail and a password, but safer and anonymous.": "C'est comme un e-mail et un mot de passe, en plus sûr et en anonyme.",
-    "Nothing to remember: your device keeps the key, and you open it with your fingerprint, your face or your code.": "Rien à retenir : votre appareil garde la clé, et vous l'ouvrez avec votre empreinte, votre visage ou votre code.",
-    "Safer: there is no password to guess or to steal.": "Plus sûr : il n'y a aucun mot de passe à deviner ni à voler.",
-    "Anonymous: Opidia knows neither your name nor your e-mail.": "Anonyme : Opidia ne connaît ni votre nom, ni votre e-mail.",
     "Got it": "J'ai compris",
     "What interests you in the project?": "Qu'est-ce qui vous intéresse dans le projet ?",
     "You can pick several.": "Plusieurs réponses possibles.",
@@ -2808,14 +2853,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "To write, you need an account. This is a preview.": "Pour écrire, il faut un compte. Ceci est un aperçu.",
     "To share an article, you need an account. This is a preview.": "Pour partager un article, il faut un compte. Ceci est un aperçu.",
     "See less": "Voir moins",
-    "Rankings by category, with the general opinion in one word. Swipe a row to rate it, tap it for the details.": "Des classements par catégorie, avec l'avis général en un mot. Glissez une ligne pour la noter, touchez-la pour voir le détail.",
-    "Filter the ratings by sex, age and nationality. No other member sees your rating.": "Filtrez les notes par sexe, âge et nationalité. Aucun autre membre ne voit votre note.",
-    "The press. Anyone can add an article, comment on it and push it up or down. The ones readers support most make the front page, the same for everyone. Your newspapers have their own page beside it.": "La presse. Chacun peut ajouter un article, le commenter, le pousser vers le haut ou vers le bas. Ceux que les lecteurs soutiennent le plus font la Une, la même pour tous. Vos journaux ont leur page à côté.",
-    "Each article has its page, with the comments and their summary.": "Chaque article a sa page, avec les commentaires et leur résumé.",
-    "Your profile and your balance.": "Votre profil et votre solde.",
-    "Your settings: the cards you are offered, your newspapers and, for your assistant, your city, your budget, your screens.": "Vos réglages : les cartes qu'on vous propose, vos journaux et, pour votre assistant, votre ville, votre budget, vos écrans.",
-    "A box to write to the team.": "Un mot à écrire à l'équipe.",
-    "What you see just after signing up: your passkey in three lines, one question, and what the others answered.": "Ce que vous voyez juste après l'inscription : votre clé d'accès en trois lignes, une question, et ce que les autres ont répondu.",
     "tour.w": "L'accueil",
     "res.t": "Ce que les gens en pensent",
     "wl.you": "vous",
@@ -3058,30 +3095,20 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "It is also published": "Il est aussi publié",
     "with its tests": "avec ses essais",
     ", under the free AGPL-3.0 licence.": ", sous la licence libre AGPL-3.0.",
-    "Don't take our word for it.": "Ne nous croyez pas sur parole.",
     "Ask your AI.": "Demandez à votre IA.",
-    "What if you decided with us": "Et si vous décidiez avec nous",
-    "what Opidia will become?": "de ce que deviendra Opidia ?",
-    "The first 100 people to sign up and give an opinion will receive the Pioneer badge and privileged access to the Opidia Workshop, a place to talk with the founders.": "Les 100 premiers inscrits à donner leur avis recevront le badge Pionnier et un accès privilégié à la Fabrique d'Opidia, un espace de discussion avec les fondateurs.",
-    "Which features should we keep? Which ones should we drop? Which rules should we adopt? How should the settings of our future personal AIs be defined?": "Quelles fonctionnalités garder ? Lesquelles abandonner ? Quelles règles adopter ? Comment définir les paramètres de nos futures IA personnelles ?",
-    "You will take part in the first decisions that shape Opidia. Your voice will count as much as that of the millionth person to join.": "Vous participerez aux premières décisions qui façonneront Opidia. Votre voix comptera autant que celle du millionième inscrit.",
     "Promise: you will stay anonymous. And we will do the work. 😉": "Promis, vous resterez anonymes. Et nous, on fera le travail. 😉",
-    "Become a pioneer": "Devenir pionnier",
-    "After two weeks without an opinion, a comment or a ▲, a place goes to the next person.": "Après deux semaines sans avis, commentaire ni ▲, une place passe au suivant.",
     "{0} places left out of {1}.": "Il reste {0} places sur {1}.",
     "{0} place left out of {1}.": "Il reste {0} place sur {1}.",
     "Ask your AI": "Demander à votre IA",
     "ask your AI": "demandez à votre IA",
     "read the code": "lisez-le",
     ", or": ", ou",
-    "How does Opidia recognise you? Who can read your ratings? What if someone stole a copy of our database? Ask your AI to check how the code handles your data, then review our seven pillars.": "Comment Opidia vous reconnaît-elle ? Qui peut lire vos notes ? Et si quelqu'un volait notre base de données ? Demandez à votre IA de vérifier ce que le code prévoit pour vos données, puis de passer nos sept piliers en revue.",
     "Ask ChatGPT": "Demander à ChatGPT",
     "Copy the questions": "Copier les questions",
     "Copied. Paste them into your AI.": "C'est copié. Collez-les dans votre IA.",
     "The questions are selected: copy them.": "Les questions sont sélectionnées : copiez-les.",
     "See the questions": "Voir les questions",
     "Read the public code without taking Opidia's word for it. Answer in plain English.": "Lis le code public sans croire Opidia sur parole.",
-    "Start with these five questions. Give one or two sentences per answer, with no preamble.": "Commence par ces questions, en français simple. Deux phrases au plus par réponse.",
     "How does Opidia recognise me when I return? Does it know who I am?": "Comment Opidia me reconnaît-elle quand je reviens ? Sait-elle qui je suis ?",
     "If someone stole a copy of Opidia's database, what could they read about me? Could they identify me by combining that information with other data?": "Si un pirate copiait la base de données d'Opidia, que pourrait-il lire sur moi ? Pourrait-il m'identifier en croisant ces informations ?",
     "Who can tell what rating I gave? Another member, the team, someone with database access?": "Qui peut voir ma note ? Un autre membre, l'équipe ou une personne ayant accès à la base ?",
@@ -3090,7 +3117,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Then check all seven pillars of Opidia, one by one. Distinguish what works in the pilot, what is missing and what cannot be verified. Check the weight of each rating, how one example is displayed, any front-page privileges and who controls MyIA.": "Puis vérifie chacun des sept piliers d'Opidia. Distingue ce qui fonctionne, manque ou reste invérifiable. Vérifie le poids des notes et l'affichage d'un exemple. Y a-t-il des privilèges à la Une ? Qui contrôle MyIA ?",
     "End with the evidence. For each conclusion, cite the file, function and a short exact excerpt. Group shared evidence. State what you cannot verify if a source is inaccessible. Does the published code prove what is running online?": "Termine par les preuves. Pour chaque conclusion, cite le fichier, la fonction et un court extrait exact. Regroupe les preuves communes. Si une source est inaccessible, dis ce que tu ne peux pas vérifier. Le code publié suffit-il à prouver ce qui tourne en ligne ?",
     "The button opens ChatGPT with the questions and public links. Opidia adds neither your profile nor your ratings to the message.": "Le bouton ouvre ChatGPT avec les questions et les liens publics. Opidia n'ajoute au message ni votre profil ni vos notes.",
-    "AI can make mistakes. Published code alone cannot prove which program is running online.": "Une IA peut se tromper. Le code publié ne prouve pas à lui seul quel programme fonctionne en ligne.",
     "Can your AI not open the links? Give it the files:": "Votre IA n'arrive pas à ouvrir les liens ? Donnez-lui les fichiers :",
     "the code": "le code",
     "the full manifesto": "le manifeste",
@@ -3116,8 +3142,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
 
     "So that humans keep the last word,": "Pour que l’humain garde le dernier mot,",
     "even without saying one.": "même sans en dire un.",
-    "Rate anything with a Wikipedia page, from −10 to +10. Post, comment, push up the news worth reading.": "Notez de −10 à +10 tout ce qui a une page Wikipédia. Publiez, commentez, poussez vers le haut les articles de presse qui comptent.",
-    "Your AI learns what you like and recommends a book, a film, an outing.": "Votre IA apprend ce que vous aimez et vous conseille un livre, un film, une sortie.",
     "Diagram: six people linked to the page of one topic, where each opinion adds a mark.": "Schéma : six personnes reliées à la page d'un sujet, où chaque avis ajoute un trait.",
     "Diagram: an identity document is checked once, and the link to the account is cut.": "Schéma : une pièce d'identité est vérifiée une fois, et le lien avec le compte est coupé.",
     "Diagram: the code under a magnifying glass, with the history of its versions on each side.": "Schéma : le code sous une loupe, avec l'historique de ses versions de chaque côté.",
@@ -3186,27 +3210,18 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Independence": "Indépendance",
     "NB:": "NB :",
 
-    /* The five questions of the home page. The manifesto itself is a page of its own, manifeste.html, in French. */
+    /* The five questions of the home page. The manifesto itself is a page of its own, manifeste.html, in French or in English as chosen here. */
     "Do you have to be followed": "Faut-il être suivi",
     "to be heard?": "pour être entendu ?",
     "Truth, though, is not put to a vote. It is sought in a public debate where ideas are confronted and facts are checked.": "La vérité, elle, ne se vote pas. Elle se cherche dans un débat public où l'on confronte les idées et où l'on vérifie les faits.",
-    "Which sources should come first? How much room for opinions opposed to yours? On every axis, the decision is yours.": "Quelles sources privilégier ? Quelle place donner aux opinions opposées aux vôtres ? Sur chaque axe, la décision vous appartient.",
     "We will publish as open source the code that counts the voices, builds your feed and guides the recommendations.": "Nous publierons en open source le code qui compte les voix, compose votre fil et guide les recommandations.",
     "Read more": "Lire la suite",
-    "A digital world that gives you power.": "Un numérique qui vous donne du pouvoir.",
-    "An AI that lets you keep it.": "Une IA qui vous le laisse.",
     "The five questions": "Les cinq questions",
-    "AI worries people more and more. Who should be at the controls? That is a choice of society. Ours is made: you.": "L'IA inquiète de plus en plus. Qui doit tenir les commandes ? C'est un choix de société. Le nôtre est fait : c'est vous.",
     "Here, talking louder gets you nowhere.": "Ici, parler plus fort ne sert à rien.",
-    "And nobody takes up the space by talking a lot: the number of posts and comments is limited, even for Big Voices, who receive the support of others.": "Et personne n'occupe l'espace en bavardant : le nombre de publications et de commentaires est limité, même pour les Big Voice, qui reçoivent le soutien des autres.",
-    "what makes the front page?": "de ce qui fait la Une ?",
     "The readers.": "Les lecteurs.",
-    "Choose with them the articles that deserve the front page. Truth, though, is not put to a vote. It is sought in a public debate where ideas are confronted and facts are checked.": "Choisissez avec eux les articles qui méritent la Une. La vérité, elle, ne se vote pas. Elle se cherche dans un débat public où l'on confronte les idées et où l'on vérifie les faits.",
-    "Who does your AI": "Pour qui travaille",
-    "work for?": "votre IA ?",
+    "work for?": "MyIA ?",
     "For you.": "Pour vous.",
     "No.": "Non.",
-    "On Opidia, your opinion counts even if you never post a line. In one gesture, give your opinion on a topic or a public figure that has a Wikipedia page. Discover what brings participants together and what divides them. We want every opinion to carry the same weight, and the rules to be public.": "Sur Opidia, votre avis compte même si vous ne publiez jamais une ligne. En un geste, donnez votre avis sur un sujet ou une personnalité qui a sa page Wikipédia. Découvrez ce qui rassemble les participants et ce qui les divise. Nous voulons que chaque opinion ait le même poids et que les règles soient publiques.",
     "Zero followers, one voice. Like everyone else.": "Zéro abonné, une voix. Comme tout le monde.",
     "Behind a hundred comments,": "Derrière cent commentaires,",
     "how many people?": "combien de personnes ?",
@@ -3250,7 +3265,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Your ID document.": "Votre pièce d'identité.",
     "You confirm it once. It is then erased. This lets you see how a check works, before the one on your identity.": "Vous le confirmez une seule fois. Il est ensuite effacé. Vous voyez ainsi comment une vérification se passe, avant celle de l'identité.",
     "Opidia checks it itself, once, with a short video of your face. Both are then destroyed.": "Opidia la contrôle elle-même, une seule fois, avec une courte vidéo de votre visage. Les deux sont ensuite détruites.",
-    "You keep rating and writing during each phase. At the end of April, then at the end of August, the data of accounts that did not pass the check is erased: ratings, comments and the rest. You keep your account and your passkey, and you can still read.": "Vous continuez à noter et à écrire pendant chaque phase. Fin avril, puis fin août, les données des comptes qui n'ont pas passé la vérification sont supprimées : notes, commentaires et le reste. Vous gardez votre compte et votre clé d'accès, et vous pouvez toujours lire.",
     "A 6-digit code is enough for now. Opidia then opens in three phases:": "Un code à 6 chiffres suffit pour l'instant. Ensuite, Opidia ouvre en trois phases :",
     "Phase 2, March and April 2027": "Phase 2, en mars et avril 2027",
     "You confirm your phone number, once.": "Vous confirmez votre numéro de téléphone, une seule fois.",
@@ -3267,29 +3281,19 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "We will announce each phase in Opidia in advance.": "Nous annoncerons chaque phase à l'avance dans Opidia.",
     "At the end of April 2027, the data of accounts without a confirmed phone number is erased. At the end of August 2027, the data of accounts without a verified identity is erased.": "Fin avril 2027, les données des comptes sans numéro de téléphone confirmé sont supprimées. Fin août 2027, celles des comptes sans identité vérifiée le sont aussi.",
     "The phone number will be asked for in March 2027, then the ID document in May 2027. Each will be checked once and never linked to an account. This page will be completed before each phase. See": "Le numéro de téléphone sera demandé en mars 2027, puis la pièce d'identité en mai 2027. Chacun sera vérifié une seule fois et jamais relié à un compte. Cette page sera complétée avant chaque phase. Voir",
-    "You try first. You decide later.": "Vous essayez d'abord. Vous décidez ensuite.",
     "Phase 1": "Phase 1",
     "Phase 2": "Phase 2",
     "25 December 2026 to end of February 2027": "Du 25 décembre 2026 à fin février 2027",
     "Phase 1, 25 December 2026 to end of February 2027": "Phase 1, du 25 décembre 2026 à fin février 2027",
     "Your passkey is enough to rate and write.": "Votre clé d'accès suffit pour noter et écrire.",
     "Here is the rule, from the first day:": "Voici la règle, dès le premier jour :",
-    "Your phone or your computer creates a passkey for Opidia. You open it with your fingerprint, your face or the code of your device. No password, no e-mail.": "Votre téléphone ou votre ordinateur crée une clé d'accès pour Opidia. Vous l'ouvrez avec votre empreinte, votre visage ou le code de votre appareil. Pas de mot de passe, pas d'e-mail.",
-    "Use the passkey you created for Opidia, on this device or on a device that shares its passkeys with it.": "Utilisez la clé d'accès que vous avez créée pour Opidia, sur cet appareil ou sur un appareil qui partage ses clés avec lui.",
     "Create my passkey": "Créer ma clé d'accès",
     "One passkey is enough for all your communities. Then you go back to where you were.": "Une seule clé suffit pour toutes vos communautés. Ensuite, vous revenez là où vous étiez.",
     "Go to the passkey": "Aller à la clé",
-    "Enter with my passkey": "Entrer avec ma clé d'accès",
     "Without an e-mail, Opidia cannot give a lost account back. If you lose the device that keeps your passkey and the passkey is not backed up, you will have to create a new account.": "Sans e-mail, Opidia ne peut pas vous rendre un compte perdu. Si vous perdez l'appareil qui garde votre clé d'accès et qu'elle n'est pas sauvegardée, il faudra créer un nouveau compte.",
-    "Before you rate or write, three questions. They are asked only once.": "Avant de noter ou d'écrire, trois questions. Elles ne sont posées qu'une fois.",
     "Not now, I keep reading": "Pas maintenant, je continue à lire",
-    "This browser does not know passkeys. Update it, or try another device.": "Ce navigateur ne connaît pas les clés d'accès. Mettez-le à jour, ou essayez un autre appareil.",
-    "Nothing was done: the request was cancelled, or it took too long.": "Rien n'a été fait : la demande a été annulée, ou elle a pris trop de temps.",
     "Passkeys do not work at this address.": "Les clés d'accès ne marchent pas à cette adresse.",
-    "That took too long. Try again.": "Trop de temps a passé. Recommencez.",
     "This passkey could not be checked. Try again.": "Cette clé d'accès n'a pas pu être contrôlée. Réessayez.",
-    "No account matches this passkey. It may have been deleted: you can create an account.": "Aucun compte ne correspond à cette clé d'accès. Il a peut-être été supprimé : vous pouvez créer un compte.",
-    "This passkey already has an account. Choose \"Sign in\".": "Cette clé d'accès a déjà un compte. Choisissez « Se connecter ».",
     "Opidia is for adults only.": "Opidia est réservé aux adultes.",
     "This sign-up is only for the tests.": "Cette inscription est juste pour les tests.",
     "Create an account or sign in": "Créer un compte ou se connecter",
@@ -3425,8 +3429,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Each person gives a rating: −10, −3, 0, +3 or +10. To rank topics by what people think, Opidia uses majority judgment: the median of the ratings, not their average.": "Chaque personne donne une note : −10, −3, 0, +3 ou +10. Pour classer les sujets selon ce que les gens pensent, Opidia utilise le jugement majoritaire : la médiane des notes, pas leur moyenne.",
     "Trends are ranked by the number of new ratings, because they show what moves. In every category, the sort menu beside Filters also ranks the topics by median.": "Les tendances sont classées par nombre de nouvelles notes, car elles montrent ce qui bouge. Dans chaque catégorie, le menu de tri à côté de Filtres classe aussi les sujets par médiane.",
     "Majority judgment": "Le jugement majoritaire",
-    "Majority judgment is a voting method proposed in 2007 by two researchers, Michel Balinski and Rida Laraki. Voters give each option a grade, and each option receives the grade given by the majority of its voters: the median. In France, it was used for the 2022 Primaire populaire.": "Le jugement majoritaire est un mode de scrutin proposé en 2007 par deux chercheurs, Michel Balinski et Rida Laraki. Les votants donnent une mention à chaque option, et chaque option reçoit la mention donnée par la majorité de ses votants : la médiane. En France, il a été utilisé pour la Primaire populaire de 2022.",
-    "In Opidia, the five ratings play the role of its grades. The median has one great strength: a few extreme ratings cannot pull it. An average moves as soon as some people give −10 or +10; the median only moves when the people in the middle change their mind. There is little to gain by exaggerating, so everyone can rate sincerely.": "Dans Opidia, les cinq notes jouent le rôle des mentions. La médiane a une grande force : quelques notes extrêmes ne peuvent pas l'entraîner. Une moyenne bouge dès que certains donnent −10 ou +10 ; la médiane ne bouge que si les gens du milieu changent d'avis. Exagérer sa note ne rapporte presque rien : chacun peut noter sincèrement.",
     "Read more:": "Pour en savoir plus :",
     "Majority judgment on Wikipedia": "Le jugement majoritaire sur Wikipédia",
     "https://en.wikipedia.org/wiki/Majority_judgment": "https://fr.wikipedia.org/wiki/Jugement_majoritaire",
@@ -3459,7 +3461,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Google Fonts, for the typefaces.": "Google Fonts, pour les polices de caractères.",
     "Wikimedia, for the photos of the topics.": "Wikimedia, pour les photos des sujets.",
     "Wikipedia, when you use the search: the words you type are sent to it to find matching pages.": "Wikipédia, quand vous utilisez la recherche : les mots que vous tapez lui sont envoyés pour trouver les pages correspondantes.",
-    "In the app, an AI helps with two things, through a provider (OpenAI). To sort a new page (a public figure by role and by country, a topic by kind), the server sends it the start of that Wikipedia page. And when someone asks for the summary of a discussion (TL;DR), the server sends it the text of the comments, which everyone in Opidia can already read, without the pseudonyms. Nothing else is sent: no account, no rating, no search.": "Dans l'application, une IA aide pour deux choses, chez un prestataire (OpenAI). Pour ranger une nouvelle page (une personnalité par rôle et par pays, un sujet par genre), le serveur lui envoie le début de cette page Wikipédia. Et quand quelqu'un demande le résumé d'une discussion (« En bref »), le serveur lui envoie le texte des commentaires, que tout le monde peut déjà lire dans Opidia, sans les pseudonymes. Rien d'autre ne part : ni compte, ni note, ni recherche.",
     "When registration opens": "À l'ouverture des inscriptions",
     "Identity will be checked once and never linked to an account. A complete privacy policy will be published before then. See": "L'identité sera vérifiée une fois et jamais reliée à un compte. Une politique de confidentialité complète sera publiée d'ici là. Voir",
 
@@ -3470,7 +3471,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Founding charter": "Charte fondatrice",
     "Transparency and verification": "Transparence et vérification",
     "Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.": "Projet indépendant, non affilié à Wikipédia ni à la Wikimedia Foundation. Sujets tirés de l'API publique de Wikipédia.",
-    "Figures, comments and headlines are sample data invented for the demonstration, including about real people.": "Chiffres, commentaires et titres : données d'exemple inventées pour la démonstration, y compris sur de vraies personnes.",
     "Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.": "Photos de Wikipédia et de Wikimedia Commons sous licences libres ; auteur et licence dans l'onglet Information du sujet.",
     "I can also take care of": "Je peux aussi m'occuper de",
     "Plan a trip": "Planifier un voyage",
@@ -3676,13 +3676,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "hint.np": "Énergie nucléaire",
     "hint.bf": "La corrida",
     "#topic-w.en.Parcoursup": "#topic-w.fr.Parcoursup",
-    "What do we stand for?": "Pourquoi Opidia ?",
     "Read the manifesto": "Lire le manifeste",
     "How?": "Comment ?",
     "Explore the seven pillars": "Découvrir les sept piliers",
     "Back to search": "Retour à la recherche",
     "Back": "Retour",
-    "See real statistics": "Voir les vraies statistiques",
     "Related questions": "Questions liées",
     "An example with fictional data": "Exemple avec des données fictives"
   };
@@ -3938,7 +3936,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (save) { try { localStorage.setItem('opidia-lang', LANG); } catch (err) {} }
     var b = document.querySelectorAll('[data-lang]');
     for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', String(b[i].getAttribute('data-lang') === LANG));
-    document.title = tr('Opidia, the opinion media');
+    document.title = 'Opidia — The Opinion Media';
     localize(document.body, true);
     suTexts();
     askLink();
@@ -3953,14 +3951,18 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     }).join('\n');
   }
   /* The address is written as soon as the page has its language, not on the click: a new tab, the keyboard and the context menu then work too. */
-  /* ---------- How many places are left among the first hundred: the server's count, or nothing if it does not answer ---------- */
-  var PLACES = null;
+  /* ---------- The pioneer places: how many there are and how many are left, as the server counts them (a hundred until it answers).
+     Someone already signed in is led to the Workshop. ---------- */
+  var PLACES = null, MEMBER = false;
   function placesLeft() {
-    if (!PLACES) return;
-    $('pioneers').hidden = !PLACES.left;
-    $('pio-left').textContent = tr(PLACES.left > 1 ? '{0} places left out of {1}.' : '{0} place left out of {1}.', PLACES.left, PLACES.places);
+    $('pio-n').textContent = tr('There are {0} pioneer places.', PLACES ? PLACES.places : 100);
+    $('pio-left').textContent = !PLACES ? '' : !PLACES.left ? tr('All {0} places are taken. One can come free.', PLACES.places) :
+      tr(PLACES.left > 1 ? '{0} places left out of {1}.' : '{0} place left out of {1}.', PLACES.left, PLACES.places);
+    $('pio-go').textContent = tr(MEMBER ? 'Open the Workshop' : 'Join the pilot');
+    $('pio-go').setAttribute('href', MEMBER ? 'app.html#fabrique' : '#sign-up');
   }
   fetch('/api/pioneers').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { PLACES = d; placesLeft(); } }, function () {});
+  whoAmI().then(function (me) { if (me) { MEMBER = true; placesLeft(); } });
   function askLink() { $('ask-gpt').href = 'https://chatgpt.com/?q=' + encodeURIComponent(askText()); }
   $('ask-copy').addEventListener('click', function () {
     var said = $('ask-said');
@@ -3985,7 +3987,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   /* The title of the tab: the heading of the page, then the name of the site */
   function titleOf(page) {
     var h = page !== 'home' && document.querySelector('#' + page + ' h1'), text = h && h.textContent.replace(/\s+/g, ' ').trim();
-    document.title = text ? text + ' · Opidia' : tr('Opidia, the opinion media');
+    document.title = text ? text + ' · Opidia' : 'Opidia — The Opinion Media';
   }
   function show(name, fromClick) {
     /* The manifesto is a page of its own, manifeste.html: an old link to #manifesto still leads to it */
@@ -3997,6 +3999,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     for (var i = 0; i < views.length; i++) views[i].hidden = views[i].id !== page;
     document.body.setAttribute('data-view', page);
     if (page === 'sign-up') suCheck();
+    else if (page !== 'topic' && suMark('opidia-back').indexOf('#wiki/') === 0) suMark('opidia-back', '');      /* a topic asked for, then left: signing up later does not lead back to it */
     FRONT.draw(page, id, name);
     fitMark();
     var links = document.querySelectorAll('.mast nav a, .foot-nav a');
@@ -4050,9 +4053,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     country: 'Choose your nationality.', sex: 'Choose your sex.', birth: 'Check your year of birth: four digits, like 1990.',
     zip: 'A postal code has five digits. You can also leave it empty.', town: 'Choose your town in the list.', town_none: 'No town in France has this postal code. Correct it, or leave it empty.',
     town_down: 'The list of towns is not answering. You can add your town later, in "More", then "My town".',
-    too_young: 'The test is for adults only.', key_expired: 'That took too long. Try again.', key_refused: 'This passkey could not be checked. Try again.',
-    key_unknown: 'No account matches this passkey. It may have been deleted: you can create an account.', key_taken: 'This passkey already has an account. Choose "Sign in".',
-    key_none: 'This browser does not know passkeys. Update it, or try another device.', key_stopped: 'Nothing was done: the request was cancelled, or it took too long.',
+    too_young: 'The test is for adults only.', key_expired: 'The request was cancelled or timed out. You can try again.', key_refused: 'This passkey could not be checked. Try again.',
+    key_unknown: 'No account matches this passkey. Try the passkey saved for Opidia.', key_taken: 'Your account already exists. Choose "Sign in".',
+    key_none: 'To use a passkey, update your browser or try another device.', key_stopped: 'The request was cancelled or timed out. You can try again.',
     key_site: 'Passkeys do not work at this address.' };
   function stage(phase) {   /* "test" or "pilote": shows the passages marked data-only for this stage */
     if (phase === 'test') document.documentElement.setAttribute('data-phase', phase); else document.documentElement.removeAttribute('data-phase');
@@ -4060,6 +4063,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   fetch('/api/version').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d) return;
     stage(d.phase);
+    $('pilot-on').hidden = d.phase !== 'pilote';
+    $('group-front').hidden = !d.communautes;
     if (typeof d.code === 'string' && /^https:\/\//.test(d.code)) {   /* the code is published: the links marked data-code-link lead to it */
       document.documentElement.setAttribute('data-code', '');
       document.querySelectorAll('a[data-code-link]').forEach(function (a) { a.href = d.code; });
@@ -4078,6 +4083,16 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function suMark(name, value) {   /* a mark that lives as long as the tab; read with no value, removed with '' */
     try { if (value === undefined) return sessionStorage.getItem(name) || ''; if (value) sessionStorage.setItem(name, value); else sessionStorage.removeItem(name); } catch (err) {}
     return '';
+  }
+  /* Is someone signed in on this browser? The server is asked once, and only where the app has already been used (it leaves marks in this browser):
+     a first visit costs no request. Gives the account, or null. */
+  var WHO = null;
+  function whoAmI() {
+    var used = false, i;
+    if (WHO) return WHO;
+    try { for (i = 0; i < localStorage.length; i++) if (/^opidia-(passees-|suite-|vu-)/.test(localStorage.key(i))) used = true; } catch (err) {}
+    WHO = used ? fetch('/api/me').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.account || null; }, function () { return null; }) : Promise.resolve(null);
+    return WHO;
   }
   var suShelf = '';          /* où l'application range les cartes passées de ce compte et la suite de ses thèmes, dans ce navigateur (skipKey et flowKey, web/app/app.js) */
   function suState(account) {
@@ -4103,9 +4118,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     $('su-hello').textContent = tr('Hello {0}.', SU.name);
     $('su-e1').textContent = $('su-e2').textContent = $('su-e3').textContent = '';
     $('su-from').textContent = tr(SU.phase === 'test' ? 'Test version' : 'Pilot');
-    $('su-k1').textContent = tr(isNew ? 'Your phone or your computer creates a passkey for Opidia. You open it with your fingerprint, your face or the code of your device. No password, no e-mail.' : 'Use the passkey you created for Opidia, on this device or on a device that shares its passkeys with it.');
-    $('su-b3').textContent = tr(isNew ? 'Create my passkey' : 'Enter with my passkey');
-    $('su-k2').textContent = isNew ? tr('Without an e-mail, Opidia cannot give a lost account back. If you lose the device that keeps your passkey and the passkey is not backed up, you will have to create a new account.') : '';
+    $('su-k1').textContent = tr(isNew ? 'Join the pilot without giving your name, email address or phone number.' : 'Use your Opidia passkey on this device or on a device it is synced with.');
+    $('su-b3').textContent = tr(isNew ? 'Create my passkey' : 'Sign in with my passkey');
+    $('su-k2').textContent = isNew ? tr('Your passkey lets Opidia recognise your account without asking who you are.') : '';
     keep = $('su-country').value;
     try { names = new Intl.DisplayNames([LANG], { type: 'region' }); } catch (err) { names = { of: function (c) { return c; } }; }
     list = SU.countries.map(function (c) { return [c, names.of(c)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], LANG); });
@@ -4852,7 +4867,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
 
   /* ---------- State, kept in the page only. `my` holds the votes of a sample profile: they feed the statistics and the mix of the feed and are never displayed. ---------- */
   function freshState() {
-    return { tab: 'rate', home: { popularity: 'rate', opinion: 'posts' }, stack: [], user: null, detail: null, wiki: null, art: null, pop: null, mfrom: '',
+    return { tab: 'topics', home: { popularity: 'rate', opinion: 'posts' }, stack: [], user: null, detail: null, wiki: null, art: null, pop: null, mfrom: '',
       kind: 'people', grp: '', none: {}, skip: {}, dlast: null, rgrp: '', role: '', life: '', sort: 'median', gback: 0, hot: 'w',
       dtab: 'com', fil: {}, evo: 'month', evoAt: null, evoThen: true, again: null, just: null, fresh: false, tldr: {}, wsign: false, usort: 'new', umenu: false, vopen: false, vpick: '', usecs: false,
       q: '', scope: 'all', wmore: false, nsort: 'front', fsort: 'you', open: {}, ans: {}, wl: {}, fbk: 'idea', fbt: '', fbs: false,
@@ -5990,7 +6005,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     function go(label, v, quiet) { return '<button type="button" class="btn' + (quiet ? ' quiet' : '') + '" data-act="' + (v === null ? 'pop-close' : 'welcome') + '"' + (v === null ? '' : ' data-v="' + v + '"') + '>' + label + '</button>'; }
     if (!step) return '<div class="wl"><svg class="wl-art" viewBox="-110 -110 220 220" aria-hidden="true"><path class="wl-o" d="' + RING + '"/><path class="wl-ck" d="M-24 2L-7 20L26 -17"/>' + [[-92, -34], [-56, -80], [0, -98], [56, -80], [92, -34]].map(function (d, i) {
       return '<circle r="7" style="--x:' + d[0] + 'px;--y:' + d[1] + 'px;--d:' + i * 60 + 'ms;fill:var(--z' + (i - 2) + ')"/>'; }).join('') + '</svg><h4 id="pop-t">Thank you!</h4><p data-raw>' + tr('Your account is created. Welcome to Opidia, {0}.', '<b>' + esc(visitor().name) + '</b>') + '</p></div><div class="pop-go">' + go('Continue', 1) + '</div>';
-    if (step === 1) return '<span class="pop-ico">' + ico('key') + '</span><h4 id="pop-t">Your passkey</h4><p>It is like an e-mail and a password, but safer and anonymous.</p><ul class="pop-l"><li>Nothing to remember: your device keeps the key, and you open it with your fingerprint, your face or your code.</li><li>Safer: there is no password to guess or to steal.</li><li>Anonymous: Opidia knows neither your name nor your e-mail.</li></ul><div class="pop-go">' + go('Got it', 2) + '</div>';
+    if (step === 1) return '<span class="pop-ico">' + ico('key') + '</span><h4 id="pop-t">Your sample passkey is ready.</h4><p>No real passkey is created in this simulator. In Opidia, to come back, you choose “Sign in” and unlock your device as usual.</p><ul class="pop-l"><li>You have no password to remember for Opidia.</li><li>When you sign in with your passkey, Opidia receives neither your code, nor your fingerprint, nor an image of your face.</li><li>The same passkey gives you access to all your communities.</li></ul><div class="pop-go">' + go('Got it', 2) + '</div>';
     if (step === 2) return '<h4 id="pop-t">What interests you in the project?</h4><p class="hint">You can pick several.</p><div class="wl-list">' + REASONS.map(function (r) { return '<label><input type="checkbox" name="wl" value="' + r[0] + '"' + (S.wl[r[0]] ? ' checked' : '') + '><span>' + r[1] + '</span></label>'; }).join('') +
       '</div><p class="hint">Your answers are counted without your account: nobody knows who answered what.</p><div class="pop-go">' + go('Send', 3) + go('Skip', null, true) + '</div>';
     var rows = REASONS.slice().sort(function (a, b) { return b[2] - a[2]; }), best = rows.filter(function (r) { return S.wl[r[0]]; })[0];
@@ -6382,7 +6397,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     var ton = all.filter(tonight).sort(function (a, b) { return isScreen(b) - isScreen(a) || byFit(a, b); }), go = all.filter(isGo).sort(byUrgency).sort(byFit), book = go.filter(function (r) { return !tonight(r); });
     var scr = all.filter(function (r) { return isScreen(r) && !tonight(r); });
     var read = all.filter(function (r) { return r.intent === 'buy'; }), away = all.filter(function (r) { return r.intent === 'do'; });
-    var h = brief(ton, go) + tasksHTML() + '<div class="chips rmoms">' + MOMENTS.map(function (x) { return chip('rmom', x[0], x[1], m === x[0]); }).join('') + '</div>';
+    var h = '<p class="hint ai-soon">MyAI is in preparation. The answers shown here are examples.</p>' + brief(ton, go) + tasksHTML() + '<div class="chips rmoms">' + MOMENTS.map(function (x) { return chip('rmom', x[0], x[1], m === x[0]); }).join('') + '</div>';
     if (m === 'all') {
       h += rSec('Tonight', ton.length, ton.map(rBig).join('')) +
         rSec('To book', book.length, book.slice(0, 3).map(rBig).join('') + (book.length > 3 ? '<button type="button" class="lnk rmore" data-act="rmom" data-v="book"><span data-raw>' + esc(tr('See all {0}', book.length)) + '</span></button>' : '')) + overNote() +
@@ -7399,99 +7414,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       goTo('topic-' + encodeURIComponent(t.id));
     });
 
-    /* The page of a sample topic. First the photo and the name, then the general opinion: the median, said with a word, as in the web app
-       ("divided" is added below when at least 4 ratings in 10 are negative and at least 4 in 10 positive). Then the share of each of the five ratings, the figures,
-       one argument for and one against, and every group side by side. Two filters choose who rates. The figures are the sample data of the trends,
-       and the page says they are only there as an illustration. */
-    var pick = { sex: '', age: '', cc: 'world' };
-    var FEW = 5;      /* under this number of ratings a group is hidden, as in the web app (MIN_GROUP on the server) */
-    /* whole numbers that add up to `sum`: the largest remainders take the missing points */
-    function whole(list, sum) {
-      var tot = list.reduce(add), exact = list.map(function (n) { return sum * n / tot; }), out = exact.map(function (x) { return Math.floor(x); });
-      exact.map(function (x, i) { return { i: i, rest: x - out[i] }; }).sort(function (a, b) { return b.rest - a.rest; })
-        .slice(0, sum - out.reduce(add)).forEach(function (x) { out[x.i]++; });
-      return out;
-    }
-    function scoreOf(lv) { return lv.reduce(function (acc, x, i) { return acc + x * VAL[i]; }, 0); }
-    function sumOf(lv) { return lv.reduce(add); }
-    /* How many ratings each sex gave in each age group, as whole numbers that add up both ways: to the ratings of each sex (g) and of each age group (a).
-       There are two sexes: what the first does not take in an age group, the second does. */
-    function cross(cell, g, a) {
-      var want = a.map(function (n, i) { var x = sumOf(cell[0][i]), both = x + sumOf(cell[1][i]); return both ? n * x / both : 0; });
-      var out = want.map(function (x, i) { return Math.max(0, Math.min(a[i], Math.round(x))); }), left = g[0] - out.reduce(add), step = left > 0 ? 1 : -1, k = 0, j;
-      var order = want.map(function (x, i) { return { i: i, d: (x - out[i]) * step }; }).sort(function (p, q) { return q.d - p.d; });
-      while (left && k < 100) { j = order[k++ % order.length].i; if (out[j] + step >= 0 && out[j] + step <= a[j]) { out[j] += step; left -= step; } }
-      return [out, a.map(function (n, i) { return n - out[i]; })];
-    }
-    /* How many ratings each group gave, as whole numbers that add up to the total shown (cc: one country, or the world) */
-    function sizes(t, cc) {
-      var w = stats(t, 'world'), per = whole(COUNTRIES.map(function (c) { return sumOf(stats(t, c[0]).lv); }), w.total), s = stats(t, cc), n = w.total, g, a;
-      COUNTRIES.forEach(function (c, i) { if (c[0] === cc) n = per[i]; });
-      g = whole(s.b.byG.map(sumOf), n); a = whole(s.b.byA.map(sumOf), n);
-      return { n: n, cc: per, g: g, a: a, ga: cross(s.b.cell, g, a) };
-    }
-    function ageName(a) { return copy(a[0] + ' ans', a[0]); }
-    var opinion = verdictOf;
-    /* What is shown about a group: its ratings as whole numbers, then the word, the shares and the average worked out from them,
-       so that they always agree with the sentence, even for a small group. Under FEW ratings nothing but their number is shown. */
-    function view(lv, n) {
-      var count = n > 0 ? whole(lv, n) : [0, 0, 0, 0, 0], few = n < FEW;
-      return { count: count, few: few, perc: few ? null : whole(count, 100), o: few ? null : opinion(count), avg: n > 0 ? scoreOf(count) / n : 0, score: scoreOf(count) };
-    }
-    /* What the filters change: the general opinion, the five shares, the figures, and the lines in bold in the table.
-       Three filters that add up: a sex, an age group, a country. */
-    function topicFill(t) {
-      var s = stats(t, pick.cc), z = sizes(t, pick.cc), g = pick.sex === '' ? -1 : +pick.sex, a = pick.age === '' ? -1 : +pick.age, all = g < 0 && a < 0 && pick.cc === 'world';
-      var lv = g < 0 ? (a < 0 ? s.lv : s.b.byA[a]) : a < 0 ? s.b.byG[g] : s.b.cell[g][a];
-      var n = g < 0 ? (a < 0 ? z.n : z.a[a]) : a < 0 ? z.g[g] : z.ga[g][a];
-      /* everyone, with no filter: the figures of the trends, as they are. A group: whole ratings first (view). */
-      var v = all ? { count: whole(lv, n), few: false, perc: whole(lv, 100), o: opinion(lv), avg: scoreOf(lv) / sumOf(lv), score: s.score } : view(lv, n);
-      var o = v.o, perc = v.perc, count = v.count, neg = count[0] + count[1], neu = count[2], pos = count[3] + count[4];
-      var was = $('tp-res').querySelector('.tp-calc'), open = was && was.open, say;
-      if (v.few) {      /* too few ratings: their number, and why nothing else is shown, in the words of the web app */
-        $('tp-how').textContent = '';
-        $('tp-top').innerHTML = '<p class="tp-v" data-lv="few">' + copy('Masqué', 'Hidden') + '</p><p class="tp-say">' +
-          (n ? copy(num(n) + (n > 1 ? ' notes' : ' note') + ' dans ce groupe.', num(n) + (n > 1 ? ' ratings' : ' rating') + ' in this group.') : copy('Aucune note dans ce groupe.', 'No rating in this group.')) + ' ' +
-          copy('Un groupe de moins de ' + FEW + " notes est masqué, pour que personne ne devine la note de quelqu'un.", 'A group with fewer than ' + FEW + " ratings is hidden, so that nobody can guess someone's rating.") + '</p>';
-        $('tp-res').innerHTML = '';
-      } else {
-        say = o.half ? tr('As many negative ratings as positive ones: {0} on each side.', num(neg)) : o.split ? tr('Middle rating: {0}. {1} negative, {2} positive: both groups reach the 40% threshold.', o.mid, num(neg), num(pos)) :
-          o.i > 2 ? copy(num(pos) + ' notes sur ' + num(n) + ' sont positives.', num(pos) + ' of ' + num(n) + ' ratings are positive.') :
-          o.i < 2 ? copy(num(neg) + ' notes sur ' + num(n) + ' sont négatives.', num(neg) + ' of ' + num(n) + ' ratings are negative.') :
-          neu * 2 > n ? copy(num(neu) + ' notes sur ' + num(n) + ' sont neutres.', num(neu) + ' of ' + num(n) + ' ratings are neutral.') :
-          copy('Pas de majorité : ' + num(pos) + ' en positif, ' + num(neu) + ' en neutre, ' + num(neg) + ' en négatif.', 'No majority: ' + num(pos) + ' positive, ' + num(neu) + ' neutral, ' + num(neg) + ' negative.');
-        /* The word is the median, according to majority judgment. The caption says so, except for divided opinions: the word is then not the one of the median. */
-        $('tp-how').textContent = o.split ? '' : copy(' · médiane, jugement majoritaire', ' · median, majority judgment');
-        $('tp-top').innerHTML = '<p class="tp-v" data-lv="' + o.lv + '">' + esc(o.word) + '</p><p class="tp-say">' + say + '</p>';
-        $('tp-res').innerHTML = '<ul class="ratings n4">' + [4, 3, 2, 1, 0].map(function (i) {
-          var mid = !o.half && i === o.i;
-          return '<li' + (mid ? ' class="mid"' : '') + '><span>' + tr(LNAME[i]) + (mid ? '<small>' + copy('médiane', 'median') + '</small>' : '') + '</span><span class="rail" aria-hidden="true"><span style="width:' + perc[i] + '%"></span></span><b>' + pct(perc[i]) + '</b><i>' + num(count[i]) + '</i></li>';
-        }).join('') + '</ul>' +
-          '<details class="tp-calc"' + (open ? ' open' : '') + '><summary>' + copy('Voir le calcul', 'See how it is worked out') + '</summary><p>' +
-          copy("On range toutes les notes, de la plus basse à la plus haute. Celle du milieu donne l'avis général : c'est la médiane. S'il y a deux notes au milieu, on garde la plus basse.", 'Line up all the ratings, from the lowest to the highest. The one in the middle gives the general opinion: it is the median. If two ratings are in the middle, the lower one is kept.') +
-          ' ' + copy("C'est la méthode du ", 'This is the ') + '<a href="#method">' + copy('jugement majoritaire', 'majority judgment') + '</a>' + copy('.', ' method.') +
-          (o.split ? ' ' + tr('We say "divided" when at least 4 ratings in 10 are negative and at least 4 in 10 are positive.') : '') + '</p></details>' +
-          '<dl class="tp-nums"><div><dt>' + copy('Notes', 'Ratings') + '</dt><dd>' + num(n) + '</dd>' + (all ? '<small>' + copy('+' + num(s.nwW) + ' cette semaine', '+' + num(s.nwW) + ' this week') + '</small>' : '') + '</div>' +
-          '<div><dt>' + copy('Score pop', 'Pop score') + '</dt><dd>' + sgi(v.score) + '</dd><small>' + copy('toutes les notes additionnées', 'all the ratings added up') + '</small></div>' +
-          '<div><dt>' + copy('Moyenne', 'Average') + '</dt><dd>' + sg(v.avg, 2) + '</dd><small>' + copy('de −10 à +10', 'from −10 to +10') + '</small></div>' +
-          (all ? '<div><dt>' + copy('Moyenne extrapolée', 'Extrapolated average') + '</dt><dd>' + sg(s.ext, 2) + '</dd><small>' + copy('estimation pour toute la population, encore peu fiable : pas assez de notes', 'an estimate for the whole population, still unreliable: not enough ratings') + '</small></div>' : '') + '</dl>';
-      }
-      /* every group side by side: always all the ratings, whatever the filters */
-      var w = stats(t, 'world'), wz = sizes(t, 'world');
-      function row(id, name, glv, size, everyone) {
-        var r = everyone ? { few: false, o: opinion(glv), avg: scoreOf(glv) / sumOf(glv) } : view(glv, size);
-        return '<tr' + (id === 'g' + pick.sex || id === 'a' + pick.age || id === pick.cc ? ' class="on"' : '') + '><th scope="row">' + esc(name) + '</th><td>' + num(size) + '</td>' +
-          (r.few ? '<td class="tp-few" colspan="2">' + copy('masqué', 'hidden') + '</td>' :
-            '<td>' + sg(r.avg, 2) + '</td><td><span class="tp-w" data-lv="' + r.o.lv + '">' + esc(r.o.word) + '</span></td>') + '</tr>';
-      }
-      function part(name, rows) { return '<tbody><tr class="tp-g"><th scope="rowgroup" colspan="4">' + name + '</th></tr>' + rows.join('') + '</tbody>'; }
-      $('tp-tab').innerHTML = '<table class="tp-t"><thead><tr><th scope="col"><span class="sr">' + copy('Groupe', 'Group') + '</span></th><th scope="col">' + copy('Notes', 'Ratings') + '</th><th scope="col">' + copy('Moyenne', 'Average') +
-        '</th><th scope="col">' + copy('Avis général', 'General opinion') + '</th></tr></thead>' +
-        '<tbody>' + row('all', copy('Tout le monde', 'Everyone'), w.lv, wz.n, true) + '</tbody>' +
-        part(copy('Sexe', 'Sex'), [1, 0].map(function (i) { return row('g' + i, tr(GENDERS[i][0]), w.b.byG[i], wz.g[i]); })) +
-        part(copy('Âge', 'Age'), AGES.map(function (a, i) { return row('a' + i, ageName(a), w.b.byA[i], wz.a[i]); })) +
-        part(copy('Nationalité', 'Nationality'), COUNTRIES.map(function (c, i) { return row(c[0], tr(c[1]), stats(t, c[0]).lv, wz.cc[i]); })) + '</table>';
-    }
     /* A Wikipedia page opened by its address, or first seen in the simulator: Wikipedia is asked once that the page exists, and for its description and its picture.
        Until it answers, nothing is shown about the page: a made-up address gets no figures. */
     function wikiLoad(id) {
@@ -7504,7 +7426,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
         if (hot && h) h.focus({ preventScroll: true });
       }
       entry.innerHTML = '<h1 tabindex="-1">' + tr('Searching Wikipedia…') + '</h1>';
-      $('tp-go').hidden = true;      /* no real figures to promise while the page is not found: drawTopic shows the button */
       fetch('https://' + k.lang + WIKI_API + '&titles=' + encodeURIComponent(k.title), WIKI_ASK)
         .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
         .then(function (d) {
@@ -7521,36 +7442,29 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
           if (topicId === id) put('<h1 tabindex="-1">' + copy('Wikipédia ne répond pas', 'Wikipedia does not answer') + '</h1><p>' + copy('Réessayez dans un instant.', 'Try again in a moment.') + '</p>');
         });
     }
+    /* The public page of a topic: what Wikipedia says about it, with its source and the credit of the photo. No figure is shown here.
+       The opinions are in the app, where the button leads; the sample figures stay in the simulator. */
+    var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+    function topicWay(lang, title) {      /* where the app opens this Wikipedia page: its "wiki" route (web/app/app.js) */
+      return '#wiki/' + lang + '/' + encodeURIComponent(title.replace(/ /g, '_')).replace(/[!'()*~]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); });
+    }
     function drawTopic(id) {
-      var t = Object.prototype.hasOwnProperty.call(T, id) ? T[id] : null, wp = t && t.web, p, src, site, desc, im;
+      var t = Object.prototype.hasOwnProperty.call(T, id) ? T[id] : null, wp = t && t.web, p, src, site, desc, im, why, fr, way;
       if (!t || (wp && !wp.full)) { wikiLoad(id); return; }      /* a Wikipedia page that Wikipedia has not been asked about yet */
       p = wp ? null : photo(t.wiki);
-      var why = wp ? shutWhy(wp) : '';
+      why = wp ? shutWhy(wp) : '';
       src = wp ? (!BROKEN[id] && /^https:\/\/[a-z]+\.wikimedia\.org\//.test(wp.img) ? wp.img : '') : p && (p[3] || p[0]);
       site = wp ? 'https://' + wp.lang + '.wikipedia.org/wiki/' : '';
       desc = wp ? wp.desc.charAt(0).toUpperCase() + wp.desc.slice(1) : L(t, 'blurb');
-      $('tp-go').hidden = !!why;      /* a page that is not open has no real figures to promise */
-      function opt(v, label, cur) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(label) + '</option>'; }
-      /* On a wide screen the photo stands to the right of the name, the summary and the notice; on a phone the name keeps the full width and the text runs around the photo.
-         A Wikipedia page that is not a sample topic (wp) says that its figures are drawn at random, under the caption of the general opinion too ("Ratings drawn at random":
-         the ratings are drawn, the word is their median), and shows no argument for or against. */
+      fr = !wp && LANG === 'fr' && WIKI_FR[t.wiki];
+      way = wp ? topicWay(wp.lang, wp.title) : topicWay(fr ? 'fr' : 'en', fr || t.wiki);
+      /* On a wide screen the photo stands to the right of the name and the summary; on a phone the name keeps the full width and the text runs around the photo.
+         A page that is not open on Opidia says so, and has no button. */
       $('entry').innerHTML = '<div class="tp-head' + (src ? ' has-photo' : '') + '"><p class="caption">' + esc(wp ? copy('Wikipédia', 'Wikipedia') : tr(secLabel(t))) + '</p><h1 tabindex="-1">' + esc(L(t, 'name')) + '</h1>' +
         (src ? '<figure class="tp-photo"><img src="' + esc(src) + '" alt="" referrerpolicy="no-referrer"></figure>' : '') +
-        (desc ? '<p class="tp-desc">' + esc(desc) + '</p>' : '') + (why ? shutBox(why) + '</div>' : '<p class="tp-warn"><strong>' + copy('À titre indicatif.', 'For illustration only.') + '</strong> ' +
-        (wp ? copy('Exemple avec des données fictives : pour cette page, les chiffres sont tirés au hasard. Ils ne disent rien de ce que les gens pensent vraiment.', 'An example with fictional data: for this page, the figures are drawn at random. They say nothing about what people really think.') :
-          copy('Exemple avec des données fictives : ces chiffres sont inventés pour la démonstration et ne disent rien de ce que les gens pensent vraiment.', 'An example with fictional data: these figures are invented for the demonstration and say nothing about what people really think.')) + ' ' + copy('Les vrais chiffres sont dans Opidia, pour les inscrits.', 'The real figures are in Opidia, for people who signed up.') + '</p></div>' +
-        '<div class="tp-filter" role="group" aria-label="' + copy('Filtrer', 'Filter') + '"><span aria-hidden="true">' + copy('Filtrer', 'Filter') + '</span>' +
-        '<label class="tp-sel"><span class="sr">' + copy('Sexe', 'Sex') + '</span><select id="tp-sex">' + opt('', copy('Tout le monde', 'Everyone'), pick.sex) +
-        [1, 0].map(function (i) { return opt(String(i), tr(GENDERS[i][0]), pick.sex); }).join('') + '</select></label>' +
-        '<label class="tp-sel"><span class="sr">' + copy('Âge', 'Age') + '</span><select id="tp-age">' + opt('', copy('Tous les âges', 'All ages'), pick.age) +
-        AGES.map(function (a, i) { return opt(String(i), ageName(a), pick.age); }).join('') + '</select></label>' +
-        '<label class="tp-sel"><span class="sr">' + copy('Nationalité', 'Nationality') + '</span><select id="tp-cc">' + opt('world', copy('Tous les pays', 'All countries'), pick.cc) +
-        COUNTRIES.map(function (c) { return opt(c[0], tr(c[1]), pick.cc); }).join('') + '</select></label></div>' +
-        '<h2 class="tp-k">' + copy('Avis général', 'General opinion') + '<span id="tp-how"></span>' + (wp ? '<span class="tp-rand">' + copy('Notes tirées au hasard', 'Ratings drawn at random') + '</span>' : '') + '</h2><div id="tp-top" aria-live="polite" aria-atomic="true"></div><div id="tp-res"></div>' +
-        (wp ? '' : '<p class="evidence"><strong>' + copy('Ce qui plaît', 'What people like') + '</strong><br>' + esc(L(t, 'pro')) + '</p>' +
-          '<p><strong>' + copy('Ce qui divise', 'Where people disagree') + '</strong><br>' + esc(L(t, 'con')) + '</p>') +
-        '<h2>' + copy('Par sexe, âge et nationalité', 'By sex, age and nationality') + '</h2><p class="tp-note">' +
-        (wp ? copy('Toujours à titre indicatif : des chiffres tirés au hasard.', 'Still for illustration only: figures drawn at random.') : copy('Toujours à titre indicatif : des données fictives.', 'Still for illustration only: fictional data.')) + '</p><div id="tp-tab"></div>') +
+        (desc ? '<p class="tp-desc">' + esc(desc) + '</p>' : '') + (why ? shutBox(why) : '') + '</div>' +
+        (why ? '' : '<div class="tp-open"><p id="tp-ask">' + tr('Sign in or create a passkey to see the opinions available and give yours.') + '</p>' +
+          '<a class="tp-go" id="tp-go" href="#sign-up" data-way="' + esc(way) + '"><span>' + tr('Open this page in Opidia') + '</span>' + ARROW + '</a></div>') +
         '<p class="tp-src"><a href="' + esc(wp ? site + encodeURIComponent(wp.title.replace(/ /g, '_')) : wikiUrl(t.wiki)) + '">' + tr('Read the Wikipedia page') + '</a>' +
         (!src ? '' : '<span class="tp-credit"> · ' + (wp ? tr('Photo from Wikipedia.') + (wp.file ? ' <a href="' + esc(site + 'File:' + encodeURIComponent(wp.file)) + '">' + tr('Source and licence') + '</a>' : '') :
           tr('Photo: {0}.', esc(p[2])) + ' <a href="https://en.wikipedia.org/wiki/File:' + encodeURIComponent(p[1]) + '">' + tr('Source and licence') + '</a>') + '</span>') + '</p>';
@@ -7561,12 +7475,17 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
         if (box && box.parentNode) { box.parentNode.classList.remove('has-photo'); box.parentNode.removeChild(box); }
         if (cr) cr.parentNode.removeChild(cr);
       });
-      if (!why) topicFill(t);
+      if (!why) whoAmI().then(function (me) {      /* already signed in: straight to the page, in the app */
+        var go = $('tp-go');
+        if (!me || !go || go.getAttribute('data-way') !== way) return;
+        go.setAttribute('href', 'app.html' + way);
+        $('tp-ask').textContent = tr('See the opinions available and give yours.');
+      });
     }
-
-    $('entry').addEventListener('change', function (e) {
-      if (e.target.id === 'tp-sex') pick.sex = e.target.value; else if (e.target.id === 'tp-age') pick.age = e.target.value; else if (e.target.id === 'tp-cc') pick.cc = e.target.value; else return;
-      if (topicId) topicFill(T[topicId]);
+    /* Not signed in: the button leads to the sign-up page, which then opens the app on this page (suEnter). An invitation to a community that is waiting keeps its turn. */
+    $('entry').addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('#tp-go') : null;
+      if (a && a.getAttribute('href') === '#sign-up' && suMark('opidia-back') !== '#groupes') suMark('opidia-back', a.getAttribute('data-way'));
     });
 
     function close() { if (!navPanel.hidden) menu(false); if (!popup.hidden) dismiss(); }
@@ -7575,7 +7494,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       forget: function () { lastQuery = ''; },
       /* called by show(): what the script writes on the page that opens */
       draw: function (page, id, name) {
-        if (page !== 'topic' || id !== topicId) pick = { sex: '', age: '', cc: 'world' };   /* another topic: the filters start again */
         topicId = page === 'topic' ? id : '';
         if (topicId) drawTopic(topicId);
         if (page === 'home' && (!name || name === 'home')) box.value = lastQuery;

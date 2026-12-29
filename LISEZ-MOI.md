@@ -422,6 +422,13 @@ La version 2027.01.09 change l'accueil du site (`web/index.html`) et rien d'autr
 qui reste en anglais dans les deux langues ; sous le logo, la signature « Votre avis compte. Même sans un mot. » ; en titre de la section du
 simulateur, « Pour que l'humain garde le dernier mot, même sans en dire un. ». Le serveur ne change que de numéro.
 
+La version 2027.01.10 (29 décembre 2026) revoit l'accueil du site et les textes de l'inscription : la devise « Des voix égales. Des esprits
+libres. », un bloc « La Une de votre groupe » juste après la recherche (montré quand les communautés sont ouvertes), les cinq questions
+réécrites, le simulateur placé avant les pionniers et ouvert sur La Une. Sur le site, la fiche d'un sujet ne montre plus de chiffres d'exemple :
+elle mène à la même page dans l'app (`app.html#wiki/<langue>/<titre>`, une route de plus dans `web/app/app.js`). Le manifeste se lit en anglais
+quand l'anglais est la langue choisie : la traduction est dans `textes/traductions/manifeste.en.txt`, posée par `tools/manifeste.py` ; le texte
+français n'est pas touché. Le serveur ne change que de numéro.
+
 La version 2027.01.08 donne un pays à une personnalité ouverte par la recherche quand l'IA n'en donne pas : la nationalité de sa fiche Wikidata, si
 c'est un pays d'aujourd'hui (`topics._land`, `server/wd_countries.json`). Sans pays, une telle page ne sortait que dans « Tous les pays ». Une page
 ouverte plus tôt le reçoit quand quelqu'un la rouvre. Aucune variable de plus ; dans la base, un champ de plus sur ces pages, `lands`.

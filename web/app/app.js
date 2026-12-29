@@ -106,7 +106,7 @@
     edit: ['Modifier', 'Change'], info: ['À quoi ça sert ?', 'What is this for?'],
     pl_who: ['Chez les personnalités', 'Among public figures'], pl_country: ['Pays', 'Country'], pl_all_countries: ['Tous les pays', 'All countries'],
     pl_who_s: ["Le pays vient de la page Wikipédia de la personne : sans pays connu, elle ne paraît que dans « Tous les pays ». Pour certains pays, l'équipe ajoute aux cartes des personnalités de la diaspora. « En vie » veut dire que Wikidata ne donne pas de date de décès ; quand on ne sait pas, elle ne paraît que dans « Toutes ».", "The country comes from the person's Wikipedia page: with no known country, they appear only under “All countries”. For some countries, the team adds public figures from the diaspora to the cards. “Living” means Wikidata gives no date of death; when we do not know, they appear only under “All”."],
-    ar_t: ['▲ ou ▼ ?', '▲ or ▼?'], ar_up: ['Cet article mérite davantage de visibilité.', 'This article deserves to be seen more.'], ar_down: ['Cet article mérite moins de visibilité.', 'This article deserves to be seen less.'], ar_none_k: ['Rien', 'Neither'], ar_none: ['Je ne me prononce pas.', 'I am not saying either way.'],
+    ar_t: ['▲ ou ▼ ?', '▲ or ▼?'], ar_up: ['Cet article mérite davantage de visibilité.', 'This article deserves to be seen more.'], ar_down: ['Cet article mérite moins de visibilité.', 'This article deserves to be seen less.'], ar_up_k: ['À lire davantage', 'Worth reading more'], ar_down_k: ['À lire moins', 'Worth reading less'], ar_none_k: ['Rien', 'Neither'], ar_none: ['Je ne me prononce pas.', 'I am not saying either way.'],
     ar_done: ['Votre {0} est compté. Touchez-le de nouveau pour l\'annuler.', 'Your {0} is counted. Tap it again to cancel it.'], ar_info: ['À quoi servent ▲ et ▼ ?', 'What are ▲ and ▼ for?'],
     wy_open: ['Voir le détail du solde', 'See how this balance is made'], wy_t: ['Le solde de cet article', 'The balance of this article'], wy_up: ['Favorables à davantage de visibilité', 'In favour of more visibility'], wy_down: ['Favorables à moins de visibilité', 'In favour of less visibility'],
     wy_n: ['Participants', 'Participants'], wy_sum: ['Solde', 'Balance'], wy_pc: ['Soutien', 'Support'], wy_once: ['Une appréciation par personne. Elle compte pareil, quel que soit le statut ou le nombre d\'abonnés.', 'One appraisal per person. Each counts the same, whatever the status or the number of followers.'],
@@ -154,11 +154,11 @@
     /* L'accueil d'après l'inscription. Dix raisons, les mêmes que dans web/admin.html. */
     wl_thanks: ['Merci !', 'Thank you!'], wl_1: ['Votre compte est créé. Bienvenue sur Opidia.', 'Your account is created. Welcome to Opidia.'],
     wl_name: ['Votre pseudo', 'Your Opidia name'], wl_later: ['Vous pourrez le changer plus tard, dans votre profil.', 'You can change it later, in your profile.'], wl_keep: ['Garder ce pseudo', 'Keep this name'], wl_edit: ['Modifier mon pseudo', 'Change my name'],
-    wl_new: ['Choisissez votre pseudo', 'Choose your name'], wl_new_s: ["Tout le monde le verra. Pour rester anonyme, n'y mettez pas votre vrai nom.", 'Everyone will see it. To stay anonymous, do not use your real name.'],
-    wl_key_t: ["Votre clé d'accès", 'Your passkey'], wl_key: ["C'est comme un e-mail et un mot de passe, en plus sûr et en anonyme.", 'It is like an e-mail and a password, but safer and anonymous.'],
-    wl_key_1: ["Rien à retenir : votre appareil garde la clé, et vous l'ouvrez avec votre empreinte, votre visage ou votre code.", 'Nothing to remember: your device keeps the key, and you open it with your fingerprint, your face or your code.'],
-    wl_key_2: ["Plus sûr : il n'y a aucun mot de passe à deviner ni à voler.", 'Safer: there is no password to guess or to steal.'],
-    wl_key_3: ['Anonyme : Opidia ne connaît ni votre nom, ni votre e-mail.', 'Anonymous: Opidia knows neither your name nor your e-mail.'],
+    wl_new: ['Choisissez votre pseudo', 'Choose your name'], wl_new_s: ['Ce pseudo sera public. Choisissez-en un que vous n’utilisez pas ailleurs si vous souhaitez rester discret.', 'This name will be public. Choose one you do not use elsewhere if you want to stay discreet.'],
+    wl_key_t: ['Votre clé est prête.', 'Your passkey is ready.'], wl_key: ['Pour revenir sur Opidia, choisissez « Se connecter » et déverrouillez votre appareil comme d’habitude.', 'To come back to Opidia, choose "Sign in" and unlock your device as usual.'],
+    wl_key_1: ['Vous n’avez aucun mot de passe à mémoriser pour Opidia.', 'You have no password to remember for Opidia.'],
+    wl_key_2: ['Quand vous vous connectez avec votre clé, Opidia ne reçoit ni votre code, ni votre empreinte, ni l’image de votre visage.', 'When you sign in with your passkey, Opidia receives neither your code, nor your fingerprint, nor an image of your face.'],
+    wl_key_3: ['La même clé vous donne accès à toutes vos communautés.', 'The same passkey gives you access to all your communities.'],
     wl_q: ["Qu'est-ce qui vous intéresse dans le projet ?", 'What interests you in the project?'], wl_many: ['Plusieurs réponses possibles.', 'You can pick several.'],
     wl_anon: ['Vos réponses sont comptées sans votre compte : on ne sait pas qui a répondu quoi.', 'Your answers are counted without your account: nobody knows who answered what.'],
     wl_o_t: ['Et les autres, pourquoi sont-ils là ?', 'And the others, why are they here?'], wl_o_one: ['{0} personne a répondu, vous compris.', '{0} person answered, you included.'], wl_o_n: ['{0} personnes ont répondu, vous compris.', '{0} people answered, you included.'],
@@ -596,9 +596,9 @@
   function pushBox(x) {
     var title = x.mine ? ' disabled title="' + esc(t('own_push')) + '"' : '', link = x.type === 'link';
     if (link) LINKS[x.id] = x;
-    return '<span class="push" data-on="' + x.my + '" data-kind="' + x.type + '" data-id="' + x.id + '"><button type="button" data-act="push" data-v="1" aria-pressed="' + (x.my === 1) + '" aria-label="' + esc(t(link ? 'ar_up' : 'push_up')) + '"' + title + '>' + ico('up') + '</button>' +
+    return '<span class="push" data-on="' + x.my + '" data-kind="' + x.type + '" data-id="' + x.id + '"><button type="button" data-act="push" data-v="1" aria-pressed="' + (x.my === 1) + '" aria-label="' + esc(t(link ? 'ar_up_k' : 'push_up')) + '"' + title + '>' + ico('up') + '</button>' +
       (link ? '<button type="button" class="sum" data-act="why" data-v="' + x.id + '" title="' + esc(t('wy_open')) + '"><b>' + signed(x.score) + '</b><span class="sr"> ' + t('wy_open') + '</span></button>' : '<b>' + signed(x.score) + '</b>') +
-      '<button type="button" data-act="push" data-v="-1" aria-pressed="' + (x.my === -1) + '" aria-label="' + esc(t(link ? 'ar_down' : 'push_down')) + '"' + title + '>' + ico('down') + '</button></span>';
+      '<button type="button" data-act="push" data-v="-1" aria-pressed="' + (x.my === -1) + '" aria-label="' + esc(t(link ? 'ar_down_k' : 'push_down')) + '"' + title + '>' + ico('down') + '</button></span>';
   }
   function popClose() { return '<button type="button" class="btn" data-act="pop-close">' + t('ok') + '</button>'; }
   function uneLink() { return '<p class="small"><button type="button" class="lnk" data-act="une">' + t('un_t') + '</button></p>'; }
@@ -2213,7 +2213,7 @@
     return fabSteps(d) + fabAnswer(d) + '<section class="card fab-c">' + (d.state === 'open' ? '<h2>' + t('fab_rate') + '</h2>' + rateButtons('fab-rate') + '<p class="mut small">' + t(d.rated ? 'fab_rated' : 'fab_same') + '</p>' : '') + '<h2>' + t('fab_all') + '</h2>' + fabGot(d) + '</section>';
   }
   function render(quiet) {
-    var hash = location.hash.slice(1) || 'news', parts = hash.split('/'), name = parts[0], arg = parts[1], mine = ++seq, views, promise, top, timer;
+    var hash = location.hash.slice(1) || 'news', parts = hash.split('/'), name = parts[0], arg = parts[1], mine = ++seq, views, promise, top, timer, page = '';
     if (name === 'news' && arg) { if (FEED[arg]) S.news = arg; history.replaceState(null, '', '#news'); hash = name; arg = ''; }          /* « #news/mine » : un lien de la page des communautés, qui ouvre ce fil */
     views = {
       rate: viewRate, rank: (!arg || STR[arg]) && (!parts[2] || ROLE_HOME[parts[2]] === arg) && viewRank, hot: !arg && viewHot, feed: viewFeed, news: viewNews, blog: arg ? /^[0-9a-f]{24}$/.test(arg) && viewBlog : viewBlogs, me: function () { return ME.complete ? viewProfile(ME.pseudo) : viewReader(); }, search: viewSearch, more: viewMore, saved: viewSaved, heat: viewHeat,
@@ -2222,6 +2222,13 @@
       settings: viewSettings, feedback: viewFeedback, fabrique: arg ? (THEMES.hasOwnProperty(arg) ? viewFabTheme : /^[0-9a-f]{24}$/.test(arg) && viewFabItem) : viewFab,
       topic: /^Q\d+$/.test(arg) && viewTopic, link: /^[0-9a-f]{24}$/.test(arg) && viewLink, u: arg && function (p) { return viewProfile(decodeURIComponent(p)); }
     };
+    if (name === 'wiki') {          /* « #wiki/fr/Tour_de_France » : une page de Wikipédia nommée dans l'adresse (la fiche d'un sujet, sur le site, y mène). Le serveur trouve son sujet ou le crée, comme pour un résultat de la recherche */
+      try { page = decodeURIComponent(parts.slice(2).join('/')).replace(/_/g, ' ').trim(); } catch (err) {}
+      if (!/^[a-z][a-z-]{1,11}$/.test(arg || '') || !page) { location.replace('#search'); return; }
+      main.innerHTML = '<p class="mut" style="padding:24px 0">' + t('opening') + '</p>';
+      api('POST', 'topics', { lang: arg, title: page }).then(function (d) { location.replace('#topic/' + d.id); }, function (err) { location.replace('#search'); oops(err); });
+      return;
+    }
     if (!views[name]) { location.replace(name === 'trends' ? '#rank' : '#news'); return; }
     if (route && route !== hash) scrolls[route] = window.scrollY;
     if (name !== 'topic') topic = null;

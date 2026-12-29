@@ -10,6 +10,9 @@ Trois raccords seulement avec le site (fonction raccords, reprise par tools/cond
   - l'icône de l'onglet, l'adresse de référence et l'aperçu du lien partagé (titre, description, image) ;
   - le mode clair ou sombre choisi avec le bouton du site est repris (sinon : le réglage de l'appareil).
 Le manifeste porte le nom de son auteur sous le dernier mot, puis sa dédicace (AUTHOR, DEDICATION) : ajoutés s'ils manquent.
+Le manifeste a un raccord de plus : sa traduction anglaise (textes/traductions/manifeste.en.txt). Le texte français
+n'est pas touché ; quand l'anglais est la langue choisie sur le site, chaque passage est remplacé à l'écran par sa
+traduction. L'outil dit quel passage n'a pas, ou n'a plus, de traduction : il reste alors en français.
 Quatre tables, vides tant que les documents se suffisent : un lien mort réparé (REPAIRS), ce qui est retiré
 (REMOVED, le paragraphe part), ce qui est changé (CHANGED, le passage exact est remplacé) et ce qui est ajouté
 (ADDED, juste avant un repère du document).
@@ -23,9 +26,11 @@ que le script cherche n'existe pas, ou si un lien, dans la page ou vers l'une de
 
 À relancer à chaque nouvelle version d'un des quatre textes. Le site y mène par des liens vers ces quatre pages.
 """
+import json
 import os
 import re
 import sys
+from html import unescape
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -71,6 +76,35 @@ POSED = re.compile(r'<link rel="canonical" href="[^"]*">|<link rel="(?:icon|appl
                    r'|<meta property="og:[\w:]+" content="[^"]*">|<meta name="twitter:card" content="[^"]*">')
 POSED_CSS = re.compile(re.escape(THEME_CSS) % ((re.escape(THEME_RULE) % (r"\w+", r"\w+", r"[^}]*"),) * 2))
 POSED_LOGO = re.compile(r'<a href="(?:\./|%s/?)" class="brand" aria-label="Opidia, accueil du site">' % re.escape(SITE))
+# Le manifeste en anglais. EN_FILE : la traduction, passage par passage. EN_BLOCKS : les éléments dont le texte est un passage.
+# EN_ATTRS : les mots qui ne se lisent pas dans la page (titre de l'onglet, étiquettes lues à voix haute). EN_SAME : ce qui ne se traduit pas.
+EN_PAGE = "manifeste.html"
+EN_FILE = os.path.join(ROOT, "textes", "traductions", "manifeste.en.txt")
+EN_BLOCKS = ("p,h1,h2,h3,blockquote,figcaption,summary,button,.micro,.to,.skip,#up,.booknav a,#outline a,.hero a,"
+             ".links-small a,.data-columns b,.data-columns span,.outcome span,.signature span")
+EN_ATTRS = {"Opidia, accueil du site": "Opidia, home page", "Les quatre textes": "The four texts", "Sommaire": "Contents",
+            "Badr EL MOUJTAHID sur LinkedIn": "Badr EL MOUJTAHID on LinkedIn",
+            "Profil LinkedIn de Badr EL MOUJTAHID": "LinkedIn profile of Badr EL MOUJTAHID",
+            "La souveraineté du jugement": "The sovereignty of judgment", "Manifeste": "Manifesto"}
+EN_SAME = ("You can see the future first in France.", "Sources", "Opidia.org ↗", "Badr EL MOUJTAHID", "pidia")
+EN_NOTE = 'English translation. <a href="?lang=fr">Read the French original</a>'
+LANG_JS = ("<script>/* La langue choisie sur le site (ou demandée dans l'adresse : ?lang=en), sinon celle de l'appareil. "
+           "En anglais, la page attend sa traduction avant de se montrer */"
+           "(function(){var l=null,h=document.documentElement,m=/[?&]lang=(fr|en)\\b/.exec(location.search);"
+           "try{l=localStorage.getItem('opidia-lang')}catch(e){}if(m)l=m[1];"
+           "if(l!=='fr'&&l!=='en')l=/^fr\\b/i.test(navigator.language||'')?'fr':'en';"
+           "if(l==='en'){h.lang='en';h.className+=' en-wait'}})();</script>")
+LANG_CSS = "<style>/* En anglais : la page se montre une fois sa traduction posée */html.en-wait body{visibility:hidden}</style>"
+EN_JS = ("<script>/* Le manifeste en anglais : chaque passage est remplacé par sa traduction, avant que le script du document démarre */"
+         "(function(){var h=document.documentElement;if(h.lang!=='en')return;try{var T=%s,A=%s,"
+         "n=function(s){return s.replace(/[ \\t\\r\\n\\f\\u00a0]+/g,' ').replace(/^ | $/g,'')},"
+         "e=document.querySelectorAll(%s),i,j,k,a=['aria-label','title','data-title','data-short'],d;"
+         "for(i=0;i<e.length;i++){k=n(e[i].textContent);if(e[i].isConnected&&T.hasOwnProperty(k))e[i].innerHTML=T[k]}"
+         "e=document.querySelectorAll('[aria-label],[title],[data-title],[data-short]');"
+         "for(i=0;i<e.length;i++)for(j=0;j<a.length;j++){d=e[i].getAttribute(a[j]);if(d&&A.hasOwnProperty(d))e[i].setAttribute(a[j],A[d])}"
+         "d=document.getElementById('debut');if(d){k=document.createElement('span');k.className='micro';k.innerHTML=%s;d.appendChild(k)}"
+         "}finally{h.className=h.className.replace(' en-wait','')}})();</script>")
+POSED_EN = re.compile(r"<script>/\* Le manifeste en anglais :.*?</script>", re.S)
 STAMP = "<!-- Document d'origine : %s, mis en place par %s.\n     Ne pas le corriger ici : modifier le document d'origine, puis relancer l'outil. -->\n"
 # Ce qu'un script qui ne fait qu'animer la page n'utilise pas
 FORBIDDEN_JS = ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "eval(",
@@ -179,6 +213,7 @@ def variables(block):
 
 def bare(source):
     """Le document sans les raccords du site, s'il les porte déjà : il vient alors d'une page mise en place."""
+    source = POSED_EN.sub("", source.replace(LANG_JS, "").replace(LANG_CSS, ""))                 # la traduction se repose avec le reste
     if THEME_JS not in source and not POSED_LOGO.search(source):
         return source
     if len(POSED_LOGO.findall(source)) != 1:
@@ -230,6 +265,37 @@ def raccords(source, name, kind, logo, extra_css="", author=True):
     # À la fin de l'en-tête, après les styles du document : le choix du site passe avant le réglage de l'appareil
     style = "<style>%s</style>" % (theme_css + extra_css) if theme_css or extra_css else ""
     return one(out, "</head>", head + style + "</head>", "fin de l'en-tête")
+
+
+def text_of(passage):
+    """Le texte d'un passage tel que le navigateur le lit, les espaces réduits : ce qui sert à le reconnaître dans la page."""
+    return re.sub(r"[ \t\r\n\f\u00a0]+", " ", unescape(re.sub(r"<[^>]+>", "", passage))).strip()
+
+
+def english(source):
+    """Le manifeste en anglais : le script à poser avant celui du document, ou rien si la traduction manque."""
+    if not os.path.isfile(EN_FILE):
+        print("  (pas de traduction anglaise : la page reste en français quelle que soit la langue choisie)")
+        return ""
+    with open(EN_FILE, encoding="utf-8") as handle:
+        pairs = re.findall(r"^FR (.*)\nEN (.*)$", handle.read(), re.M)
+    table, rest = {}, source[source.index("<body"):]
+    rest = re.sub(r"<(script|style)\b.*?</\1>", "", rest, flags=re.S | re.I)
+    for french, text in pairs:
+        if ">%s</" % french not in source:
+            print("  traduction sans passage (le texte a changé : à refaire ou à retirer) : « %s »" % text_of(french)[:90])
+            continue
+        if sorted(re.findall(r"<[^>]+>", french)) != sorted(re.findall(r"<[^>]+>", text)):
+            stop("la traduction de « %s » n'a pas les mêmes liens, notes ou mises en valeur que le passage." % text_of(french)[:90])
+        table[text_of(french)] = text
+    for french in sorted((french for french, _ in pairs), key=len, reverse=True):   # les plus longs d'abord : un passage peut en contenir un autre
+        rest = rest.replace(">%s</" % french, "></")
+    for left in dict.fromkeys(text_of(piece) for piece in re.split(r"<[^>]+>", rest)):
+        if re.search(r"[A-Za-zÀ-ÿ]{2}", left) and left not in EN_SAME:
+            print("  passage sans traduction (il reste en français dans la page anglaise) : « %s »" % left[:90])
+    code = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    print("  traduction anglaise : %d passages" % len(table))
+    return EN_JS % (code(table), code(EN_ATTRS), code(EN_BLOCKS), code(EN_NOTE))
 
 
 def stamp(out, origin, tool):
@@ -302,7 +368,13 @@ def build(source, name, origin):
         stop("la signature a changé dans le document : ni « Le fondateur d’Opidia » à signer, ni le nom et la "
              "dédicace déjà là. Revoir AUTHOR et DEDICATION.")
 
-    return stamp(raccords(source, name, "article", LOGO, extra_css), origin, "tools/manifeste.py")
+    out = raccords(source, name, "article", LOGO, extra_css)
+    script = english(source) if name == EN_PAGE else ""
+    if script:                                        # la langue se décide dans l'en-tête ; la traduction se pose juste avant le script du document
+        out = one(out, "</head>", LANG_CSS + LANG_JS + "</head>", "fin de l'en-tête")
+        last = out.rindex("<script")
+        out = out[:last] + script + out[last:]
+    return stamp(out, origin, "tools/manifeste.py")
 
 
 def neighbours(pages):

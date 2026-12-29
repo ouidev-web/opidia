@@ -3496,6 +3496,35 @@ class Delivery(unittest.TestCase):
         for text in (app, site):
             self.assertNotIn("vis partagés", text)
 
+    def test_the_manifesto_in_english_covers_every_passage(self):
+        """Le manifeste se lit en anglais quand l'anglais est la langue choisie (tools/manifeste.py, english). Chaque passage
+        du document a sa traduction, avec les mêmes liens et les mêmes notes ; la page installée la porte, et son texte
+        français est celui du document. Les trois autres textes n'ont pas de traduction."""
+        import contextlib
+        import io
+        import re
+        from tools import manifeste
+        def read(*path):
+            with open(os.path.join(ROOT, *path), encoding="utf-8") as handle:
+                return handle.read()
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            source = manifeste.bare(read("textes", "fondateurs", "manifeste.html"))
+            script = manifeste.english(source)
+        self.assertNotIn("sans traduction", said.getvalue())                             # un passage nouveau ou changé
+        self.assertNotIn("sans passage", said.getvalue())                                # une traduction dont le passage est parti
+        page = read("web", "manifeste.html")
+        self.assertIn(script, page)
+        self.assertIn(manifeste.LANG_JS, page)
+        self.assertLess(page.index(script), page.rindex("<script"))                      # posée avant le script du document
+        body = lambda text: re.sub(r"<script\b.*?</script>", "", text[text.index("<body"):], flags=re.S)
+        self.assertEqual(body(page).replace('<a href="./" class="brand" aria-label="Opidia, accueil du site">', "LOGO"),
+                         body(source).replace(manifeste.LOGO, "LOGO"))
+        for call in set(re.findall(r'id="(v5-appel-[\w-]+)"', source)):                   # chaque appel de note est dans la traduction
+            self.assertEqual(script.count('id=\\"%s\\"' % call), 1, call)
+        for name in ("piliers", "charte", "transparence"):
+            self.assertNotIn("opidia-lang", read("web", name + ".html"), name)
+
     def test_the_terms_and_the_privacy_policy_are_delivered_and_linked(self):
         """Les conditions et la confidentialité (tools/conditions.py) : livrés, reliés entre eux et au site, sans script."""
         import re
