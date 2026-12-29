@@ -435,6 +435,9 @@ et une introduction en tête de « Pourquoi maintenant ». Le serveur ne change 
 La version 2027.01.12 (29 décembre 2026) raccourcit l'entrée « 2021 » de « Notre histoire » (`web/index.html`) : deux phrases que l'entrée
 « Deux ans » dit déjà sont retirées. Le serveur ne change que de numéro.
 
+La version 2027.01.13 (29 décembre 2026) règle les tailles et les espaces du haut de l'accueil (`web/index.html`) : le logo un peu plus petit, la
+phrase sous la devise en petit et sur une seule ligne sur un écran large, des espaces réguliers jusqu'à la recherche. Le serveur ne change que de numéro.
+
 La version 2027.01.08 donne un pays à une personnalité ouverte par la recherche quand l'IA n'en donne pas : la nationalité de sa fiche Wikidata, si
 c'est un pays d'aujourd'hui (`topics._land`, `server/wd_countries.json`). Sans pays, une telle page ne sortait que dans « Tous les pays ». Une page
 ouverte plus tôt le reçoit quand quelqu'un la rouvre. Aucune variable de plus ; dans la base, un champ de plus sur ces pages, `lands`.
