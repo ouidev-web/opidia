@@ -179,6 +179,7 @@ def entities(qids) -> dict:
                 "occupations": _claim_ids(entity, "P106"),
                 "positions": _claim_ids(entity, "P39"),
                 "family": _claim_ids(entity, "P53"),
+                "citizenships": _claim_ids(entity, "P27"),
                 "dead": bool((entity.get("claims") or {}).get("P570")),
                 "died": _year(entity, "P570"),
                 "born": _year(entity, "P569"),

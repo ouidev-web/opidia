@@ -14,7 +14,7 @@ import re
 from pymongo import DESCENDING, ReturnDocument, UpdateOne
 from pymongo.errors import DuplicateKeyError, OperationFailure
 
-from . import accounts, categories, ia, roles, wiki
+from . import accounts, categories, countries, ia, roles, wiki
 from .db import ApiError, iso, now, recount
 
 VALUES = (-10, -3, 0, 3, 10)
@@ -257,6 +257,26 @@ def _role_due(topic: dict) -> bool:
     return ia.available() and (tried is None or now() - tried > RETRY)
 
 
+def _land(page: dict, lands) -> dict:
+    """Le pays d'une personnalité quand ni l'IA ni la liste à la main n'en donnent : la nationalité de sa fiche Wikidata
+    (countries.of_wikidata). Sans pays, une page ne sort que dans « Tous les pays » (narrow).
+
+    page : la page telle qu'elle va être écrite. lands est gardé avec elle : il dit que la fiche a été lue pour cela, et il reste
+    le pays de la page si l'IA, redemandée plus tard, n'en trouve pas. Un pays donné par l'IA ou à la main passe toujours devant."""
+    lands = list(lands or ())
+    out = {} if page.get("lands") == lands else {"lands": lands}
+    if lands and page.get("human") and not page.get("closed") and not page.get("countries"):
+        out.update(countries=lands, where="")
+    return out
+
+
+def _land_due(page: dict) -> bool:
+    """Faut-il lire la nationalité dans Wikidata ? Oui pour une personne ouverte à la note, sans pays, hors de la liste de départ
+    (son pays est décidé avec le catalogue), et dont la fiche n'a pas encore été lue pour cela."""
+    return bool(page.get("human")) and page.get("seed") is None and not page.get("closed") \
+        and not page.get("countries") and "lands" not in page
+
+
 def ensure(db, lang: str, title) -> dict:
     """Le sujet de cette page Wikipédia ; créé s'il n'existe pas encore.
 
@@ -281,6 +301,8 @@ def ensure(db, lang: str, title) -> dict:
         found = classify(db, qid, entity["facts"], page["desc"] if lang == "fr" else "")
         topic.update(found)
         topic.update(role_fields(db, qid, found, page))
+        if topic.get("human"):
+            topic.update(_land(topic, countries.of_wikidata(entity["facts"].get("citizenships"))))
     except wiki.WikiUnavailable:
         pass                 # le sujet existe quand même ; il sera rangé plus tard
     try:
@@ -311,7 +333,7 @@ def opened(db, qid) -> dict:
 def complete(db, topic: dict, lang: str) -> dict:
     """À l'ouverture d'un sujet : va chercher sa page dans la langue de l'interface
     si on ne l'a pas encore, et le range s'il ne l'est pas. Jamais bloquant."""
-    changes = {}
+    changes, lands = {}, None
     try:
         if topic.get("class_version") != categories.VERSION:
             entity = wiki.entities([topic["_id"]])[topic["_id"]]
@@ -319,10 +341,16 @@ def complete(db, topic: dict, lang: str) -> dict:
                              (topic["pages"].get("fr") or {}).get("desc", ""))
             changes.update(found)
             changes.update(role_fields(db, topic["_id"], found, _ai_page(topic)))
+            lands = countries.of_wikidata(entity["facts"].get("citizenships"))
             titles = dict(entity["titles"], **topic["titles"])
             changes["titles"] = topic["titles"] = titles
         elif _role_due(topic):
             changes.update(role_fields(db, topic["_id"], topic, _ai_page(topic)))
+        page = dict(topic, **changes)
+        if lands is None and _land_due(page):       # une page ouverte avant que la nationalité soit lue, ou sans réponse de l'IA
+            lands = countries.of_wikidata(wiki.entities([topic["_id"]])[topic["_id"]]["facts"].get("citizenships"))
+        if page.get("human") and (lands is not None or "lands" in page):
+            changes.update(_land(page, page["lands"] if lands is None else lands))
         if lang in topic["titles"] and lang not in topic["pages"]:
             page = wiki.page(lang, topic["titles"][lang])
             if page and page.pop("qid") == topic["_id"]:

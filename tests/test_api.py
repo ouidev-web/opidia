@@ -84,7 +84,7 @@ def tearDownModule():
 
 # ------------------------------------------------------- un faux Wikipédia
 
-PAGES = {   # (langue, titre): (identifiant, nature selon Wikidata, titres dans les autres langues)
+PAGES = {   # (langue, titre): (identifiant, nature selon Wikidata, titres dans les autres langues[, d'autres faits : {"P27": [...]}])
     ("fr", "Inception"): ("Q25188", ["Q11424"], {"enwiki": "Inception"}),
     ("en", "Inception"): ("Q25188", ["Q11424"], {"frwiki": "Inception"}),
     ("fr", "Couscous"): ("Q9001", [], {"enwiki": "Couscous", "arwiki": "كسكس"}),
@@ -106,8 +106,8 @@ class FakeWiki:
             found = {}
             for qid in params["ids"].split("|"):
                 known = [v for v in PAGES.values() if v[0] == qid]
-                claims = {"P31": [{"rank": "normal", "mainsnak": {"datavalue": {"value": {"id": i}}}}
-                                  for i in known[0][1]]} if known else {}
+                claims = {prop: [{"rank": "normal", "mainsnak": {"datavalue": {"value": {"id": i}}}} for i in ids]
+                          for prop, ids in dict(known[0][3] if len(known[0]) > 3 else {}, P31=known[0][1]).items()} if known else {}
                 links = known[0][2] if known else {}
                 found[qid] = {"id": qid, "claims": claims,
                               "sitelinks": {k: {"title": v} for k, v in links.items()}}
@@ -4269,6 +4269,64 @@ class Roles(ApiTest):
         self.assertEqual(self.db.topics.find_one({"_id": "Q7259"})["countries"], ["GB"])
         someone.ok("PUT", "/api/pile", {"groups": [], "rules": ["any"], "life": "", "country": "GB"})
         self.assertEqual([c["id"] for c in someone.ok("GET", "/api/deck?kind=people")["cards"]], ["Q7259"])
+
+    def born(self, *citizenships):
+        """La même personne, avec une nationalité dans sa fiche Wikidata (Q145 : Royaume-Uni, Q142 : France, Q15180 : URSS)."""
+        PAGES[("fr", "Ada Lovelace")] = ("Q7259", ["Q5"], {"enwiki": "Ada Lovelace"}, {"P27": list(citizenships)})
+
+    def test_without_a_country_from_the_ai_the_page_takes_the_nationality_of_wikidata(self):
+        from server import topics
+        self.born("Q145")
+        self.reply = None                                       # le fournisseur est en panne
+        someone, british = self.person(), self.person(country="GB")
+        topic = someone.ok("POST", "/api/topics", self.PERSON)
+        self.assertEqual((topic["roles"], topic["countries"], topic["where"]), ([], ["GB"], ""))
+        self.assertEqual([c["id"] for c in british.ok("GET", "/api/deck?kind=people")["cards"]], ["Q7259"])      # elle sort dans les cartes de son pays
+        self.assertNotIn("Q7259", [c["id"] for c in someone.ok("GET", "/api/deck?kind=people")["cards"]])        # et pas dans celles d'un autre
+        # Plus tard l'IA répond, avec un rôle et sans pays : celui de Wikidata reste.
+        self.reply = {"role1": "scientifique", "preuve1": "description fr", "role2": None, "preuve2": None}
+        self.db.topics.update_one({"_id": "Q7259"}, {"$set": {"role_try": topics.now() - 2 * topics.RETRY}})
+        seen = someone.ok("GET", "/api/topics/Q7259")
+        self.assertEqual((seen["roles"], seen["countries"], seen["where"]), (["scientifique"], ["GB"], ""))
+
+    def test_the_country_the_ai_read_passes_before_wikidata(self):
+        self.born("Q142")
+        self.reply = dict(self.reply, pays=["GB"], preuve_pays="description fr")
+        topic = self.person().ok("POST", "/api/topics", self.PERSON)
+        self.assertEqual((topic["countries"], topic["where"]), (["GB"], "description fr"))
+        self.assertEqual(self.db.topics.find_one({"_id": "Q7259"})["lands"], ["FR"])       # lu, gardé de côté
+
+    def test_a_page_opened_earlier_without_a_country_gets_it_when_someone_opens_it_again(self):
+        self.born("Q145")
+        self.reply = None
+        someone = self.person()
+        someone.ok("POST", "/api/topics", self.PERSON)
+        self.db.topics.update_one({"_id": "Q7259"}, {"$unset": {"countries": "", "where": "", "lands": ""}})     # telle qu'elle était
+        asked = len(self.wiki.calls)
+        self.assertEqual(someone.ok("GET", "/api/topics/Q7259")["countries"], ["GB"])
+        self.assertEqual(len(self.wiki.calls), asked + 1)       # une lecture de sa fiche
+        someone.ok("GET", "/api/topics/Q7259")
+        self.assertEqual(len(self.wiki.calls), asked + 1)       # et une seule
+
+    def test_wikidata_gives_no_country_to_a_vanished_state_a_closed_page_or_the_starting_list(self):
+        from server import countries
+        from server.countries import COUNTRIES
+        self.reply = None
+        someone = self.person()
+        self.born("Q15180")                                     # un pays disparu ne donne rien, et on ne redemande pas
+        self.assertEqual(someone.ok("POST", "/api/topics", self.PERSON)["countries"], [])
+        asked = len(self.wiki.calls)
+        self.assertEqual((someone.ok("GET", "/api/topics/Q7259")["countries"], len(self.wiki.calls)), ([], asked))
+        self.born("Q145")
+        for state in ({"seed": 3}, {"closed": "foi"}):          # son pays est décidé avec le catalogue ; une page fermée n'est pas proposée
+            self.db.topics.update_one({"_id": "Q7259"}, {"$unset": {"lands": "", "countries": ""}, "$set": state})
+            self.assertEqual((someone.ok("GET", "/api/topics/Q7259")["countries"], len(self.wiki.calls)), ([], asked))
+            self.db.topics.update_one({"_id": "Q7259"}, {"$unset": dict.fromkeys(state, "")})
+        self.assertEqual(countries.of_wikidata(["Q142", "Q15180", "Q30", "Q145", "Q142"]), ["FR", "US"])     # dans l'ordre, deux au plus
+        self.assertEqual(countries.of_wikidata(None), [])
+        with open(os.path.join(ROOT, "server", "wd_countries.json"), encoding="utf-8") as handle:
+            table = json.load(handle)
+        self.assertEqual(set(table.values()), set(COUNTRIES))       # chaque pays proposé a sa fiche, et aucun autre
 
     def test_without_a_key_or_an_answer_the_topic_is_there_and_can_be_rated(self):
         from server import topics

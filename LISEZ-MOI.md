@@ -180,7 +180,7 @@ Les règles appliquées :
   dans les cartes de ce pays, et seulement là. Y être ne dit rien de la nationalité de quelqu'un : le pays affiché, et le classement
   d'un pays, s'en tiennent à la page Wikipédia. Une page qui n'existe pas en français garde un nom en lettres latines et quelques mots en français ;
 - chez les personnalités, on peut aussi ne garder que celles qui sont en vie, ou disparues (un fait de Wikidata), et
-  celles d'un pays (lu par l'IA sur la page Wikipédia, mots à l'appui). Une page sans pays connu ne sort pas quand
+  celles d'un pays (lu par l'IA sur la page Wikipédia, mots à l'appui ; à défaut, la nationalité de sa fiche Wikidata). Une page sans pays connu ne sort pas quand
   on en choisit un. « Revoir mes notes » a été retiré le 23 décembre 2026 ;
 - personnalités et sujets ne sont jamais mélangés. Wikidata dit si une page parle d'une personne
   et donne son métier : les personnalités sont rangées par métier (sport, politique, musique…),
@@ -418,6 +418,10 @@ La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pa
 « Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
 (4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
 
+La version 2027.01.08 donne un pays à une personnalité ouverte par la recherche quand l'IA n'en donne pas : la nationalité de sa fiche Wikidata, si
+c'est un pays d'aujourd'hui (`topics._land`, `server/wd_countries.json`). Sans pays, une telle page ne sortait que dans « Tous les pays ». Une page
+ouverte plus tôt le reçoit quand quelqu'un la rouvre. Aucune variable de plus ; dans la base, un champ de plus sur ces pages, `lands`.
+
 La version 2027.01.07 ajoute un plan du site (`web/sitemap.xml` : l'accueil, le manifeste, les piliers, la charte, « Transparence et vérification »
 et « Architecture et preuves »), des consignes aux robots (`web/robots.txt` : tout le site leur est ouvert, sauf `/api/`) et le nom du site en données
 structurées dans `web/index.html`. Rien ne change dans le serveur, sauf son numéro : aucune variable de plus, rien de neuf dans la base.
@@ -463,6 +467,10 @@ sur les notes déjà données (`topics._mark_waiting`).
 Le pays d'une personnalité (`countries`, un ou deux codes, et `where`, les mots de sa page qui le prouvent)
 est lu par l'IA en même temps que le rôle (`roles.VERSION` 2), et refusé si ses mots ne sont pas dans la
 page ; `roles.COUNTRIES_BY_HAND` passe avant. Il sert à trier les cartes à noter (`server/pile.py`).
+Quand ni l'un ni l'autre ne donnent de pays à une page ouverte par la recherche, elle prend la nationalité de sa fiche Wikidata (P27), si
+c'est un pays d'aujourd'hui : `topics._land`, `countries.of_wikidata` et la table `server/wd_countries.json`, écrite par
+`tools/pays_wikidata.py`. `lands` garde ce qui a été lu. Une page ouverte plus tôt la reçoit quand quelqu'un la rouvre. La liste de
+départ n'est pas concernée : son pays est décidé avec le catalogue.
 
 Le rangement par rôle (version 2026.12.25). Une personnalité a un ou deux rôles ; le premier donne sa grande
 catégorie. Dans l'ordre : la liste à la main (`roles.BY_HAND`), une règle (un groupe de musique, d'après

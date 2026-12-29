@@ -60,7 +60,7 @@ CE QU'IL N'Y A PAS ICI
   /app/app.js, /app/apercu.js, /communautes.html, /app/communautes.js et /admin.html, à l'adresse du site.
 - Les valeurs secrètes : l'adresse de la base, la clé qui protège les connexions et la clé de l'équipe.
 - La liste des sujets proposés au départ, celle des thèmes (themes.json), celle des médias (l'app la montre), les
-  liens entre pages Wikipédia (clickstream.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
+  liens entre pages Wikipédia (clickstream.json), les fiches Wikidata des pays (wd_countries.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
 - Ce qui n'est pas encore construit : la vérification d'identité, le fil que chacun règle, et MyIA.
 
 OÙ CHERCHER
