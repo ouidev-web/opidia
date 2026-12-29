@@ -22,6 +22,7 @@ START = 280             # dans la liste, on ne montre que le début d'un texte l
 PAGE = 30
 
 MAX_POSTS_PER_HOUR = 60
+LOOKS = 2               # relectures, au plus, d'un article resté sans photo
 MAX_PAPERS = 40         # « Mes journaux » : autant qu'on en choisit raisonnablement
 PAPERS_SHOWN = 60       # journaux proposés : ceux dont on a partagé le plus d'articles
 SUMMARY_MIN = 6         # « En bref » : le résumé d'une discussion de plus de cinq commentaires
@@ -200,18 +201,22 @@ def brief(db, account: dict, link_id, lang: str) -> dict:
 #
 # Pas encore construit : le rectificatif. Un article partagé ne suit pas les corrections du journal.
 
+def _kept(db, url: str):
+    return db.previews.find_one({"_id": press.key(url), "expires_at": {"$gt": now()}})
+
+
 def _previewed(db, url: str) -> dict:
-    """Le titre et la photo de l'article, lus une fois puis gardés un jour.
+    """Le titre et la photo de l'article, lus une fois puis gardés un jour ; une demi-heure s'il manque la photo.
 
     Une page que le journal dit absente (404, 410) est refusée : sinon, il suffirait d'inventer une adresse
     chez un vrai journal pour lui faire dire n'importe quoi. Cette réponse-là n'est gardée que dix minutes :
     un article tout juste publié peut ne pas être encore servi."""
-    found = db.previews.find_one({"_id": press.key(url)})
+    found = _kept(db, url)
     if not found:
         found = press.look(url)
         if found is None:
             return {"title": "", "image": "", "silent": True}
-        keep = datetime.timedelta(minutes=10) if found.get("missing") else datetime.timedelta(days=1)
+        keep = datetime.timedelta(minutes=10 if found.get("missing") else 30 if found.get("silent") else 24 * 60)
         db.previews.replace_one({"_id": press.key(url)}, dict(found, expires_at=now() + keep), upsert=True)
     if found.get("missing"):
         raise ApiError(400, "link_missing", "Le journal répond que cette page n'existe pas.")
@@ -267,7 +272,7 @@ def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
     title = found["title"] or clean_text(title, press.MAX_TITLE, "title").replace("\n", " ")
     item = {"_id": secrets.token_hex(12), "key": press.key(url), "url": url, "title": title,
             "typed": not found["title"],
-            "image": found["image"], "silent": bool(found.get("silent")),
+            "image": found["image"], "silent": bool(found.get("silent")), "looks": 0,
             "source": press.source(url), "topic": topic or None, "section": section,
             "account": account["_id"], "at": now(), "up": 0, "down": 0, "score": 0, "comments": 0,
             "hidden": False}
@@ -280,23 +285,23 @@ def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
 
 
 def _silent(item: dict) -> bool:
-    """Sans photo, et le journal n'a pas dit non : il ne répondait pas quand l'article a été partagé. (Les articles partagés avant cette
-    règle ne disent pas pourquoi ils n'ont pas de photo : on le demande une fois.)"""
-    return not item.get("image") and item.get("silent", True)
+    """Sans photo, et le journal n'a pas dit non : il ne répondait pas, ou sa page n'en donnait pas encore. LOOKS relectures au plus. (Un article
+    sans « looks » a été partagé avant cette règle : on redemande une fois.)"""
+    return not item.get("image") and ("looks" not in item or bool(item.get("silent")) and item["looks"] < LOOKS)
 
 
 def read_again(db, item_id: str) -> dict:
-    """Relit la page d'un article resté sans photo parce que le journal ne répondait pas. L'application le demande quand elle le montre ; une
-    fois par heure au plus. Si le journal refuse, ou n'a pas de photo, on ne redemande plus.
-    Comme au partage, le titre du journal passe avant celui de la personne."""
+    """Relit la page d'un article resté sans photo. L'application le demande quand elle le montre ; une fois par heure au plus, LOOKS fois en
+    tout. Si le journal refuse, on ne redemande plus. Comme au partage, le titre du journal passe avant celui de la personne ; un titre
+    déjà donné par le journal ne change pas."""
     item = _visible(db, "link", item_id)
-    if _silent(item) and hit(db, "relire|" + item["_id"], 1, 3600):
+    if _silent(item) and not _kept(db, item["url"]) and hit(db, "relire|" + item["_id"], 1, 3600):          # une lecture encore gardée n'apprendrait rien
         try:
             found = _previewed(db, item["url"])
         except ApiError:          # la page n'existe plus
             found = {"title": "", "image": ""}
-        change = {"image": found["image"], "silent": bool(found.get("silent"))}
-        if found["title"]:
+        change = {"image": found["image"], "silent": bool(found.get("silent")), "looks": item.get("looks", 0) + 1}
+        if found["title"] and item.get("typed", True):
             change.update(title=found["title"], typed=False)
         db.links.update_one({"_id": item["_id"]}, {"$set": change})
         item.update(change)
@@ -309,7 +314,7 @@ def link_views(db, account: dict, items, lang: str) -> list:
     levels, recent = standing.levels(db, authors), une.recent(db, [i["_id"] for i in items])
     return [dict(_common(i, account, authors, pushes, levels), type="link", title=i["title"], url=i["url"],
                  typed=bool(i.get("typed")),       # le titre vient de la personne qui partage, pas du journal
-                 image=i.get("image", ""), silent=_silent(i), source=i["source"], section=i.get("section") or standing.DEFAULT,
+                 image=i.get("image", ""), silent=_silent(i), source=i["source"], paper=medias.name(i["source"]), section=i.get("section") or standing.DEFAULT,
                  comments=i["comments"], topic=titles.get(i["topic"]),
                  up=i.get("up", 0), down=i.get("down", 0), une=une.place(*recent.get(i["_id"], (0, 0))))
             for i in items]

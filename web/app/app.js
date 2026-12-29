@@ -107,53 +107,61 @@
     edit: ['Modifier', 'Change'], info: ['À quoi ça sert ?', 'What is this for?'],
     pl_who: ['Chez les personnalités', 'Among public figures'], pl_country: ['Pays', 'Country'], pl_all_countries: ['Tous les pays', 'All countries'],
     pl_who_s: ["Le pays vient de la page Wikipédia de la personne : sans pays connu, elle ne paraît que dans « Tous les pays ». Pour certains pays, l'équipe ajoute aux cartes des personnalités de la diaspora. « En vie » veut dire que Wikidata ne donne pas de date de décès ; quand on ne sait pas, elle ne paraît que dans « Toutes ».", "The country comes from the person's Wikipedia page: with no known country, they appear only under “All countries”. For some countries, the team adds public figures from the diaspora to the cards. “Living” means Wikidata gives no date of death; when we do not know, they appear only under “All”."],
-    ar_t: ['▲ ou ▼ ?', '▲ or ▼?'], ar_up: ['Cet article mérite davantage de visibilité.', 'This article deserves to be seen more.'], ar_down: ['Cet article mérite moins de visibilité.', 'This article deserves to be seen less.'], ar_up_k: ['À lire davantage', 'Worth reading more'], ar_down_k: ['À lire moins', 'Worth reading less'], ar_none_k: ['Rien', 'Neither'], ar_none: ['Je ne me prononce pas.', 'I am not saying either way.'],
-    ar_done: ['Votre {0} est compté. Touchez-le de nouveau pour l\'annuler.', 'Your {0} is counted. Tap it again to cancel it.'], ar_info: ['À quoi servent ▲ et ▼ ?', 'What are ▲ and ▼ for?'],
-    wy_open: ['Voir le détail du solde', 'See how this balance is made'], wy_t: ['Le solde de cet article', 'The balance of this article'], wy_up: ['Favorables à davantage de visibilité', 'In favour of more visibility'], wy_down: ['Favorables à moins de visibilité', 'In favour of less visibility'],
+    ar_up: ['Cet article mérite plus de place.', 'This article deserves more room.'], ar_down: ['Il mérite moins de place.', 'It deserves less room.'], ar_up_k: ['Plus de place', 'More room'], ar_down_k: ['Moins de place', 'Less room'], ar_none_k: ['Rien', 'Neither'], ar_none: ['Je ne me prononce pas.', 'I am not saying either way.'],
+    ar_info: ['À quoi servent ▲ et ▼ ?', 'What are ▲ and ▼ for?'],
+    wy_open: ['Voir le détail du solde', 'See how this balance is made'], wy_t: ['Le solde de cet article', 'The balance of this article'], wy_up: ['Pour plus de place', 'For more room'], wy_down: ['Pour moins de place', 'For less room'],
     wy_n: ['Participants', 'Participants'], wy_sum: ['Solde', 'Balance'], wy_pc: ['Soutien', 'Support'], wy_once: ['Une appréciation par personne. Elle compte pareil, quel que soit le statut ou le nombre d\'abonnés.', 'One appraisal per person. Each counts the same, whatever the status or the number of followers.'],
-    wy_why: ['Pourquoi ce classement ?', 'Why this rank?'], wy_now: ['Depuis {0} heures : {1} ▲ et {2} ▼.', 'In the last {0} hours: {1} ▲ and {2} ▼.'], wy_in: ['Score : {0}.', 'Score: {0}.'], wy_rank: ['Place à la Une : {0}.', 'Place on the front page: {0}.'],
+    wy_why: ['Et pour la Une ?', 'And for the front page?'], wy_now: ['Le classement ne compte que les {0} dernières heures : {1} ▲ et {2} ▼.', 'The ranking only counts the last {0} hours: {1} ▲ and {2} ▼.'], wy_in: ['Score : {0}.', 'Score: {0}.'], wy_rank: ['Place à la Une : {0}.', 'Place on the front page: {0}.'],
     wy_miss_one: ['Il manque {0} participant pour entrer au classement.', '{0} more participant is needed to enter the ranking.'], wy_miss: ['Il manque {0} participants pour entrer au classement.', '{0} more participants are needed to enter the ranking.'], wy_neg: ['Il faut plus de ▲ que de ▼ pour entrer au classement.', 'More ▲ than ▼ are needed to enter the ranking.'],
-    un_t: ['Comment se fait la Une ?', 'How is the front page made?'], un_lead: ['Chacun donne un ▲ ou un ▼ par article. Le calcul est le même pour tout le monde.', 'Everyone gives one ▲ or one ▼ per article. The calculation is the same for everyone.'],
+    un_t: ['Comment se fait la Une ?', 'How is the front page made?'], un_lead: ["Une personne peut réagir une fois par article et changer d'avis. Pour entrer au classement, il faut au moins {0} participants en {1} jours, avec plus de ▲ que de ▼.", 'Each person can react once per article and change their mind. To enter the ranking, an article needs at least {0} participants within {1} days, with more ▲ than ▼.'],
     un_0: ['Un article vient toujours d\'un média de la liste.', 'An article always comes from a listed media outlet.'],
     un_1: ['Seuls comptent les ▲ et les ▼ des {0} dernières heures.', 'Only the ▲ and ▼ of the last {0} hours count.'], un_2: ['Pour entrer au classement, il faut {0} participants, et plus de ▲ que de ▼.', 'To enter the ranking, an article needs {0} participants, and more ▲ than ▼.'],
-    un_3: ['Le meilleur score fait le grand titre. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).', 'The best score makes the headline. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).'], un_ex: ['{0} ▲ et {1} ▼ donnent {2} ; {3} ▲ et {4} ▼ donnent {5}.', '{0} ▲ and {1} ▼ give {2}; {3} ▲ and {4} ▼ give {5}.'],
+    un_3: ['Le meilleur score passe en premier. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).', 'The best score comes first. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).'], un_ex: ['{0} ▲ et {1} ▼ donnent {2} ; {3} ▲ et {4} ▼ donnent {5}.', '{0} ▲ and {1} ▼ give {2}; {3} ▲ and {4} ▼ give {5}.'],
     un_4: ['Un même journal a au plus {0} articles parmi les {1} premiers.', 'A newspaper has at most {0} articles among the first {1}.'], un_5: ['Un emplacement sur {0} va à un article récent que peu de gens ont jugé, tiré au sort : « À découvrir ».', 'One place in {0} goes to a recent article few people have judged, drawn at random: "To discover".'],
     un_6: ['Quand plusieurs journaux ont le même titre, leurs articles sont réunis.', 'When several newspapers have the same headline, their articles are gathered.'],
     un_no: ['Ce qui ne compte pas : les clics, le temps de lecture, le nombre de commentaires, la popularité de la personne qui partage, les intérêts commerciaux d\'Opidia et vos opinions.', 'What does not count: clicks, reading time, the number of comments, the popularity of the person who shares, the commercial interests of Opidia and your opinions.'],
-    un_more: ['Lire la page Transparence', 'Read the Transparency page (in French)'], un_none: ['Le classement se construit. Un article y entre avec {0} participants en {1} jours. En attendant, voici les derniers arrivés.', 'The ranking is being built. An article enters it with {0} participants within {1} days. In the meantime, here are the latest ones.'],
-    un_few_one: ['Le classement se construit : {0} article classé sur les {1} derniers jours, suivi des derniers arrivés.', 'The ranking is being built: {0} article ranked over the last {1} days, followed by the latest ones.'], un_few: ['Le classement se construit : {0} articles classés sur les {1} derniers jours, suivis des derniers arrivés.', 'The ranking is being built: {0} articles ranked over the last {1} days, followed by the latest ones.'],
-    n_last: ['Dernier arrivé', 'Latest'], n_found: ['À découvrir', 'To discover'], n_same: ['Le même événement :', 'The same event:'], n_left: ['Encore {0} cette semaine', '{0} left this week'],
+    un_more: ['Lire la page Transparence', 'Read the Transparency page (in French)'], 
+    n_found: ['À découvrir', 'To discover'], n_left: ['Encore {0} cette semaine', '{0} left this week'],
     wl_go_t: ['Par où commencer ?', 'Where to start?'], wl_go_1: ["<b>La Une.</b> Donnez un ▲ aux articles qui méritent d'être lus.", '<b>The front page.</b> Give a ▲ to the articles that deserve to be read.'],
     wl_go_2: ['<b>Votre communauté.</b> Créez la Une de votre groupe : famille, promo, quartier.', "<b>Your community.</b> Create your group's front page: family, class, neighbourhood."], wl_go_3: ['<b>Noter.</b> Donnez votre avis sur des personnalités et des sujets, en un geste.', '<b>Rate.</b> Give your opinion on people and topics, in one gesture.'], wl_next: ['Continuer', 'Continue'],
     fo: ['Suivre', 'Follow'], fo_on: ['Suivi', 'Following'], fo_t: ['Mes suivis', 'Following'], m_saved: ['Les pages que vous gardez pour voir ce qui change.', 'The pages you keep to see what changes.'], m_saved_one: ['{0} page suivie', '{0} page followed'], m_saved_n: ['{0} pages suivies', '{0} pages followed'],
     fo_sub: ['Les sujets, les personnalités et les articles que vous suivez. Vous seul voyez cette liste.', 'The topics, people and articles you follow. Only you see this list.'], fo_empty: ["Rien pour le moment. Touchez « Suivre » en haut d'un sujet, d'une personnalité ou d'un article.", 'Nothing for now. Tap "Follow" at the top of a topic, a person or an article.'],
     fo_was: ['Le {0} : {1}', 'On {0}: {1}'], fo_same: ['Inchangé depuis le {0}', 'Unchanged since {0}'], fo_none: ['pas encore de résultat', 'no result yet'], fo_topics: ['Sujets et personnalités', 'Topics and people'], fo_links: ['Articles', 'Articles'],
     fo_done: ['Ajouté à vos suivis', 'Added to the pages you follow'], fo_off: ['Retiré de vos suivis', 'Removed from the pages you follow'], fo_see: ['Voir', 'See'], e_saved_full: ["Vous suivez déjà beaucoup de pages. Retirez-en une d'abord.", 'You already follow many pages. Remove one first.'],
-    heat: ['Points chauds', 'Hot spots'], heat_sub: ['Les articles qui ont reçu le plus de ▲ et de ▼ depuis {0} jours, par thème.', 'The articles that got the most ▲ and ▼ in the last {0} days, by theme.'],
+    heat: ['Points chauds', 'Hot spots'], heat_sub: ['Les articles qui font réagir depuis {0} jours', 'The articles people have reacted to in the last {0} days'],
+    heat_low: ['Réactions récentes', 'Recent reactions'], heat_r1: ['{0} réaction en {1} jours', '{0} reaction in {1} days'],
+    heat_rn: ['{0} réactions en {1} jours', '{0} reactions in {1} days'], heat_s1: ['{0} réaction', '{0} reaction'], heat_sn: ['{0} réactions', '{0} reactions'], heat_pc: ['{0} de ▲', '{0} ▲'],
+    heat_in: ['{0} : parmi les {1} articles de cette liste', '{0}: among the {1} articles of this list'], heat_th: ['Thème', 'Theme'],
+    heat_every: ['Tous les thèmes', 'All themes'], heat_map: ['Voir la carte', 'See the map'], heat_list: ['Voir la liste', 'See the list'],
+    heat_typed: ['* Titre proposé par un membre', '* Title suggested by a member'],
+    info_heat: ["On additionne les ▲ et les ▼ des {0} derniers jours, article par article. Le pourcentage de ▲ s'affiche à partir de {1} participants.", 'We add up the ▲ and the ▼ of the last {0} days, article by article. The percentage of ▲ shows from {1} participants.'],
     heat_size: ['Taille : nombre de participants', 'Size: number of participants'], heat_how: ["Couleur : la part de ▲, à partir de {0} participants. Touchez une case pour ouvrir l'article.", 'Colour: the share of ▲, from {0} participants. Tap a box to open the article.'],
     heat_none: ["Aucun ▲ ni ▼ depuis {0} jours. Donnez le premier : c'est vous qui faites la Une.", 'No ▲ or ▼ in the last {0} days. Give the first one: you make the front page.'], heat_go: ['Voir la Une', 'See the front page'],
     heat_up: ['Ce qui monte depuis 24 h', 'Rising in the last 24 h'], heat_day: ['+{0} en 24 h', '+{0} in 24 h'], heat_all: ['{0} en {1} jours', '{0} in {1} days'],
     heat_box: ['{0} : {1}, {2} % de ▲', '{0}: {1}, {2}% ▲'], heat_one: ['{0} participant', '{0} participant'], heat_n: ['{0} participants', '{0} participants'],
     nw_sec: ['Catégorie', 'Category'], nw_all: ['Toutes catégories', 'All categories'], nw_mine_b: ['Mes choix', 'My choices'], nw_cats: ['Mes catégories', 'My categories'], nw_papers_0: ['Aucun journal choisi.', 'No newspaper chosen.'],
     nw_mine_sub: ["Personne d'autre ne voit ces choix. La Une reste la même pour tout le monde.", 'Nobody else sees these choices. The front page stays the same for everyone.'],
-    nw_latest: ['Voici les derniers articles partagés. Choisissez vos thèmes pour personnaliser cette sélection.', 'Here are the latest shared articles. Choose your themes to personalise this selection.'], nw_pick: ['Choisir mes thèmes', 'Choose my themes'],
+    nw_pick: ['Choisir mes thèmes', 'Choose my themes'],
     nw_known: ['Pour noter, vous avez choisi : {0}.', 'For rating, you chose: {0}.'], nw_take: ['Reprendre mes thèmes', 'Use the same themes'],
     nw_share_q: ['Quelle place laisser à la découverte ?', 'How much room for discovery?'], nw_d: ["Choisissez d'abord un thème.", 'Choose a theme first.'], nw_d0: ['Mes thèmes uniquement.', 'My themes only.'],
     nw_d1: ["Jusqu'à 1 article sur 10 hors de mes thèmes.", 'Up to 1 article in 10 outside my themes.'], nw_d2: ["Jusqu'à {0} articles sur 10 hors de mes thèmes.", 'Up to {0} articles in 10 outside my themes.'],
     nw_sig_t: ['Mes gestes', 'My actions'], nw_sig: ['Utiliser aussi mes sujets notés et mes ▲▼ sur les articles publics pour ce fil.', 'Also use the topics I rated and my ▲▼ on public articles for this feed.'],
     nw_sig_s: ['Le sens de mes notes ne change rien au classement. Je peux désactiver ce réglage à tout moment.', 'Whether I rated for or against changes nothing in the ranking. I can turn this setting off at any time.'],
     nw_only: ['Si vous en choisissez, seuls leurs articles entrent dans la sélection, découvertes comprises.', 'If you choose any, only their articles enter the selection, discoveries included.'], nw_more: ['Tous les journaux ({0})', 'All newspapers ({0})'],
+    pw_t: ['Pourquoi cet article ?', 'Why this article?'], pw_k_paper: ['Votre journal', 'Your newspaper'], pw_k_chosen: ['Votre catégorie', 'Your category'],
+    pw_k_ranked: ['Au classement', 'In the ranking'], pw_k_latest: ['Partagé récemment', 'Shared recently'], nw_adj: ['Ajuster mes choix', 'Adjust my choices'],
+    nw_now: ["En ce moment, à l'écran : {0}.", 'On screen right now: {0}.'], nw_zero: ["Pas d'article pour le moment : {0}.", 'No article for now: {0}.'],
+    nw_start: ['Choisissez vos thèmes pour personnaliser cette sélection.', 'Choose your themes to personalise this selection.'],
     nw_on_1: ['{0} article sur vos thèmes', '{0} article on your themes'], nw_on_n: ['{0} articles sur vos thèmes', '{0} articles on your themes'], nw_disc_1: ['{0} découverte', '{0} discovery'], nw_disc_n: ['{0} découvertes', '{0} discoveries'],
-    nw_zero: ["Pas d'article pour le moment : {0}.", 'No article for now: {0}.'],
     nw_end: ['Vous avez fait le tour de cette sélection.', 'You have been through this selection.'], nw_wide: ['Élargir mes choix', 'Widen my choices'], nw_top: ['Voir la Une', 'See the front page'], nw_far: ['Remonter plus loin', 'Go further back'],
-    pw: ['Pourquoi ?', 'Why?'], pw_theme: ['Vous avez choisi «\u00a0{0}\u00a0».', 'You chose “{0}”.'], pw_topic: ["L'article est relié à un sujet de ce thème.", 'The article is linked to a topic of this theme.'],
+    pw_theme: ['Vous avez choisi «\u00a0{0}\u00a0».', 'You chose “{0}”.'], pw_topic: ["L'article est relié à un sujet de ce thème.", 'The article is linked to a topic of this theme.'],
     pw_press: ['Le journal le range dans cette rubrique.', 'The newspaper files it under this section.'], pw_section: ["C'est la catégorie de l'article.", "It is the article's category."], pw_ai: ["L'IA a trouvé ce thème en lisant l'article ou son titre.", 'The AI found this theme by reading the article or its title.'],
     pw_rated: ['Vous avez noté le sujet relié.', 'You rated the linked topic.'], pw_backed: ['Ce sujet rejoint un article que vous avez soutenu.', 'This topic matches an article you supported.'],
     pw_disc: ['Découverte, en dehors de vos thèmes : «\u00a0{0}\u00a0».', 'Discovery, outside your themes: “{0}”.'], pw_paper: ['Vous avez choisi ce journal.', 'You chose this newspaper.'], pw_chosen: ['Vous avez choisi cette catégorie.', 'You chose this category.'],
     pw_ranked: ['Il est au classement public, le même pour tout le monde.', 'It is in the public ranking, the same for everyone.'], pw_latest: ["Il vient d'être partagé. Vos goûts n'y sont pour rien.", 'It was shared recently. Your tastes play no part.'],
-    nw_empty: ['Aucun article dans vos choix pour le moment.', 'No article in your choices for now.'], nw_on: ['Vos choix : {0}.', 'Your choices: {0}.'],
-    nw_none_sec: ['Aucun article dans cette catégorie pour le moment.', 'No article in this category for now.'], un_days: ['Classement sur les {0} derniers jours.', 'Ranking over the last {0} days.'],
-    comm_s: ['Communautés', 'Communities'], cm_t: ['La Une de votre groupe', "Your group's front page"], cm_sub: ['Famille, promo, quartier : choisissez ensemble les articles à lire.', 'Family, class, neighbourhood: choose together what to read.'], cm_new: ['Créer', 'Create'], cm_add: ['Nouvelle', 'New'],
+    nw_empty: ['Aucun article dans vos choix pour le moment.', 'No article in your choices for now.'], 
+    nw_none_sec: ['Aucun article dans cette catégorie pour le moment.', 'No article in this category for now.'], 
+    comm_s: ['Communautés', 'Communities'], cm_t: ['La Une de votre groupe', "Your group's front page"], cm_sub: ['Famille, promo, quartier : choisissez ensemble les articles à lire.', 'Family, class, neighbourhood: choose together what to read.'], cm_new: ['Voir', 'See'], cm_add: ['Nouvelle', 'New'],
     pp_t: ['Mes journaux', 'My newspapers'], pp_sub: ["Les articles des journaux choisis ici sont réunis sous « Pour vous », à côté de la Une. La Une reste la même pour tout le monde.", 'The articles of the newspapers chosen here are gathered under "For you", beside the front page. The front page stays the same for everyone.'],
     pp_all: ['Aucun', 'None'], pp_none: ["Aucun article n'a encore été partagé. Les journaux apparaîtront ici dès le premier.", 'No article has been shared yet. Newspapers will appear here from the first one.'], pp_go: ['Voir mes journaux', 'See my newspapers'], pp_set: ['Choisir', 'Choose'],
     info_pile: ["Ce réglage choisit les cartes que l'écran « Noter » vous propose, et leur ordre. Les filtres au-dessus des cartes sont les mêmes. Il ne change aucun résultat, et personne d'autre ne le voit.", 'This setting chooses the cards the "Rate" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.'],
@@ -237,8 +245,24 @@
     res_what: ['Ce que les gens en pensent', 'What people think'], opinion_col: ['Avis général', 'General opinion'],
     res_how: ["On range toutes les notes, de la plus basse à la plus haute. Celle du milieu donne l'avis général : c'est la médiane.", 'Line up all the ratings, from the lowest to the highest. The one in the middle gives the general opinion: it is the median.'],
     res_score_how: ['toutes les notes additionnées', 'all the ratings added up'], res_avg_how: ['la note moyenne, de −10 à +10', 'the average rating, from −10 to +10'],
-    news_t: ["C'est vous qui faites la Une.", 'You make the front page.'], news_sub: ['Vous pouvez être en désaccord avec un article et le mettre à la Une.', 'You can disagree with an article and put it on the front page.'],
-    n_recent: ['Derniers arrivés', 'Latest'], n_one: ['À la Une', 'Top story'], about: ['Sur', 'About'],
+    news_sub: ['Vous pouvez être en désaccord avec un article et le mettre à la Une.', 'You can disagree with an article and put it on the front page.'],
+    to_pub: ['La Une publique', 'The public front page'], propose: ['Proposer', 'Suggest'], filter_b: ['Filtrer', 'Filter'],
+    vw_t: ['Les vues de la Une', 'The views of the front page'], vw_go: ['Choisir une autre vue de la Une', 'Choose another view of the front page'],
+    vw_top: ['Le choix des lecteurs', "The readers' choice"],
+    vw_top_s: ['Les articles retenus et les propositions à départager.', 'The articles chosen, and the suggestions still to decide.'],
+    vw_heat_s: ['Les articles qui font le plus réagir depuis {0} jours.', 'The articles with the most reactions in the last {0} days.'],
+    vw_recent_s: ['Les articles par ordre de partage.', 'The articles in the order they were shared.'], fh_prop: ['Articles proposés', 'Suggested articles'],
+    fh_prop_s: ['Quels articles méritent la Une ?', 'Which articles deserve the front page?'],
+    fh_rank_s: ['Classement des {0} derniers jours', 'Ranking over the last {0} days'], fh_recent_s: ['Du plus récent au plus ancien', 'From the latest to the oldest'],
+    fh_mine: ['Ma sélection', 'My selection'], fh_mine_s: ['Les derniers articles partagés', 'The latest shared articles'],
+    n_top: ['À la Une des lecteurs', "The readers' top story"], n_top_sec: ['En tête : {0}', 'Leading: {0}'],
+    n_rest: ['Propositions à départager', 'Suggestions still to decide'],
+    info_recent: ['Le premier article est le dernier partagé sur Opidia. La date de publication du journal peut être différente.', 'The first article is the latest one shared on Opidia. The newspaper may have published it on another date.'],
+    info_recent_t: ['Derniers partages', 'Latest shares'], m_topic: ['Sujet : {0}', 'Topic: {0}'], m_same: ['Le même événement : {0}', 'The same event: {0}'],
+    dest: ['Destination : <b>La Une publique</b>', 'Destination: <b>the public front page</b>'],
+    dest_s: ['Tout le monde pourra lire cet article.', 'Everyone will be able to read this article.'],
+    dest_c: ['Le proposer plutôt à un groupe', 'Suggest it to a group instead'],
+    n_recent: ['Derniers partages', 'Latest shares'], about: ['Sur', 'About'],
     in_: ['Où chercher', 'Where to search'], in_all: ['Opidia', 'Opidia'], in_wiki: ['Wikipédia', 'Wikipedia'], in_links: ['Presse', 'Press'], in_posts: ['Posts', 'Posts'], in_blogs: ['Blogue', 'Blog'],
     find_all: ['Chercher sur Opidia', 'Search Opidia'], find_wiki: ['Chercher sur Wikipédia', 'Search Wikipedia'], find_links: ['Chercher dans la presse', 'Search the press'], find_posts: ['Chercher dans les posts', 'Search posts'], find_blogs: ['Chercher dans le blogue', 'Search the blog'],
     find_how_all: ['Un sujet, une personnalité, un article, un post : tapez au moins deux lettres.', 'A topic, a public figure, an article, a post: type at least two letters.'], find_how_links: ['Les articles de presse que les gens ont partagés.', 'The press articles people have shared.'],
@@ -323,9 +347,13 @@
     no_comment: ['Pas encore de commentaire. Écrivez le premier !', 'No comment yet. Write the first one!'], no_press: ["Pas encore d'article.", 'No article yet.'],
     reply: ['Répondre', 'Reply'], report: ['Signaler', 'Report'], reported: ['Merci, c\'est signalé.', 'Thank you, it is reported.'], del: ['Supprimer', 'Delete'], del_sure: ['Supprimer pour de bon ?', 'Delete for good?'], deleted: ['Supprimé', 'Deleted'],
     gone: ['Commentaire supprimé', 'Comment deleted'], nobody: ['Compte supprimé', 'Deleted account'],
+    ar_on_1: ['▲ Plus de place', '▲ More room'], ar_on_2: ['▼ Moins de place', '▼ Less room'], ar_off: ['Réaction annulée', 'Reaction cancelled'],
+    own_react: ['Vous avez proposé cet article : ce sont les autres qui réagissent.', 'You suggested this article: it is for the others to react.'],
+    wy_all: ["Tous les ▲ et les ▼ reçus depuis le partage de l'article.", 'All the ▲ and ▼ received since the article was shared.'],
+    un_calc: ['Le calcul détaillé', 'The detailed calculation'],
     push_up: ['Pousser vers le haut', 'Push up'], push_down: ['Pousser vers le bas', 'Push down'], own_push: ['Les autres peuvent pousser ce que vous publiez', 'Others can push what you publish'],
     n_comment: ['{0} commentaire', '{0} comment'], n_comments: ['{0} commentaires', '{0} comments'], n_reply: ['{0} réponse', '{0} reply'], n_replies: ['{0} réponses', '{0} replies'],
-    share: ['Partager un article', 'Share an article'], share_url: ["Collez le lien de l'article", 'Paste the link of the article'], share_title: ["Titre de l'article", 'Title of the article'], shared: ['Article partagé', 'Article shared'], known: ['Cet article est déjà là. Le voici.', 'This article is already here.'], known_go: ['Cet article est déjà là.', 'This article is already here.'], see: ['Le voir', 'See it'],
+    share: ['Proposer un article', 'Suggest an article'], share_url: ["Collez le lien de l'article", 'Paste the link of the article'], share_title: ["Titre de l'article", 'Title of the article'], shared: ['Article proposé', 'Article suggested'], known: ['Cet article est déjà là. Le voici.', 'This article is already here.'], known_go: ['Cet article est déjà là.', 'This article is already here.'], see: ['Le voir', 'See it'],
     sh_press: ['Un article d\'un média de la liste.', 'An article from a listed media outlet.'], sh_list: ['Voir la liste', 'See the list'],
     md_t: ['Les médias acceptés', 'Accepted media'], md_p: ['{0} médias, {1} pays. Être dans la liste ne donne aucune avance à la Une.', '{0} media outlets, {1} countries. Being on the list gives no advantage on the front page.'],
     md_find: ['Un média, un pays, une adresse', 'A media outlet, a country, an address'], md_none: ['Rien de ce nom dans la liste.', 'Nothing by that name on the list.'], md_miss: ['Il en manque un ?', 'Is one missing?'], md_tell: ['Proposez-le', 'Suggest it'],
@@ -336,8 +364,8 @@
     about_t: ['Sujet (facultatif)', 'Topic (optional)'], about_s: ['Sujet', 'Topic'], about_ph: ['Chercher sur Wikipédia', 'Search Wikipedia'], about_why: ["L'article apparaîtra aussi sur la page de ce sujet.", 'The article will also appear on the page of this topic.'],
     about_change: ['Changer de sujet', 'Change topic'], about_go: ['Relier à un sujet à noter', 'Link to a topic to rate'], about_done: ['Sujet ajouté', 'Topic added'],
     e_about: ['Touchez un sujet dans la liste, ou effacez ce que vous avez tapé.', 'Tap a topic in the list, or clear what you typed.'],
-    reading: ["On lit l'article…", 'Reading the article…'], no_title: ["{0} ne nous donne pas son titre. Vérifiez celui-ci, ou recopiez le bon. Les autres verront qu'il vient de vous.", '{0} does not give us its title. Check this one, or copy the right one. Others will see that it comes from you.'], no_title_2: ["{0} ne nous donne pas son titre. Recopiez-le ici. Les autres verront qu'il vient de vous.", '{0} does not give us its title. Copy it here. Others will see that it comes from you.'],
-    typed: ['Titre écrit par la personne qui partage, pas par le journal.', 'Title written by the person who shared it, not by the newspaper.'],
+    reading: ["On lit l'article…", 'Reading the article…'], no_title: ["{0} ne nous donne pas son titre. Celui-ci vient de l'adresse du lien, où les accents manquent : corrigez-le, ou recopiez le bon. Les autres verront qu'il vient de vous.", '{0} does not give us its title. This one comes from the address of the link, where accents are missing: correct it, or copy the right one. Others will see that it comes from you.'], no_title_2: ["{0} ne nous donne pas son titre. Recopiez-le ici. Les autres verront qu'il vient de vous.", '{0} does not give us its title. Copy it here. Others will see that it comes from you.'],
+    typed: ['Titre proposé par un membre', 'Title suggested by a member'],
     feed_empty: ['Aucun post pour le moment. Ouvrez un sujet et écrivez le premier commentaire !', 'No post for now. Open a topic and write the first comment!'],
     feed_t: ['Votre avis, en quelques lignes.', 'Your opinion, in a few lines.'], feed_sub: ['Les commentaires que les gens écrivent sur les sujets. Pour écrire le vôtre, ouvrez un sujet.', 'The comments people write on topics. To write yours, open a topic.'], feed_go: ['Choisir un sujet', 'Pick a topic'],
     blog_t: ['Pour développer une idée.', 'To develop an idea.'], blog_sub: ['Un titre, puis votre réflexion détaillée : jusqu\'à {0} caractères.', 'A title, then your detailed thinking: up to {0} characters.'],
@@ -373,7 +401,7 @@
     e_no_comments: ["Vous n'avez plus de commentaire cette semaine dans cette catégorie. Le compteur repart lundi.", 'You have no comment left this week in this category. The counter starts again on Monday.'], e_no_articles: ["Vous n'avez plus d'article cette semaine dans cette catégorie. Le compteur repart lundi.", 'You have no article left this week in this category. The counter starts again on Monday.'], e_no_replies: ["Vous n'avez plus de réponse aujourd'hui. Revenez demain !", 'You have no reply left today. Come back tomorrow!'],
     e_no_blogs: ["Vous n'avez plus de texte long cette semaine dans cette catégorie. Le compteur repart lundi.", 'You have no long post left this week in this category. The counter starts again on Monday.'], e_heading_empty: ['Écrivez un titre.', 'Write a title.'], e_heading_long: ['Le titre est trop long.', 'The title is too long.'], e_section: ['Choisissez une catégorie.', 'Pick a category.'],
     e_no_posts: ["Cette personne n'a rien publié dans cette catégorie.", 'This person has not published anything in this category.'], e_own_voice: ['On ne se donne pas sa propre voix.', 'You cannot give your voice to yourself.'],
-    now: ["à l'instant", 'just now'], min: ['{0} min', '{0} min'], hour: ['{0} h', '{0} h'], day: ['{0} j', '{0} d'],
+    now: ["à l'instant", 'just now'], min: ['{0}\u00a0min', '{0}\u00a0min'], hour: ['{0}\u00a0h', '{0}\u00a0h'], day: ['{0}\u00a0j', '{0}\u00a0d'],
     retry: ['Réessayer', 'Try again'],
     e_server: ["Quelque chose n'a pas marché. Réessayez.", 'Something went wrong. Try again.'], e_offline: ['Le serveur ne répond pas.', 'The server is not answering.'],
     e_wiki_busy: ['Wikipédia demande de ralentir. Réessayez dans une minute.', 'Wikipedia asks us to slow down. Try again in a minute.'], e_wiki_down: ['Wikipédia ne répond pas. Réessayez dans un instant.', 'Wikipedia is not answering. Try again in a moment.'],
@@ -390,8 +418,8 @@
   var VAL = [-10, -3, 0, 3, 10];
   var MAX_TEXT = 1000, MAX_BLOG = 10000;          /* les mêmes nombres que dans server/posts.py */
   var POP = ['rate', 'rank', 'hot'];                /* les trois onglets de Popularité */
-  var FRONT = ['top', 'mine', 'comm', 'heat', 'recent'];          /* les fils de la Une, sur une seule ligne : celle de tout le monde, la sienne, celles des communautés (communautes.html), ses points chauds, les derniers arrivés */
-  var FEED = { top: 'news', mine: 'both', recent: 'n_recent' };   /* trois fils sont le même écran (« #news »), trié autrement : S.news dit lequel */
+  var FRONT = ['top', 'mine', 'comm'];          /* les trois onglets de la Une : celle de tout le monde, la sienne, celles des communautés (communautes.html) */
+  var FEED = { top: 'news', mine: 'both', recent: 'n_recent' };   /* trois listes sont le même écran (« #news »), triées autrement : S.news dit laquelle. « recent » est une vue de la Une, comme les points chauds (« #heat ») : VIEWS */
   var OPINION = ['feed', 'blog'];                   /* les deux onglets d'Opinion */
   var SCOPES = ['all', 'wiki', 'links', 'posts', 'blogs'];  /* où chercher : partout, ou dans un seul rayon. « wiki » : les sujets à noter seulement, demandés à Wikipédia sans passer par le serveur ; les trois autres : server/posts.py, search */
   var DRAFT = 'opidia-draft';                       /* le texte long en cours : gardé sur l'appareil jusqu'à la publication */
@@ -400,7 +428,7 @@
   var main = $('main'), LANG = 'fr', ME = null, FAB = 0, BAL = null, AI = 0, PHASE = 'test';      /* AI : « En bref » s'affiche à partir de ce nombre de commentaires ; 0 : l'IA n'est pas branchée sur le serveur */
   /* PHASE : l'étape du lancement, dite par le serveur (« test » ou « pilote ») */
   var SLIDE = 0;          /* le sens du dernier glissement entre deux fils de la Une : l'écran suivant arrive de ce côté */
-  var S = { kind: 'people', mine: true, visit: '', sort: 'median', life: '', land: 'auto', hot: 'week', feed: 'recent', news: 'top', sec: '', blog: 'recent', tab: 'comments', q: '', scope: 'all', wiki: '' };
+  var S = { kind: 'people', mine: true, visit: '', sort: 'median', life: '', land: 'auto', hot: 'week', feed: 'recent', news: 'top', sec: '', heat: '', map: false, blog: 'recent', tab: 'comments', q: '', scope: 'all', wiki: '' };
   var KINDS = ['people', 'things'], SORTS = ['median', 'low', 'new', 'score', 'n'];
   var scrolls = {}, route = '', seq = 0;
 
@@ -520,29 +548,40 @@
     return '<div class="meter" aria-hidden="true">' + VAL.map(function (v, i) { return '<span data-lv="' + i + '" style="flex:' + wide[i] + '">' + sign(v) + '</span>'; }).join('') + '</div>';
   }
   /* Les écrans d'un même onglet (Noter | Classement | Points chauds, Posts | Blogue) : dans l'en-tête, sur la même ligne que le logo et le bouton « ⋯ ».
-     Sur un téléphone, le logo se réduit alors à son « O ». Les autres écrans n'en ont pas : le logo entier et l'étape (« Pilote ») reprennent la place. */
+     Sur un téléphone, le logo se réduit alors à son « O ». La Une a sa propre ligne, sous l'en-tête : trois onglets entiers, et « Proposer » à côté de « ⋯ ». */
   function subnav(list) {
-    var here = route.split('/')[0], nav = $('sub'), now;
-    nav.hidden = !list; $('top').classList.toggle('has-sub', !!list); nav.classList.toggle('feeds', list === FRONT);
-    if (list) nav.setAttribute('aria-label', t(list === POP ? 'popularity' : list === FRONT ? 'news' : 'opinion'));
-    nav.innerHTML = (list || []).filter(function (n) { return n !== 'comm' || COMM; }).map(function (n) {
+    var here = route.split('/')[0], nav = $('sub'), front = list === FRONT, more = !!list && !front;
+    nav.hidden = !more; $('top').classList.toggle('has-sub', more); $('top').classList.toggle('front', front); $('feeds').hidden = $('add').hidden = !front;
+    if (more) nav.setAttribute('aria-label', t(list === POP ? 'popularity' : 'opinion'));
+    nav.innerHTML = more ? list.map(function (n) { return '<a href="#' + n + '" data-act="tab-go"' + (n === here ? ' aria-current="page"' : '') + '>' + t(n) + '</a>'; }).join('') : '';
+    if (!front) return;
+    $('add').innerHTML = '<span aria-hidden="true">+</span>' + t('propose'); $('add').setAttribute('aria-label', t('share'));
+    $('feeds').setAttribute('aria-label', t('news'));
+    $('feeds').innerHTML = FRONT.filter(function (n) { return n !== 'comm' || COMM; }).map(function (n) {
       return n === 'comm' ? '<a href="communautes.html#une">' + t('comm_s') + '</a>' :
-        FEED[n] ? '<a href="#news" data-act="feed-go" data-v="' + n + '"' + (here === 'news' && S.news === n ? ' aria-current="page"' : '') + '>' + t(FEED[n]) + '</a>' :
-          '<a href="#' + n + '" data-act="tab-go"' + (n === here ? ' aria-current="page"' : '') + '>' + t(n) + '</a>';
+        '<a href="#news" data-act="feed-go" data-v="' + n + '"' + ((n === 'mine') === (here === 'news' && S.news === 'mine') ? ' aria-current="page"' : '') + '>' + t(FEED[n]) + '</a>';
     }).join('');
-    now = list === FRONT && nav.querySelector('[aria-current]');          /* la ligne des fils défile de côté sur un téléphone : le fil ouvert vient au milieu */
-    nav.classList.remove('sn-more', 'sn-back');
-    if (list === FRONT && nav.scrollWidth > nav.clientWidth + 2) nav.classList.add('sn-more');
-    if (now) nav.scrollLeft = now.offsetLeft - (nav.clientWidth - now.offsetWidth) / 2;
-    nav.classList.toggle('sn-back', nav.scrollLeft > 6);
   }
-  /* Le fil d'à côté dans l'en-tête de la Une : +1 vers la droite, -1 vers la gauche. C'est le geste du doigt glissé de côté. */
+  /* L'onglet d'à côté, dans la ligne de la Une : +1 vers la droite, -1 vers la gauche. C'est le geste du doigt glissé de côté. */
   function feedStep(by) {
-    var all = [].slice.call($('sub').querySelectorAll('a')), to = all[all.indexOf($('sub').querySelector('[aria-current]')) + by];
-    if (!$('sub').classList.contains('feeds') || $('sub').hidden || !to || all.indexOf(to) < 0) return;
+    var all = [].slice.call($('feeds').querySelectorAll('a')), to = all[all.indexOf($('feeds').querySelector('[aria-current]')) + by];
+    if ($('feeds').hidden || !to) return;
     SLIDE = by; to.click();
   }
-  function arrowsButton() { return '<button type="button" class="info" data-act="arrows" aria-label="' + esc(t('ar_info')) + '" title="' + esc(t('ar_info')) + '">i</button>'; }
+  /* L'en-tête d'un fil : son nom (avec un chevron, il ouvre les autres vues de la Une), un bouton à droite, puis une ligne qui dit ce qu'on regarde. */
+  var CHEV = '\u2060<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
+  function feedHead(title, views, side, note, more) {
+    return '<div class="fh"><h1 class="fh-t">' + (views ? '<button type="button" data-act="views" aria-haspopup="dialog" title="' + esc(t('vw_go')) + '">' + title + CHEV + '</button>' : title) + '</h1>' + side + '</div><div class="fh-n"><p>' + note + '</p>' + more + '</div><div class="slot" id="share-slot"></div>';
+  }
+  /* Un choix passager : le bouton dit « Filtrer », ou ce qui est choisi ; le menu qui s'ouvre est celui de l'appareil. `quiet` : un simple texte. */
+  function filterButton(id, label, current, options, quiet) {
+    var on = options.filter(function (o) { return o[0] === current; })[0];
+    return '<label class="over ' + (quiet ? 'fh-f' : 'fh-b') + '"' + (current ? ' data-on' : '') + '>' + (quiet ? '' : ico('filter')) + '<span>' + esc(quiet || current ? on[1] : t('filter_b')) + '</span>' + (quiet ? CHEV : '') +
+      '<select id="' + id + '" aria-label="' + esc(label) + '">' + options.map(function (o) { return '<option value="' + o[0] + '"' + (o === on ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+  }
+  function words(n) { return (LANG === 'fr' ? ['', 'un', 'deux', 'trois', 'quatre', 'cinq'] : ['', 'one', 'two', 'three', 'four', 'five'])[n] || num(n); }
+  function uneDays() { return BAL.rules.une.hours / 24; }
+  function arrowsButton() { return '<button type="button" class="info" data-act="une" aria-label="' + esc(t('ar_info')) + '" title="' + esc(t('ar_info')) + '">i</button>'; }
   function infoButton(key) { var name = esc(t(key === 'rank' ? 'info_rank_t' : 'info')); return '<button type="button" class="info" data-act="info" data-v="' + key + '" aria-label="' + name + '" title="' + name + '">i</button>'; }
   function kindSeg() { return seg('kind', t('popularity'), S.kind, KINDS.map(function (k) { return [k, t(k)]; })); }
   function picker(id, label, current, options) {
@@ -611,10 +650,10 @@
   var LINKS = {};          /* les articles à l'écran, par numéro : ce que la fenêtre du solde raconte */
   function signed(n) { return (n > 0 ? '+' : '') + num(n); }
   function pushBox(x) {
-    var title = x.mine ? ' disabled title="' + esc(t('own_push')) + '"' : '', link = x.type === 'link';
+    var link = x.type === 'link', title = x.mine ? ' disabled title="' + esc(t(link ? 'own_react' : 'own_push')) + '"' : '';
     if (link) LINKS[x.id] = x;
     return '<span class="push" data-on="' + x.my + '" data-kind="' + x.type + '" data-id="' + x.id + '"><button type="button" data-act="push" data-v="1" aria-pressed="' + (x.my === 1) + '" aria-label="' + esc(t(link ? 'ar_up_k' : 'push_up')) + '"' + title + '>' + ico('up') + '</button>' +
-      (link ? '<button type="button" class="sum" data-act="why" data-v="' + x.id + '" title="' + esc(t('wy_open')) + '"><b>' + signed(x.score) + '</b><span class="sr"> ' + t('wy_open') + '</span></button>' : '<b>' + signed(x.score) + '</b>') +
+      (x.hot ? '' : link ? '<button type="button" class="sum" data-act="why" data-v="' + x.id + '" title="' + esc(t('wy_open')) + '"><b>' + signed(x.score) + '</b><span class="sr"> ' + t('wy_open') + '</span></button>' : '<b>' + signed(x.score) + '</b>') +
       '<button type="button" data-act="push" data-v="-1" aria-pressed="' + (x.my === -1) + '" aria-label="' + esc(t(link ? 'ar_down_k' : 'push_down')) + '"' + title + '>' + ico('down') + '</button></span>';
   }
   function popClose() { return '<button type="button" class="btn" data-act="pop-close">' + t('ok') + '</button>'; }
@@ -623,19 +662,16 @@
   function whyPopup(x) {
     var n = x.up + x.down, u = x.une, seen = u.up + u.down, rules = BAL.rules.une, miss = rules.enough - seen;
     function row(name, value, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><dt>' + name + '</dt><dd>' + value + '</dd></div>'; }
-    popup('<h2 id="pop-t">' + t('wy_t') + '</h2><dl class="tally">' + row('<i aria-hidden="true">▲</i> ' + t('wy_up'), num(x.up)) + row('<i aria-hidden="true">▼</i> ' + t('wy_down'), num(x.down)) + row(t('wy_n'), num(n)) + row(t('wy_sum'), signed(x.score), 'all') + (n ? row(t('wy_pc'), pct(Math.round(100 * x.up / n))) : '') + '</dl>' +
-      '<p class="mut small">' + t('wy_once') + '</p><h3>' + t('wy_why') + '</h3><p>' + t('wy_now', num(rules.hours), num(u.up), num(u.down)) + ' ' + (u.in ? t('wy_in', pct(u.score)) + (x.rank ? ' ' + t('wy_rank', num(x.rank)) : '') : miss > 0 ? many('wy_miss_one', 'wy_miss', miss) : t('wy_neg')) + '</p>' + uneLink() + '<div class="pop-go">' + popClose() + '</div>');
+    popup('<h2 id="pop-t">' + t('wy_t') + '</h2><p class="mut small">' + t('wy_all') + '</p><dl class="tally">' + row('<i aria-hidden="true">▲</i> ' + t('wy_up'), num(x.up)) + row('<i aria-hidden="true">▼</i> ' + t('wy_down'), num(x.down)) + row(t('wy_n'), num(n)) + row(t('wy_sum'), signed(x.score), 'all') + (n ? row(t('wy_pc'), pct(Math.round(100 * x.up / n))) : '') + '</dl>' +
+      '<p class="mut small">' + t('wy_once') + '</p>' + (x.mine ? '<p class="small"><b>' + t('own_react') + '</b></p>' : '') + '<h3>' + t('wy_why') + '</h3><p>' + t('wy_now', num(rules.hours), num(u.up), num(u.down)) + ' ' + (u.in ? t('wy_in', pct(u.score)) + (x.rank ? ' ' + t('wy_rank', num(x.rank)) : '') : miss > 0 ? many('wy_miss_one', 'wy_miss', miss) : t('wy_neg')) + '</p>' + uneLink() + '<div class="pop-go">' + popClose() + '</div>');
   }
-  /* Ce que veulent dire ▲ et ▼. `done` : la flèche qu'on vient de toucher pour la première fois. */
-  function arrowsPopup(done) {
-    popup('<h2 id="pop-t">' + t('ar_t') + '</h2>' + (done ? '<p>' + t('ar_done', done) + '</p>' : '') + '<dl class="arrows"><div><dt>▲</dt><dd>' + t('ar_up') + '</dd></div><div><dt>▼</dt><dd>' + t('ar_down') + '</dd></div><div><dt class="void">' + t('ar_none_k') + '</dt><dd>' + t('ar_none') + '</dd></div></dl><p><b>' + t('news_sub') + '</b></p>' + uneLink() + '<div class="pop-go">' + popClose() + '</div>');
-  }
-  /* Les règles, avec les réglages du serveur : si l'un d'eux change, le texte change avec lui. */
+  /* Ce que veulent dire ▲ et ▼, la règle en deux phrases, puis le calcul. Les nombres sont les réglages du serveur : si l'un d'eux change, le texte change avec lui. */
   function unePopup() {
-    var r = BAL.rules.une;
-    function score(up, down) { return pct(Math.round(100 * (up - down) / (up + down + r.weight))); }
-    popup('<h2 id="pop-t">' + t('un_t') + '</h2><p>' + t('un_lead') + '</p><ul class="pop-l"><li>' + [t('un_0') + ' ' + mediasLink(), t('un_1', num(r.hours)), t('un_2', num(r.enough)), t('un_3', num(r.weight)) + ' <span class="mut">' + t('un_ex', 45, 5, score(45, 5), 500, 400, score(500, 400)) + '</span>', t('un_4', num(r.per_paper), num(r.first)), t('un_5', num(r.one_in)), t('un_6')].join('</li><li>') + '</li></ul>' +
-      '<p class="mut small">' + t('un_no') + '</p><p class="small"><a href="transparence.html#la-une" target="_blank" rel="noopener">' + t('un_more') + '</a></p><div class="pop-go">' + popClose() + '</div>');
+    var u = BAL.rules.une;
+    function score(up, down) { return pct(Math.round(100 * (up - down) / (up + down + u.weight))); }
+    popup('<h2 id="pop-t">' + t('un_t') + '</h2><dl class="arrows"><div><dt>▲</dt><dd>' + t('ar_up') + '</dd></div><div><dt>▼</dt><dd>' + t('ar_down') + '</dd></div><div><dt class="void">' + t('ar_none_k') + '</dt><dd>' + t('ar_none') + '</dd></div></dl><p>' + t('un_lead', words(u.enough), words(uneDays())) + '</p><p><b>' + t('news_sub') + '</b></p>' +
+      '<details class="un-c"><summary>' + t('un_calc') + '</summary><ul class="pop-l"><li>' + [t('un_0') + ' ' + mediasLink(), t('un_1', num(u.hours)), t('un_2', num(u.enough)), t('un_3', num(u.weight)) + ' <span class="mut">' + t('un_ex', 45, 5, score(45, 5), 500, 400, score(500, 400)) + '</span>', t('un_4', num(u.per_paper), num(u.first)), t('un_5', num(u.one_in)), t('un_6')].join('</li><li>') + '</li></ul>' +
+      '<p class="mut small">' + t('un_no') + '</p><p class="small"><a href="transparence.html#la-une" target="_blank" rel="noopener">' + t('un_more') + '</a></p></details><div class="pop-go">' + popClose() + '</div>');
   }
   function pioneer(a) { return a.pioneer ? '<i class="pio">' + t('pioneer') + '</i>' : ''; }
   function person(a) { return a.pseudo ? '<a href="#u/' + encodeURIComponent(a.pseudo) + '">' + esc(a.pseudo) + '</a>' + pioneer(a) : '<span>' + t('nobody') + '</span>'; }
@@ -643,14 +679,17 @@
   function who(a, at, level) {
     return '<p class="who">' + person(a) + badge(level) + '<span>· ' + ago(at) + '</span></p>' + (a.pseudo ? '<p class="ident">' + esc(country(a.country)) + ' · ' + t(a.sex) + ' · ' + age(a.age) + '</p>' : '');
   }
-  function dots(x) {            /* le menu ⋯ : supprimer ce qui est à soi, signaler le reste ; proposer un article à une communauté */
-    var kept = x.mine && x.type === 'link' && x.comments, share = COMM && x.type === 'link' ? '<button type="button" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + '</button>' : '';
-    if (kept && !share) return '';
+  /* Le menu ⋯ : supprimer ce qui est à soi, signaler le reste. Pour un article dans une liste, il dit aussi qui l'a partagé, son sujet et les autres
+     journaux qui racontent le même événement ; sur la page de l'article (`page`), cela se lit déjà. */
+  function dots(x, page) {
+    var link = x.type === 'link', kept = x.mine && link && x.comments, share = COMM && link ? '<button type="button" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + '</button>' : '';
+    var about = !link || page ? '' : (x.author.pseudo ? '<a href="#u/' + encodeURIComponent(x.author.pseudo) + '">' + t('shared_by') + ' <b>' + esc(x.author.pseudo) + '</b>' + pioneer(x.author) + badge(x.level) + '</a>' : '') +
+      (x.topic ? '<a href="#topic/' + x.topic.id + '">' + t('m_topic', '<b dir="auto">' + esc(x.topic.title) + '</b>') + '</a>' : '') + (x.also || []).map(function (o) { return '<a href="#link/' + o.id + '">' + t('m_same', '<b>' + esc(paperOf(o)) + '</b>') + '</a>'; }).join('');
     var give = !x.mine && x.author.pseudo ? '<button type="button" data-act="voice" data-v="' + esc(x.author.pseudo) + '" data-s="' + x.section + '">' + t('v_give') + '</button>' : '';
-    return '<span class="dots"><button type="button" class="pill" data-act="dots" aria-expanded="false" aria-label="' + t('options') + '">' + ico('dots') + '</button><span class="menu" hidden>' + share + give + (kept ? '' : '<button type="button" data-act="' + (x.mine ? 'del' : 'report') + '">' + t(x.mine ? 'del' : 'report') + '</button>') + '</span></span>';
+    if (kept && !share && !about) return '';
+    return '<span class="dots"><button type="button" class="pill" data-act="dots" aria-expanded="false" aria-label="' + t('options') + '">' + ico('dots') + '</button><span class="menu" hidden>' + about + share + give + (kept ? '' : '<button type="button" data-act="' + (x.mine ? 'del' : 'report') + '">' + t(x.mine ? 'del' : 'report') + '</button>') + '</span></span>';
   }
-  function chip(x) { return x.topic ? '<a class="on" href="#topic/' + x.topic.id + '"><small>' + t('about_s') + '</small> ' + esc(x.topic.title) + '</a>' : x.link ? '<a class="on" href="#link/' + x.link + '">' + t('on_article') + '</a>' : ''; }
-  function talkPill(href, n, label) { return '<a class="pill" href="' + href + '" aria-label="' + esc(label) + '">' + ico('talk') + num(n) + '</a>'; }
+  function talkPill(href, n, label) { return '<a class="pill" href="' + href + '" aria-label="' + esc(label) + '">' + ico('talk') + (n ? num(n) : '') + '</a>'; }          /* sans commentaire : la bulle seule */
   /* Un commentaire, sous son sujet ou son article : on peut y répondre. (Dans le fil, c'est opinion().) */
   function comment(x) {
     var small = x.parent ? 'sm' : '';
@@ -660,31 +699,31 @@
   }
   function replies(x) { return x.replies && x.replies.length ? '<ul class="replies">' + x.replies.map(comment).join('') + '</ul>' : ''; }
   function shot(url) { return url ? '<img class="shot" src="' + esc(url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : ''; }
-  function pressLink(x, inside) { return '<a class="press" dir="auto" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + inside + '</a>'; }
+  function pressLink(x, inside) { return '<a class="press" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + inside + '</a>'; }
   /* La photo d'un article est celle du journal, et rien d'autre. Certains journaux refusent les robots (Le Monde l'écrit dans ses règles) et
-     n'en donnent pas : l'article s'affiche alors sans image. Avant, on montrait à la place l'image du sujet sur Wikipédia : on la prenait pour celle
-     de l'article. Le sujet relié, s'il y en a un, se présente à part, sous son nom : « Sujet ». */
-  function cover(x) { return '<span class="cv">' + shot(x.image) + '</span>'; }
-  function byLine(x) { return '<p class="n-by">' + t('shared_by') + ' ' + person(x.author) + badge(x.level) + ' · ' + ago(x.at) + '</p>'; }
+     n'en donnent pas : l'article s'affiche alors sans image, et le titre prend toute la largeur. */
   /* Le journal n'a pas donné son titre (il refuse les robots, par exemple) : la personne l'a écrit elle-même, et on le dit sous le titre. */
-  function typedNote(x) { return x.typed ? '<p class="n-by typed">' + t('typed') + '</p>' : ''; }
-  function secOf(x) { return x.section && STR[x.section] ? '<i class="n-sec">' + t(x.section) + '</i> · ' : ''; }          /* la catégorie de l'article, devant le nom du journal */
-  function hero(x) {
-    return '<article class="hero' + (x.image ? '' : ' noimg') + '" style="--h:' + hue(x.source) + '" data-kind="link" data-id="' + x.id + '">' + pressLink(x, cover(x) + '<span class="hero-badge">' + t(x.rank ? 'n_one' : 'n_last') + '</span><span class="hero-txt"><small>' + secOf(x) + esc(x.source) + ' ' + OUT + '</small><b>' + esc(x.title) + '</b></span>') +
-      '<div class="hero-foot">' + typedNote(x) + chip(x) + byLine(x) + sameStory(x) + '<div class="acts">' + pushBox(x) + talkPill('#link/' + x.id, x.comments, many('n_comment', 'n_comments', x.comments)) + dots(x) + '</div></div></article>';
+  function typedNote(x) { return x.typed ? '<p class="n-note typed">' + t('typed') + '</p>' : ''; }
+  function paperOf(x) { return x.paper || x.source; }          /* le nom du journal, d'après la liste des médias ; à défaut, son adresse */
+  function secOf(x) { return x.section && STR[x.section] ? t(x.section) : ''; }
+  /* « En bref » : le résumé d'un article, écrit par l'IA quand on le demande. Le bouton ouvre la zone de sa propre carte (.n-brief), et la referme. */
+  function briefButton(x) { return AI ? '<button type="button" class="pill tldr" data-act="brief" data-v="' + x.id + '" aria-expanded="false">' + ico('spark') + '<span>' + t('tldr') + '</span></button>' : ''; }
+  /* « Pour vous » seulement (server/pour_vous.py) : pourquoi cet article est là, en un mot ; le toucher ouvre la phrase entière. Ni l'un ni l'autre ne disent
+     la note donnée, ou son sens. */
+  function pickName(k) { return t(k.why === 'theme' ? 'th-' + k.theme : k.why === 'discovery' ? 'th_found' : 'pw_k_' + k.how); }
+  function pickedFor(x) { return x.pick ? '<button type="button" class="n-why" data-act="reason" data-v="' + x.id + '" aria-haspopup="dialog">' + esc(pickName(x.pick)) + '<i aria-hidden="true">i</i><span class="sr"> ' + t('pw_t') + '</span></button>' : ''; }
+  function reasonPopup(x) {
+    var k = x.pick, theme = k.theme && esc(t('th-' + k.theme));
+    popup('<h2 id="pop-t">' + t('pw_t') + '</h2><p>' + [k.why === 'start' ? t('pw_' + k.how) : t(k.why === 'theme' ? 'pw_theme' : 'pw_disc', theme), k.why === 'start' || !k.how ? '' : t('pw_' + k.how), k.rated ? t('pw_rated') : '', k.backed ? t('pw_backed') : ''].filter(Boolean).join(' ') + '</p>' +
+      '<div class="pop-go">' + popClose() + '<button type="button" class="btn quiet" data-act="nw-mine">' + t('nw_mine_b') + '</button></div>');
   }
-  /* Les autres journaux qui racontent le même événement, sous l'article le mieux classé : chacun garde sa page et ses commentaires. */
-  function sameStory(x) { return x.also && x.also.length ? '<p class="n-by">' + t('n_same') + ' ' + x.also.map(function (o) { return '<a href="#link/' + o.id + '">' + esc(o.source) + '</a>'; }).join(' · ') + '</p>' : ''; }
-  /* « Pour vous » seulement (server/pour_vous.py) : pourquoi cet article est là. La phrase ne dit ni la note donnée, ni son sens. */
-  function pickedFor(x) {
-    var k = x.pick, theme = k && k.theme && esc(t('th-' + k.theme));
-    if (!k) return '';
-    return '<details class="n-why"><summary>' + t('pw') + '</summary><p>' + [k.why === 'start' ? t('pw_' + k.how) : t(k.why === 'theme' ? 'pw_theme' : 'pw_disc', theme), k.why === 'start' || !k.how ? '' : t('pw_' + k.how), k.rated ? t('pw_rated') : '', k.backed ? t('pw_backed') : ''].filter(Boolean).join(' ') + '</p></details>';
-  }
-  /* Un article dans une liste. numbered : la liste est la Une, avec une colonne pour les places ; un article sans place la laisse vide. */
-  function newsCard(x, numbered) {
-    return '<li class="ncard' + (numbered ? ' numbered' : '') + (x.image ? '' : ' nopic') + '" data-kind="link" data-id="' + x.id + '"' + (x.pick ? ' data-why="' + x.pick.why + '"' : '') + '>' + (numbered ? '<span class="n-rank">' + (x.rank || '') + '</span>' : '') + '<div class="n-body">' + (x.found || x.pick && x.pick.why === 'discovery' ? '<p class="n-found">' + t(x.found ? 'n_found' : 'th_found') + '</p>' : '') + pressLink(x, '<small>' + secOf(x) + esc(x.source) + ' ' + OUT + '</small><b>' + esc(x.title) + '</b>') + typedNote(x) + pickedFor(x) + chip(x) + byLine(x) + sameStory(x) +
-      '<div class="acts">' + pushBox(x) + talkPill('#link/' + x.id, x.comments, many('n_comment', 'n_comments', x.comments)) + dots(x) + '</div></div>' + (x.image ? '<span class="n-pic" aria-hidden="true">' + cover(x) + '</span>' : '') + '</li>';
+  /* Un article dans une liste, partout le même. La vue peut ajouter une mention au-dessus (x.mark), ou le mettre en avant (x.top : le premier du classement). */
+  function newsCard(x) {
+    var sec = secOf(x);
+    return '<li class="ncard' + (x.top ? ' n-top' : '') + (x.image ? '' : ' nopic') + '" data-kind="link" data-id="' + x.id + '"' + (x.pick ? ' data-why="' + x.pick.why + '"' : '') + '><div class="n-body">' + (x.mark ? '<p class="n-mark">' + x.mark + '</p>' : '') +
+      pressLink(x, '<span class="n-src"><strong>' + esc(paperOf(x)) + '</strong> ' + OUT + (sec && !(x.pick && pickName(x.pick) === sec) ? '\u00a0· ' + sec : '') + '\u00a0· <time datetime="' + x.at + '">' + ago(x.at) + '</time></span><b dir="auto">' + esc(x.title) + '</b>') + typedNote(x) + pickedFor(x) + '</div>' +
+      (x.image ? '<a class="n-pic" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow" tabindex="-1" aria-hidden="true">' + shot(x.image) + '</a>' : '') +
+      '<div class="acts">' + pushBox(x) + briefButton(x) + talkPill('#link/' + x.id, x.comments, many('n_comment', 'n_comments', x.comments)) + dots(x) + '</div><div class="n-brief"></div></li>';
   }
   /* Un avis dans le fil : d'abord qui parle et, à côté, de quoi ; puis ce qui est dit.
      L'auteur est en avant : avec la photo du sujet en tête, on pourrait croire que c'est le sujet qui parle. */
@@ -702,10 +741,9 @@
   }
   function articlePage(x) {
     return '<article class="lead art" data-kind="link" data-id="' + x.id + '">' + shot(x.image) +
-      '<p class="art-src">' + secOf(x) + esc(x.source) + '</p><h1 class="art-t" tabindex="-1" dir="auto">' + esc(x.title) + '</h1>' + typedNote(x) +
-      '<p class="art-go"><a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(x.source)) + ' ' + OUT + '</a>' +
-      (AI ? '<button type="button" class="pill tldr" data-act="brief" data-v="' + x.id + '">' + ico('spark') + '<span>' + t('tldr') + '</span></button>' : '') + '</p><div id="brief"></div>' +
-      '<div class="art-meta"><p class="by">' + avatar(x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><div class="acts">' + pushBox(x) + dots(x) + '</div></div><p class="art-n"><button type="button" class="lnk" data-act="why" data-v="' + x.id + '">' + t('wy_why') + '</button>' + arrowsButton() + (COMM ? '<button type="button" class="lnk comm-l" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + ' ›</button>' : '') + '</p>' +
+      '<p class="art-src">' + esc(paperOf(x)) + (secOf(x) ? ' <span>· ' + secOf(x) + '</span>' : '') + '</p><h1 class="art-t" tabindex="-1" dir="auto">' + esc(x.title) + '</h1>' + typedNote(x) +
+      '<p class="art-go"><a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(paperOf(x))) + ' ' + OUT + '</a>' + briefButton(x) + '</p><div class="n-brief"></div>' +
+      '<div class="art-meta"><p class="by">' + avatar(x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><div class="acts">' + pushBox(x) + dots(x, true) + '</div></div><p class="art-n"><button type="button" class="lnk" data-act="why" data-v="' + x.id + '">' + t('wy_why') + '</button>' + arrowsButton() + (COMM ? '<button type="button" class="lnk comm-l" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + ' ›</button>' : '') + '</p>' +
       (x.topic ? aboutLine(x.topic) : x.mine ? '<div class="slot opts"><button type="button" class="lnk" data-act="about-open">' + t('about_go') + '</button></div>' : '') + '</article>';
   }
   /* « En bref » : le résumé des commentaires, écrit par l'IA quand on le demande (server/posts.py, summary). Le bouton ne se montre que si l'IA est
@@ -729,11 +767,11 @@
       api('POST', 'links/' + x.id + '/photo').then(function (d) {
         var el = main.querySelector('[data-kind="link"][data-id="' + x.id + '"]');
         x.image = d.image; x.title = d.title; x.typed = d.typed;
-        if (d.image && el) el.outerHTML = el.matches('.art') ? articlePage(x) : el.matches('.hero') ? hero(x) : newsCard(x, el.matches('.numbered'));
+        if (d.image && el && !el.querySelector('.n-brief').firstChild) el.outerHTML = el.matches('.art') ? articlePage(x) : newsCard(x);          /* un résumé ouvert reste ouvert */
       }, function () {});
     });
   }
-  function post(x) { return x.type === 'link' ? newsCard(x, 0) : x.type === 'blog' ? blogCard(x) : opinion(x); }
+  function post(x) { return x.type === 'link' ? newsCard(x) : x.type === 'blog' ? blogCard(x) : opinion(x); }
   /* Écrire un texte long. Le brouillon reste sur l'appareil : changer d'écran ou fermer la page ne fait rien perdre. */
   function draft() { var d = null; try { d = JSON.parse(load(DRAFT) || 'null'); } catch (err) {} return d && d.who === ME.pseudo && (d.title || d.text) ? d : null; }
   function keepDraft(f) { store(DRAFT, JSON.stringify({ who: ME.pseudo, section: f.section.value, title: f.title.value, text: f.long.value })); }
@@ -762,7 +800,7 @@
   function grow(area) { area.style.height = 'auto'; area.style.height = Math.min(area.scrollHeight + area.offsetHeight - area.clientHeight, 240) + 'px'; }
   function closeWrite(f) { f.reset(); grow(f.text); f.classList.remove('open'); f.querySelector('.err').textContent = f.querySelector('[data-count]').textContent = ''; f.text.blur(); }
   function shareForm(topic) {
-    return '<form class="form card" data-form="share" data-topic="' + (topic || '') + '" data-section="' + (topic ? talk.section : '') + '"><label>' + t('share_url') + '<input name="url" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://"></label><p class="mut small sh-press">' + t('sh_press') + ' ' + mediasLink() + '</p><div class="look" aria-live="polite"></div><p class="err" role="alert"></p><div class="go"><button class="btn" type="submit">' + t('publish') + '</button><button type="button" class="lnk" data-act="unshare">' + t('cancel') + '</button></div></form>';
+    return '<form class="form card" data-form="share" data-topic="' + (topic || '') + '" data-section="' + (topic ? talk.section : '') + '"><p class="dest">' + t('dest') + '<small>' + t('dest_s') + (COMM ? ' <a href="communautes.html#une">' + t('dest_c') + '</a>' : '') + '</small></p><label>' + t('share_url') + '<input name="url" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://"></label><p class="mut small sh-press">' + t('sh_press') + ' ' + mediasLink() + '</p><div class="look" aria-live="polite"></div><p class="err" role="alert"></p><div class="go"><button class="btn" type="submit">' + t('propose') + '</button><button type="button" class="lnk" data-act="unshare">' + t('cancel') + '</button>' + shareLeft() + '</div></form>';
   }
   /* La liste des médias dont on peut partager un article (server/medias.py). Le pays de la personne vient en premier. */
   var MEDIAS = null;
@@ -837,7 +875,7 @@
     f.querySelector('[type=submit]').disabled = !a.left;
   }
   function shareButton() { return '<button type="button" class="btn quiet" data-act="share">' + t('share') + '</button>'; }
-  function shareLeft() { return ME.complete ? '<small id="share-left">' + t('n_left', num(BAL.articles)) + '</small>' : ''; }          /* à la Une : ce qu'il reste à partager */
+  function shareLeft() { return ME.complete ? '<small id="share-left">' + t('n_left', num(BAL.articles)) + '</small>' : ''; }
   function empty(text) { return '<p class="empty">' + esc(text) + '</p>'; }
 
   /* ------------------------------------------------------------ Popularité, écran 1 : noter, une carte à la fois */
@@ -1330,23 +1368,32 @@
           : '<div class="empty"><p>' + t('hot_none', t('p_' + d.period)) + '</p><p style="margin-top:12px"><a class="btn" href="#rate">' + t('rank_go') + '</a></p></div>');
     });
   }
-  /* Les points chauds de l'actualité : la même carte, avec les articles. Un thème par bloc, une case par article ; sa taille dit le nombre
-     de participants (▲ et ▼ réunis) depuis trois jours, sa couleur la part de ▲. Ce sont les ▲ et les ▼ de la Une, rien d'autre (server/posts.py). */
+  /* Les points chauds de l'actualité : les articles qui font réagir depuis trois jours (server/posts.py, hot). D'abord une liste, chaque article une fois, avec
+     son nombre de réactions (▲ et ▼ réunis) et, à partir de cinq participants, la part de ▲. La même carte que dans Popularité s'ouvre en option quand
+     elle a de quoi comparer : au moins MAP.all articles, dont MAP.told avec une couleur. */
+  var MAP = { all: 6, told: 3 };
   function shareLv(share) { return share >= 80 ? 4 : share >= 60 ? 3 : share >= 40 ? 2 : share >= 20 ? 1 : 0; }
+  function heatMark(n, share) { return t(n > 1 || (n === 0 && LANG === 'en') ? 'heat_rn' : 'heat_r1', num(n), num(uneDays())) + (share === null ? '' : ' · ' + t('heat_pc', pct(share))); }
+  function told(r) { return r.share !== null; }
   function viewHeat() {
     return api('GET', 'links/hot').then(function (d) {
-      var rising = [];
-      d.groups.forEach(function (g) { rising = rising.concat(g.rows.filter(function (r) { return r.day > 0; })); });
-      rising.sort(function (a, b) { return b.day - a.day || b.new - a.new; });
-      d.news = true; hotSeen = d;
-      return '<h1 class="sr">' + t('heat') + '</h1><p class="sub heat-p">' + t('heat_sub', d.days) + '</p>' +
-        (d.groups.length ? '<div class="hm" id="hm" role="group" aria-label="' + esc(t('heat')) + '"></div>' +
+      var names = d.groups.map(function (g) { return [g.group, t(g.group)]; }), rows, all, groups, map, rising;
+      function flat(list) { return [].concat.apply([], list.map(function (g) { return g.rows; })).sort(function (a, b) { return b.new - a.new || (a.at < b.at ? 1 : -1); }); }
+      if (!names.some(function (n) { return n[0] === S.heat; })) S.heat = '';
+      all = flat(d.groups); groups = d.groups.filter(function (g) { return !S.heat || g.group === S.heat; }); rows = flat(groups);
+      map = rows.length >= MAP.all && rows.filter(told).length >= MAP.told;
+      hotSeen = { news: true, days: d.days, enough: d.enough, groups: groups };
+      rows.forEach(function (r) { r.hot = true; r.mark = heatMark(r.new, r.share); });
+      rising = rows.filter(function (r) { return r.day > 0; }).sort(function (a, b) { return b.day - a.day || b.new - a.new; });
+      return feedHead(t(all.length && !all.some(told) ? 'heat_low' : 'heat'), true, names.length > 1 ? filterButton('heat-th', t('heat_th'), S.heat, [['', t('heat_every')]].concat(names)) : '',
+        S.heat ? esc(t('heat_in', t(S.heat), num(all.length))) : t('heat_sub', words(d.days)), infoButton('heat') + (map ? '<button type="button" class="lnk hm-go" data-act="heat-map">' + t(S.map ? 'heat_list' : 'heat_map') + '</button>' : '')) +
+        (!rows.length ? '<div class="empty"><p>' + t('heat_none', d.days) + '</p><p style="margin-top:12px"><a class="btn quiet" href="#news" data-act="feed-go" data-v="top">' + t('heat_go') + '</a></p></div>' : !map || !S.map ? '<ol id="list" class="nlist">' + rows.map(newsCard).join('') + '</ol>' :
+          '<div class="hm" id="hm" role="group" aria-label="' + esc(t('heat')) + '"></div>' +
           '<p class="hm-lg"><span class="hm-sc"><span>▼</span><i aria-hidden="true">' + VAL.map(function (v, i) { return '<u data-lv="' + i + '"></u>'; }).join('') + '</i><span>▲</span></span><span>' + t('heat_size') + '</span></p>' +
-          '<p class="sub">' + t('heat_how', d.enough) + '</p>' +
+          '<p class="sub">' + t('heat_how', d.enough) + (rows.some(function (r) { return r.typed; }) ? ' ' + t('heat_typed') : '') + '</p>' +
           (rising.length ? '<div class="hm-two heat-up"><section><h2>' + t('heat_up') + '</h2><ol>' + rising.slice(0, 3).map(function (r) {
             return '<li><a href="#link/' + r.id + '"><span>' + esc(r.title) + '</span><small>' + t('heat_day', num(r.day)) + ' · ' + t('heat_all', num(r.new), d.days) + '</small></a></li>';
-          }).join('') + '</ol></section></div>' : '')
-          : '<div class="empty"><p>' + t('heat_none', d.days) + '</p><p style="margin-top:12px"><a class="btn" href="#news">' + t('heat_go') + '</a></p></div>');
+          }).join('') + '</ol></section></div>' : '')) + viewsEnd('heat');
     });
   }
   /* La carte se dessine une fois l'écran en place : il faut sa largeur, et la place qui reste jusqu'en bas de l'écran
@@ -1376,12 +1423,12 @@
     }));
     box.innerHTML = groups.map(function (g) {
       place(g.rows, g.read);
-      return '<section class="hm-g" style="' + hotBox(g, W, H) + '" aria-label="' + esc(g.name) + '"><p class="hm-h" aria-hidden="true"><span>' + g.name + '</span><small>' + (d.news ? many('heat_one', 'heat_n', g.all) : many('n_rating', 'n_ratings', g.all)) + '</small></p><div class="hm-in">' +
+      return '<section class="hm-g" style="' + hotBox(g, W, H) + '" aria-label="' + esc(g.name) + '"><p class="hm-h" aria-hidden="true"><span>' + g.name + '</span><small>' + (d.news ? many('heat_s1', 'heat_sn', g.all) : many('n_rating', 'n_ratings', g.all)) + '</small></p><div class="hm-in">' +
         g.rows.map(function (o) {
           var r = o.r, count = d.news ? many('heat_one', 'heat_n', r.new) : many('n_rating', 'n_ratings', r.new), told = d.news ? r.share !== null : r.verdict !== null;
           var lv = d.news ? shareLv(r.share) : VAL.indexOf(r.verdict), said = d.news ? t('heat_box', r.title, count, r.share) : t('hot_box', r.title, count, verdict(r.verdict), sign(r.mean, 1));
           return '<a class="hm-c" href="#' + (d.news ? 'link/' : 'topic/') + r.id + '" ' + (told ? 'data-lv="' + lv + '"' : 'data-ch="x"') + ' style="' + hotBox(o, g.read.iw, g.read.ih) + '" aria-label="' + esc(told ? said : r.title + (LANG === 'fr' ? ' : ' : ': ') + count) + '">' +
-            '<span class="hm-t"><b>' + esc(r.title) + '</b><small>' + (!told ? count : d.news ? r.share + ' % ▲' : sign(r.mean, 1)) + '</small>' + (r.image && (told || o.w >= 125 || o.w < 104 && o.h >= 112) && hotPic(o.w, o.h, o.len) ? '<img' + (!d.news && /\.svg|\.png/.test(r.image) && (S.kind === 'things' || /\.svg/.test(r.image)) ? ' class="logo"' : '') + ' src="' + esc(r.image) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span></a>';
+            '<span class="hm-t"><b>' + esc(r.title) + (r.typed ? ' *' : '') + '</b><small>' + (!told ? count : d.news ? r.share + ' % ▲' : sign(r.mean, 1)) + '</small>' + (r.image && (told || o.w >= 125 || o.w < 104 && o.h >= 112) && hotPic(o.w, o.h, o.len) ? '<img' + (!d.news && /\.svg|\.png/.test(r.image) && (S.kind === 'things' || /\.svg/.test(r.image)) ? ' class="logo"' : '') + ' src="' + esc(r.image) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span></a>';
         }).join('') + '</div></section>';
     }).join('');
   }
@@ -1596,7 +1643,7 @@
     body.innerHTML = '<div class="slot opts">' + shareButton() + '</div><div id="list"></div>';
     return api('GET', 'links?topic=' + id).then(function (d) {
       if (!$('list') || topic.id !== id) return;
-      $('list').innerHTML = d.items.length ? '<ol class="nlist">' + d.items.map(function (x) { x.topic = null; return newsCard(x, 0); }).join('') + '</ol>' : empty(t('no_press'));
+      $('list').innerHTML = d.items.length ? '<ol class="nlist">' + d.items.map(function (x) { x.topic = null; return newsCard(x); }).join('') + '</ol>' : empty(t('no_press'));
       topic.links = Math.max(d.items.length, d.more ? topic.links : 0); $('t-tabs').innerHTML = topicTabs();
     }, oops);
   }
@@ -1696,7 +1743,7 @@
   function showOpinions(d, all) {    /* ce que le serveur a trouvé dans Opidia, rayon par rayon (server/posts.py, search) */
     function part(name, list, open, each, close) { return list.length ? '<section>' + (all ? '<h2 class="h">' + t('s_' + name) + '</h2>' : '') + open + list.map(each).join('') + close + '</section>' : ''; }
     return part('people', d.people, '<ul class="o-people">', function (a) { return '<li><a href="#u/' + encodeURIComponent(a.pseudo) + '">' + avatar(a.pseudo, 'sm') + '<b>' + esc(a.pseudo) + '</b><span aria-hidden="true">›</span></a></li>'; }, '</ul>') +
-      part('links', d.links, '<ol class="nlist">', function (x) { return newsCard(x, 0); }, '</ol>') +
+      part('links', d.links, '<ol class="nlist">', function (x) { return newsCard(x); }, '</ol>') +
       part('posts', d.posts, '<ol class="flist">', opinion, '</ol>') +
       part('blogs', d.blogs, '<ol class="flist">', blogCard, '</ol>') || '<p class="' + (all ? 'sub none-too' : 'empty') + '">' + t(all ? 'o_none_all' : 'o_none') + '</p>';
   }
@@ -1705,10 +1752,9 @@
     return api('GET', { news: 'links', feed: 'feed', blog: 'blogs' }[name] + '?sort=' + S[name] + '&page=' + page + (name === 'news' && S.sec ? '&section=' + S.sec : '') +
       (name === 'news' && S.news === 'mine' && READ.at ? '&at=' + READ.at + (READ.far ? '&far=1' : '') : ''));
   }
-  /* La Une : ce sont les gens qui la font. Le meilleur score est en grand, les suivants ont leur numéro (server/une.py).
+  /* La Une : ce sont les gens qui la font. Le premier du classement passe en tête, puis viennent les articles classés et ceux à départager (server/une.py).
      Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » « Pour vous » est une autre liste, à côté : les catégories et
      les journaux que la personne a choisis elle-même. Aucun réglage ne change la Une. Le menu des catégories réduit la liste montrée à une seule.
-     Au-dessus, les communautés de la personne, ou de quoi créer la première (communautes.html).
      Entre deux pages, l'ordre peut bouger (un ▲ arrive, l'heure tourne) : un article déjà à l'écran n'est pas montré une seconde fois. */
   /* « Mes suivis » (server/suivis.py) : garder une page pour y revenir et voir ce qui change. SAVED : ce que la personne suit, pour dessiner le
      bouton sans rien demander au serveur. Suivre n'est pas noter : aucun résultat n'en dépend, et personne d'autre ne le voit. */
@@ -1726,7 +1772,7 @@
       lookAgain(links);
       return toMore() + '<h1 class="h" tabindex="-1">' + t('fo_t') + '</h1><p class="sub">' + t('fo_sub') + '</p>' + (d.items.length ? '' : empty(t('fo_empty'))) +
         (pages.length ? '<h2 class="h">' + t('fo_topics') + '</h2><ul class="sv">' + pages.map(savedRow).join('') + '</ul>' : '') +
-        (links.length ? '<h2 class="h">' + t('fo_links') + '</h2><ol class="nlist">' + links.map(function (x) { return newsCard(x, 0); }).join('') + '</ol>' : '');
+        (links.length ? '<h2 class="h">' + t('fo_links') + '</h2><ol class="nlist">' + links.map(function (x) { return newsCard(x); }).join('') + '</ol>' : '');
     });
   }
   var MINE = { papers: [], sections: [], themes: [], pile: { themes: [] } };          /* ce que la personne a choisi pour « Pour vous », d'après la dernière liste reçue */
@@ -1736,16 +1782,11 @@
   function readAgain() { READ = { at: 0, since: 0, far: false }; }
   /* Le texte qui présente un écran s'affiche en entier la première fois qu'on y vient sur cet appareil. Ensuite il se range derrière un « i », et
      il reste l'action. FIRST garde la réponse tant que l'app est ouverte : le texte ne disparaît pas sous les yeux. */
-  var FIRST = {}, LEADS = { news: ['news_t', 'news_sub'], feed: ['feed_t', 'feed_sub'], blog: ['blog_t', 'blog_sub'] };
+  var FIRST = {}, LEADS = { feed: ['feed_t', 'feed_sub'], blog: ['blog_t', 'blog_sub'] };
   function firstTime(name) { if (!(name in FIRST)) { FIRST[name] = !load('opidia-vu-' + name); store('opidia-vu-' + name, '1'); } return FIRST[name]; }
   function leadText(name) { return '<b>' + t(LEADS[name][0]) + '</b> ' + t(LEADS[name][1], num(MAX_BLOG)); }
   function leadInfo(name) { return '<button type="button" class="info" data-act="lead" data-v="' + name + '" aria-label="' + esc(t('info')) + '" title="' + esc(t('info')) + '">i</button>'; }
   function lead(name, action) { return firstTime(name) ? '<div class="lead-in"><p>' + leadText(name) + '</p>' + action + '</div>' : '<div class="lead-s">' + leadInfo(name) + action + '</div>'; }
-  function newsHow() { return '<span class="how"><button type="button" class="lnk" data-act="une">' + t('un_t') + '</button>' + arrowsButton() + '</span>'; }
-  function commCard(list) {
-    if (!COMM) return '';
-    return list.length ? '' : '<div class="cm-0"><p><b>' + t('cm_t') + '</b> ' + t('cm_sub') + '</p><a class="btn" href="communautes.html">' + t('cm_new') + '</a></div>';          /* qui a déjà une communauté la trouve dans l'en-tête */
-  }
   function flip(list, v) { return list.indexOf(v) > -1 ? list.filter(function (x) { return x !== v; }) : list.concat([v]); }
   function themeNames(list) { return list.map(function (k) { return t('th-' + k); }); }
   function mineNames() { return MINE.sections.map(function (s) { return t(s); }).concat(MINE.papers); }
@@ -1762,7 +1803,7 @@
   function mineDraw(focus) {
     var n = TH.order.length, tenth = TH.pct / 10, pile = PAPERS.pile.themes, known = PAPERS.known.filter(function (p, i) { return TH.more || i < PAPERS_TOP || TH.papers.indexOf(p.id) > -1; });
     function toggle(act, v, on, label) { return '<button type="button" data-act="' + act + '" data-v="' + esc(v) + '" aria-pressed="' + on + '">' + esc(label) + '</button>'; }
-    thShow('<h2 id="pop-t">' + t('nw_mine_b') + '</h2><p class="mut small">' + t('nw_mine_sub') + '</p><h3>' + t('th_b') + '</h3><p class="mut small">' + t(n >= TH_MOST ? 'th_full' : 'th_how') + '</p>' + thChips(PAPERS.all_themes, t('th_b')) +
+    thShow('<h2 id="pop-t">' + t('nw_mine_b') + '</h2><p class="mut small">' + t('nw_mine_sub') + '</p><h3>' + t('th_b') + '</h3><p class="mut small">' + t(n >= TH_MOST ? 'th_full' : 'th_how') + '</p>' + thChips(PAPERS.all_themes, t('th_b')) + mineNow() +
       (pile.length && pile.join() !== TH.order.join() ? '<p class="small">' + esc(t('nw_known', themeNames(pile).join(', '))) + ' <button type="button" class="lnk" data-act="nw-same">' + t('nw_take') + '</button></p>' : '') +
       '<h3>' + t('nw_share_q') + '</h3><fieldset class="th-pct"' + (n ? '' : ' disabled') + '>' + seg('th-pct', t('nw_share_q'), n ? String(TH.pct) : '', [0, 10, 20, 30].map(function (v) { return [String(v), pct(v)]; })) + '<p class="mut small" aria-live="polite">' + t(!n ? 'nw_d' : tenth > 1 ? 'nw_d2' : 'nw_d' + tenth, tenth) + '</p></fieldset>' +
       '<h3>' + t('nw_sig_t') + '</h3><div class="wl-list"><label><input type="checkbox" data-act="nw-sig"' + (TH.signals ? ' checked' : '') + '><span>' + t('nw_sig') + '</span></label></div><p class="mut small">' + t('nw_sig_s') + '</p>' +
@@ -1777,46 +1818,63 @@
       if (route === 'news') { window.scrollTo(0, 0); render(true); }
     });
   }
-  /* Au-dessus de la liste : sans réglage, ce qu'elle est ; avec des thèmes, lesquels et ce qui est vraiment à l'écran */
-  function mineCount(whys) {
-    function n(why) { return whys.filter(function (w) { return w === why; }).length; }
-    return many('nw_on_1', 'nw_on_n', n('theme')) + (n('discovery') ? ' · ' + many('nw_disc_1', 'nw_disc_n', n('discovery')) : '');
+  /* Dans « Mes choix » : ce que la sélection montre vraiment en ce moment, et les thèmes qui n'ont pas d'article. Rien si elle n'est pas à l'écran. */
+  function mineNow() {
+    var list = route === 'news' && S.news === 'mine' && MINE.themes.length && $('list');
+    if (!list) return '';
+    function n(why) { return list.querySelectorAll('[data-why="' + why + '"]').length; }
+    return '<p class="mut small">' + t('nw_now', many('nw_on_1', 'nw_on_n', n('theme')) + (n('discovery') ? ' · ' + many('nw_disc_1', 'nw_disc_n', n('discovery')) : '')) + (MINE.zero.length ? ' ' + esc(t('nw_zero', themeNames(MINE.zero).join(', '))) : '') + '</p>';
   }
-  function mineNote(d) {
-    var pile = d.pile.themes, picked = mineNames(), only = picked.length ? esc(t('nw_on', picked.join(', '))) : '';
-    if (d.themes.length) return '<p class="note-l"><b>' + esc(themeNames(d.themes).join(' · ')) + '</b><br><span id="nw-n">' + mineCount(d.items.map(function (x) { return x.pick.why; })) + '</span>' + (d.zero.length ? ' · ' + esc(t('nw_zero', themeNames(d.zero).join(', '))) : '') + (only ? '<br>' + only : '') + '</p>';
-    return '<div class="fil-now nw-start"><p>' + (only || t('nw_latest')) + (pile.length ? ' <span class="mut">' + esc(t('nw_known', themeNames(pile).join(', '))) + '</span>' : '') + '</p>' +
-      '<button type="button" class="btn" data-act="' + (pile.length ? 'nw-take' : 'nw-mine') + '">' + t(pile.length ? 'nw_take' : 'nw_pick') + '</button></div>';
+  /* Sans thème : proposer d'en choisir, ou de reprendre ceux des cartes à noter. Les articles, eux, sont déjà là. */
+  function mineStart(pile) {
+    return '<div class="fil-now nw-start"><p>' + (pile.length ? esc(t('nw_known', themeNames(pile).join(', '))) : t('nw_start')) + '</p><button type="button" class="btn quiet" data-act="' + (pile.length ? 'nw-take' : 'nw-mine') + '">' + t(pile.length ? 'nw_take' : 'nw_pick') + '</button></div>';
   }
   /* Sous la liste : la suite, ou la fin. Elle s'arrête là où les choix s'arrêtent : elle ne s'élargit pas toute seule. */
   function mineAfter(d, next, any) {
     var picked = MINE.themes.length || mineNames().length;
-    return moreButton(d, next) || '<div class="nw-end"><p>' + t(any ? 'nw_end' : S.sec ? 'nw_none_sec' : picked ? 'nw_empty' : 'news_empty') + '</p><div>' + (picked ? '<button type="button" class="btn quiet" data-act="nw-mine">' + t('nw_wide') + '</button>' : '') +
+    return moreButton(d, next) || '<div class="nw-end"><p>' + t(any ? 'nw_end' : S.sec ? 'nw_none_sec' : picked ? 'nw_empty' : 'news_empty') + '</p><div>' + (picked ? '<button type="button" class="btn quiet" data-act="nw-mine">' + t(any ? 'nw_adj' : 'nw_wide') + '</button>' : '') +
       (d.older ? '<button type="button" class="btn quiet" data-act="more" data-v="0" data-far>' + t('nw_far') + '</button>' : '') + '<button type="button" class="btn quiet" data-act="feed-go" data-v="top">' + t('nw_top') + '</button></div></div>';
   }
-  function newsItems(d, after) {
-    var top = S.news === 'top';
-    return d.items.filter(function (x, i) { return after ? !main.querySelector('[data-kind="link"][data-id="' + x.id + '"]') : !top || i; }).map(function (x) { return newsCard(x, top && d.ranked > 0); }).join('');
+  /* Les articles d'une page de la liste, chacun une seule fois. À la Une : le premier du classement est mis en avant (une place, x.rank, vient toujours du
+     serveur), et un titre sépare les articles classés de ceux qui restent à départager. */
+  function newsItems(d) {
+    var top = S.news === 'top', seen = {};
+    return d.items.filter(function (x) {
+      if (seen[x.id] || main.querySelector('#list [data-kind="link"][data-id="' + x.id + '"]') && !d.fresh) return false;
+      return (seen[x.id] = true);
+    }).map(function (x) {
+      x.top = top && x.rank === 1;
+      x.mark = x.top ? t(S.sec ? 'n_top_sec' : 'n_top', S.sec && t(S.sec)) : x.found ? t('n_found') : '';
+      return newsCard(x) + (top && x.rank && x.rank === d.ranked ? '<li class="n-sep" role="presentation"><h2>' + t('n_rest') + '</h2></li>' : '');
+    }).join('');
   }
-  /* Sous les filtres : sur combien de jours le classement compte, et, tant qu'il est court, où il en est */
-  function uneNote(d) {
-    var days = num(BAL.rules.une.hours / 24);
-    return S.news !== 'top' || !d.items.length ? '' : '<p class="note-l">' + (d.ranked >= BAL.rules.une.first ? t('un_days', days) : d.ranked ? t(d.ranked > 1 ? 'un_few' : 'un_few_one', num(d.ranked), days) : t('un_none', num(BAL.rules.une.enough), days)) + '</p>';
+  /* Au bout d'une vue de la Une : les deux autres */
+  function viewsEnd(here) {
+    return '<div class="fh-end">' + ['top', 'heat', 'recent'].filter(function (v) { return v !== here; }).map(function (v) { return '<button type="button" data-act="view" data-v="' + v + '">' + t(VIEWS[v]) + '</button>'; }).join('') + '</div>';
+  }
+  var VIEWS = { top: 'vw_top', heat: 'heat', recent: 'n_recent' };
+  function viewsPopup() {
+    var here = route === 'heat' ? 'heat' : S.news, days = words(uneDays());
+    popup('<h2 id="pop-t">' + t('vw_t') + '</h2><ul class="views">' + Object.keys(VIEWS).map(function (v) {
+      return '<li><button type="button" data-act="view" data-v="' + v + '"' + (v === here ? ' aria-current="true"' : '') + '><span><b>' + t(VIEWS[v]) + '</b><small>' + t('vw_' + v + '_s', days) + '</small></span><i aria-hidden="true">' + (v === here ? '✓' : '›') + '</i></button></li>';
+    }).join('') + '</ul><div class="pop-go"><button type="button" class="btn quiet" data-act="pop-close">' + t('close') + '</button></div>');
   }
   function viewNews() {
     if (Date.now() - READ.since > 18e5) readAgain();
-    return Promise.all([listPage('news', 0), COMM ? api('GET', 'groupes').then(null, function () { return { items: [] }; }) : { items: [] }]).then(function (got) {
-      var d = got[0], mine = S.news === 'mine', picked, first = firstTime('news'), slot = '<div class="slot" id="share-slot"></div>', go = '<div class="share-go">' + shareLeft() + shareButton() + '</div>';
+    return listPage('news', 0).then(function (d) {
+      var mine = S.news === 'mine', top = S.news === 'top', first = d.items[0], cats = [['', t('nw_all')]].concat(SECTIONS.map(function (s) { return [s, t(s)]; })), ranked, picked, head;
+      lookAgain(d.items); d.fresh = true;
       if (mine) {
-        MINE = { papers: d.papers, sections: d.sections, themes: d.themes, pile: d.pile };
+        MINE = { papers: d.papers, sections: d.sections, themes: d.themes, pile: d.pile, zero: d.zero };
         if (!READ.at) READ = { at: d.at, since: Date.now(), far: false };
+        picked = themeNames(MINE.themes).concat(MINE.themes.length ? [] : mineNames());
+        return feedHead(t('fh_mine'), false, '<button type="button" class="fh-b" data-act="nw-mine" aria-haspopup="dialog">' + ico('filter') + '<span>' + t('nw_mine_b') + '</span></button>', picked.length ? esc(picked.join(' · ')) : t('fh_mine_s'), filterButton('nw-sec', t('nw_sec'), S.sec, cats, true)) +
+          (MINE.themes.length ? '' : mineStart(d.pile.themes)) + '<ol id="list" class="nlist">' + newsItems(d) + '</ol><div id="nw-after">' + mineAfter(d, 1, d.items.length) + '</div>';
       }
-      picked = mine ? MINE.themes.length + mineNames().length : 0;
-      lookAgain(d.items);
-      return '<h1 class="sr">' + t(FEED[S.news]) + '</h1>' + (first ? '<div class="lead-in"><p>' + leadText('news') + newsHow() + '</p>' + go + '</div>' + slot : '') + commCard(got[1].items) +
-        '<div class="pf-row nw-row' + (mine ? ' mine' : '') + '">' + picker('nw-sec', t('nw_sec'), S.sec, [['', t('nw_all')]].concat(SECTIONS.map(function (s) { return [s, t(s)]; }))) + (first ? '' : leadInfo('news')) + (mine ? '<button type="button" class="fil-b" data-act="nw-mine" aria-haspopup="dialog"' + (picked ? ' data-on' : '') + '>' + ico('filter') + '<span>' + t('nw_mine_b') + (picked ? ' (' + picked + ')' : '') + '</span></button>' : '') + (first ? '' : go) + '</div>' + (first ? '' : slot) +
-        (mine ? mineNote(d) + '<ol id="list" class="nlist">' + newsItems(d) + '</ol><div id="nw-after">' + mineAfter(d, 1, d.items.length) + '</div>' :
-          uneNote(d) + (d.items.length ? (S.news === 'top' ? hero(d.items[0]) : '') + '<ol id="list" class="nlist">' + newsItems(d) + '</ol>' + moreButton(d, 1) : empty(t(S.sec ? 'nw_none_sec' : 'news_empty'))));
+      ranked = top && !!first && first.rank === 1;
+      head = feedHead(t(!top ? 'n_recent' : ranked ? 'vw_top' : 'fh_prop'), true, filterButton('nw-sec', t('nw_sec'), S.sec, cats), t(!top ? 'fh_recent_s' : ranked ? 'fh_rank_s' : 'fh_prop_s', words(uneDays())), top ? arrowsButton() : infoButton('recent'));
+      return head + (d.items.length ? '<ol id="list" class="nlist">' + newsItems(d) + '</ol>' + moreButton(d, 1) : empty(t(S.sec ? 'nw_none_sec' : 'news_empty'))) + viewsEnd(S.news) +
+        (COMM && top ? '<div class="cm-0"><p><b>' + t('cm_t') + '</b> ' + t('cm_sub') + '</p><a class="btn quiet" href="communautes.html#une">' + t('cm_new') + '</a></div>' : '');
     });
   }
   function viewFeed() {
@@ -2343,7 +2401,7 @@
       if (name === 'search') find();
       if (name === 'rate') drawDeck();
       if (name === 'hot' || name === 'heat') drawHot();
-      document.title = (name === 'topic' ? topic.title : (main.querySelector('h1') || {}).textContent || 'Opidia') + ' · Opidia';
+      document.title = (name === 'topic' ? topic.title : ((main.querySelector('h1') || {}).textContent || 'Opidia').replace('\u2060', '')) + ' · Opidia';
       if (moved) { window.scrollTo(0, /^(rank|hot|feed|news|reco|search)$/.test(name) || hash === 'blog' ? top : 0); if (started) (name === 'search' && !S.q ? $('q') : main).focus({ preventScroll: true }); }
       started = true;
     }, function (err) {
@@ -2631,20 +2689,21 @@
       }, oops);
     },
     info: function (el, v) {
-      var title = { pile: t('pl_t'), papers: t('pp_t') }[v] || t('info_' + v + '_t');
-      popup('<h2 id="pop-t">' + title + '</h2><p>' + (v === 'rank' ? whoRated() : t('info_' + v)) + '</p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">' + t('ok') + '</button></div>');
+      var title = { pile: t('pl_t'), papers: t('pp_t'), heat: t('heat') }[v] || t('info_' + v + '_t');
+      popup('<h2 id="pop-t">' + title + '</h2><p>' + (v === 'rank' ? whoRated() : v === 'heat' ? t('info_heat', words(uneDays()), words(BAL.rules.une.enough)) : t('info_' + v)) + '</p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">' + t('ok') + '</button></div>');
     },
-    /* « En bref » sur un article : son résumé, écrit par l'IA quand on le demande (server/posts.py, brief). Rien n'est demandé avant ce geste. */
+    /* « En bref » sur un article : son résumé, écrit par l'IA quand on le demande (server/posts.py, brief). Rien n'est demandé avant ce geste. Chaque carte a
+       sa zone : une réponse lente s'écrit dans la sienne, jamais dans une autre. Le bouton reste là : il referme le résumé, et le rouvre sans le redemander. */
     brief: function (el, v) {
-      var box = $('brief');
-      if (el.disabled || !box) return;
-      el.disabled = true; box.innerHTML = '<p class="mut small">' + t('brief_wait') + '</p>';
+      var box = el.closest('.ncard, .art').querySelector('.n-brief');
+      if (box.firstChild) { box.hidden = !box.hidden; el.setAttribute('aria-expanded', String(!box.hidden)); return; }
+      el.setAttribute('aria-expanded', 'true'); box.innerHTML = '<p class="mut small" role="status">' + t('brief_wait') + '</p>';
       api('POST', 'links/' + v + '/brief').then(function (d) {
+        var paper = esc(LINKS[v] ? paperOf(LINKS[v]) : d.source);
         if (!box.isConnected) return;
-        el.hidden = true;
-        box.innerHTML = '<section class="tldr-box" tabindex="-1"><h3>' + ico('spark') + t('tldr') + '</h3>' + (d.text ? '<p dir="auto">' + esc(d.text) + '</p><p class="mut small">' + t('brief_by', esc(d.source)) + '</p>' : '<p>' + t('brief_none', esc(d.source)) + '</p>') + (d.themes.length ? '<p class="mut small">' + t('brief_th', esc(themeNames(d.themes).join(', '))) + '</p>' : '') + '</section>';
-        box.firstChild.focus({ preventScroll: true });
-      }, function (err) { el.disabled = false; box.innerHTML = ''; oops(err); });
+        box.innerHTML = '<section class="tldr-box" tabindex="-1"><h3>' + ico('spark') + t('tldr') + '</h3>' + (d.text ? '<p dir="auto">' + esc(d.text) + '</p><p class="mut small">' + t('brief_by', paper) + '</p>' : '<p>' + t('brief_none', paper) + '</p>') + (d.themes.length ? '<p class="mut small">' + t('brief_th', esc(themeNames(d.themes).join(', '))) + '</p>' : '') + '</section>';
+        if (!box.hidden) { box.firstChild.focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' }); }
+      }, function (err) { box.innerHTML = ''; box.hidden = false; el.setAttribute('aria-expanded', 'false'); oops(err); });
     },
     tldr: function (el) {
       var box = $('tldr'), target = talk.target;
@@ -2717,7 +2776,7 @@
         if (on) toast(t('fo_done'), t('fo_see'), function () { location.hash = 'saved'; }); else toast(t('fo_off'));
       }, function (err) { el.disabled = false; oops(err); });
     },
-    lead: function (el, v) { popup('<p class="lead-p">' + leadText(v) + '</p>' + (v === 'news' ? newsHow() : '') + '<div class="pop-go"><button type="button" class="btn" data-act="pop-close">' + t('close') + '</button></div>'); },
+    lead: function (el, v) { popup('<p class="lead-p">' + leadText(v) + '</p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">' + t('close') + '</button></div>'); },
     'nw-cat': function (el, v) { thSet({ sections: flip(TH.sections, v) }, '[data-act="nw-cat"][data-v="' + v + '"]'); },
     'nw-paper': function (el, v) { thSet({ papers: flip(TH.papers, v) }, '[data-act="nw-paper"][data-v="' + v + '"]'); },
     'nw-papers': function () { thSet({ more: true }, '[data-act="nw-paper"]'); },
@@ -2737,11 +2796,10 @@
         listPage(name, page).then(function (d) {
           var html;
           if (route !== name) return;
-          html = name === 'news' ? newsItems(d, true) : d.items.map(post).join('');
-          if (!html && d.more && mine) { go(page + 1); return; }          /* tout ce qui vient est déjà à l'écran : la suite */
+          html = name === 'news' ? newsItems(d) : d.items.map(post).join('');
+          if (!html && d.more) { go(page + 1); return; }          /* tout ce qui vient est déjà à l'écran : la suite */
           $('list').insertAdjacentHTML('beforeend', html);
           if (!mine) { el.outerHTML = moreButton(d, page + 1); return; }
-          if ($('nw-n')) $('nw-n').textContent = mineCount([].map.call($('list').children, function (x) { return x.getAttribute('data-why'); }));
           $('nw-after').innerHTML = mineAfter(d, page + 1, $('list').children.length);
         }, function (err) { el.disabled = false; oops(err); });
       })(+v);
@@ -2749,6 +2807,15 @@
     retry: function () { render(); },
     back: function (el, v, e) { if (history.length > 1 && started) { e.preventDefault(); history.back(); } },
     'feed-go': function (el, v) { S.news = v; scrolls.news = 0; readAgain(); if (route === 'news') { window.scrollTo(0, 0); render(true); } },
+    views: function () { viewsPopup(); },
+    view: function (el, v) {          /* une autre vue de la Une : le choix des lecteurs, les points chauds, les derniers partages */
+      if ($('pop').open) $('pop').close();
+      if (v !== 'heat') S.news = v;
+      scrolls.news = scrolls.heat = 0; readAgain(); window.scrollTo(0, 0);
+      if (route === (v === 'heat' ? 'heat' : 'news')) render(true); else location.hash = v === 'heat' ? 'heat' : 'news';
+    },
+    'heat-map': function () { S.map = !S.map; render(true); },
+    reason: function (el, v) { if (LINKS[v]) reasonPopup(LINKS[v]); },
     'tab-go': function (el) { scrolls[el.getAttribute('href').slice(1)] = 0; readAgain(); if (el.getAttribute('href').slice(1) === route) { window.scrollTo(0, 0); render(true); } },
     rate: function (el) {
       var id = topic.id;
@@ -2776,15 +2843,17 @@
     push: function (el, v) {
       var box = el.closest('.push'), value = el.getAttribute('aria-pressed') === 'true' ? 0 : +v;
       api('PUT', 'push', { kind: box.getAttribute('data-kind'), id: box.getAttribute('data-id'), value: value }).then(function (d) {
-        box.querySelector('b').textContent = signed(d.score); box.setAttribute('data-on', d.my);
+        var x = LINKS[box.getAttribute('data-id')], n = d.une && d.une.up + d.une.down;
+        if (box.querySelector('b')) box.querySelector('b').textContent = signed(d.score);
+        box.setAttribute('data-on', d.my);
         box.querySelectorAll('[data-act="push"]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-v') === d.my)); });
         if (box.getAttribute('data-kind') !== 'link') return;
-        Object.assign(LINKS[box.getAttribute('data-id')] || {}, d);
-        if (d.my && !load('opidia-fleches')) { store('opidia-fleches', '1'); arrowsPopup(d.my > 0 ? '▲' : '▼'); }          /* la première flèche sur cet appareil : on dit ce qu'elle veut dire */
+        if (x) Object.assign(x, d);
+        if (x && x.hot && box.closest('.ncard')) box.closest('.ncard').querySelector('.n-mark').textContent = x.mark = heatMark(n, n >= BAL.rules.une.enough ? Math.round(100 * d.une.up / n) : null);
+        toast(t(!d.my ? 'ar_off' : d.my > 0 ? 'ar_on_1' : 'ar_on_2') + ' · ' + t('to_pub'));          /* où le geste compte */
       }, oops);
     },
     why: function (el, v) { if (LINKS[v]) whyPopup(LINKS[v]); },
-    arrows: function () { arrowsPopup(); },
     une: function () { unePopup(); },
     report: function (el) { var h = host(el); api('POST', 'report', { kind: h.getAttribute('data-kind'), id: h.getAttribute('data-id') }).then(function () { el.closest('.dots').remove(); toast(t('reported')); }, oops); },
     dots: function (el) {
@@ -2863,7 +2932,7 @@
     share: function (el) {          /* à la une et dans le fil, le formulaire s'ouvre sous le bouton ; sur un sujet, à sa place */
       var slot = $('share-slot') || el.closest('.slot');
       if (slot.id && slot.firstChild) { slot.innerHTML = ''; return; }
-      slot.innerHTML = shareForm(topic && topic.id); slot.className = 'slot'; slot.querySelector('input').focus();
+      slot.innerHTML = shareForm(topic && topic.id); slot.className = 'slot'; if (slot.id) window.scrollTo(0, 0); slot.querySelector('input').focus();
     },
     'blog-write': function () {
       var slot = $('write-slot'), f;
@@ -3045,7 +3114,7 @@
     document.addEventListener('touchstart', function (e) {
       var p = e.touches[0], el = e.target;
       from = null;
-      if (e.touches.length !== 1 || !$('sub').classList.contains('feeds') || $('sub').hidden || document.querySelector('dialog[open], .menu:not([hidden])')) return;
+      if (e.touches.length !== 1 || $('feeds').hidden || document.querySelector('dialog[open], .menu:not([hidden])')) return;
       if (p.clientX < 24 || p.clientX > innerWidth - 24 || !el.closest || el.closest('input, textarea, select, [contenteditable]') || aside(el)) return;
       if ([].some.call(main.querySelectorAll('input[type=text], input[type=url], textarea'), function (i) { return i.value; })) return;          /* un lien ou un texte est en train d'être écrit : il ne se perd pas */
       from = { x: p.clientX, y: p.clientY, at: Date.now() };
@@ -3061,13 +3130,11 @@
     }, { passive: true });
   })();
   document.addEventListener('error', function (e) {   /* une photo retirée par le journal ne laisse pas de trou : l'article s'affiche sans image */
-    var img = e.target, card = img.className === 'shot' && img.closest('.ncard, .hero');
+    var img = e.target, card = img.className === 'shot' && img.closest('.ncard');
     if (img.className !== 'shot') return;
-    if (card) card.classList.add(card.classList.contains('hero') ? 'noimg' : 'nopic');
+    if (card) card.classList.add('nopic');
     (img.closest('.n-pic') || img).remove();
   }, true);
-  $('sub').addEventListener('scroll', function () { this.classList.toggle('sn-back', this.scrollLeft > 6); }, { passive: true });
-  $('sub').addEventListener('wheel', function (e) { if (this.classList.contains('sn-more') && !e.deltaX && e.deltaY) { this.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });          /* à la souris : la molette fait défiler la ligne des fils */
   document.addEventListener('change', function (e) {
     if (e.target.name === 'section') { if (e.target.form.getAttribute('data-form') === 'blog') { keepDraft(e.target.form); blogsLeft(e.target.form); } else articlesLeft(e.target.form); }
     if (e.target.id === 'wl') { S.wiki = e.target.value; store('opidia-wiki', S.wiki); $('found-list').innerHTML = ''; find(); }
@@ -3075,6 +3142,7 @@
     if (e.target.id === 'th-land' && e.target.value) thSet({ land: e.target.value });
     if (e.target.id === 'pf-life') pileSet({ life: e.target.value });
     if (e.target.id === 'nw-sec') { S.sec = e.target.value; render(true); }
+    if (e.target.id === 'heat-th') { S.heat = e.target.value; render(true); }
     if (e.target.id === 'pf-order') { var o = { order: PILE.order, rules: PILE.rules }; orderSet(o, e.target.value); pileSet(o); }
     if (e.target.id === 'so') { S.sort = e.target.value; refreshBoard(); }
     if (e.target.id === 'role') goRole(e.target.value);

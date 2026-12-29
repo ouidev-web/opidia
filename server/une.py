@@ -177,7 +177,7 @@ def front(db, page: int, size: int, only=None) -> dict:
         items += list(db.links.find(dict(rest, _id={"$nin": shown})).sort("at", -1)
                       .skip(max(0, start - len(order))).limit(size + 1 - len(items)))
     more = {x["_id"]: {"rank": ranks.get(x["_id"]), "found": x["_id"] in found,
-                       "also": [{"id": o["_id"], "source": o["source"]} for o in also.get(x["_id"], [])[:ALSO]]} for x in items}
+                       "also": [{"id": o["_id"], "source": o["source"], "paper": medias.name(o["source"])} for o in also.get(x["_id"], [])[:ALSO]]} for x in items}
     return {"items": items, "more": more, "ranked": len(ranks)}
 
 

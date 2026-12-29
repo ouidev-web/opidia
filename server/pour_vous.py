@@ -206,7 +206,7 @@ def front(db, account: dict, only: dict, page: int, size: int, asked_at: str = "
         if row["why"] == "start":           # sans thème : ce que la personne a choisi, ou le classement public, ou l'heure
             pick["how"] = "paper" if x["source"] in wanted["papers"] else "chosen" if x.get("section") in wanted["sections"] else \
                 "ranked" if x["_id"] in ranked else "latest"
-        more[x["_id"]] = {"pick": pick, "also": [{"id": o["_id"], "source": o["source"]} for o in also.get(x["_id"], [])[:une.ALSO]]}
+        more[x["_id"]] = {"pick": pick, "also": [{"id": o["_id"], "source": o["source"], "paper": medias.name(o["source"])} for o in also.get(x["_id"], [])[:une.ALSO]]}
     there = {t for c in cards for t in c["themes"]}
     return {"items": [by_id[r["id"]] for r in rows], "more": more,
             "out": dict(view(account), older=older, zero=[t for t in wanted["themes"] if t not in there], at=int(at.timestamp() * 1000))}

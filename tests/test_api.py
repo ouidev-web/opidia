@@ -165,17 +165,17 @@ class ApiTest(unittest.TestCase):
         self._min, topics.MIN_NOTES = topics.MIN_NOTES, 1     # les calculs se vérifient dès la première note
         self.db, self.wiki = db.database(), FakeWiki()
         self._real, wiki.get_json = wiki.get_json, self.wiki
-        self.papers, self._fetch = {}, press.fetch        # {adresse: page du journal}
-        press.fetch = self.read_paper
+        self.papers, self._fetch, self._seen = {}, press.fetch, press._seen        # {adresse: page du journal}
+        press.fetch, press._seen = self.read_paper, lambda photo: "ok"
         # des journaux inventés pour les tests, à côté des vrais
-        self._sites, medias.SITES = medias.SITES, medias.SITES | INVENTED
+        self._sites, medias.SITES = medias.SITES, dict(dict.fromkeys(INVENTED, ""), **medias.SITES)
         self._towns, towns.fetch = towns.fetch, self.read_towns      # l'annuaire des communes
         self.towns_down, self.towns_asked = False, []
 
     def tearDown(self):
         from server import medias, press, topics, towns, wiki
         towns.fetch, medias.SITES = self._towns, self._sites
-        wiki.get_json, press.fetch, topics.MIN_NOTES = self._real, self._fetch, self._min
+        wiki.get_json, press.fetch, press._seen, topics.MIN_NOTES = self._real, self._fetch, self._seen, self._min
 
     def read_towns(self, zip_code):
         if self.towns_down:
@@ -1690,7 +1690,7 @@ class ForYou(ApiTest):
         title = "La semaine de quatre jours testée dans une grande usine du Nord"
         one, two = self.article(title=title, source="a", hours=2), self.article(title=title, source="b0", hours=1)
         self.assertEqual(self.ids(), [two])
-        self.assertEqual(self.mine()["items"][0]["also"], [{"id": one, "source": "a.fr"}])
+        self.assertEqual(self.mine()["items"][0]["also"], [{"id": one, "source": "a.fr", "paper": ""}])
         self.set(signals=True)
         self.push(one, -1)
         self.assertEqual(self.ids(), [])
@@ -2511,7 +2511,7 @@ class Posts(ApiTest):
         url = "https://journal.fr/un-article-reserve-aux-lecteurs"                              # absent de self.papers : réponse 403
         item = self.ana.ok("POST", "/api/links", {"url": url, "title": "Mon titre"})["id"]
         self.assertFalse(self.bob.ok("GET", "/api/links/" + item)["silent"])
-        self.db.links.update_one({"_id": item}, {"$unset": {"silent": ""}})                     # un article d'avant cette règle : on demande une fois
+        self.db.links.update_one({"_id": item}, {"$unset": {"silent": "", "looks": ""}})                     # un article d'avant cette règle : on demande une fois
         self.db.previews.delete_many({})
         self.assertTrue(self.bob.ok("GET", "/api/links/" + item)["silent"])
         self.bob.ok("POST", "/api/links/%s/photo" % item)
@@ -2520,6 +2520,30 @@ class Posts(ApiTest):
         self.db.previews.delete_many({})
         press.fetch = lambda asked: self.fail("ne devait pas être redemandé")
         self.assertEqual(self.bob.ok("POST", "/api/links/%s/photo" % item), {"image": "", "title": "Mon titre", "typed": True})
+
+    def test_a_photo_that_comes_later_is_found(self):
+        """La page s'ouvre, sans photo encore : on la relit deux fois au plus, sans rien changer d'autre."""
+        url, photo = "https://journal.fr/un-article-tout-juste-paru", "https://journal.fr/a.jpg"
+        self.papers[url] = '<meta property="og:title" content="Titre du journal">'
+        item = self.ana.ok("POST", "/api/links", {"url": url})["id"]
+        kept = self.db.previews.find_one({})["expires_at"] - datetime.datetime.now(datetime.timezone.utc)
+        self.assertTrue(datetime.timedelta(minutes=25) < kept <= datetime.timedelta(minutes=30))
+        def again():
+            self.db.limits.delete_many({})
+            return self.bob.ok("POST", "/api/links/%s/photo" % item)
+        looks = lambda: self.db.links.find_one({"_id": item})["looks"]
+        self.assertEqual((again()["image"], looks()), ("", 0))                                  # la première lecture est encore gardée : elle ne compte pas
+        self.db.previews.update_many({}, {"$set": {"expires_at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=1)}})
+        self.papers[url] = '<meta property="og:title" content="Titre changé depuis"><meta property="og:image" content="%s">' % photo
+        self.assertEqual(again(), {"image": photo, "title": "Titre du journal", "typed": False})
+        other = "https://journal.fr/un-article-qui-reste-sans-photo"
+        self.papers[other] = '<meta property="og:title" content="Sans photo">'
+        item = self.bob.ok("POST", "/api/links", {"url": other})["id"]
+        for expected in (1, 2, 2):
+            self.db.previews.delete_many({})
+            again()
+            self.assertEqual(looks(), expected)
+        self.assertFalse(self.bob.ok("GET", "/api/links/" + item)["silent"])
 
     def test_a_page_is_read_once(self):
         calls = []
@@ -3888,6 +3912,31 @@ class Newspapers(unittest.TestCase):
             with self.assertRaises(press.Unreadable):
                 press.fetch(url)
 
+    def test_a_paper_is_called_by_its_name_only_when_it_is_on_the_list(self):
+        from server import medias
+        self.assertEqual(medias.name("lemonde.fr"), "Le Monde")
+        self.assertEqual(medias.name("theguardian.com"), "The Guardian")
+        self.assertEqual(medias.name("un-site-inconnu.fr"), "")                                # l'app écrit alors l'adresse du site
+        self.assertTrue(all(isinstance(name, str) for name in medias.SITES.values()))
+
+    def test_one_card_for_every_list_of_articles(self):
+        """La carte d'un article : un seul dessin (fil.css), pour l'app et pour les communautés ; et un résumé rangé sous son article."""
+        def read(*path):
+            with open(os.path.join(ROOT, "web", *path), encoding="utf-8") as f:
+                return f.read()
+        shared = read("app", "fil.css")
+        for page, sheet, script in (("app.html", "app.css", "app.js"), ("communautes.html", "communautes.css", "communautes.js")):
+            html, code = read(page), read("app", script)
+            self.assertLess(html.index("app/fil.css"), html.index("app/" + sheet), page)       # la feuille commune d'abord
+            self.assertIn('id="feeds"', html, page)
+            self.assertIn('id="add"', html, page)
+            self.assertNotIn(".ncard{", read("app", sheet), sheet)
+            self.assertIn("n-brief", code, script)
+            self.assertNotIn("$('brief')", code, script)                                       # un identifiant ne sert qu'une fois dans une page
+        for rule in (".feeds{", ".ncard{", ".acts{", ".push,.pill{", ".n-brief{"):
+            self.assertEqual(shared.count("\n" + rule), 1, rule)
+        self.assertEqual(read("app", "app.js").count("function newsCard("), 1)
+
     def test_the_category_is_guessed_from_the_address(self):
         from server.press import guess_section
         for url, expected in (
@@ -3963,6 +4012,53 @@ class Newspapers(unittest.TestCase):
             press._connect = real
             server.shutdown()
             server.server_close()
+
+    def test_every_way_a_paper_announces_its_photos(self):
+        from server.vignettes import announced
+        def read(page):
+            return announced("https://j.fr/monde/a.html", page, lambda url: "j.fr" in url)
+        sheet = '<script type="application/ld+json">%s</script>'
+        title = '<meta property="og:title" content="T">'
+        news = sheet % '{"@graph":[{"@type":"Organization","name":"J","image":"/logo.png"},{"@type":"NewsArticle","headline":"La rentrée","image":{"@type":"ImageObject","%s":"/7.jpg"}}]}'
+        everything = "<title>J</title>" + news % "url" + """<link rel="image_src" href="/6.jpg"><meta name="twitter:image:src" content="/5.jpg"><meta name="twitter:image" content="/4.jpg">
+            <meta property="og:image:url" content="/3.jpg"><meta property="og:image" content="/2.jpg"><meta property="og:image" content="/2.jpg">
+            <meta property="og:image:secure_url" content="https://j.fr/1.jpg"><meta content="France &amp; Europe" property="og:title">"""
+        self.assertEqual(read(everything), ("France & Europe", ["https://j.fr/%d.jpg" % i for i in range(1, 8)]))
+        for name in ("url", "contentUrl"):
+            self.assertEqual(read(news % name), ("La rentrée", ["https://j.fr/7.jpg"]))
+        self.assertEqual(read(title + '<meta property="og:image" content="b.jpg?w=1&amp;s=a%2Fb+c#x">'), ("T", ["https://j.fr/monde/b.jpg?w=1&s=a%2Fb+c"]))
+        self.assertEqual(read(title + '<meta property="og:image" content="https://ailleurs.fr/x.jpg"><meta property="og:image" content="/ok.jpg">'), ("T", ["https://j.fr/ok.jpg"]))
+        photo = '<meta property="og:image" content="/a.jpg">'
+        self.assertEqual(read("<title>Êtes-vous un robot ?</title>" + photo), ("", []))          # une page de contrôle
+        self.assertEqual(read('<meta property="og:type" content="article">' + photo), ("", ["https://j.fr/a.jpg"]))
+        self.assertEqual(read(sheet % "{mal écrit}" + sheet % '{"@type":"Organization","image":"/logo.png"}'), ("", []))
+        self.assertEqual(read(sheet % '[{"@type":"NewsArticle","headline":"A"},{"@type":"NewsArticle","headline":"B"}]'), ("", []))
+
+    def test_a_vanished_photo_gives_way_to_the_next(self):
+        from server import press
+        answers = {}
+        asked = []
+
+        def ask(url, accept):
+            asked.append(url[-1])
+            if answers[url[-1]] is None:
+                raise press.Unreadable("panne")
+            status, body, size = answers[url[-1]]
+            return url, mock.Mock(), mock.Mock(status=status, read=lambda n: body[:n], getheader=lambda name: size if name == "Content-Length" else "image/jpeg")
+        ok, page, heavy = (200, b"\xff\xd8\xff" + b"x" * 99, None), (200, b"<html>erreur", None), (200, b"\xff\xd8\xff", str(press.MAX_PICTURE + 1))
+        photos = ["https://j.fr/" + name for name in "abcd"]
+        with mock.patch.object(press, "_ask", ask):
+            for given, expected, tries in (
+                    ((ok, ok, ok, ok), "a", "a"), (((404, b"", None), ok, ok, ok), "b", "ab"), ((page, ok, ok, ok), "b", "ab"), ((heavy, ok, ok, ok), "b", "ab"),
+                    ((heavy, page, page, ok), "a", "abc"), ((page, page, page, ok), "", "abc"),              # trois essais au plus
+                    (((403, b"", None), ok, ok, ok), "a", "a"), ((None, ok, ok, ok), "a", "a")):             # pas de réponse à ce serveur : on n'insiste pas, et l'adresse reste
+                answers.update(zip("abcd", given))
+                asked.clear()
+                self.assertEqual((press._choose(photos)[-1:], "".join(asked)), (expected, tries))
+            with mock.patch.object(press, "PATIENCE", 0):
+                asked.clear()
+                self.assertEqual((press._choose(photos), asked), (photos[0], []))
+            self.assertEqual(press._choose([]), "")
 
     def test_photos_must_be_public_and_secure(self):
         from server.press import read_tags
@@ -5488,10 +5584,11 @@ class Communities(ApiTest):
         from tools import publier
         self.assertEqual({"site/" + name for name in text}, {name for name in publier.site() if "communautes" in name})
         page, script = text["communautes.html"], text["app/communautes.js"]
-        self.assertEqual({"/favicon.svg", "app/communautes.css", "app/communautes.js"}, set(re.findall(r'(?:src|href)="([^"]+)"', page)) - {"#", "#main"})
+        self.assertEqual({"/favicon.svg", "app/fil.css", "app/communautes.css", "app/communautes.js"}, set(re.findall(r'(?:src|href)="([^"]+)"', page)) - {"#", "#main"})
         self.assertIn("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'", page)
         self.assertNotRegex(page, r"<script(?! src=)|<style| style=| on\w+=")
-        self.assertNotRegex(text["app/communautes.css"], r"@import|url\((?!['\"]?data:)")
+        with open(os.path.join(ROOT, "web", "app", "fil.css"), encoding="utf-8") as f:
+            self.assertNotRegex(text["app/communautes.css"] + f.read(), r"@import|url\((?!['\"]?data:)")
         script = re.sub(r"/\*.*?\*/", "", script, flags=re.S)
         for word in ("navigator.credentials", "document.cookie", "sendBeacon", "XMLHttpRequest", "innerHTML +=", "eval(", " style="):
             self.assertNotIn(word, script)

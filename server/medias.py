@@ -17,17 +17,17 @@ TITLE_WORDS = 4                     # mots qu'il faut dans l'adresse pour y lire
 
 
 def _read() -> tuple:
-    rows, sites = [], set()
+    rows, sites = [], {}
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "medias.txt"), encoding="utf-8") as lines:
         for line in lines:
             if line.strip() and not line.startswith("#"):
                 country, name, where = (part.strip() for part in line.split("|"))
                 rows.append([country, name, where.split()[0]])
-                sites.update(where.split())
+                sites.update(dict.fromkeys(where.split(), name))
     return rows, sites
 
 
-LIST, SITES = _read()               # LIST : [pays, nom, adresse], pour l'app ; SITES : toutes les adresses acceptées
+LIST, SITES = _read()               # LIST : [pays, nom, adresse], pour l'app ; SITES : toutes les adresses acceptées, avec le nom du média
 
 
 def listed(host: str) -> bool:
@@ -35,6 +35,12 @@ def listed(host: str) -> bool:
     « fr.exemple.com », l'édition française, les autres éditions n'y sont pas."""
     parts = host.lower().split(".")
     return not PERSONAL & set(parts) and any(".".join(parts[i:]) in SITES for i in range(len(parts) - 1))
+
+
+def name(host: str) -> str:
+    """Le nom du média, tel que la liste l'écrit : « liberation.fr » est Libération. Vide si le site n'y est pas : l'écran montre alors son adresse."""
+    parts = host.lower().split(".")
+    return next((SITES[h] for h in (".".join(parts[i:]) for i in range(len(parts) - 1)) if h in SITES), "") if listed(host) else ""
 
 
 def article(url: str) -> bool:

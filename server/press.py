@@ -1,7 +1,7 @@
 """Lire le titre et la photo d'un article à partir de son adresse.
 
 Les journaux les écrivent dans l'en-tête de leurs pages, pour les réseaux sociaux
-(balises « og:title » et « og:image »). On se présente sous notre vrai nom, et un
+(server/vignettes.py). On se présente sous notre vrai nom, et un
 refus est un refus : certains journaux (Le Monde, par exemple) n'ouvrent leurs pages
 qu'à des lecteurs. Dans ce cas, on propose un titre tiré de l'adresse, à corriger : ce
 titre-là vient de la personne, et l'article le dit à ceux qui le lisent (server/posts.py).
@@ -21,10 +21,10 @@ import socket
 import ssl
 import time
 import zlib
-from html.parser import HTMLParser
 from typing import NamedTuple
 from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit, urlunsplit
 
+from . import vignettes
 from .db import ApiError
 from .wiki import user_agent
 
@@ -35,6 +35,8 @@ MAX_REDIRECTS = 4
 PAGE = "text/html"
 PICTURES = ("image/jpeg", "image/png", "image/webp", "image/gif", "image/avif")
 MAX_PICTURE = 3 * 1024 * 1024   # une réponse d'AWS Lambda ne dépasse pas 6 Mo, et une photo y prend un tiers de place en plus
+TRIES = 3                       # photos essayées, quand un journal en annonce plusieurs
+PATIENCE = 3                    # secondes : après, plus de nouvel essai
 MAX_TITLE = 200
 MAX_TEXT = 6000                 # caractères du texte d'un article lus pour son résumé
 MIN_TEXT = 400                  # en dessous, la page ne donne pas l'article (réservé aux abonnés, par exemple) : pas de résumé
@@ -303,43 +305,55 @@ def _text(page: bytes, kind: str) -> str:
         return page.decode("utf-8", "replace")
 
 
-class _Tag(HTMLParser):
-    def __init__(self, text: str):
-        super().__init__()
-        self.found = {}
-        self.feed(text)
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "meta" and not self.found:
-            self.found = {k: v or "" for k, v in attrs}
-
-
 def read_tags(url: str, page: str) -> dict:
-    """Le titre et la photo annoncés par la page. Le <title> seul ne compte pas : les
-    pages de contrôle (« Êtes-vous un robot ? ») en ont un aussi."""
-    tags = {}
-    for match in list(re.finditer(r"<meta\b[^<]{0,3000}", page, re.IGNORECASE))[:400]:
-        found = _Tag(match.group(0)).found
-        name = (found.get("property") or found.get("name") or "").lower()
-        if found.get("content"):
-            tags.setdefault(name, " ".join(found["content"].split()))
-    title = (tags.get("og:title") or tags.get("twitter:title") or "")[:MAX_TITLE]
-    image = ""
-    for name in ("og:image:secure_url", "og:image", "og:image:url", "twitter:image",
-                 "twitter:image:src"):
-        if tags.get(name):
-            image = re.sub(r"^http:", "https:", urljoin(url, tags[name]))
-            break
-    return {"title": title, "image": image if title and _public(image) else ""}
+    """Le titre et la photo annoncés par la page (vignettes.py)."""
+    title, photos = vignettes.announced(url, page, _public)
+    return {"title": title[:MAX_TITLE], "image": photos[0] if photos else ""}
+
+
+def _seen(url: str):
+    """Ce que le site du journal répond pour cette photo : « ok », « heavy » (trop lourde pour une carte), « no » (elle n'existe plus, ou ce
+    n'est pas une photo). None : il ne répond pas à ce serveur. Seuls les premiers octets sont lus ; rien n'en est gardé."""
+    try:
+        _, connection, response = _ask(url, "image/webp,image/jpeg,image/png")
+    except Unreadable:
+        return None
+    try:
+        if response.status != 200:
+            return "no" if response.status in (404, 410) else None
+        if not vignettes.is_photo(response.read(64)):
+            return "no"
+        return "heavy" if int(response.getheader("Content-Length") or 0) > MAX_PICTURE else "ok"
+    except (OSError, http.client.HTTPException, ValueError):
+        return None
+    finally:
+        connection.close()
+
+
+def _choose(photos: list) -> str:
+    """La première photo qui existe encore, en TRIES essais. Si le site ne répond pas à ce serveur, on n'insiste pas : on garde l'adresse que le
+    journal annonce, et c'est l'appareil de la personne qui lit qui la demandera."""
+    end, heavy = time.monotonic() + PATIENCE, ""
+    for photo in photos[:TRIES]:
+        seen = _seen(photo) if time.monotonic() < end else None
+        if seen in ("ok", None):
+            return photo
+        if seen == "heavy":
+            heavy = heavy or photo
+    return heavy
 
 
 def look(url: str):
     """{'title', 'image'} ; vides si le journal ne les donne pas. None si la page ne
     répond pas : on pourra réessayer plus tard. Avec 'missing' si le journal répond
-    que la page n'existe pas."""
+    que la page n'existe pas ; avec 'silent' si la page s'ouvre sans donner de photo :
+    un article tout juste publié peut recevoir la sienne un peu après."""
     try:
-        return read_tags(*fetch(url))
+        url, page = fetch(url)
     except Unreadable as error:
         if error.missing:
             return {"title": "", "image": "", "missing": True}
         return {"title": "", "image": ""} if error.final else None
+    title, photos = vignettes.announced(url, page, _public)
+    image = _choose(photos)
+    return {"title": title[:MAX_TITLE], "image": image, "silent": not image}

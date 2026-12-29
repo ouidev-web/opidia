@@ -192,8 +192,8 @@ Les règles appliquées :
   5 participants et plus de ▲ que de ▼. Son score est (▲ − ▼) / (▲ + ▼ + 10) ; à score égal, le plus récent passe devant.
   Deux articles du même journal au plus parmi les cinq premiers. Un emplacement sur cinq va à un article récent que peu de
   gens ont jugé, tiré au sort chaque heure, le même pour tous (« À découvrir »). Des articles de journaux différents sont
-  réunis quand tous les mots importants d'un titre sont dans l'autre. Tant que cinq articles ne sont pas classés, l'app dit que
-  le classement se construit et montre les derniers arrivés. Les réglages sont en haut du fichier, et l'app les affiche tels quels ;
+  réunis quand tous les mots importants d'un titre sont dans l'autre. Tant qu'aucun article n'est classé, l'app
+  les montre tous à égalité, sous « Articles proposés ». Les réglages sont en haut du fichier, et l'app les affiche tels quels ;
 - un ▲ sur un article dit « à voir davantage », un ▼ « à voir moins ». Le nombre entre les flèches est le solde de tous les ▲ et ▼
   reçus : on le touche pour voir le détail et la raison du classement ;
 - une note n'est jamais montrée, même à son auteur : seulement « Noté » ;
@@ -229,9 +229,12 @@ Les règles appliquées :
   apparaît alors aussi sur la page du sujet et prend sa catégorie. La photo d'un article est
   celle du journal, et rien d'autre : si le journal n'en donne pas (Le Monde refuse les robots),
   l'article s'affiche sans image. L'image du sujet sur Wikipédia ne la remplace plus : on la
-  prenait pour celle de l'article. Si le journal ne répondait pas au moment du partage, l'application
-  redemande la photo quand elle montre l'article, une fois par heure au plus ; un refus, lui, n'est pas
-  redemandé (`read_again`, dans `server/posts.py`). Pour un article
+  prenait pour celle de l'article. Quand un journal annonce plusieurs photos, trois au plus sont essayées, et
+  la première qui existe encore est gardée ; si le site des photos ne répond pas à notre serveur, l'adresse
+  annoncée est gardée telle quelle (`_choose`, dans `server/press.py`). Si la page ne répondait pas au moment
+  du partage, ou ne donnait pas encore de photo, l'application la redemande quand elle montre l'article, une
+  fois par heure et deux fois en tout au plus ; un refus, lui, n'est pas redemandé (`read_again`, dans
+  `server/posts.py`). Pour un article
   déjà partagé sans sujet, la personne qui l'a partagé peut l'ajouter depuis la page de
   l'article, une seule fois ;
 - « Mes journaux » (Réglages) : les articles des journaux choisis ont leur liste, à côté de la
@@ -242,7 +245,7 @@ Les règles appliquées :
   résumé est gardé tant que le fil ne change pas (`server/posts.py`, `summary`) ;
 - les thèmes d'un article (`server/themes.py`) : la page reliée, la rubrique écrite dans l'adresse du journal, puis l'IA. Après un partage, elle lit le
   titre publié par le journal et la rubrique (`POST /api/links/themes`, vingt titres au plus à la fois) ; avec « En bref » sur un article, elle les donne
-  d'après le texte. Ils servent à « Pour vous » et à la carte « Points chauds » de la presse, jamais à la Une ni aux communautés ;
+  d'après le texte. Ils servent à « Pour vous » et aux « Points chauds » de la presse, jamais à la Une ni aux communautés ;
 - l'accueil d'après l'inscription : un merci, avec le pseudonyme tiré au sort, qu'on garde ou qu'on change tout de suite, la clé d'accès en trois phrases, puis le choix des centres d'intérêt, avec ses trois
   premières cartes en aperçu. « Qu'est-ce qui vous intéresse dans le projet ? » (dix réponses, plusieurs choix) vient à une visite
   suivante, huit heures au moins après l'inscription (`accounts.VISIT`), une seule fois. Les réponses sont gardées
@@ -338,7 +341,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
 | `server/fabrique.py` | La Fabrique : les cinq axes, les questions, les discussions, les propositions et leurs notes, les décisions et les coulisses |
 | `server/admin.py` | Le suivi de l'équipe (`/admin.html`) : la clé, les totaux, les messages de « Votre avis sur Opidia » |
-| `server/press.py` | Titre et photo d'un article, lus chez le journal (`og:title`, `og:image`), sans jamais ouvrir une machine du réseau privé |
+| `server/press.py`, `server/vignettes.py` | Titre et photo d'un article, lus chez le journal, sans jamais ouvrir une machine du réseau privé ; `vignettes.py` : toutes les façons dont un journal les annonce (`og:`, `twitter:`, `image_src`, JSON-LD) |
 | `server/db.py` | Connexion MongoDB, index ; la liste des collections est en tête du fichier (`history` : le résultat de chaque jour, sans compte) |
 | `server/towns.py` | La ville, à partir du code postal : `POST /api/towns`, lu chez l'IGN (`data.geopf.fr`, sans clé), gardé un mois dans `towns` |
 | `server/wiki.py` | Wikipédia et Wikidata. Un sujet = un identifiant Wikidata, commun à toutes les langues |
@@ -359,7 +362,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `tools/manifeste_ppt.py`, `tools/manifeste_word.py` | Sortent le manifeste installé en fichiers modifiables, dans `manifeste-modifiable/` : PowerPoint (texte court, puis texte long), Word et texte brut. Des copies : les modifier ne change pas le site. Ils lisent la forme de la version du 20 décembre (20 passages) : sur le document d'aujourd'hui ils s'arrêtent sans rien écrire, à adapter |
 | `web/preuves.html` | « Architecture et preuves » : où en est Opidia, pilier par pilier (la phrase de chaque pilier est celle de `piliers.html`, un essai le vérifie). Une page simple, en français, écrite à la main pour être lue par tous, IA comprises. À tenir à jour à chaque étape, avec la date sous le titre |
 | `web/admin.html` | Le portail de suivi. Aucun lien n'y mène : on tape l'adresse. Sans la clé, il est vide |
-| `web/app.html`, `web/app/` | La web app. `apercu.js` : les aperçus, MyIA et une partie d'Autre (Sondages, Ma commune, Réglages), sans aucune donnée réelle |
+| `web/app.html`, `web/app/` | La web app. `fil.css` : les onglets de la Une et la carte d'un article, communs à l'app et à la page des communautés. `apercu.js` : les aperçus, MyIA et une partie d'Autre (Sondages, Ma commune, Réglages), sans aucune donnée réelle |
 | `tools/sim_photos.py`, `tools/site_schemas.py` | Photos du simulateur, schémas des pages de pilier |
 | `tools/ouvrir_pilote.py` | Le jour où le pilote ouvre : montre, puis efface sur confirmation, tout ce que la version de test a laissé. Les sujets restent, à zéro note |
 | `tests/` | `python3 -m unittest discover tests` : une vraie base MongoDB, un faux Wikipédia |
@@ -441,6 +444,13 @@ La version 2027.01.12 (29 décembre 2026) raccourcit l'entrée « 2021 » de « 
 
 La version 2027.01.13 (29 décembre 2026) règle les tailles et les espaces du haut de l'accueil (`web/index.html`) : le logo un peu plus petit, la
 phrase sous la devise en petit et sur une seule ligne sur un écran large, des espaces réguliers jusqu'à la recherche. Le serveur ne change que de numéro.
+
+La version 2027.01.16 (29 décembre 2026) donne le même dessin à tous les fils de presse (`web/app/fil.css`) : trois onglets (La Une, Pour vous, Communautés),
+« Proposer » dans l'en-tête, avec la destination écrite, et une seule carte d'article, dans l'app comme dans `communautes.html`. « En bref » s'ouvre sous
+son article. Sur la Une, aucun article n'est mis en avant tant que rien n'est classé. Le nom de la liste ouvre les autres vues : « Points chauds », une
+liste d'abord (la carte, à partir de six articles dont trois colorés), et « Derniers partages ». Les photos : toutes celles que le journal annonce sont
+lues (`server/vignettes.py`), et une page sans photo est relue deux fois au plus. Le classement ne change pas. Aucune variable de plus. Dans la base : un
+champ `looks` dans les articles.
 
 La version 2027.01.15 (29 décembre 2026) fait trouver les thèmes d'un article par l'IA (`server/themes.py`) : d'après son titre et la rubrique de son
 adresse après un partage, d'après son texte avec « En bref ». Ils complètent la page reliée et la rubrique du journal dans « Pour vous », et rangent la
