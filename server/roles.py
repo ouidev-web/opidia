@@ -135,6 +135,31 @@ _RUBRICS = (
 RUBRICS = tuple(r for r, _, _ in _RUBRICS)
 FOR_AI_TOPICS = tuple((r, text) for r, _, text in _RUBRICS) + ((NO_RUBRIC, "aucune des rubriques ci-dessus"),)
 
+# Les thèmes d'un article de presse (server/themes.py), tels que l'IA les lit. Ce sont ceux de themes.json, dans le même ordre.
+FOR_AI_THEMES = (
+    ("foot", "football : clubs, joueurs, matchs, transferts, fédérations"),
+    ("cinema", "cinéma : films, acteurs, réalisateurs, festivals de cinéma"),
+    ("ia", "intelligence artificielle : modèles, assistants, robots conversationnels, entreprises d'IA"),
+    ("societe", "vie en société, lois et mesures débattues, famille, logement, justice, faits divers, discriminations"),
+    ("musique", "musique : chanteurs, groupes, albums, concerts"),
+    ("medias", "médias : journaux, chaînes, émissions, journalistes, animateurs, créateurs de vidéos"),
+    ("voyage", "voyages, tourisme, villes et pays à visiter"),
+    ("economie", "économie : entreprises, emploi, salaires, impôts, prix, consommation, bourse"),
+    ("politique", "politique : gouvernement, élus, partis, élections, diplomatie, guerres"),
+    ("series", "séries télévisées"),
+    ("sport", "sport, sauf le football : tennis, rugby, basket, cyclisme, athlétisme, ski, natation, combat, auto"),
+    ("cuisine", "cuisine, restaurants, recettes, aliments, boissons"),
+    ("livres", "livres, écrivains, bandes dessinées"),
+    ("tech", "technologie : téléphones, applications, réseaux sociaux, internet, sécurité informatique"),
+    ("nature", "nature, animaux, climat, écologie, énergie, météo"),
+    ("sciences", "sciences, recherche, espace"),
+    ("jeux", "jeux vidéo et jeux de société"),
+    ("sante", "santé : maladies, médecine, hôpitaux, bien-être"),
+    ("histoire", "histoire, archéologie, anniversaires d'événements passés"),
+    ("education", "école, université, élèves, enseignants, examens"),
+    ("arts", "arts, expositions, musées, théâtre, danse, humour, patrimoine"),
+)
+
 # Deux rubriques qui ferment la page : elle se lit, mais ne se note pas (voir « les pages fermées », server/categories.py).
 CLOSED_RUBRICS = {"religion": "foi", "communaute": "groupe"}
 

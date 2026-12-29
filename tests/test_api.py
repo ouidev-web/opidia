@@ -1493,8 +1493,11 @@ class ForYou(ApiTest):
         self.assertEqual([x["source"] for x in self.mine()["items"][:5]], ["a.fr", "a.fr", "b0.fr", "b1.fr", "b2.fr"])
 
     def test_the_themes_of_an_article_come_from_its_page_or_from_the_paper(self):
-        from server import pour_vous, topics, priorites
-        said = lambda url, section="society", page=None: pour_vous.themes_of({"url": url, "section": section}, page)      # noqa: E731
+        from server import priorites, roles, themes, topics
+
+        def said(url, section="society", page=None, read=None):
+            found = themes.of(dict({"url": url, "section": section}, **({"read": {"themes": read}} if read is not None else {})), page)
+            return [t for t, _ in found], "/".join(dict.fromkeys(how for _, how in found))
         self.assertEqual(said("https://www.a.fr/sport/football/un-titre-de-quatre-mots-12.html"), (["foot"], "press"))
         self.assertEqual(said("https://sante.a.fr/un-titre-de-quatre-mots-12.html"), (["sante"], "press"))
         self.assertEqual(said("https://www.a.fr/tech-medias/un-titre-12.html"), (["tech", "medias"], "press"))
@@ -1506,8 +1509,92 @@ class ForYou(ApiTest):
         self.assertEqual(said("https://www.a.fr/international/un-titre-12.html", "politics"), ([], ""))
         self.assertEqual(said("https://www.a.fr/un-titre-12.html", "sports"), ([], ""))
         self.assertEqual(said("https://www.a.fr/economie/un-titre-12.html", page={"_id": "Q1", "roles": ["film"]}), (["cinema"], "topic"))
-        self.assertEqual(set(pour_vous._RUBRICS), set(priorites.THEMES))
-        self.assertLessEqual(set(pour_vous._BY_SECTION), set(topics.SECTIONS))
+        # l'IA complète ce que disent la page reliée et le journal ; elle ne passe devant que la catégorie
+        self.assertEqual(said("https://www.a.fr/un-titre-12.html", read=["ia", "economie"]), (["ia", "economie"], "ai"))
+        self.assertEqual(said("https://www.a.fr/economie/un-titre-12.html", read=["ia", "tech"]), (["economie", "ia"], "press/ai"))
+        self.assertEqual(said("https://www.a.fr/economie/un-titre-12.html", read=["economie"]), (["economie"], "press"))
+        self.assertEqual(said("https://www.a.fr/tech-medias/un-titre-12.html", read=["societe"]), (["tech", "societe"], "press/ai"))
+        self.assertEqual(said("https://www.a.fr/un-titre-12.html", page={"_id": "Q1", "roles": ["film"]}, read=["politique"]), (["cinema", "politique"], "topic/ai"))
+        self.assertEqual(said("https://www.a.fr/un-titre-12.html", "health", read=["nature"]), (["nature"], "ai"))
+        self.assertEqual(said("https://www.a.fr/un-titre-12.html", "health", read=[]), (["sante"], "section"))
+        self.assertEqual(said("https://www.a.fr/un-titre-12.html", read=["inconnu"]), ([], ""))
+        self.assertEqual(set(themes._RUBRICS), set(priorites.THEMES))
+        self.assertEqual([t for t, _ in roles.FOR_AI_THEMES], list(priorites.THEMES))
+        self.assertLessEqual(set(themes._BY_SECTION), set(topics.SECTIONS))
+
+    def test_the_ai_reads_the_titles_and_never_who_shared_them(self):
+        """Après un partage, les derniers titres partent chez l'IA, avec la rubrique de leur adresse ; jamais un titre écrit par une personne, ni qui l'a partagé."""
+        from server import ia, themes
+        sent, answer = [], {}
+
+        def fake(body, key, timeout=None):
+            sent.append(body)
+            rows = json.loads(body["messages"][1]["content"])
+            return {"choices": [{"message": {"content": json.dumps({"articles": [{"n": r["n"], "themes": answer.get(r["titre"], [])} for r in rows if r["titre"] != "Oublié"]})}}]}
+        plain = self.article(title="Un film primé", hours=1)
+        typed = self.article(title="Un titre écrit à la main", hours=2, typed=True)
+        gone, old = self.article(title="Un article retiré", hours=3, hidden=True), self.article(title="Un article ancien", hours=24 * 8)
+        both, lost = self.article("economie", title="Une usine de puces", hours=4), self.article(title="Oublié", hours=5)
+        answer.update({"Un film primé": ["cinema", "cinema", "inconnu", "arts", "livres"], "Une usine de puces": ["ia"]})
+        self.assertEqual(self.bob.ok("POST", "/api/links/themes"), {})                    # sans IA, rien ne part et rien ne change
+        self.assertEqual(self.db.links.count_documents({"read": {"$exists": True}}), 0)
+        read = lambda i: (self.db.links.find_one({"_id": i}).get("read") or {}).get("themes")      # noqa: E731
+        with mock.patch.dict(os.environ, {"OPIDIA_AI_KEY": "clef-de-test"}):
+            with mock.patch.object(ia, "_send", side_effect=OSError("panne")):
+                self.bob.ok("POST", "/api/links/themes")
+            self.assertEqual(self.db.links.count_documents({"read": {"$exists": True}}), 0)          # une panne ne retient rien : on relira
+            with mock.patch.object(ia, "_send", fake):
+                self.mine()
+                self.assertEqual(sent, [])                                                 # ouvrir la liste n'appelle jamais l'IA
+                self.bob.ok("POST", "/api/links/themes")
+                self.assertEqual([read(i) for i in (plain, typed, gone, old, both, lost)], [["cinema", "arts"], None, None, None, ["ia"], []])
+                rows = json.loads(sent[0]["messages"][1]["content"])
+                self.assertEqual([(r["titre"], r["rubrique"]) for r in rows], [("Un film primé", ""), ("Une usine de puces", "economie"), ("Oublié", "")])
+                self.assertEqual({k for r in rows for k in r}, {"n", "titre", "rubrique"})
+                self.assertNotIn(self.bob.pseudo, json.dumps(sent, ensure_ascii=False))
+                self.bob.ok("POST", "/api/links/themes")
+                self.assertEqual(len(sent), 1)                                             # chaque titre n'est lu qu'une fois
+                for i in range(themes.LOT + 3):
+                    self.article(title="Encore %d" % i, hours=i / 100)
+                self.bob.ok("POST", "/api/links/themes")
+                self.assertEqual(len(json.loads(sent[1]["messages"][1]["content"])), themes.LOT)
+                for _ in range(8):
+                    self.article(title="Un de plus")
+                    self.bob.ok("POST", "/api/links/themes")
+                self.assertLessEqual(len(sent), themes.PER_MINUTE * 2)                     # au plus PER_MINUTE demandes par minute (deux si l'essai change de minute)
+        self.set(themes=["cinema"], discovery=0)
+        seen = self.mine()["items"]
+        self.assertEqual([(x["id"], x["pick"]["how"]) for x in seen], [(plain, "ai")])
+
+    def test_a_short_summary_also_tells_the_themes(self):
+        """« En bref » lit le texte : ses thèmes remplacent ceux du titre, et l'inverse n'arrive pas. Un titre seul ou un refus du journal n'effacent rien."""
+        from server import ia, press
+        link, said = self.article(title="Le grand retour", read={"themes": ["musique"], "by": "title", "v": 1}), {"themes": ["foot", "economie"], "resume": "Un club revient."}
+        fake = lambda *a, **k: {"choices": [{"message": {"content": json.dumps(said)}}]}      # noqa: E731
+        with mock.patch.dict(os.environ, {"OPIDIA_AI_KEY": "clef-de-test"}), mock.patch.object(ia, "_send", fake), mock.patch.object(press, "article", lambda url: "Un texte. " * 80):
+            got = self.bob.ok("POST", "/api/links/%s/brief" % link)
+            self.assertEqual((got["text"], got["themes"]), ("Un club revient.", ["foot", "economie"]))
+            self.assertEqual(self.db.links.find_one({"_id": link})["read"], {"themes": ["foot", "economie"], "by": "text", "v": 1})
+            other = self.article(title="Sans thème", read={"themes": ["arts"], "by": "title", "v": 1})
+            said["themes"] = []
+            self.assertEqual(self.bob.ok("POST", "/api/links/%s/brief" % other)["themes"], [])
+            self.assertEqual(self.db.links.find_one({"_id": other})["read"]["themes"], ["arts"])
+            shut = self.article(title="Réservé aux abonnés")
+            with mock.patch.object(press, "article", lambda url: ""):
+                self.assertEqual((lambda d: (d["text"], d["themes"]))(self.bob.ok("POST", "/api/links/%s/brief" % shut)), ("", []))
+            self.assertNotIn("read", self.db.links.find_one({"_id": shut}))
+        self.push(link, 1)
+        self.assertEqual([g["group"] for g in self.bob.ok("GET", "/api/links/hot")["groups"]], ["th-foot"])
+        self.set(themes=["economie"], discovery=0)
+        self.assertEqual(self.ids(), [link])
+
+    def test_hot_spots_go_by_theme_and_by_category_when_there_is_none(self):
+        world = self.article("international", section="politics")
+        for item in (self.article("football", section="sports"), self.article(section="politics"), world, self.article(section="society"), self.article(section="sports"),
+                     self.article(topic="Q90001", section="science")):
+            self.push(item, 1)
+        groups = {g["group"]: g["total"] for g in self.bob.ok("GET", "/api/links/hot")["groups"]}
+        self.assertEqual(groups, {"th-foot": 1, "th-politique": 2, "th-societe": 1, "sports": 1, "th-ia": 1})       # un même nom ne fait qu'un bloc
 
     def test_discoveries_have_their_places_and_none_at_zero(self):
         for i in range(24):
@@ -2211,7 +2298,7 @@ class Posts(ApiTest):
 
         def fake(body, key, timeout=None):
             sent.append(body)
-            return {"choices": [{"message": {"content": "  Le tramway roulera au printemps, selon la mairie.  "}}]}
+            return {"choices": [{"message": {"content": json.dumps({"resume": "  Le tramway roulera au printemps, selon la mairie.  ", "themes": ["societe"]})}}]}
 
         def fetch(url):
             read.append(url)
@@ -2233,7 +2320,7 @@ class Posts(ApiTest):
             self.bob.ok("POST", "/api/links/%s/brief" % link)                   # gardé sept jours, puis effacé : on le récrit
             self.assertEqual(self.db.summaries.count_documents({"kind": "article"}), 1)
             self.assertEqual(len(sent), 3)
-            with mock.patch.object(ia, "_send", lambda *a, **k: {"choices": [{"message": {"content": "RIEN."}}]}):
+            with mock.patch.object(ia, "_send", lambda *a, **k: {"choices": [{"message": {"content": json.dumps({"resume": "", "themes": []})}}]}):
                 self.db.summaries.delete_many({})
                 self.assertEqual(self.bob.ok("POST", "/api/links/%s/brief" % link)["text"], "")
             self.db.summaries.delete_many({})
@@ -2253,7 +2340,7 @@ class Posts(ApiTest):
             self.error((404, "article"), Person().call("POST", "/api/groupes/bref/" + "0" * 24))
             self.assertTrue(communautes.is_open())
         kept = self.db.summaries.find_one({"kind": "article"})                  # rangé sous l'adresse de l'article : ni compte, ni lieu
-        self.assertEqual(sorted(kept), ["_id", "at", "kind", "text", "until"])
+        self.assertEqual(sorted(kept), ["_id", "at", "kind", "text", "themes", "until"])
         self.assertNotIn(link, kept["_id"])
 
     def test_search_in_opinions(self):

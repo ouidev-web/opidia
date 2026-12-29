@@ -240,6 +240,9 @@ Les règles appliquées :
   demande à l'IA un résumé court. Il ne paraît que si l'IA est branchée et si la discussion compte plus de
   cinq commentaires (`SUMMARY_MIN`). Seuls le titre et le texte des commentaires partent, sans les pseudonymes. Le
   résumé est gardé tant que le fil ne change pas (`server/posts.py`, `summary`) ;
+- les thèmes d'un article (`server/themes.py`) : la page reliée, la rubrique écrite dans l'adresse du journal, puis l'IA. Après un partage, elle lit le
+  titre publié par le journal et la rubrique (`POST /api/links/themes`, vingt titres au plus à la fois) ; avec « En bref » sur un article, elle les donne
+  d'après le texte. Ils servent à « Pour vous » et à la carte « Points chauds » de la presse, jamais à la Une ni aux communautés ;
 - l'accueil d'après l'inscription : un merci, avec le pseudonyme tiré au sort, qu'on garde ou qu'on change tout de suite, la clé d'accès en trois phrases, puis le choix des centres d'intérêt, avec ses trois
   premières cartes en aperçu. « Qu'est-ce qui vous intéresse dans le projet ? » (dix réponses, plusieurs choix) vient à une visite
   suivante, huit heures au moins après l'inscription (`accounts.VISIT`), une seule fois. Les réponses sont gardées
@@ -329,6 +332,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/clickstream.py`, `server/clickstream.json` | Les pages proches de celles qu'on a notées. Le fichier est fabriqué par `tools/pile_clickstream.py` |
 | `server/posts.py` | Commentaires, articles, textes longs, ▲ et ▼, signalements, posts, profil |
 | `server/une.py` | La Une : quels articles, et dans quel ordre |
+| `server/themes.py` | De quels thèmes parle un article, et quand l'IA lit les titres |
 | `server/communautes.py`, `web/communautes.html`, `web/app/communautes.js` | La Une des communautés : le serveur et sa page. `tools/communautes.py` : les signalements, pour l'équipe |
 | `server/medias.py`, `server/medias.txt` | Les médias dont on peut partager un article, et ce qui distingue un article d'un accueil. La liste est fabriquée par `tools/medias.py` à partir d'un tableau `.xlsx` et de `tools/medias_ajouts.txt` |
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
@@ -438,6 +442,11 @@ La version 2027.01.12 (29 décembre 2026) raccourcit l'entrée « 2021 » de « 
 La version 2027.01.13 (29 décembre 2026) règle les tailles et les espaces du haut de l'accueil (`web/index.html`) : le logo un peu plus petit, la
 phrase sous la devise en petit et sur une seule ligne sur un écran large, des espaces réguliers jusqu'à la recherche. Le serveur ne change que de numéro.
 
+La version 2027.01.15 (29 décembre 2026) fait trouver les thèmes d'un article par l'IA (`server/themes.py`) : d'après son titre et la rubrique de son
+adresse après un partage, d'après son texte avec « En bref ». Ils complètent la page reliée et la rubrique du journal dans « Pour vous », et rangent la
+carte « Points chauds » de la presse, huit thèmes au plus. La Une et les communautés ne les lisent pas. Le modèle par défaut devient `gpt-6-luna` :
+`gpt-4.1` s'arrête le 14 janvier 2027. Aucune variable de plus. Dans la base : un champ `read` dans les articles, et un champ `themes` dans leurs résumés.
+
 La version 2027.01.14 (29 décembre 2026) refait « Pour vous », le fil de presse que chacun règle pour soi, à côté de la Une (`server/pour_vous.py`).
 Sans réglage, il montre les derniers articles partagés. Avec « Mes choix » : jusqu'à cinq thèmes dans l'ordre, la part de découvertes (0, 1, 2 ou 3 articles
 sur dix), les catégories et les journaux, et une case, vide au départ, pour utiliser aussi ses sujets notés et ses ▲▼. Chaque article dit pourquoi il est
@@ -519,9 +528,9 @@ comptées. Quand la règle change, monter `categories.VERSION` : les pages déj�
 
 | Variable | Rôle |
 |---|---|
-| `OPIDIA_AI_KEY` | Facultatif. La clé de l'IA (OpenAI), pour ranger les nouvelles pages (personnalités et sujets) et pour « En bref ». Sans elle, rien n'est envoyé et le bouton « En bref » ne paraît pas : les pages du catalogue de départ sont déjà rangées (`server/seed.json`), les nouvelles gardent leur grande catégorie. Sur ce Mac : le fichier `data/cle-openai.txt` |
-| `OPIDIA_AI_MODEL` | Facultatif. Le modèle : `gpt-4.1` sans réglage |
-| `OPIDIA_AI_PER_DAY` | Facultatif. Le nombre de pages que l'IA lit en un jour, au plus : `2000` sans réglage. Au-delà, les nouvelles pages sont rangées sans elle jusqu'au lendemain |
+| `OPIDIA_AI_KEY` | Facultatif. La clé de l'IA (OpenAI), pour ranger les nouvelles pages (personnalités et sujets) pour « En bref » et pour les thèmes des articles. Sans elle, rien n'est envoyé et le bouton « En bref » ne paraît pas : les pages du catalogue de départ sont déjà rangées (`server/seed.json`), les nouvelles gardent leur grande catégorie. Sur ce Mac : le fichier `data/cle-openai.txt` |
+| `OPIDIA_AI_MODEL` | Facultatif. Le modèle : `gpt-6-luna` sans réglage |
+| `OPIDIA_AI_PER_DAY` | Facultatif. Le nombre de demandes à l'IA en un jour, au plus (pages, résumés, titres) : `2000` sans réglage. Au-delà, les nouvelles pages sont rangées sans elle jusqu'au lendemain |
 
 Le pilote. Quatre variables :
 

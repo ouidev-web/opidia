@@ -129,7 +129,7 @@
     fo_sub: ['Les sujets, les personnalités et les articles que vous suivez. Vous seul voyez cette liste.', 'The topics, people and articles you follow. Only you see this list.'], fo_empty: ["Rien pour le moment. Touchez « Suivre » en haut d'un sujet, d'une personnalité ou d'un article.", 'Nothing for now. Tap "Follow" at the top of a topic, a person or an article.'],
     fo_was: ['Le {0} : {1}', 'On {0}: {1}'], fo_same: ['Inchangé depuis le {0}', 'Unchanged since {0}'], fo_none: ['pas encore de résultat', 'no result yet'], fo_topics: ['Sujets et personnalités', 'Topics and people'], fo_links: ['Articles', 'Articles'],
     fo_done: ['Ajouté à vos suivis', 'Added to the pages you follow'], fo_off: ['Retiré de vos suivis', 'Removed from the pages you follow'], fo_see: ['Voir', 'See'], e_saved_full: ["Vous suivez déjà beaucoup de pages. Retirez-en une d'abord.", 'You already follow many pages. Remove one first.'],
-    heat: ['Points chauds', 'Hot spots'], heat_sub: ['Les articles qui ont reçu le plus de ▲ et de ▼ depuis {0} jours, par catégorie.', 'The articles that got the most ▲ and ▼ in the last {0} days, by category.'],
+    heat: ['Points chauds', 'Hot spots'], heat_sub: ['Les articles qui ont reçu le plus de ▲ et de ▼ depuis {0} jours, par thème.', 'The articles that got the most ▲ and ▼ in the last {0} days, by theme.'],
     heat_size: ['Taille : nombre de participants', 'Size: number of participants'], heat_how: ["Couleur : la part de ▲, à partir de {0} participants. Touchez une case pour ouvrir l'article.", 'Colour: the share of ▲, from {0} participants. Tap a box to open the article.'],
     heat_none: ["Aucun ▲ ni ▼ depuis {0} jours. Donnez le premier : c'est vous qui faites la Une.", 'No ▲ or ▼ in the last {0} days. Give the first one: you make the front page.'], heat_go: ['Voir la Une', 'See the front page'],
     heat_up: ['Ce qui monte depuis 24 h', 'Rising in the last 24 h'], heat_day: ['+{0} en 24 h', '+{0} in 24 h'], heat_all: ['{0} en {1} jours', '{0} in {1} days'],
@@ -147,7 +147,7 @@
     nw_zero: ["Pas d'article pour le moment : {0}.", 'No article for now: {0}.'],
     nw_end: ['Vous avez fait le tour de cette sélection.', 'You have been through this selection.'], nw_wide: ['Élargir mes choix', 'Widen my choices'], nw_top: ['Voir la Une', 'See the front page'], nw_far: ['Remonter plus loin', 'Go further back'],
     pw: ['Pourquoi ?', 'Why?'], pw_theme: ['Vous avez choisi «\u00a0{0}\u00a0».', 'You chose “{0}”.'], pw_topic: ["L'article est relié à un sujet de ce thème.", 'The article is linked to a topic of this theme.'],
-    pw_press: ['Le journal le range dans cette rubrique.', 'The newspaper files it under this section.'], pw_section: ["C'est la catégorie de l'article.", "It is the article's category."],
+    pw_press: ['Le journal le range dans cette rubrique.', 'The newspaper files it under this section.'], pw_section: ["C'est la catégorie de l'article.", "It is the article's category."], pw_ai: ["L'IA a trouvé ce thème en lisant l'article ou son titre.", 'The AI found this theme by reading the article or its title.'],
     pw_rated: ['Vous avez noté le sujet relié.', 'You rated the linked topic.'], pw_backed: ['Ce sujet rejoint un article que vous avez soutenu.', 'This topic matches an article you supported.'],
     pw_disc: ['Découverte, en dehors de vos thèmes : «\u00a0{0}\u00a0».', 'Discovery, outside your themes: “{0}”.'], pw_paper: ['Vous avez choisi ce journal.', 'You chose this newspaper.'], pw_chosen: ['Vous avez choisi cette catégorie.', 'You chose this category.'],
     pw_ranked: ['Il est au classement public, le même pour tout le monde.', 'It is in the public ranking, the same for everyone.'], pw_latest: ["Il vient d'être partagé. Vos goûts n'y sont pour rien.", 'It was shared recently. Your tastes play no part.'],
@@ -161,6 +161,7 @@
     info_feed_t: ['Mon fil', 'My feed'], info_feed: ["Vous réglerez ici ce que l'onglet « Opinion » vous montre : la part d'opinions opposées aux vôtres, et la part de publications hors de vos catégories. Ce réglage n'est pas encore ouvert.", 'Here you will set what the "Opinion" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
     info_reco_t: ['Mes recommandations', 'My recommendations'], info_reco: ["Votre IA s'appuiera sur ces choix pour ses conseils : votre ville, vos écrans, votre budget, vos sorties. Ce réglage n'est pas encore ouvert.", 'Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.'],
     brief_wait: ["L'IA lit l'article…", 'The AI is reading the article…'], brief_by: ["Résumé écrit par une IA à partir de l'article de {0}. Elle peut se tromper : c'est l'article qui fait foi.", 'Summary written by an AI from the article of {0}. It can be wrong: the article is what counts.'],
+    brief_th: ['Thèmes : {0}', 'Themes: {0}'],
     brief_none: ["Pas de résumé : {0} ne laisse pas lire assez de cet article. Lisez-le sur son site.", 'No summary: {0} does not let us read enough of this article. Read it on its site.'],
     tldr: ['En bref', 'TL;DR'], tldr_wait: ["L'IA lit les commentaires…", 'The AI is reading the comments…'],
     tldr_by: ["Résumé écrit par une IA à partir de {0} commentaires. Elle peut se tromper : ce sont les commentaires qui font foi.", 'Summary written by an AI from {0} comments. It can be wrong: the comments are what counts.'],
@@ -1268,6 +1269,7 @@
      mieux gagne (la somme des réponses de leaf) et, à égalité, celle qui a les meilleures formes. C'est possible parce qu'il y a peu de valeurs
      (six catégories de trois cases : quelques milliers d'essais) ; la méthode habituelle va plus vite mais laisse des bandes trop fines pour un nom.
      list : [{ v }], la plus grande d'abord. leaf(item, w, h) dit comment se lit un rectangle de cette taille : { fit : de 0 à 1, bad : l'écart à une bonne forme }.
+     Jusqu'à trois valeurs, on essaie toutes les coupes ; au-delà, les deux plus proches du milieu. Les essayer toutes bloquerait un téléphone.
      Rend { fit, bad, set } ; place() écrit ensuite x, y, w, h sur chaque valeur, et la réponse de leaf dans read. */
   function cut(list, x, y, w, h, leaf) {
     var sums = [0], k;
@@ -1275,7 +1277,12 @@
     function go(lo, hi, x, y, w, h) {
       var best = null, i, dir, s, a, b, fit, bad;
       if (hi - lo === 1) { a = leaf(list[lo], w, h); return { fit: a.fit, bad: a.bad, set: [[lo, x, y, w, h, a]] }; }
-      for (i = lo + 1; i < hi; i++) {
+      var from = lo + 1, to = hi;
+      if (hi - lo > 3) {
+        while (from < hi - 2 && sums[from] - sums[lo] < sums[hi] - sums[from]) from++;
+        from = Math.max(lo + 1, from - 1); to = Math.min(hi, from + 2);
+      }
+      for (i = from; i < to; i++) {
         s = (sums[i] - sums[lo]) / (sums[hi] - sums[lo]);
         for (dir = 0; dir < 2; dir++) {   /* côte à côte, puis l'une au-dessus de l'autre */
           a = dir ? go(lo, i, x, y, w, h * s) : go(lo, i, x, y, w * s, h);
@@ -1323,7 +1330,7 @@
           : '<div class="empty"><p>' + t('hot_none', t('p_' + d.period)) + '</p><p style="margin-top:12px"><a class="btn" href="#rate">' + t('rank_go') + '</a></p></div>');
     });
   }
-  /* Les points chauds de l'actualité : la même carte, avec les articles. Une catégorie par bloc, une case par article ; sa taille dit le nombre
+  /* Les points chauds de l'actualité : la même carte, avec les articles. Un thème par bloc, une case par article ; sa taille dit le nombre
      de participants (▲ et ▼ réunis) depuis trois jours, sa couleur la part de ▲. Ce sont les ▲ et les ▼ de la Une, rien d'autre (server/posts.py). */
   function shareLv(share) { return share >= 80 ? 4 : share >= 60 ? 3 : share >= 40 ? 2 : share >= 20 ? 1 : 0; }
   function viewHeat() {
@@ -1354,7 +1361,7 @@
       var rows = g.rows.map(function (r) { return { r: r, len: Array.from(r.title).length }; }), all = g.rows.reduce(function (acc, r) { return acc + r.new; }, 0), v = 0;
       rows.forEach(function (o) { o.v = Math.max(o.r.new, all * HOT.min); v += o.v; });
       n += rows.length; sum += v;
-      return { name: t(g.group), all: all, rows: rows, v: v };
+      return { name: t(g.group).split(/ et | and /)[0], all: all, rows: rows, v: v };       /* « Économie et travail » ne tient pas au-dessus d'un bloc étroit */
     });
     groups.forEach(function (g) { g.v = Math.max(g.v, sum * HOT.gmin); });
     groups.sort(function (a, b) { return b.v - a.v; });
@@ -1374,7 +1381,7 @@
           var r = o.r, count = d.news ? many('heat_one', 'heat_n', r.new) : many('n_rating', 'n_ratings', r.new), told = d.news ? r.share !== null : r.verdict !== null;
           var lv = d.news ? shareLv(r.share) : VAL.indexOf(r.verdict), said = d.news ? t('heat_box', r.title, count, r.share) : t('hot_box', r.title, count, verdict(r.verdict), sign(r.mean, 1));
           return '<a class="hm-c" href="#' + (d.news ? 'link/' : 'topic/') + r.id + '" ' + (told ? 'data-lv="' + lv + '"' : 'data-ch="x"') + ' style="' + hotBox(o, g.read.iw, g.read.ih) + '" aria-label="' + esc(told ? said : r.title + (LANG === 'fr' ? ' : ' : ': ') + count) + '">' +
-            '<span class="hm-t"><b>' + esc(r.title) + '</b><small>' + (!told ? count : d.news ? r.share + ' % ▲' : sign(r.mean, 1)) + '</small>' + (r.image && hotPic(o.w, o.h, o.len) ? '<img' + (!d.news && /\.svg|\.png/.test(r.image) && (S.kind === 'things' || /\.svg/.test(r.image)) ? ' class="logo"' : '') + ' src="' + esc(r.image) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span></a>';
+            '<span class="hm-t"><b>' + esc(r.title) + '</b><small>' + (!told ? count : d.news ? r.share + ' % ▲' : sign(r.mean, 1)) + '</small>' + (r.image && (told || o.w >= 125 || o.w < 104 && o.h >= 112) && hotPic(o.w, o.h, o.len) ? '<img' + (!d.news && /\.svg|\.png/.test(r.image) && (S.kind === 'things' || /\.svg/.test(r.image)) ? ' class="logo"' : '') + ' src="' + esc(r.image) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span></a>';
         }).join('') + '</div></section>';
     }).join('');
   }
@@ -2635,7 +2642,7 @@
       api('POST', 'links/' + v + '/brief').then(function (d) {
         if (!box.isConnected) return;
         el.hidden = true;
-        box.innerHTML = '<section class="tldr-box" tabindex="-1"><h3>' + ico('spark') + t('tldr') + '</h3>' + (d.text ? '<p dir="auto">' + esc(d.text) + '</p><p class="mut small">' + t('brief_by', esc(d.source)) + '</p>' : '<p>' + t('brief_none', esc(d.source)) + '</p>') + '</section>';
+        box.innerHTML = '<section class="tldr-box" tabindex="-1"><h3>' + ico('spark') + t('tldr') + '</h3>' + (d.text ? '<p dir="auto">' + esc(d.text) + '</p><p class="mut small">' + t('brief_by', esc(d.source)) + '</p>' : '<p>' + t('brief_none', esc(d.source)) + '</p>') + (d.themes.length ? '<p class="mut small">' + t('brief_th', esc(themeNames(d.themes).join(', '))) + '</p>' : '') + '</section>';
         box.firstChild.focus({ preventScroll: true });
       }, function (err) { el.disabled = false; box.innerHTML = ''; oops(err); });
     },
@@ -2942,6 +2949,7 @@
       }).then(function (d) {
         if (!d) return;
         toast(t(d.new ? 'shared' : 'known')); refreshBalance(); readAgain();
+        if (d.new && AI) api('POST', 'links/themes').catch(function () {});       /* l'IA lit son titre pendant ce temps (server/themes.py) */
         if (from && d.new) return topicBody();
         location.hash = 'link/' + d.id;
       });

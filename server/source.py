@@ -26,6 +26,7 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("posts.py", "les articles, les commentaires, les textes longs"),
     ("une.py", "la Une : quels articles, et dans quel ordre"),
     ("pour_vous.py", "« Pour vous » : le fil de presse que chacun règle pour soi, à côté de la Une"),
+    ("themes.py", "de quels thèmes parle un article : la page reliée, la rubrique du journal, puis l'IA"),
     ("suivis.py", "les pages qu'une personne garde pour y revenir, visibles d'elle seule"),
     ("bref.py", "« En bref » : le résumé d'un article par l'IA, ce qui part chez elle et ce qui est gardé"),
     ("medias.py", "les médias dont on peut partager un article"),
@@ -43,7 +44,7 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("source.py", "la fabrication de cette page"),
     ("categories.py", "le rangement des sujets par catégorie"),
     ("roles.py", "les rôles des personnalités, la liste rangée à la main, les pages sans classement"),
-    ("ia.py", "ce qui est envoyé à l'IA pour ranger une personnalité, et ce qu'on vérifie de sa réponse"),
+    ("ia.py", "ce qui est envoyé à l'IA pour ranger une page ou un article et pour résumer, et ce qu'on vérifie de sa réponse"),
     ("countries.py", "la liste des nationalités"),
 )
 ABSENT = ("__init__.py", "local.py")     # un fichier vide, et le lancement sur l'ordinateur de l'équipe

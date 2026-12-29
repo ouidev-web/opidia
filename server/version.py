@@ -11,7 +11,7 @@ adresse, donnée par la variable OPIDIA_CODE : celle où il est publié avec ses
 import os
 import re
 
-VERSION = "2027.01.14"
+VERSION = "2027.01.15"
 
 CODE = os.environ.get("OPIDIA_CODE", "").strip()
 if not re.fullmatch(r"https://[\w.-]+(/[\w./~-]*)?", CODE):

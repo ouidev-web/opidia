@@ -521,7 +521,7 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .hm-t b{display:-webkit-box;flex:none;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-width:100%;overflow:hidden;font-size:.72rem;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
 .hm-t small{flex:none;font-size:.7rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Chaque catégorie et chaque case mesure sa propre place : le texte qui ne tient pas se raccourcit, puis s'efface */
-@container (max-width:96px){.hm-h small{display:none}}
+@container (max-width:150px){.hm-h small{display:none}}
 /* la photo, en rond : sous le nom, à droite du chiffre ; la couleur reste visible tout autour */
 .hm-t:has(img){display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:3px 5px;padding-right:4px} .hm-t:has(img) b{grid-column:1/-1}
 .hm-t img{place-self:end;width:auto;height:100%;min-height:0;max-height:min(100cqw - 50px,92px);border-radius:50%;aspect-ratio:1;object-fit:cover;object-position:50% 15%}

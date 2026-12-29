@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote
 
 from pymongo.errors import PyMongoError
 
-from . import accounts, admin, communautes, fabrique, ia, medias, passkey, pile, posts, press, standing, suivis, topics, towns, wiki
+from . import accounts, admin, communautes, fabrique, ia, medias, passkey, pile, posts, press, standing, suivis, themes, topics, towns, wiki
 from .version import CODE, VERSION
 from .countries import COUNTRIES
 from .db import ApiError, database, ensure_indexes
@@ -336,6 +336,12 @@ def link_brief(r, item_id):
     return posts.brief(r.db, r.account, item_id, r.lang)
 
 
+def links_themes(r):
+    """Après un partage : l'IA lit les titres qu'elle n'a pas encore lus (themes.py). Rien à dire à la personne."""
+    themes.fill(r.db)
+    return {}
+
+
 def links_hot(r):
     return posts.hot(r.db, r.account, r.lang)
 
@@ -569,6 +575,7 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("GET", r"/api/links", 1, links),
     ("GET", r"/api/links/hot", 1, links_hot),
     ("POST", r"/api/links/" + ID + "/brief", 1, link_brief),
+    ("POST", r"/api/links/themes", 1, links_themes),
     ("POST", r"/api/links", 2, share),
     ("POST", r"/api/preview", 2, preview),
     ("GET", r"/api/links/" + ID, 1, link),

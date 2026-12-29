@@ -12,7 +12,7 @@ import unicodedata
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, bref, communautes, fabrique, ia, medias, pour_vous, press, standing, topics, une
+from . import accounts, bref, communautes, fabrique, ia, medias, pour_vous, press, priorites, standing, themes, topics, une
 from .db import ApiError, clean_text, hit, iso, now, recount
 
 MAX_TEXT = 1000
@@ -184,13 +184,16 @@ def summary(db, account: dict, kind, target, lang: str) -> dict:
 
 
 def brief(db, account: dict, link_id, lang: str) -> dict:
-    """« En bref » sur un article : son résumé, écrit par l'IA quand quelqu'un le demande, puis gardé quelques jours (bref.py)."""
+    """« En bref » sur un article : son résumé, écrit par l'IA quand quelqu'un le demande, puis gardé quelques jours (bref.py). Elle dit aussi de quels
+    thèmes il parle : l'article les garde (themes.py)."""
     link = _visible(db, "link", link_id)
 
     def turn():
         if not hit(db, "summary|" + account["_id"], MAX_SUMMARIES_PER_HOUR, 3600):
             raise ApiError(429, "too_many", "Vous demandez beaucoup de résumés. Réessayez plus tard.")
-    return bref.of(db, link["url"], link["title"], link["source"], lang, turn)
+    found = bref.of(db, link["url"], link["title"], link["source"], lang, turn)
+    themes.from_text(db, link["_id"], found["themes"])
+    return found
 
 
 # -------------------------------------------------------- articles de presse
@@ -312,30 +315,34 @@ def link_views(db, account: dict, items, lang: str) -> list:
             for i in items]
 
 
-HOT_EACH = 6            # articles montrés par catégorie dans les points chauds
+HOT_EACH = 6            # articles montrés par thème dans les points chauds
+HOT_THEMES = 8          # thèmes sur la carte, au plus : ceux qui ont reçu le plus de ▲ et de ▼
+_SAME_NAME = {"politics": "politique", "society": "societe"}       # une catégorie qui porte le nom d'un thème va dans le même bloc
 
 
 def hot(db, account: dict, lang: str) -> dict:
     """Les points chauds de l'actualité : où sont allés les ▲ et les ▼ donnés depuis une.HOURS heures.
 
-    Par catégorie, les HOT_EACH articles qui en ont reçu le plus, avec leur nombre de participants (« new »), ceux des dernières
-    24 heures (« day » : ce qui monte) et la part de ▲ parmi eux (« share », en pour cent ; None en dessous de une.ENOUGH
+    Par thème (le premier de l'article, themes.py ; sa catégorie s'il n'en a pas), les HOT_EACH articles qui en ont reçu le plus, pour les
+    HOT_THEMES premiers thèmes. Avec chacun, son nombre de participants (« new »), ceux des dernières 24 heures (« day » : ce qui monte) et la part de ▲ parmi eux (« share », en pour cent ; None en dessous de une.ENOUGH
     participants, comme pour entrer au classement). Ce sont les mêmes ▲ et ▼ que ceux de la Une, regardés autrement : rien d'autre
     n'est compté, et la carte est la même pour tout le monde."""
     seen = une.recent(db)
     today = {g["_id"]: g["n"] for g in db.pushes.aggregate([
         {"$match": {"at": {"$gte": now() - datetime.timedelta(hours=24)}, "item": {"$in": list(seen)}}}, {"$group": {"_id": "$item", "n": {"$sum": 1}}}])}
     found = db.links.find(dict(une.listed(db), _id={"$in": list(seen)}, hidden=False)).sort("at", -1)
-    by = {}
-    for row in link_views(db, account, list(found), lang):
+    found, by = list(found), {}
+    pages = themes.pages(db, [x.get("topic") for x in found])
+    theme = {x["_id"]: next((t for t, _ in themes.of(x, pages.get(x.get("topic")))), _SAME_NAME.get(x.get("section"))) for x in found}
+    for row in link_views(db, account, found, lang):
         up, down = seen[row["id"]]
         row.update(new=up + down, day=today.get(row["id"], 0), share=round(100 * up / (up + down)) if up + down >= une.ENOUGH else None)
-        by.setdefault(row["section"], []).append(row)
-    order = {name: i for i, name in enumerate(topics.SECTIONS)}
+        by.setdefault("th-" + theme[row["id"]] if theme[row["id"]] else row["section"], []).append(row)
+    order = {name: i for i, name in enumerate(["th-" + t for t in priorites.THEMES] + list(topics.SECTIONS))}
     groups = sorted(({"group": name, "new": sum(r["new"] for r in rows), "total": len(rows),
                       "rows": sorted(rows, key=lambda r: -r["new"])[:HOT_EACH]} for name, rows in by.items()),
                     key=lambda g: (-g["new"], order.get(g["group"], len(order))))
-    return {"days": une.HOURS // 24, "enough": une.ENOUGH, "new": sum(g["new"] for g in groups), "groups": groups}
+    return {"days": une.HOURS // 24, "enough": une.ENOUGH, "new": sum(g["new"] for g in groups), "groups": groups[:HOT_THEMES]}
 
 
 def _topic_titles(db, ids, lang: str) -> dict:

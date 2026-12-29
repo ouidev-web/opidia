@@ -4,6 +4,8 @@ Le serveur lit l'article chez le journal sous son vrai nom, comme il lit son tit
 qui refuse, ou qui ne montre que quelques lignes, n'a pas de résumé (text vide) ; on le retient aussi, pour ne pas lui redemander à chaque
 fois. Seuls le titre et le texte de l'article partent chez le fournisseur de l'IA (ia.py) : rien sur la personne qui demande.
 
+L'IA qui vient de lire l'article dit aussi de quels thèmes il parle, dans la même réponse. Ce qu'on en fait à la Une : themes.py.
+
 Le résumé est rangé sous l'adresse de l'article et la langue. Le même article, à la Une et dans une communauté, n'est donc lu et résumé
 qu'une fois, et rien n'y dit où ni par qui il a été demandé.
 """
@@ -28,9 +30,9 @@ def of(db, url: str, title: str, source: str, lang: str, turn=None) -> dict:
         if turn:
             turn()
         text = press.article(url)
-        written = "" if text == "" else ia.brief(title, text, lang) if text and topics._ai_turn(db) else None
-        if written is None:
+        read = ("", []) if text == "" else ia.brief(title, text, lang) if text and topics._ai_turn(db) else None
+        if read is None:
             raise ApiError(503, "summary_off", "Le résumé n'est pas disponible pour le moment.")
-        kept = {"_id": key, "kind": "article", "text": written, "at": now(), "until": now() + datetime.timedelta(days=DAYS)}
+        kept = {"_id": key, "kind": "article", "text": read[0], "themes": read[1], "at": now(), "until": now() + datetime.timedelta(days=DAYS)}
         db.summaries.replace_one({"_id": key}, kept, upsert=True)
-    return {"text": kept["text"], "source": source, "at": iso(kept["at"])}
+    return {"text": kept["text"], "themes": kept.get("themes") or [], "source": source, "at": iso(kept["at"])}

@@ -24,17 +24,15 @@ Les gestes, quand la personne les a allumés :
 Ils ne choisissent qu'entre des articles du même thème : ni le nombre de places d'un thème, ni les découvertes n'en dépendent.
 Rien de ce calcul n'est gardé. Éteindre le réglage suffit pour que ces gestes ne soient plus lus. Ceux des communautés ne le sont jamais.
 
-De quel thème est un article (themes_of) : celui de la page reliée, s'il y en a une ; sinon la rubrique que le journal écrit dans l'adresse
-(/football/, /cinema/) ; sinon sa catégorie, quand elle ne peut désigner qu'un thème. Dans le doute, aucun : l'article reste à la Une
-et dans « Derniers arrivés ». Aucune IA n'intervient.
+De quel thème est un article : themes.py. L'IA peut le dire d'après le titre ou le texte de l'article ; elle ne sait rien de la personne, ne choisit
+aucun article, et n'est jamais appelée quand on ouvre cette liste.
 """
 from __future__ import annotations
 
 import datetime
 from collections import Counter
-from urllib.parse import urlsplit
 
-from . import medias, press, priorites, topics, une
+from . import medias, priorites, themes, topics, une
 from .db import ApiError, now
 
 DAYS = 7                # jours de partages dans la liste ; « Remonter plus loin » lève cette limite
@@ -42,33 +40,6 @@ LATEST = 300            # articles rangés en une fois
 RATED = 12              # sujets notés qu'on regarde, le dernier d'abord
 START = 20              # la part de découvertes proposée avec le premier choix de thèmes
 FIELDS = ("papers", "news_sections", "news_themes", "news_discovery", "news_signals")       # ce que le compte garde pour ce fil
-
-# La rubrique écrite par le journal dans l'adresse. « sport » et « culture » seuls ne disent pas lequel : ils n'y sont pas.
-_RUBRICS = {
-    "foot": "football foot soccer ligue-1 ligue1 mercato",
-    "cinema": "cinema film films movies",
-    "ia": "ia intelligence-artificielle artificial-intelligence ai-artificial-intelligence artificialintelligenceai",
-    "societe": "societe society",
-    "musique": "musique musiques music",
-    "medias": "medias media",
-    "voyage": "voyage voyages travel tourisme",
-    "economie": "economie economy eco business entreprise entreprises emploi travail bourse finance finances marches markets argent money immobilier conso",
-    "politique": "politique politics elections presidentielle",
-    "series": "series",
-    "sport": "rugby tennis basket cyclisme athletisme formule-1 formule1 f1 handball natation ski voile judo golf",
-    "cuisine": "cuisine gastronomie food recettes",
-    "livres": "livres books bd bandes-dessinees",
-    "tech": "tech technology technologie technologies high-tech pixels numerique",
-    "nature": "environnement environment planete climat climate climate-crisis climate-environment ecologie nature animaux biodiversite energie",
-    "sciences": "science sciences espace space",
-    "jeux": "jeux-video jeux-videos gaming games",
-    "sante": "sante health medecine",
-    "histoire": "histoire history",
-    "education": "education ecole campus etudiant etudiants enseignement",
-    "arts": "arts art theatre danse exposition expositions spectacles",
-}
-_THEME_OF = {word: theme for theme, words in _RUBRICS.items() for word in words.split()}
-_BY_SECTION = {"economy": "economie", "environment": "nature", "health": "sante", "places": "voyage"}
 
 
 # ---------------------------------------------------------------- le réglage
@@ -119,30 +90,7 @@ def choose(account: dict, asked: dict) -> dict:
     return kept
 
 
-# ---------------------------------------------------------------- les thèmes et les sujets d'un article
-
-def _rubric(word: str) -> list:
-    """Une rubrique double, « tech-medias », compte si chacun de ses mots est connu : « espace-abonnes » n'est pas l'espace."""
-    parts = [word] if word in _THEME_OF else word.split("-")
-    return [_THEME_OF[p] for p in parts] if all(p in _THEME_OF for p in parts) else []
-
-
-def themes_of(link: dict, page) -> tuple:
-    """Deux thèmes au plus, et d'où on le sait : (["economie"], "topic", "press" ou "section"). page : la page reliée à l'article, ou None."""
-    found = priorites.themes_of(page) if page else {}
-    if found:
-        return sorted(found, key=lambda t: found[t])[:2], "topic"
-    parts = urlsplit(link["url"].lower())
-    words = [(parts.hostname or "").split(".")[0]] + parts.path.split("/")[1:-1]
-    found = list(dict.fromkeys(t for w in words for t in _rubric(w)))
-    if found:
-        return found[:2], "press"
-    section = link.get("section")
-    if section in _BY_SECTION:
-        return [_BY_SECTION[section]], "section"
-    # « Politique » réunit aussi les pages « monde » des journaux : on ne garde que la catégorie choisie par la personne qui partage.
-    return (["politique"], "section") if section == "politics" and not page and not press.guess_section(link["url"]) else ([], "")
-
+# ---------------------------------------------------------------- les gestes
 
 _TENDER = {"chef_etat", "souverain", "responsable_politique", "militant", "parti", "mesure", "religion", "religieux", "communaute"}      # les rôles de roles.py
 
@@ -150,14 +98,6 @@ _TENDER = {"chef_etat", "souverain", "responsable_politique", "militant", "parti
 def _sensitive(page: dict) -> bool:
     """Politique, santé, religion, orientation : ces sujets n'avancent aucun article. Une personne qui en choisit le thème le voit quand même."""
     return page.get("section") in ("politics", "health") or page.get("category") == "p-spiritual" or bool(_TENDER & set(page.get("roles") or ()))
-
-
-_PAGE = {"roles": 1, "section": 1, "category": 1}
-
-
-def _pages(db, ids) -> dict:
-    ids = [i for i in set(ids) if i]
-    return {t["_id"]: t for t in db.topics.find({"_id": {"$in": ids}, "closed": None}, _PAGE)} if ids else {}
 
 
 def _signals(db, account: dict, at) -> tuple:
@@ -170,7 +110,7 @@ def _signals(db, account: dict, at) -> tuple:
         {"account": account["_id"], "at": {"$gte": at - datetime.timedelta(days=DAYS), "$lte": at}}, {"_id": 0, "item": 1, "value": 1})}
     # db.pushes sert aussi aux commentaires et aux textes : on ne garde que les articles de presse encore visibles.
     links = {x["_id"]: x.get("topic") for x in db.links.find({"_id": {"$in": list(pushes)}, "hidden": False}, {"topic": 1})} if pushes else {}
-    pages = _pages(db, noted + list(links.values()))
+    pages = themes.pages(db, noted + list(links.values()))
     fine = {qid for qid, page in pages.items() if not _sensitive(page)}
     return set([q for q in noted if q in fine][:RATED]), {q for i, q in links.items() if pushes[i] == 1 and q in fine}, set(links)
 
@@ -246,16 +186,16 @@ def front(db, account: dict, only: dict, page: int, size: int, asked_at: str = "
     wanted, at = own(account), moment(asked_at)
     items, also, ranked, older = _lot(db, wanted, only, at, far)
     rated, backed, done = _signals(db, account, at) if wanted["signals"] else (frozenset(), frozenset(), frozenset())
-    pages = _pages(db, [y.get("topic") for x in items for y in [x] + also.get(x["_id"], [])])
+    pages = themes.pages(db, [y.get("topic") for x in items for y in [x] + also.get(x["_id"], [])])
     cards, by_id, known = [], {}, {}
     for x in items:
         same = [x] + also.get(x["_id"], [])
         if done & {y["_id"] for y in same}:
             continue
-        found = [themes_of(y, pages.get(y.get("topic"))) for y in same]
+        found = [themes.of(y, pages.get(y.get("topic"))) for y in same]
         subjects = {y["topic"] for y in same if y.get("topic") in pages and not _sensitive(pages[y["topic"]])}
-        cards.append({"id": x["_id"], "source": x["source"], "themes": list(dict.fromkeys(t for ts, _ in found for t in ts)), "subjects": subjects})
-        by_id[x["_id"]], known[x["_id"]] = x, {t: how for ts, how in reversed(found) for t in ts}
+        cards.append({"id": x["_id"], "source": x["source"], "themes": list(dict.fromkeys(t for pairs in found for t, _ in pairs)), "subjects": subjects})
+        by_id[x["_id"]], known[x["_id"]] = x, {t: how for pairs in reversed(found) for t, how in pairs}
     start = page * size
     rows = order(cards, wanted["themes"], wanted["discovery"], rated, backed, start + size + 1)[start:]
     more = {}
