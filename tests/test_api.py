@@ -1437,6 +1437,224 @@ class Interests(ApiTest):
         return who.ok("PUT", "/api/topics/%s/rating" % qid, {"value": value})
 
 
+class ForYou(ApiTest):
+    """« Pour vous » : le fil de presse d'une personne (server/pour_vous.py)."""
+
+    def setUp(self):
+        super().setUp()
+        self.ana, self.bob = self.person(), self.person(country="MA", sex="M")
+        there = self.db.topics.find_one({"_id": "Q90"})
+        self.db.topics.insert_many([dict(there, _id="Q9000%d" % i, roles=roles, section=section, category=category, closed=None) for i, (roles, section, category) in
+                                    enumerate(((["travail"], "economy", "economy"), (["assistant_ia"], "science", "science"), (["film"], "culture", "movies"),
+                                               (["parti"], "politics", "politics"), (["footballeur"], "sports", "p-sport")))])
+        self.count = 0
+
+    def article(self, word="", topic=None, source="a", hours=1.0, title=None, section="society", **more):
+        """Un article partagé il y a `hours` heures. word : la rubrique dans l'adresse du journal."""
+        from server.db import now
+        self.count += 1
+        i = "%024x" % self.count
+        self.db.links.insert_one(dict({"_id": i, "key": i, "url": "https://www.%s.fr/%sarticle-%d-mots-au-hasard.html" % (source, word and word + "/", self.count),
+                                       "title": title or "Titre %d" % self.count, "typed": False, "image": "", "silent": False, "source": source + ".fr", "topic": topic, "section": section,
+                                       "account": "personne", "at": now() - datetime.timedelta(hours=hours), "up": 0, "down": 0, "score": 0, "comments": 0, "hidden": False}, **more))
+        return i
+
+    def mine(self, who=None, **asked):
+        return (who or self.bob).ok("GET", "/api/links?sort=mine" + "".join("&%s=%s" % pair for pair in asked.items()))
+
+    def ids(self, who=None, **asked):
+        return [x["id"] for x in self.mine(who, **asked)["items"]]
+
+    def set(self, who=None, **asked):
+        return (who or self.bob).ok("PUT", "/api/papers", asked)
+
+    def push(self, item, value, who=None):
+        (who or self.bob).ok("PUT", "/api/push", {"kind": "link", "id": item, "value": value})
+
+    def test_the_first_visit_shows_the_latest_articles_and_not_an_empty_screen(self):
+        old, new, late = self.article(hours=5), self.article(hours=1), self.article(hours=24 * 9)
+        seen = self.mine()
+        self.assertEqual([x["id"] for x in seen["items"]], [new, old])
+        self.assertEqual({x["pick"]["why"] + "/" + x["pick"]["how"] for x in seen["items"]}, {"start/latest"})
+        self.assertEqual((seen["themes"], seen["discovery"], seen["signals"], seen["pile"], seen["older"]), ([], 0, False, {"themes": [], "discovery": 0}, True))
+        self.assertEqual(self.ids(far=1), [new, old, late])                       # remonter plus loin que sept jours
+        for who in [self.ana] + [self.person() for _ in range(4)]:
+            self.push(old, 1, who)
+        self.assertEqual(self.ids(), [old, new])                                  # le classement public d'abord
+        for who in [self.ana] + [self.person() for _ in range(4)]:
+            self.push(new, -1, who)
+        self.assertEqual(self.ids(), [old])                                       # écarté par les participants, comme à la Une
+
+    def test_no_more_than_two_articles_of_a_paper_among_the_first_five(self):
+        for i in range(8):
+            self.article(source="a", hours=i / 10)
+        for i in range(4):
+            self.article(source="b%d" % i, hours=2 + i)
+        self.assertEqual([x["source"] for x in self.mine()["items"][:5]], ["a.fr", "a.fr", "b0.fr", "b1.fr", "b2.fr"])
+
+    def test_the_themes_of_an_article_come_from_its_page_or_from_the_paper(self):
+        from server import pour_vous, topics, priorites
+        said = lambda url, section="society", page=None: pour_vous.themes_of({"url": url, "section": section}, page)      # noqa: E731
+        self.assertEqual(said("https://www.a.fr/sport/football/un-titre-de-quatre-mots-12.html"), (["foot"], "press"))
+        self.assertEqual(said("https://sante.a.fr/un-titre-de-quatre-mots-12.html"), (["sante"], "press"))
+        self.assertEqual(said("https://www.a.fr/tech-medias/un-titre-12.html"), (["tech", "medias"], "press"))
+        self.assertEqual(said("https://www.a.fr/espace-abonnes/un-titre-12.html"), ([], ""))
+        self.assertEqual(said("https://www.a.fr/culture/cinema/series/musique/un-titre-12"), (["cinema", "series"], "press"))         # deux au plus
+        self.assertEqual(said("https://www.a.fr/sport/le-football-en-crise-12.html"), ([], ""))                # le titre n'est pas une rubrique
+        self.assertEqual(said("https://www.a.fr/un-titre-12.html", "health"), (["sante"], "section"))
+        self.assertEqual(said("https://www.a.fr/un-titre-12.html", "politics"), (["politique"], "section"))
+        self.assertEqual(said("https://www.a.fr/international/un-titre-12.html", "politics"), ([], ""))
+        self.assertEqual(said("https://www.a.fr/un-titre-12.html", "sports"), ([], ""))
+        self.assertEqual(said("https://www.a.fr/economie/un-titre-12.html", page={"_id": "Q1", "roles": ["film"]}), (["cinema"], "topic"))
+        self.assertEqual(set(pour_vous._RUBRICS), set(priorites.THEMES))
+        self.assertLessEqual(set(pour_vous._BY_SECTION), set(topics.SECTIONS))
+
+    def test_discoveries_have_their_places_and_none_at_zero(self):
+        for i in range(24):
+            self.article(("economie", "football", "cinema")[i % 3], source="a%d" % (i % 6), hours=i)
+        for pct, places in ((0, []), (10, [10]), (20, [5, 10]), (30, [4, 7, 10])):
+            self.set(themes=["economie", "foot"], discovery=pct)
+            seen = self.mine()["items"][:10]
+            self.assertEqual([i + 1 for i, x in enumerate(seen) if x["pick"]["why"] == "discovery"], places)
+            for x in seen:
+                self.assertEqual(x["pick"]["why"] == "discovery", "/cinema/" in x["url"])
+            self.assertEqual([x["pick"]["theme"] for x in seen[:2]], ["economie", "foot"])
+        self.set(themes=["foot", "economie"], discovery=0)
+        self.assertEqual(self.mine()["items"][0]["pick"], {"why": "theme", "theme": "foot", "rated": False, "backed": False, "how": "press"})
+        self.assertEqual(len(self.ids()), 16)                                     # huit de chaque, et la liste s'arrête : rien d'un autre thème
+        self.set(themes=["cuisine"], discovery=30)
+        self.assertEqual(self.mine()["zero"], ["cuisine"])
+        self.assertEqual(self.ids(), [])                                          # un thème sans article : les découvertes ne remplissent pas la liste
+
+    def test_an_article_without_a_known_theme_is_neither_a_theme_nor_a_discovery(self):
+        plain, eco = self.article(), self.article("economie", hours=3)
+        self.assertEqual(set(self.ids()), {plain, eco})
+        self.set(themes=["economie"], discovery=30)
+        self.assertEqual(self.ids(), [eco])
+
+    def test_filters_hold_for_discoveries_too(self):
+        one, two = self.article("economie", source="a"), self.article("cinema", source="b0", section="culture")
+        for i in range(12):
+            self.article("economie", source="a", hours=2 + i)
+        self.set(themes=["economie"], discovery=30, papers=["a.fr"])
+        self.assertNotIn(two, self.ids())
+        self.set(papers=[], sections=["culture"], themes=[])
+        self.assertEqual(self.ids(), [two])
+        self.assertEqual(self.mine()["items"][0]["pick"]["how"], "chosen")
+        self.assertEqual(self.ids(section="society"), [])
+        self.assertTrue(one)
+
+    def test_the_setting_is_kept_apart_from_the_cards_and_zero_is_a_choice(self):
+        self.bob.ok("PUT", "/api/pile", {"groups": [], "roles": [], "order": "suggest", "rules": ["known", "near", "any"], "life": "", "country": "all",
+                                         "interest_order": ["ia", "foot"], "discovery_pct": 0})
+        self.assertEqual(self.mine()["pile"], {"themes": ["ia", "foot"], "discovery": 0})
+        kept = self.set(themes=["ia", "foot"], discovery=0)
+        self.assertEqual((kept["themes"], kept["discovery"], kept["signals"]), (["ia", "foot"], 0, False))
+        self.set(sections=["culture"])
+        self.assertEqual(self.bob.ok("GET", "/api/papers")["discovery"], 0)                  # un autre réglage n'y touche pas
+        self.set(themes=["cinema"])
+        self.assertEqual((self.bob.ok("GET", "/api/pile")["interest_order"], self.bob.ok("GET", "/api/papers")["themes"]), (["ia", "foot"], ["cinema"]))
+        self.set(themes=[])
+        self.assertEqual(self.set(themes=["cinema"])["discovery"], 20)                       # premier choix : deux découvertes sur dix
+        self.assertEqual((self.set(discovery=0)["discovery"], self.bob.ok("GET", "/api/papers")["discovery"]), (0, 0))
+        for bad in ({"themes": ["foot", "foot"]}, {"themes": ["inconnu"]}, {"themes": "foot"}, {"themes": [["foot"]]}, {"discovery": 15}, {"discovery": True},
+                    {"discovery": "10"}, {"signals": "oui"}, {"signals": 1}, {"themes": ["foot", "cinema", "ia", "voyage", "cuisine", "musique"]}):
+            self.error((400, "themes"), self.bob.call("PUT", "/api/papers", bad))
+        self.assertFalse({"themes", "news_themes", "discovery", "signals", "news_signals"} & set(self.ana.ok("GET", "/api/people/" + self.bob.pseudo)))
+        self.assertEqual(self.ana.ok("GET", "/api/papers")["themes"], [])
+        self.set(themes=[], sections=[], signals=False)
+        self.assertEqual(self.db.accounts.count_documents({"$or": [{k: {"$exists": True}} for k in ("news_themes", "news_discovery", "news_signals")]}), 0)
+
+    def test_a_rating_moves_its_topic_forward_whatever_it_says(self):
+        first, about = self.article("economie", hours=1), self.article(topic="Q90000", hours=9)
+        self.set(themes=["economie"], discovery=0)
+        lists = {}
+        for value in (10, 3, -3, -10, 0, "none"):
+            self.bob.ok("PUT", "/api/topics/Q90000/rating", {"value": value})
+            self.set(signals=False)
+            self.assertEqual(self.ids(), [first, about])                                     # éteint : la note ne compte pas
+            self.set(signals=True)
+            lists[value] = [(x["id"], x["pick"]["rated"]) for x in self.mine()["items"]]
+        ahead, plain = [(about, True), (first, False)], [(first, False), (about, False)]
+        self.assertEqual(lists, {10: ahead, 3: ahead, -3: ahead, -10: ahead, 0: plain, "none": plain})
+        seen = json.dumps(self.mine())
+        self.assertNotIn('"value"', seen)
+
+    def test_arrows_set_an_article_aside_without_punishing_its_paper(self):
+        backed, same, other, low = (self.article(topic="Q90000", hours=1, source="a"), self.article(topic="Q90000", hours=8, source="b0"),
+                                    self.article("economie", hours=2, source="b1"), self.article("economie", hours=3, source="b2"))
+        near = self.article("economie", hours=4, source="b2")
+        self.set(themes=["economie"], discovery=0, signals=True)
+        self.push(backed, 1)
+        self.push(low, -1)
+        self.assertEqual(self.ids(), [same, other, near])
+        self.assertEqual([x["pick"]["backed"] for x in self.mine()["items"]], [True, False, False])
+        self.assertIn(low, [x["id"] for x in self.bob.ok("GET", "/api/links?sort=recent")["items"]])      # il reste dans les autres fils
+        self.push(low, 0)
+        self.push(backed, -1)                                                                 # un changement d'avis remplace le premier
+        self.assertEqual(self.ids(), [other, low, near, same])
+        self.set(signals=False)
+        self.assertEqual(self.ids(), [backed, other, low, near, same])
+        self.set(signals=True)
+        self.db.pushes.update_many({}, {"$set": {"at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=8)}})
+        self.assertEqual(self.ids(), [backed, other, low, near, same])                        # plus de sept jours : la réaction ne compte plus ici
+
+    def test_a_double_of_a_judged_article_goes_with_it(self):
+        title = "La semaine de quatre jours testée dans une grande usine du Nord"
+        one, two = self.article(title=title, source="a", hours=2), self.article(title=title, source="b0", hours=1)
+        self.assertEqual(self.ids(), [two])
+        self.assertEqual(self.mine()["items"][0]["also"], [{"id": one, "source": "a.fr"}])
+        self.set(signals=True)
+        self.push(one, -1)
+        self.assertEqual(self.ids(), [])
+
+    def test_a_sensitive_topic_moves_nothing_forward(self):
+        first, about = self.article("politique", hours=1), self.article(topic="Q90003", hours=9)
+        self.set(themes=["politique"], discovery=0, signals=True)
+        self.bob.ok("PUT", "/api/topics/Q90003/rating", {"value": 10})
+        self.assertEqual([(x["id"], x["pick"]["rated"]) for x in self.mine()["items"]], [(first, False), (about, False)])
+
+    def test_only_arrows_on_press_articles_are_read(self):
+        """Une réaction à un commentaire, dans la même collection, ou dans une communauté, n'avance ni ne retire rien."""
+        from server import pour_vous
+        first, about = self.article("economie", hours=1), self.article(topic="Q90000", hours=9)
+        said = self.ana.ok("POST", "/api/comments", {"kind": "topic", "target": "Q90000", "text": "Bonjour"})["id"]
+        self.bob.ok("PUT", "/api/push", {"kind": "comment", "id": said, "value": 1})
+        self.set(themes=["economie"], discovery=0, signals=True)
+        self.assertEqual(self.ids(), [first, about])
+        with open(pour_vous.__file__, encoding="utf-8") as handle:
+            self.assertNotIn("groupes", handle.read())
+
+    def test_the_list_stays_still_while_it_is_read(self):
+        for i in range(70):
+            self.article(("economie", "football")[i % 2], source="a%d" % (i % 9), hours=i / 2)
+        self.set(themes=["economie", "foot"], discovery=20, signals=True)
+        whole = self.mine()
+        shown = [x["id"] for x in whole["items"]]
+        self.push(shown[3], 1)                                                                # un geste pendant la lecture, et un nouvel article
+        self.article("economie", hours=0)
+        page = 1
+        while whole["more"]:
+            whole = self.mine(page=page, at=whole["at"])
+            shown += [x["id"] for x in whole["items"]]
+            page += 1
+        self.assertEqual((len(shown), len(set(shown))), (70, 70))
+        self.assertNotIn(shown[3], self.ids())                                                # à la prochaine ouverture, il est rangé
+        for wrong in ("abc", "99999999999999", "0", "-5", "%C2%B2"):
+            self.assertEqual(len(self.mine(at=wrong)["items"]), 30)
+
+    def test_no_ai_is_asked_and_the_front_page_does_not_move(self):
+        from server import ia
+        for i in range(12):
+            self.article(("economie", "football")[i % 2], topic=("Q90000", None)[i % 2], source="a%d" % (i % 4), hours=i)
+        before = [[x["id"] for x in who.ok("GET", "/api/links")["items"]] for who in (self.ana, self.bob)]
+        with mock.patch.object(ia, "_send", side_effect=AssertionError("l'IA ne doit pas être appelée")):
+            self.set(themes=["foot"], discovery=10, signals=True, papers=["a1.fr"])
+            self.mine()
+        self.assertEqual([[x["id"] for x in who.ok("GET", "/api/links")["items"]] for who in (self.ana, self.bob)], before)
+        self.assertEqual(before[0], before[1])
+
+
 class HotSpots(ApiTest):
     """Les points chauds : où sont allées les notes d'une période, et leur moyenne."""
 
@@ -1833,7 +2051,7 @@ class Posts(ApiTest):
         self.assertIn({"id": "journal-oublie.fr", "n": 0}, self.bob.ok("GET", "/api/papers")["known"])
         self.assertEqual(self.bob.ok("GET", "/api/links?sort=mine")["items"], [])
         self.bob.ok("PUT", "/api/papers", {"papers": []})
-        self.assertEqual(self.bob.ok("GET", "/api/links?sort=mine")["items"], [])
+        self.assertEqual(len(self.bob.ok("GET", "/api/links?sort=mine")["items"]), 2)         # plus de choix : tous les médias de la liste
         self.assertEqual((len(self.bob.ok("GET", "/api/links")["items"]), self.db.accounts.count_documents({"papers": {"$exists": True}})), (2, 0))
         for bad in (None, "lemonde.fr", [1], [{"$ne": ""}], ["Le Monde"], ["a.fr"] * 41, ["https://lemonde.fr"]):
             self.error((400, "papers"), self.bob.call("PUT", "/api/papers", {"papers": bad}))
@@ -1850,7 +2068,7 @@ class Posts(ApiTest):
             self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=%s&section=sports" % sort)["items"]], [one])
             self.assertEqual(self.bob.ok("GET", "/api/links?sort=%s&section=health" % sort)["items"], [])
             self.assertEqual(len(self.bob.ok("GET", "/api/links?sort=%s&section=inconnue" % sort)["items"]), 2)      # pas une catégorie : pas de filtre
-        self.assertEqual(self.bob.ok("GET", "/api/links?sort=mine")["items"], [])          # rien de choisi : rien
+        self.assertEqual({x["id"] for x in self.bob.ok("GET", "/api/links?sort=mine")["items"]}, {one, two})      # rien de choisi : les derniers articles
         kept = self.bob.ok("PUT", "/api/papers", {"sections": ["culture", "culture"]})
         self.assertEqual((kept["sections"], kept["mine"]), (["culture"], []))
         mine = self.bob.ok("GET", "/api/links?sort=mine")
@@ -1859,7 +2077,7 @@ class Posts(ApiTest):
         self.assertEqual({x["id"] for x in self.bob.ok("GET", "/api/links?sort=mine")["items"]}, {one, two})
         self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=mine&section=sports")["items"]], [one])
         self.assertEqual(self.bob.ok("GET", "/api/papers")["sections"], ["culture"])
-        self.assertEqual(self.ana.ok("GET", "/api/links?sort=mine")["items"], [])          # le réglage n'est qu'à lui
+        self.assertEqual(self.ana.ok("GET", "/api/links?sort=mine")["sections"], [])       # le réglage n'est qu'à lui
         for sort in ("top", "recent"):          # la Une et les derniers arrivés : les mêmes pour tous
             self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/links?sort=" + sort)["items"]],
                              [x["id"] for x in self.ana.ok("GET", "/api/links?sort=" + sort)["items"]])
@@ -3503,7 +3721,7 @@ class Delivery(unittest.TestCase):
         import contextlib
         import io
         import re
-        from tools import manifeste
+        from tools import logotype, manifeste
         def read(*path):
             with open(os.path.join(ROOT, *path), encoding="utf-8") as handle:
                 return handle.read()
@@ -3519,11 +3737,35 @@ class Delivery(unittest.TestCase):
         self.assertLess(page.index(script), page.rindex("<script"))                      # posée avant le script du document
         body = lambda text: re.sub(r"<script\b.*?</script>", "", text[text.index("<body"):], flags=re.S)
         self.assertEqual(body(page).replace('<a href="./" class="brand" aria-label="Opidia, accueil du site">', "LOGO"),
-                         body(source).replace(manifeste.LOGO, "LOGO"))
+                         body(source).replace(manifeste.LOGO, "LOGO").replace(logotype.WRITTEN, logotype.MARK))
         for call in set(re.findall(r'id="(v5-appel-[\w-]+)"', source)):                   # chaque appel de note est dans la traduction
             self.assertEqual(script.count('id=\\"%s\\"' % call), 1, call)
         for name in ("piliers", "charte", "transparence"):
             self.assertNotIn("opidia-lang", read("web", name + ".html"), name)
+
+    def test_the_logo_is_the_same_everywhere(self):
+        """Un seul dessin du logo (tools/logotype.py), sur chaque page, dans l'app et dans l'écran d'accueil animé."""
+        import re
+        from tools import logotype
+        def read(*path):
+            with open(os.path.join(ROOT, "web", *path), encoding="utf-8") as handle:
+                return handle.read()
+        rules = re.findall(r"\.logo (?:svg|\.lt)\{[^}]*\}", logotype.CSS)
+        self.assertEqual(len(rules), 2)
+        pages = sorted(name for name in os.listdir(os.path.join(ROOT, "web")) if name.endswith(".html"))
+        self.assertIn("index.html", pages)
+        for name in pages:
+            page = read(name)
+            self.assertNotIn(">pidia</span>", page, name)                                # plus de logo écrit avec une police
+            self.assertEqual(page.count(logotype.LETTERS), 1, name)                      # les lettres, une seule fois par page
+            self.assertIn('d="%s"' % logotype.RING, page, name)
+            style = page + {"app.html": read("app", "app.css"), "communautes.html": read("app", "communautes.css"),
+                            "admin.html": read("app", "app.css")}.get(name, "")
+            for rule in rules:
+                self.assertIn(rule, style, name)
+        self.assertEqual(read("index.html").count('class="lt"'), read("index.html").count('<use href="#pidia">'))
+        self.assertIn("var RING = '%s'" % logotype.RING, read("index.html"))
+        self.assertIn("var O = '%s'" % logotype.RING, read("app", "app.js"))
 
     def test_the_terms_and_the_privacy_policy_are_delivered_and_linked(self):
         """Les conditions et la confidentialité (tools/conditions.py) : livrés, reliés entre eux et au site, sans script."""

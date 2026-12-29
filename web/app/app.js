@@ -84,6 +84,7 @@
     th_zero: ['Aucune carte pour le moment : {0}. La place ira à vos autres thèmes.', 'No card for now: {0}. Its place will go to your other themes.'],
     th_zero_all: ['Aucune carte pour le moment dans ce choix. Ajoutez un thème, ou changez de pays.', 'No card for now with this choice. Add a theme, or change the country.'],
     th_go: ['Commencer à noter', 'Start rating'], th_later: ['Choisir plus tard', 'Choose later'], th_none: ['Aucun thème choisi.', 'No theme chosen.'], th_pick: ['Choisir', 'Choose'],
+    th_press: ['Utiliser aussi ces thèmes pour ma presse, dans « Pour vous » à côté de la Une.', 'Also use these themes for my press, in “For you” beside the front page.'],
     th_who: ["Personne d'autre ne voit ce choix, et il ne change aucun résultat.", 'Nobody else sees this choice, and it changes no result.'], th_b: ['Mes thèmes', 'My themes'], th_add: ['Ajouter un thème', 'Add a theme'],
     th_off: ["Sans thème, vos cartes suivent l'ordre « Suggestions », le même pour tous.", 'With no theme, your cards follow the “Suggestions” order, the same for everyone.'],
     th_held: ["Ces cartes suivent votre filtre. Sans lui, elles suivent vos centres d'intérêt.", 'These cards follow your filter. Without it, they follow your interests.'], th_held_off: ['Retirer le filtre', 'Remove the filter'],
@@ -134,14 +135,29 @@
     heat_up: ['Ce qui monte depuis 24 h', 'Rising in the last 24 h'], heat_day: ['+{0} en 24 h', '+{0} in 24 h'], heat_all: ['{0} en {1} jours', '{0} in {1} days'],
     heat_box: ['{0} : {1}, {2} % de ▲', '{0}: {1}, {2}% ▲'], heat_one: ['{0} participant', '{0} participant'], heat_n: ['{0} participants', '{0} participants'],
     nw_sec: ['Catégorie', 'Category'], nw_all: ['Toutes catégories', 'All categories'], nw_mine_b: ['Mes choix', 'My choices'], nw_cats: ['Mes catégories', 'My categories'], nw_papers_0: ['Aucun journal choisi.', 'No newspaper chosen.'],
-    nw_mine_sub: ["Les articles des catégories et des journaux que vous choisissez ici, rangés avec le même score que la Une. Vos notes n'y entrent pas, et la Une reste la même pour tout le monde.", 'The articles of the categories and newspapers you choose here, ranked with the same score as the front page. Your ratings play no part, and the front page stays the same for everyone.'],
-    nw_pick: ['Choisissez vos catégories ou vos journaux : leurs articles seront réunis ici.', 'Choose your categories or your newspapers: their articles will be gathered here.'], nw_empty: ['Aucun article dans vos choix pour le moment.', 'No article in your choices for now.'], nw_on: ['Vos choix : {0}.', 'Your choices: {0}.'],
+    nw_mine_sub: ["Personne d'autre ne voit ces choix. La Une reste la même pour tout le monde.", 'Nobody else sees these choices. The front page stays the same for everyone.'],
+    nw_latest: ['Voici les derniers articles partagés. Choisissez vos thèmes pour personnaliser cette sélection.', 'Here are the latest shared articles. Choose your themes to personalise this selection.'], nw_pick: ['Choisir mes thèmes', 'Choose my themes'],
+    nw_known: ['Pour noter, vous avez choisi : {0}.', 'For rating, you chose: {0}.'], nw_take: ['Reprendre mes thèmes', 'Use the same themes'],
+    nw_share_q: ['Quelle place laisser à la découverte ?', 'How much room for discovery?'], nw_d: ["Choisissez d'abord un thème.", 'Choose a theme first.'], nw_d0: ['Mes thèmes uniquement.', 'My themes only.'],
+    nw_d1: ["Jusqu'à 1 article sur 10 hors de mes thèmes.", 'Up to 1 article in 10 outside my themes.'], nw_d2: ["Jusqu'à {0} articles sur 10 hors de mes thèmes.", 'Up to {0} articles in 10 outside my themes.'],
+    nw_sig_t: ['Mes gestes', 'My actions'], nw_sig: ['Utiliser aussi mes sujets notés et mes ▲▼ sur les articles publics pour ce fil.', 'Also use the topics I rated and my ▲▼ on public articles for this feed.'],
+    nw_sig_s: ['Le sens de mes notes ne change rien au classement. Je peux désactiver ce réglage à tout moment.', 'Whether I rated for or against changes nothing in the ranking. I can turn this setting off at any time.'],
+    nw_only: ['Si vous en choisissez, seuls leurs articles entrent dans la sélection, découvertes comprises.', 'If you choose any, only their articles enter the selection, discoveries included.'], nw_more: ['Tous les journaux ({0})', 'All newspapers ({0})'],
+    nw_on_1: ['{0} article sur vos thèmes', '{0} article on your themes'], nw_on_n: ['{0} articles sur vos thèmes', '{0} articles on your themes'], nw_disc_1: ['{0} découverte', '{0} discovery'], nw_disc_n: ['{0} découvertes', '{0} discoveries'],
+    nw_zero: ["Pas d'article pour le moment : {0}.", 'No article for now: {0}.'],
+    nw_end: ['Vous avez fait le tour de cette sélection.', 'You have been through this selection.'], nw_wide: ['Élargir mes choix', 'Widen my choices'], nw_top: ['Voir la Une', 'See the front page'], nw_far: ['Remonter plus loin', 'Go further back'],
+    pw: ['Pourquoi ?', 'Why?'], pw_theme: ['Vous avez choisi «\u00a0{0}\u00a0».', 'You chose “{0}”.'], pw_topic: ["L'article est relié à un sujet de ce thème.", 'The article is linked to a topic of this theme.'],
+    pw_press: ['Le journal le range dans cette rubrique.', 'The newspaper files it under this section.'], pw_section: ["C'est la catégorie de l'article.", "It is the article's category."],
+    pw_rated: ['Vous avez noté le sujet relié.', 'You rated the linked topic.'], pw_backed: ['Ce sujet rejoint un article que vous avez soutenu.', 'This topic matches an article you supported.'],
+    pw_disc: ['Découverte, en dehors de vos thèmes : «\u00a0{0}\u00a0».', 'Discovery, outside your themes: “{0}”.'], pw_paper: ['Vous avez choisi ce journal.', 'You chose this newspaper.'], pw_chosen: ['Vous avez choisi cette catégorie.', 'You chose this category.'],
+    pw_ranked: ['Il est au classement public, le même pour tout le monde.', 'It is in the public ranking, the same for everyone.'], pw_latest: ["Il vient d'être partagé. Vos goûts n'y sont pour rien.", 'It was shared recently. Your tastes play no part.'],
+    nw_empty: ['Aucun article dans vos choix pour le moment.', 'No article in your choices for now.'], nw_on: ['Vos choix : {0}.', 'Your choices: {0}.'],
     nw_none_sec: ['Aucun article dans cette catégorie pour le moment.', 'No article in this category for now.'], un_days: ['Classement sur les {0} derniers jours.', 'Ranking over the last {0} days.'],
     comm_s: ['Communautés', 'Communities'], cm_t: ['La Une de votre groupe', "Your group's front page"], cm_sub: ['Famille, promo, quartier : choisissez ensemble les articles à lire.', 'Family, class, neighbourhood: choose together what to read.'], cm_new: ['Créer', 'Create'], cm_add: ['Nouvelle', 'New'],
     pp_t: ['Mes journaux', 'My newspapers'], pp_sub: ["Les articles des journaux choisis ici sont réunis sous « Pour vous », à côté de la Une. La Une reste la même pour tout le monde.", 'The articles of the newspapers chosen here are gathered under "For you", beside the front page. The front page stays the same for everyone.'],
     pp_all: ['Aucun', 'None'], pp_none: ["Aucun article n'a encore été partagé. Les journaux apparaîtront ici dès le premier.", 'No article has been shared yet. Newspapers will appear here from the first one.'], pp_go: ['Voir mes journaux', 'See my newspapers'], pp_set: ['Choisir', 'Choose'],
     info_pile: ["Ce réglage choisit les cartes que l'écran « Noter » vous propose, et leur ordre. Les filtres au-dessus des cartes sont les mêmes. Il ne change aucun résultat, et personne d'autre ne le voit.", 'This setting chooses the cards the "Rate" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.'],
-    info_papers: ["Choisissez un ou plusieurs journaux : leurs articles sont réunis sous « Pour vous », à côté de la Une, rangés avec le même score. La Une reste la même pour tout le monde. Personne d'autre ne voit ce réglage.", 'Pick one or more newspapers: their articles are gathered under "For you", beside the front page, ranked with the same score. The front page stays the same for everyone. Nobody else sees this setting.'],
+    info_papers: ["Choisissez un ou plusieurs journaux : leurs articles sont réunis sous « Pour vous », à côté de la Une. Vous y réglez aussi vos thèmes, avec « Mes choix ». La Une reste la même pour tout le monde. Personne d'autre ne voit ce réglage.", 'Pick one or more newspapers: their articles are gathered under "For you", beside the front page. You set your themes there too, with "My choices". The front page stays the same for everyone. Nobody else sees this setting.'],
     info_feed_t: ['Mon fil', 'My feed'], info_feed: ["Vous réglerez ici ce que l'onglet « Opinion » vous montre : la part d'opinions opposées aux vôtres, et la part de publications hors de vos catégories. Ce réglage n'est pas encore ouvert.", 'Here you will set what the "Opinion" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
     info_reco_t: ['Mes recommandations', 'My recommendations'], info_reco: ["Votre IA s'appuiera sur ces choix pour ses conseils : votre ville, vos écrans, votre budget, vos sorties. Ce réglage n'est pas encore ouvert.", 'Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.'],
     brief_wait: ["L'IA lit l'article…", 'The AI is reading the article…'], brief_by: ["Résumé écrit par une IA à partir de l'article de {0}. Elle peut se tromper : c'est l'article qui fait foi.", 'Summary written by an AI from the article of {0}. It can be wrong: the article is what counts.'],
@@ -658,9 +674,15 @@
   }
   /* Les autres journaux qui racontent le même événement, sous l'article le mieux classé : chacun garde sa page et ses commentaires. */
   function sameStory(x) { return x.also && x.also.length ? '<p class="n-by">' + t('n_same') + ' ' + x.also.map(function (o) { return '<a href="#link/' + o.id + '">' + esc(o.source) + '</a>'; }).join(' · ') + '</p>' : ''; }
+  /* « Pour vous » seulement (server/pour_vous.py) : pourquoi cet article est là. La phrase ne dit ni la note donnée, ni son sens. */
+  function pickedFor(x) {
+    var k = x.pick, theme = k && k.theme && esc(t('th-' + k.theme));
+    if (!k) return '';
+    return '<details class="n-why"><summary>' + t('pw') + '</summary><p>' + [k.why === 'start' ? t('pw_' + k.how) : t(k.why === 'theme' ? 'pw_theme' : 'pw_disc', theme), k.why === 'start' || !k.how ? '' : t('pw_' + k.how), k.rated ? t('pw_rated') : '', k.backed ? t('pw_backed') : ''].filter(Boolean).join(' ') + '</p></details>';
+  }
   /* Un article dans une liste. numbered : la liste est la Une, avec une colonne pour les places ; un article sans place la laisse vide. */
   function newsCard(x, numbered) {
-    return '<li class="ncard' + (numbered ? ' numbered' : '') + (x.image ? '' : ' nopic') + '" data-kind="link" data-id="' + x.id + '">' + (numbered ? '<span class="n-rank">' + (x.rank || '') + '</span>' : '') + '<div class="n-body">' + (x.found ? '<p class="n-found">' + t('n_found') + '</p>' : '') + pressLink(x, '<small>' + secOf(x) + esc(x.source) + ' ' + OUT + '</small><b>' + esc(x.title) + '</b>') + typedNote(x) + chip(x) + byLine(x) + sameStory(x) +
+    return '<li class="ncard' + (numbered ? ' numbered' : '') + (x.image ? '' : ' nopic') + '" data-kind="link" data-id="' + x.id + '"' + (x.pick ? ' data-why="' + x.pick.why + '"' : '') + '>' + (numbered ? '<span class="n-rank">' + (x.rank || '') + '</span>' : '') + '<div class="n-body">' + (x.found || x.pick && x.pick.why === 'discovery' ? '<p class="n-found">' + t(x.found ? 'n_found' : 'th_found') + '</p>' : '') + pressLink(x, '<small>' + secOf(x) + esc(x.source) + ' ' + OUT + '</small><b>' + esc(x.title) + '</b>') + typedNote(x) + pickedFor(x) + chip(x) + byLine(x) + sameStory(x) +
       '<div class="acts">' + pushBox(x) + talkPill('#link/' + x.id, x.comments, many('n_comment', 'n_comments', x.comments)) + dots(x) + '</div></div>' + (x.image ? '<span class="n-pic" aria-hidden="true">' + cover(x) + '</span>' : '') + '</li>';
   }
   /* Un avis dans le fil : d'abord qui parle et, à côté, de quoi ; puis ce qui est dit.
@@ -1672,7 +1694,10 @@
       part('blogs', d.blogs, '<ol class="flist">', blogCard, '</ol>') || '<p class="' + (all ? 'sub none-too' : 'empty') + '">' + t(all ? 'o_none_all' : 'o_none') + '</p>';
   }
 
-  function listPage(name, page) { return api('GET', { news: 'links', feed: 'feed', blog: 'blogs' }[name] + '?sort=' + S[name] + '&page=' + page + (name === 'news' && S.sec ? '&section=' + S.sec : '')); }
+  function listPage(name, page) {
+    return api('GET', { news: 'links', feed: 'feed', blog: 'blogs' }[name] + '?sort=' + S[name] + '&page=' + page + (name === 'news' && S.sec ? '&section=' + S.sec : '') +
+      (name === 'news' && S.news === 'mine' && READ.at ? '&at=' + READ.at + (READ.far ? '&far=1' : '') : ''));
+  }
   /* La Une : ce sont les gens qui la font. Le meilleur score est en grand, les suivants ont leur numéro (server/une.py).
      Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » « Pour vous » est une autre liste, à côté : les catégories et
      les journaux que la personne a choisis elle-même. Aucun réglage ne change la Une. Le menu des catégories réduit la liste montrée à une seule.
@@ -1697,7 +1722,11 @@
         (links.length ? '<h2 class="h">' + t('fo_links') + '</h2><ol class="nlist">' + links.map(function (x) { return newsCard(x, 0); }).join('') + '</ol>' : '');
     });
   }
-  var MINE = { papers: [], sections: [] };          /* ce que la personne a choisi pour « Pour vous », d'après la dernière liste reçue */
+  var MINE = { papers: [], sections: [], themes: [], pile: { themes: [] } };          /* ce que la personne a choisi pour « Pour vous », d'après la dernière liste reçue */
+  /* La lecture en cours de « Pour vous » : l'instant de sa première page, que les suivantes renvoient (la liste ne bouge pas pendant qu'on la lit, ni
+     au retour d'un article), et si la personne a voulu remonter plus loin. Rouvrir l'onglet, ou une demi-heure, la remet à jour. */
+  var READ = { at: 0, since: 0, far: false };
+  function readAgain() { READ = { at: 0, since: 0, far: false }; }
   /* Le texte qui présente un écran s'affiche en entier la première fois qu'on y vient sur cet appareil. Ensuite il se range derrière un « i », et
      il reste l'action. FIRST garde la réponse tant que l'app est ouverte : le texte ne disparaît pas sous les yeux. */
   var FIRST = {}, LEADS = { news: ['news_t', 'news_sub'], feed: ['feed_t', 'feed_sub'], blog: ['blog_t', 'blog_sub'] };
@@ -1710,11 +1739,53 @@
     if (!COMM) return '';
     return list.length ? '' : '<div class="cm-0"><p><b>' + t('cm_t') + '</b> ' + t('cm_sub') + '</p><a class="btn" href="communautes.html">' + t('cm_new') + '</a></div>';          /* qui a déjà une communauté la trouve dans l'en-tête */
   }
+  function flip(list, v) { return list.indexOf(v) > -1 ? list.filter(function (x) { return x !== v; }) : list.concat([v]); }
+  function themeNames(list) { return list.map(function (k) { return t('th-' + k); }); }
   function mineNames() { return MINE.sections.map(function (s) { return t(s); }).concat(MINE.papers); }
-  function minePopup() {
-    popup('<h2 id="pop-t">' + t('both') + '</h2><p class="mut small">' + t('nw_mine_sub') + '</p><h3 class="pop-h">' + t('nw_cats') + '</h3><div class="chips wrap" role="group" aria-label="' + esc(t('nw_cats')) + '">' +
-      SECTIONS.map(function (s) { return '<button type="button" data-act="nw-cat" data-v="' + s + '" aria-pressed="' + (MINE.sections.indexOf(s) > -1) + '">' + t(s) + '</button>'; }).join('') + '</div>' +
-      '<h3 class="pop-h">' + t('pp_t') + '</h3><p class="small">' + (MINE.papers.length ? esc(MINE.papers.join(', ')) : t('nw_papers_0')) + ' <a href="#settings" data-act="pop-close">' + t('edit') + '</a></p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">' + t('close') + '</button></div>');
+  /* « Mes choix » : un brouillon, comme « Mes centres d'intérêt », dont il reprend les gestes (TH, plus bas). Rien n'est enregistré avant le bouton,
+     et la case des gestes est vide tant que la personne ne l'a pas cochée elle-même. */
+  var PAPERS_TOP = 10;
+  function mineOpen() {
+    return api('GET', 'papers').then(function (d) {
+      PAPERS = d; THN = null;
+      TH = { press: true, order: d.themes.slice(), pct: d.themes.length ? d.discovery : d.start, signals: d.signals, sections: d.sections.slice(), papers: d.mine.slice(), all: false, sort: false, more: false };
+      mineDraw(); $('pop').scrollTop = 0;
+    }, oops);
+  }
+  function mineDraw(focus) {
+    var n = TH.order.length, tenth = TH.pct / 10, pile = PAPERS.pile.themes, known = PAPERS.known.filter(function (p, i) { return TH.more || i < PAPERS_TOP || TH.papers.indexOf(p.id) > -1; });
+    function toggle(act, v, on, label) { return '<button type="button" data-act="' + act + '" data-v="' + esc(v) + '" aria-pressed="' + on + '">' + esc(label) + '</button>'; }
+    thShow('<h2 id="pop-t">' + t('nw_mine_b') + '</h2><p class="mut small">' + t('nw_mine_sub') + '</p><h3>' + t('th_b') + '</h3><p class="mut small">' + t(n >= TH_MOST ? 'th_full' : 'th_how') + '</p>' + thChips(PAPERS.all_themes, t('th_b')) +
+      (pile.length && pile.join() !== TH.order.join() ? '<p class="small">' + esc(t('nw_known', themeNames(pile).join(', '))) + ' <button type="button" class="lnk" data-act="nw-same">' + t('nw_take') + '</button></p>' : '') +
+      '<h3>' + t('nw_share_q') + '</h3><fieldset class="th-pct"' + (n ? '' : ' disabled') + '>' + seg('th-pct', t('nw_share_q'), n ? String(TH.pct) : '', [0, 10, 20, 30].map(function (v) { return [String(v), pct(v)]; })) + '<p class="mut small" aria-live="polite">' + t(!n ? 'nw_d' : tenth > 1 ? 'nw_d2' : 'nw_d' + tenth, tenth) + '</p></fieldset>' +
+      '<h3>' + t('nw_sig_t') + '</h3><div class="wl-list"><label><input type="checkbox" data-act="nw-sig"' + (TH.signals ? ' checked' : '') + '><span>' + t('nw_sig') + '</span></label></div><p class="mut small">' + t('nw_sig_s') + '</p>' +
+      '<h3>' + t('nw_cats') + '</h3><p class="mut small">' + t('nw_only') + '</p><div class="chips wrap" role="group" aria-label="' + esc(t('nw_cats')) + '">' + SECTIONS.map(function (s) { return toggle('nw-cat', s, TH.sections.indexOf(s) > -1, t(s)); }).join('') + '</div>' +
+      '<h3>' + t('pp_t') + '</h3>' + (PAPERS.known.length ? '<div class="chips wrap" role="group" aria-label="' + esc(t('pp_t')) + '">' + known.map(function (p) { return toggle('nw-paper', p.id, TH.papers.indexOf(p.id) > -1, p.id); }).join('') + '</div>' +
+        (known.length < PAPERS.known.length ? '<button type="button" class="lnk" data-act="nw-papers">' + t('nw_more', PAPERS.known.length) + '</button>' : '') : '<p class="mut small">' + t('pp_none') + '</p>') +
+      '<div class="pop-go"><button type="button" class="btn" data-act="nw-save">' + t('save') + '</button><button type="button" class="btn quiet" data-act="pop-close">' + t('cancel') + '</button></div>', focus);
+  }
+  function mineSet(change) {          /* enregistre, puis montre la nouvelle sélection depuis le début */
+    return api('PUT', 'papers', change).then(function (d) {
+      ME.papers = d.mine; readAgain(); scrolls.news = 0;
+      if (route === 'news') { window.scrollTo(0, 0); render(true); }
+    });
+  }
+  /* Au-dessus de la liste : sans réglage, ce qu'elle est ; avec des thèmes, lesquels et ce qui est vraiment à l'écran */
+  function mineCount(whys) {
+    function n(why) { return whys.filter(function (w) { return w === why; }).length; }
+    return many('nw_on_1', 'nw_on_n', n('theme')) + (n('discovery') ? ' · ' + many('nw_disc_1', 'nw_disc_n', n('discovery')) : '');
+  }
+  function mineNote(d) {
+    var pile = d.pile.themes, picked = mineNames(), only = picked.length ? esc(t('nw_on', picked.join(', '))) : '';
+    if (d.themes.length) return '<p class="note-l"><b>' + esc(themeNames(d.themes).join(' · ')) + '</b><br><span id="nw-n">' + mineCount(d.items.map(function (x) { return x.pick.why; })) + '</span>' + (d.zero.length ? ' · ' + esc(t('nw_zero', themeNames(d.zero).join(', '))) : '') + (only ? '<br>' + only : '') + '</p>';
+    return '<div class="fil-now nw-start"><p>' + (only || t('nw_latest')) + (pile.length ? ' <span class="mut">' + esc(t('nw_known', themeNames(pile).join(', '))) + '</span>' : '') + '</p>' +
+      '<button type="button" class="btn" data-act="' + (pile.length ? 'nw-take' : 'nw-mine') + '">' + t(pile.length ? 'nw_take' : 'nw_pick') + '</button></div>';
+  }
+  /* Sous la liste : la suite, ou la fin. Elle s'arrête là où les choix s'arrêtent : elle ne s'élargit pas toute seule. */
+  function mineAfter(d, next, any) {
+    var picked = MINE.themes.length || mineNames().length;
+    return moreButton(d, next) || '<div class="nw-end"><p>' + t(any ? 'nw_end' : S.sec ? 'nw_none_sec' : picked ? 'nw_empty' : 'news_empty') + '</p><div>' + (picked ? '<button type="button" class="btn quiet" data-act="nw-mine">' + t('nw_wide') + '</button>' : '') +
+      (d.older ? '<button type="button" class="btn quiet" data-act="more" data-v="0" data-far>' + t('nw_far') + '</button>' : '') + '<button type="button" class="btn quiet" data-act="feed-go" data-v="top">' + t('nw_top') + '</button></div></div>';
   }
   function newsItems(d, after) {
     var top = S.news === 'top';
@@ -1723,19 +1794,22 @@
   /* Sous les filtres : sur combien de jours le classement compte, et, tant qu'il est court, où il en est */
   function uneNote(d) {
     var days = num(BAL.rules.une.hours / 24);
-    return S.news === 'recent' || !d.items.length ? '' : '<p class="note-l">' + (S.news !== 'top' || d.ranked >= BAL.rules.une.first ? t('un_days', days) : d.ranked ? t(d.ranked > 1 ? 'un_few' : 'un_few_one', num(d.ranked), days) : t('un_none', num(BAL.rules.une.enough), days)) + '</p>';
+    return S.news !== 'top' || !d.items.length ? '' : '<p class="note-l">' + (d.ranked >= BAL.rules.une.first ? t('un_days', days) : d.ranked ? t(d.ranked > 1 ? 'un_few' : 'un_few_one', num(d.ranked), days) : t('un_none', num(BAL.rules.une.enough), days)) + '</p>';
   }
   function viewNews() {
+    if (Date.now() - READ.since > 18e5) readAgain();
     return Promise.all([listPage('news', 0), COMM ? api('GET', 'groupes').then(null, function () { return { items: [] }; }) : { items: [] }]).then(function (got) {
       var d = got[0], mine = S.news === 'mine', picked, first = firstTime('news'), slot = '<div class="slot" id="share-slot"></div>', go = '<div class="share-go">' + shareLeft() + shareButton() + '</div>';
-      MINE = { papers: d.papers, sections: d.sections };
-      picked = mineNames();
+      if (mine) {
+        MINE = { papers: d.papers, sections: d.sections, themes: d.themes, pile: d.pile };
+        if (!READ.at) READ = { at: d.at, since: Date.now(), far: false };
+      }
+      picked = mine ? MINE.themes.length + mineNames().length : 0;
       lookAgain(d.items);
       return '<h1 class="sr">' + t(FEED[S.news]) + '</h1>' + (first ? '<div class="lead-in"><p>' + leadText('news') + newsHow() + '</p>' + go + '</div>' + slot : '') + commCard(got[1].items) +
-        '<div class="pf-row nw-row' + (mine ? ' mine' : '') + '">' + picker('nw-sec', t('nw_sec'), S.sec, [['', t('nw_all')]].concat(SECTIONS.map(function (s) { return [s, t(s)]; }))) + (first ? '' : leadInfo('news')) + (mine ? '<button type="button" class="fil-b" data-act="nw-mine" aria-haspopup="dialog"' + (picked.length ? ' data-on' : '') + '>' + ico('filter') + '<span>' + t('nw_mine_b') + (picked.length ? ' (' + picked.length + ')' : '') + '</span></button>' : '') + (first ? '' : go) + '</div>' + (first ? '' : slot) +
-        (mine && picked.length ? '<p class="note-l">' + esc(t('nw_on', picked.join(', '))) + (d.items.length ? ' ' + t('un_days', num(BAL.rules.une.hours / 24)) : '') + '</p>' : uneNote(d)) +
-        (d.items.length ? (S.news === 'top' ? hero(d.items[0]) : '') + '<ol id="list" class="nlist">' + newsItems(d) + '</ol>' + moreButton(d, 1) :
-          mine && !picked.length ? '<div class="empty"><p>' + t('nw_pick') + '</p><p style="margin-top:12px"><button type="button" class="btn" data-act="nw-mine">' + t('pp_set') + '</button></p></div>' : empty(t(mine ? 'nw_empty' : S.sec ? 'nw_none_sec' : 'news_empty')));
+        '<div class="pf-row nw-row' + (mine ? ' mine' : '') + '">' + picker('nw-sec', t('nw_sec'), S.sec, [['', t('nw_all')]].concat(SECTIONS.map(function (s) { return [s, t(s)]; }))) + (first ? '' : leadInfo('news')) + (mine ? '<button type="button" class="fil-b" data-act="nw-mine" aria-haspopup="dialog"' + (picked ? ' data-on' : '') + '>' + ico('filter') + '<span>' + t('nw_mine_b') + (picked ? ' (' + picked + ')' : '') + '</span></button>' : '') + (first ? '' : go) + '</div>' + (first ? '' : slot) +
+        (mine ? mineNote(d) + '<ol id="list" class="nlist">' + newsItems(d) + '</ol><div id="nw-after">' + mineAfter(d, 1, d.items.length) + '</div>' :
+          uneNote(d) + (d.items.length ? (S.news === 'top' ? hero(d.items[0]) : '') + '<ol id="list" class="nlist">' + newsItems(d) + '</ol>' + moreButton(d, 1) : empty(t(S.sec ? 'nw_none_sec' : 'news_empty'))));
     });
   }
   function viewFeed() {
@@ -1858,31 +1932,43 @@
       if (mine === thAt && TH && $('th-see')) { THN = d; thDraw(); }
     }, function (err) { if (mine === thAt) oops(err); });
   }
-  function thSet(change, focus) { Object.assign(TH, change); thDraw(focus); if ('order' in change || 'land' in change) thCount(); }
-  function thDraw(focus) {
-    var box = $('pop'), y = box.scrollTop, n = TH.order.length, full = n >= TH_MOST, at = document.activeElement, land = TH.land !== null ? TH.land : PILE.from === 'ask' ? '' : PILE.country || 'all',
-      lands = landList(PILE.countries, land === 'all' ? '' : land, true), zero = THN ? TH.order.filter(function (k) { return !THN.themes[k]; }) : [], pct = TH.pct / 10;
-    if (!focus && at && at.id === 'th-land') focus = '#th-land';
-    if (!land) lands.unshift(['', t('land_pick')]);
-    popup('<h2 id="pop-t">' + t(TH.first ? 'th_q' : 'th_t') + '</h2><p class="mut">' + t(full ? 'th_full' : 'th_how') + '</p><div class="chips wrap thm" role="group" aria-label="' + esc(t('th_t')) + '">' + PILE.themes.map(function (k, i) {
+  function thSet(change, focus) {
+    Object.assign(TH, change);
+    if (TH.press) mineDraw(focus); else { thDraw(focus); if ('order' in change || 'land' in change) thCount(); }
+  }
+  /* Les pastilles numérotées, puis l'ordre qu'on change : les mêmes gestes pour les cartes à noter et pour la presse (mineDraw) */
+  function thChips(list, label) {
+    var n = TH.order.length, full = n >= TH_MOST;
+    return '<div class="chips wrap thm" role="group" aria-label="' + esc(label) + '">' + list.map(function (k, i) {
       var on = TH.order.indexOf(k);
       return !TH.all && i >= TH_TOP && on < 0 ? '' : '<button type="button" data-act="th-pick" data-v="' + k + '" aria-pressed="' + (on > -1) + '"' + (full && on < 0 ? ' disabled' : '') + '>' + (on > -1 ? '<b>' + (on + 1) + '</b>' : '') + '<span>' + esc(t('th-' + k)) + '</span></button>';
-    }).join('') + '</div><div class="th-do"><button type="button" class="lnk" data-act="th-all" aria-expanded="' + TH.all + '">' + t(TH.all ? 'th_less' : 'th_all', PILE.themes.length) + '</button>' +
+    }).join('') + '</div><div class="th-do"><button type="button" class="lnk" data-act="th-all" aria-expanded="' + TH.all + '">' + t(TH.all ? 'th_less' : 'th_all', list.length) + '</button>' +
       (n > 1 ? '<button type="button" class="lnk" data-act="th-sort" aria-expanded="' + TH.sort + '">' + t(TH.sort ? 'th_sorted' : 'th_sort') + '</button>' : '') + '</div>' +
       (TH.sort && n > 1 ? '<ol class="th-l">' + TH.order.map(function (k, i) {
         function go(by, key, sign, off) { return '<button type="button" data-act="th-move" data-v="' + k + '" data-by="' + by + '" aria-label="' + esc(t(key, t('th-' + k))) + '"' + (off ? ' disabled' : '') + '>' + sign + '</button>'; }
         return '<li><b>' + (i + 1) + '</b><span>' + esc(t('th-' + k)) + (THN ? '<small>' + many('th_n_one', 'th_n', THN.themes[k]) + '</small>' : '') + '</span>' + go(-1, 'th_up', '↑', !i) + go(1, 'th_down', '↓', i === n - 1) + '</li>';
-      }).join('') + '</ol>' : '') +
+      }).join('') + '</ol>' : '');
+  }
+  function thShow(html, focus) {          /* redessine la fenêtre sans la faire défiler, et rend le clavier au bouton qu'on vient de toucher */
+    var box = $('pop'), y = box.scrollTop, at;
+    popup(html, true);
+    box.scrollTop = y;
+    at = focus && box.querySelector(focus);
+    if (at) (at.disabled ? at.parentNode.querySelector('button:not(:disabled)') || at : at).focus({ preventScroll: true });
+  }
+  function thDraw(focus) {
+    var n = TH.order.length, at = document.activeElement, land = TH.land !== null ? TH.land : PILE.from === 'ask' ? '' : PILE.country || 'all',
+      lands = landList(PILE.countries, land === 'all' ? '' : land, true), zero = THN ? TH.order.filter(function (k) { return !THN.themes[k]; }) : [], pct = TH.pct / 10;
+    if (!focus && at && at.id === 'th-land') focus = '#th-land';
+    if (!land) lands.unshift(['', t('land_pick')]);
+    thShow('<h2 id="pop-t">' + t(TH.first ? 'th_q' : 'th_t') + '</h2><p class="mut">' + t(n >= TH_MOST ? 'th_full' : 'th_how') + '</p>' + thChips(PILE.themes, t('th_t')) +
       '<h3>' + t('th_more') + '</h3>' + seg('th-pct', t('th_more'), String(TH.pct), [['0', t('th_no')], ['10', t('th_in', 1)], ['20', t('th_in', 2)], ['30', t('th_in', 3)]]) + '<p class="mut small" aria-live="polite">' + t(pct > 1 ? 'th_2' : 'th_' + pct, 10 - pct, pct) + '</p>' +
       '<h3>' + t('th_land') + '</h3><div class="th-land">' + picker('th-land', t('th_land'), land, lands) + '</div><p class="mut small">' + t('th_land_s') + '</p>' +
       '<h3>' + t('th_see') + '</h3><div id="th-see" aria-live="polite">' + (!n ? '<p class="mut small">' + t(PILE.interest_order.length ? 'th_off' : 'th_see_0') + '</p>' :
         !THN ? '' : zero.length === n ? '<p class="small">' + t('th_zero_all') + '</p>' : '<ol class="th-first">' + THN.cards.map(function (x) {
           return '<li>' + (x.image ? '<img src="' + esc(small(x.image)) + '" alt="" referrerpolicy="no-referrer">' : '<i aria-hidden="true">' + esc(Array.from(x.title)[0]) + '</i>') + '<span><b dir="auto">' + esc(x.title) + '</b><small>' + esc(t('th-' + x.theme)) + '</small></span></li>';
-        }).join('') + '</ol>' + (zero.length ? '<p class="small">' + t('th_zero', esc(zero.map(function (k) { return t('th-' + k); }).join(', '))) + '</p>' : '')) + '</div><p class="mut small">' + t('th_who') + '</p>' +
-      '<div class="pop-go"><button type="button" class="btn" data-act="th-go"' + (n || PILE.interest_order.length ? '' : ' disabled') + '>' + t(TH.first ? 'th_go' : 'save') + '</button><button type="button" class="btn quiet" data-act="pop-close">' + t(TH.first ? 'th_later' : 'cancel') + '</button></div>', true);
-    box.scrollTop = y;
-    at = focus && box.querySelector(focus);
-    if (at) (at.disabled ? at.parentNode.querySelector('button:not(:disabled)') || at : at).focus({ preventScroll: true });
+        }).join('') + '</ol>' + (zero.length ? '<p class="small">' + t('th_zero', esc(zero.map(function (k) { return t('th-' + k); }).join(', '))) + '</p>' : '')) + '</div>' + (TH.first ? '<div class="wl-list"><label><input type="checkbox" data-act="th-also"' + (TH.also ? ' checked' : '') + '><span>' + t('th_press') + '</span></label></div>' : '') + '<p class="mut small">' + t('th_who') + '</p>' +
+      '<div class="pop-go"><button type="button" class="btn" data-act="th-go"' + (n || PILE.interest_order.length ? '' : ' disabled') + '>' + t(TH.first ? 'th_go' : 'save') + '</button><button type="button" class="btn quiet" data-act="pop-close">' + t(TH.first ? 'th_later' : 'cancel') + '</button></div>', focus);
   }
 
   /* La fenêtre « Filtres » : un brouillon du réglage. À chaque choix, le serveur dit combien de cartes il reste derrière chacun des autres
@@ -2264,7 +2350,7 @@
      À la visite suivante, une question à plusieurs réponses, « Qu'est-ce qui vous intéresse dans le projet ? » (askWhy), une seule fois. Les réponses sont
      comptées sans le compte (server/admin.py, welcome). Elles ne servent pas à choisir des cartes. */
   var INTERESTS = ['voice', 'others', 'anonymous', 'no_bots', 'front', 'feed', 'advice', 'my_ai', 'alternative', 'curious'], greeting = false, asking = false;
-  var O = 'M52.7 -55.5A74.5 74.5 0 0 0 -65.0 32.4L-40.6 39.2L-41.6 21.0A47.2 47.2 0 0 1 32.9 -34.7ZM-52.7 55.5A74.5 74.5 0 0 0 65.0 -32.4L40.6 -39.2L41.6 -21.0A47.2 47.2 0 0 1 -32.9 34.7Z';
+  var O = 'M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z';
   function whySaid(list) {          /* la réponse, ou rien si la fenêtre est fermée. En retour : ce que les autres ont coché */
     asking = ME.ask_why = false;
     return api('POST', 'welcome', { interests: list }).then(function (d) { return d.others; }, function () { return null; });
@@ -2568,6 +2654,7 @@
     welcome: function (el, v) { welcome(v === 'name' ? v : +v); },
     themes: function () { thOpen(false); },
     'th-pick': function (el, v) { thSet({ order: TH.order.indexOf(v) > -1 ? TH.order.filter(function (k) { return k !== v; }) : TH.order.concat([v]) }, '[data-act="th-pick"][data-v="' + v + '"]'); },
+    'th-also': function (el) { TH.also = el.checked; },
     'th-all': function () { thSet({ all: !TH.all }, '[data-act="th-all"]'); },
     'th-sort': function () { thSet({ sort: !TH.sort }, '[data-act="th-sort"]'); },
     'th-pct': function (el, v) { thSet({ pct: +v }, '[data-act="th-pct"][data-v="' + v + '"]'); },
@@ -2578,6 +2665,7 @@
     },
     'th-go': function () {          /* enregistré d'abord, puis les cartes (pileSave) : elles s'ouvrent sur « Pour vous » */
       var want = thWant(), first = TH.first;
+      if (TH.also && TH.order.length) mineSet({ themes: TH.order, discovery: TH.pct }).catch(oops);
       TH = null; S.mine = true; store('opidia-mine', '1');
       $('pop').close(); pileSet(want);
       if ($('th-mine')) $('th-mine').innerHTML = thRow();
@@ -2612,7 +2700,7 @@
       list.scrollLeft = 0;
     },
     list: function (el, v) { S[route] = v; render(true); },
-    'nw-mine': function () { minePopup(); },
+    'nw-mine': function () { mineOpen(); },
     follow: function (el, v) {          /* suivre, ou ne plus suivre : le bouton change quand le serveur a répondu */
       var kind = el.getAttribute('data-k'), on = el.getAttribute('aria-pressed') !== 'true', next;
       el.disabled = true;
@@ -2623,26 +2711,38 @@
       }, function (err) { el.disabled = false; oops(err); });
     },
     lead: function (el, v) { popup('<p class="lead-p">' + leadText(v) + '</p>' + (v === 'news' ? newsHow() : '') + '<div class="pop-go"><button type="button" class="btn" data-act="pop-close">' + t('close') + '</button></div>'); },
-    'nw-cat': function (el, v) {          /* une catégorie de « Pour vous » s'ajoute ou se retire ; la liste derrière la fenêtre suit */
-      var on = MINE.sections.indexOf(v) > -1;
-      api('PUT', 'papers', { sections: on ? MINE.sections.filter(function (s) { return s !== v; }) : MINE.sections.concat([v]) }).then(function (d) {
-        MINE.sections = d.sections; el.setAttribute('aria-pressed', String(!on));
-        if (route === 'news') render(true);
-      }, oops);
+    'nw-cat': function (el, v) { thSet({ sections: flip(TH.sections, v) }, '[data-act="nw-cat"][data-v="' + v + '"]'); },
+    'nw-paper': function (el, v) { thSet({ papers: flip(TH.papers, v) }, '[data-act="nw-paper"][data-v="' + v + '"]'); },
+    'nw-papers': function () { thSet({ more: true }, '[data-act="nw-paper"]'); },
+    'nw-sig': function (el) { TH.signals = el.checked; },
+    'nw-same': function () { thSet({ order: PAPERS.pile.themes.slice(), pct: PAPERS.pile.discovery }, '[data-act="th-pick"]'); },
+    'nw-take': function (el) { el.disabled = true; mineSet({ themes: MINE.pile.themes, discovery: MINE.pile.discovery }).catch(function (err) { el.disabled = false; oops(err); }); },
+    'nw-save': function (el) {
+      el.disabled = true;
+      mineSet(Object.assign({ themes: TH.order, sections: TH.sections, papers: TH.papers, signals: TH.signals }, TH.order.length ? { discovery: TH.pct } : {}))
+        .then(function () { TH = null; $('pop').close(); }, function (err) { el.disabled = false; oops(err); });
     },
     more: function (el, v) {
-      var name = route;
+      var name = route, mine = name === 'news' && S.news === 'mine';
       el.disabled = true;
-      listPage(name, +v).then(function (d) {
-        if (route !== name) return;
-        $('list').insertAdjacentHTML('beforeend', name === 'news' ? newsItems(d, true) : d.items.map(post).join(''));
-        el.outerHTML = moreButton(d, +v + 1);
-      }, function (err) { el.disabled = false; oops(err); });
+      if (mine && el.hasAttribute('data-far')) READ.far = true;
+      (function go(page) {
+        listPage(name, page).then(function (d) {
+          var html;
+          if (route !== name) return;
+          html = name === 'news' ? newsItems(d, true) : d.items.map(post).join('');
+          if (!html && d.more && mine) { go(page + 1); return; }          /* tout ce qui vient est déjà à l'écran : la suite */
+          $('list').insertAdjacentHTML('beforeend', html);
+          if (!mine) { el.outerHTML = moreButton(d, page + 1); return; }
+          if ($('nw-n')) $('nw-n').textContent = mineCount([].map.call($('list').children, function (x) { return x.getAttribute('data-why'); }));
+          $('nw-after').innerHTML = mineAfter(d, page + 1, $('list').children.length);
+        }, function (err) { el.disabled = false; oops(err); });
+      })(+v);
     },
     retry: function () { render(); },
     back: function (el, v, e) { if (history.length > 1 && started) { e.preventDefault(); history.back(); } },
-    'feed-go': function (el, v) { S.news = v; scrolls.news = 0; if (route === 'news') { window.scrollTo(0, 0); render(true); } },
-    'tab-go': function (el) { scrolls[el.getAttribute('href').slice(1)] = 0; if (el.getAttribute('href').slice(1) === route) { window.scrollTo(0, 0); render(true); } },
+    'feed-go': function (el, v) { S.news = v; scrolls.news = 0; readAgain(); if (route === 'news') { window.scrollTo(0, 0); render(true); } },
+    'tab-go': function (el) { scrolls[el.getAttribute('href').slice(1)] = 0; readAgain(); if (el.getAttribute('href').slice(1) === route) { window.scrollTo(0, 0); render(true); } },
     rate: function (el) {
       var id = topic.id;
       $('t-rate').querySelectorAll('button').forEach(function (b) { b.disabled = true; });
@@ -2841,7 +2941,7 @@
         return api('POST', 'links', { url: f.url.value, title: field ? field.value : '', topic: from || f.chosen && f.chosen.id || null, section: from || f.chosen ? null : f.section.value });
       }).then(function (d) {
         if (!d) return;
-        toast(t(d.new ? 'shared' : 'known')); refreshBalance();
+        toast(t(d.new ? 'shared' : 'known')); refreshBalance(); readAgain();
         if (from && d.new) return topicBody();
         location.hash = 'link/' + d.id;
       });

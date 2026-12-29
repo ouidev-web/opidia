@@ -3,8 +3,8 @@
 Collections :
   accounts   un compte : ce qui permet d'y entrer (le code brouillé de la version de test, ou la clé
              publique de la clé d'accès), pseudo, nationalité, sexe, année de naissance ; et la ville avec son
-             code postal, si la personne les a donnés ; le réglage de ses cartes, ses centres d'intérêt et ses
-             journaux, si elle les a choisis ; et le fait qu'elle a vu l'accueil d'après l'inscription, et qu'on lui a posé
+             code postal, si la personne les a donnés ; le réglage de ses cartes, ses centres d'intérêt, et ses
+             choix pour la presse (pour_vous.FIELDS), si elle les a faits ; et le fait qu'elle a vu l'accueil d'après l'inscription, et qu'on lui a posé
              nos deux questions, sans ses réponses ; pour un pionnier, sa place
              (de 1 à 100), le jour où il l'a eue, et s'il cache son badge ; pour qui l'a perdue, le jour où elle est passée au
              suivant ; et sa dernière visite à la Fabrique

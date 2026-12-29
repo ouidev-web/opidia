@@ -25,6 +25,7 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("clickstream.py", "les pages proches de celles qu'on a notées, d'après les lectures de Wikipédia"),
     ("posts.py", "les articles, les commentaires, les textes longs"),
     ("une.py", "la Une : quels articles, et dans quel ordre"),
+    ("pour_vous.py", "« Pour vous » : le fil de presse que chacun règle pour soi, à côté de la Une"),
     ("suivis.py", "les pages qu'une personne garde pour y revenir, visibles d'elle seule"),
     ("bref.py", "« En bref » : le résumé d'un article par l'IA, ce qui part chez elle et ce qui est gardé"),
     ("medias.py", "les médias dont on peut partager un article"),
@@ -61,7 +62,7 @@ CE QU'IL N'Y A PAS ICI
 - Les valeurs secrètes : l'adresse de la base, la clé qui protège les connexions et la clé de l'équipe.
 - La liste des sujets proposés au départ, celle des thèmes (themes.json), celle des médias (l'app la montre), les
   liens entre pages Wikipédia (clickstream.json), les fiches Wikidata des pays (wd_countries.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
-- Ce qui n'est pas encore construit : la vérification d'identité, le fil que chacun règle, et MyIA.
+- Ce qui n'est pas encore construit : la vérification d'identité, le réglage de l'onglet « Opinion », et MyIA.
 
 OÙ CHERCHER
 - Ce qui est gardé sur une personne : db.py (la liste, en haut), new, set_identity et set_town
@@ -74,6 +75,7 @@ OÙ CHERCHER
 - D'où peut venir un article : listed et article dans medias.py.
 - Ce qui choisit les cartes à noter : deck dans pile.py, propose dans priorites.py pour les centres d'intérêt, et near dans clickstream.py.
 - Ce qui fait l'ordre de la Une : front et score dans une.py, puis links, push et _refresh_score dans posts.py.
+- Ce qui choisit les articles de « Pour vous », et ce qu'il lit de vos gestes si vous l'avez permis : order et _signals dans pour_vous.py.
 - Ce que garde la Une des communautés, et pourquoi la base ne dit pas quel compte est dans quel groupe : le début de communautes.py, puis
   code dans communautes.py.
 - Le nombre de messages permis à chacun : LEVELS dans standing.py.
@@ -88,8 +90,8 @@ LES SEPT PILIERS, ET OÙ LES LIRE
 3. Une personne, une voix : rate dans topics.py et ensure_indexes dans db.py : une note par compte et par sujet. Rien ici ne
    vérifie encore qu'un compte est une personne distincte.
 4. Le droit à l'anonymat : accounts.py et passkey.py. Le contrôle d'identité et sa séparation des avis ne sont pas construits.
-5. La souveraineté cognitive : front dans une.py, links et _refresh_score dans posts.py, LEVELS dans standing.py. Le fil que chacun règle
-   n'est pas construit.
+5. La souveraineté cognitive : front dans une.py, links et _refresh_score dans posts.py, LEVELS dans standing.py. Le fil de
+   presse que chacun règle : pour_vous.py. Le même réglage pour l'onglet « Opinion » n'est pas construit.
 6. Une intelligence à soi : MyIA n'est pas construite. L'IA appelée par ia.py range les pages et résume des commentaires.
 7. Le droit de vérifier : ce fichier, version.py, et version dans app.py.
 

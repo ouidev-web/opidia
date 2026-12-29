@@ -12,7 +12,7 @@ import unicodedata
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, bref, communautes, fabrique, ia, medias, press, standing, topics, une
+from . import accounts, bref, communautes, fabrique, ia, medias, pour_vous, press, standing, topics, une
 from .db import ApiError, clean_text, hit, iso, now, recount
 
 MAX_TEXT = 1000
@@ -347,28 +347,24 @@ def _topic_titles(db, ids, lang: str) -> dict:
 
 
 def papers(db, account: dict) -> dict:
-    """« Mes journaux » : ceux que la personne a choisis pour cette liste, et ceux qu'elle peut choisir (les journaux
-    dont quelqu'un a partagé un article, les plus partagés d'abord). On ne propose que des médias de la liste (medias.py)."""
-    mine = list(account.get("papers") or [])
+    """Ce que la personne a choisi pour « Pour vous » (pour_vous.py), et les journaux qu'elle peut choisir : ceux dont quelqu'un a partagé un
+    article, les plus partagés d'abord. On ne propose que des médias de la liste (medias.py)."""
+    own = pour_vous.view(account)
+    mine = own.pop("papers")
     found = db.links.aggregate([{"$match": dict(une.listed(db), hidden=False)}, {"$group": {"_id": "$source", "n": {"$sum": 1}}},
                                 {"$sort": {"n": -1, "_id": 1}}, {"$limit": PAPERS_SHOWN}])
     known = [{"id": p["_id"], "n": p["n"]} for p in found]
     there = {p["id"] for p in known}
-    return {"mine": mine, "known": known + [{"id": p, "n": 0} for p in mine if p not in there], "sections": _sections(account)}
+    return dict(own, mine=mine, known=known + [{"id": p, "n": 0} for p in mine if p not in there])
 
 
-def _sections(account: dict) -> list:
-    """Les catégories d'articles que la personne a choisies pour « Pour vous », dans l'ordre de la liste."""
-    mine = account.get("news_sections") or []
-    return [s for s in topics.SECTIONS if s in mine]
-
-
-def set_papers(db, account: dict, value=None, sections=None) -> dict:
-    """Ce que la personne réunit sous « Pour vous », à côté de la Une : des journaux, des catégories d'articles, ou les deux.
-    Une demande change l'un sans toucher à l'autre. Personne d'autre ne le voit."""
-    if value is None and sections is None:
+def set_papers(db, account: dict, asked: dict) -> dict:
+    """Règle « Pour vous » : des journaux, des catégories d'articles, des thèmes, la part de découvertes, l'usage des gestes. Une demande change
+    ce qu'elle nomme sans toucher au reste. Personne d'autre ne le voit."""
+    value, sections = asked.get("papers"), asked.get("sections")
+    if all(asked.get(k) is None for k in ("papers", "sections", "themes", "discovery", "signals")):
         raise ApiError(400, "papers", "Choisissez des journaux de la liste.")
-    kept = dict(account)
+    kept = pour_vous.choose(account, asked)
     if value is not None:
         if not isinstance(value, list) or len(value) > MAX_PAPERS or any(
                 not isinstance(p, str) or not re.fullmatch(r"([a-z0-9-]+\.)+[a-z][a-z0-9-]+", p) for p in value):
@@ -378,38 +374,37 @@ def set_papers(db, account: dict, value=None, sections=None) -> dict:
         if not isinstance(sections, list) or any(not isinstance(s, str) or s not in topics.SECTIONS for s in sections):
             raise ApiError(400, "section", "Catégorie inconnue.")
         kept["news_sections"] = [s for s in topics.SECTIONS if s in sections]
-    change = {k: kept.get(k) for k in ("papers", "news_sections") if kept.get(k)}
-    gone = {k: "" for k in ("papers", "news_sections") if not kept.get(k)}
+    change = {k: kept[k] for k in pour_vous.FIELDS if kept.get(k) or k == "news_discovery" and k in kept}      # 0 % est un choix : il se garde
+    gone = {k: "" for k in pour_vous.FIELDS if k not in change}
     db.accounts.update_one({"_id": account["_id"]}, dict({"$set": change} if change else {}, **({"$unset": gone} if gone else {})))
-    return papers(db, kept)
+    return papers(db, {k: v for k, v in kept.items() if k not in gone})
 
 
-def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page: int = 0, section: str = "") -> dict:
+def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page: int = 0, section: str = "", at: str = "", far: bool = False) -> dict:
     """La Une, ou les articles d'un sujet.
 
     Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » C'est sort="top", rangée par une.py. Aucun réglage de la
-    personne n'y entre : la Une est la même pour tous. « Pour vous » est une autre liste, sort="mine" : le même classement, parmi les
-    seuls journaux et les seules catégories que la personne a choisis elle-même. Ses notes n'y entrent pas. Et sort="recent" donne les
-    articles dans leur ordre d'arrivée : aucun soutien n'y compte.
+    personne n'y entre : la Une est la même pour tous. « Pour vous » est une autre liste, sort="mine", que la personne règle elle-même
+    (pour_vous.py). Et sort="recent" donne les articles dans leur ordre d'arrivée : aucun soutien n'y compte.
     `section` : une seule catégorie, dans la liste demandée. La Une d'une catégorie est la même pour tous, elle aussi.
     Ces trois listes ne montrent que des médias de la liste (medias.py).
-    `ranked` : le nombre d'articles au classement. Tant qu'il est petit, l'app dit que la Une se construit."""
-    mine, wanted, more, out = list(account.get("papers") or []), _sections(account), {}, {}
+    `ranked` : le nombre d'articles au classement. Tant qu'il est petit, l'app dit que la Une se construit.
+    `at`, `far` : pour « Pour vous » seulement, l'instant de la première page, et remonter plus loin."""
+    more, out = {}, {}
     only = {"section": section} if section in topics.SECTIONS else {}
     if topic:
         found = une.of_topic(db, topic, page, PAGE)
     elif sort == "recent":
         found = list(db.links.find(dict(une.listed(db), hidden=False, **only)).sort("at", -1).skip(page * PAGE).limit(PAGE + 1))
     elif sort == "mine":
-        picked = [{"source": {"$in": [p for p in mine if medias.listed(p)]}}] if mine else []
-        if wanted:
-            picked.append({"section": {"$in": wanted}})
-        found = une.among(db, {"$and": [une.listed(db), {"$or": picked}, only]}, page, PAGE) if picked else []
+        front = pour_vous.front(db, account, only, page, PAGE, at, far)
+        found, more, out = front["items"], front["more"], front["out"]
     else:
         front = une.front(db, page, PAGE, only)
         found, more, out = front["items"], front["more"], {"ranked": front["ranked"]}
+    own = pour_vous.own(account)
     items = [dict(x, **more.get(x["id"], {})) for x in link_views(db, account, found[:PAGE], lang)]
-    return dict(out, items=items, more=len(found) > PAGE, papers=mine, sections=wanted)
+    return dict({"papers": own["papers"], "sections": own["sections"]}, **out, items=items, more=len(found) > PAGE)
 
 
 def link(db, account: dict, item_id: str, lang: str) -> dict:

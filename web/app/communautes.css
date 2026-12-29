@@ -19,7 +19,7 @@ button,input{font:inherit;color:inherit} button{cursor:pointer}
 .mut{color:var(--muted)} .small{font-size:.86rem;line-height:1.45}
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;padding:10px 0}
-.logo{display:inline-flex;flex:none;align-items:baseline;font:700 1.6rem/1 var(--logo);text-decoration:none} .logo svg{width:.75em;height:.75em;margin-right:.025em}
+.logo{display:inline-flex;flex:none;align-items:baseline;font:700 1.6rem/1 var(--logo);text-decoration:none} /* dessiné deux fois plus grand, puis réduit : des bords lisses */ .logo svg{flex:none;width:1.5em;height:1.5em;margin:-.75em -.73em 0 0;transform:scale(.5);transform-origin:0 100%;will-change:transform} .logo .lt{width:4.526em;height:1.456em;margin:-.728em -2.263em 0 0;overflow:visible}
 .all{padding:6px 13px;border:1px solid var(--rule);border-radius:999px;font-size:.86rem;font-weight:600;text-decoration:none} .all:hover{border-color:var(--muted)}
 /* Pour une personne connectée : le sous-menu « La Une · Communautés » et les onglets de l'application, comme dans app.css */
 .sub-nav{display:flex;flex:0 1 auto;gap:3px;min-width:0;margin:0 auto;padding:4px;border-radius:15px;background:var(--panel)}
@@ -32,7 +32,7 @@ button,input{font:inherit;color:inherit} button{cursor:pointer}
 .tabs a{display:flex;flex:1;align-items:center;justify-content:center;gap:7px;padding:12px 4px;border-bottom:2.5px solid transparent;color:var(--muted);font-size:.95rem;font-weight:600;text-decoration:none} .tabs a[aria-current]{border-color:var(--ink);color:var(--ink)}
 .tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:620px){
-  .top{min-height:56px;padding:8px 0} .has-sub.top{gap:8px} .has-sub .logo span{display:none} .has-sub .logo svg{width:27px;height:27px;margin:0} .sub-nav{flex:1 1 auto;margin:0} .sub-nav a{padding:8px 6px;font-size:.86rem} .sub-nav.feeds a{padding:8px;font-size:.84rem;letter-spacing:0}
+  .top{min-height:56px;padding:8px 0} .has-sub.top{gap:8px} .has-sub .logo span{display:none} .has-sub .logo svg{width:54px;height:54px;margin:-27px -27px 0 0} .sub-nav{flex:1 1 auto;margin:0} .sub-nav a{padding:8px 6px;font-size:.86rem} .sub-nav.feeds a{padding:8px;font-size:.84rem;letter-spacing:0}
   .tabs{position:fixed;top:auto;left:0;right:0;bottom:0;margin:0;padding:0 6px env(safe-area-inset-bottom);border-top:1px solid var(--rule);border-bottom:0}
   .tabs a{flex-direction:column;gap:2px;padding:8px 2px 7px;border:0;font-size:.7rem} .tabs svg{width:23px;height:23px}
   .inside{padding-bottom:calc(96px + env(safe-area-inset-bottom))} .inside .toast{bottom:calc(76px + env(safe-area-inset-bottom))}

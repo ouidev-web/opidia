@@ -258,9 +258,9 @@ def saved(r):
 
 
 def papers(r):
-    """« Pour vous » : choisir les journaux et les catégories dont on veut une liste à part."""
+    """« Pour vous » : régler son fil de presse."""
     if r.method == "PUT":
-        return posts.set_papers(r.db, r.account, r.json().get("papers"), r.json().get("sections"))
+        return posts.set_papers(r.db, r.account, r.json())
     return posts.papers(r.db, r.account)
 
 
@@ -328,7 +328,7 @@ def delete_comment(r, item_id):
 
 
 def links(r):
-    return posts.links(r.db, r.account, r.lang, r.param("topic"), r.param("sort", "top"), r.page, r.param("section"))
+    return posts.links(r.db, r.account, r.lang, r.param("topic"), r.param("sort", "top"), r.page, r.param("section"), r.param("at"), r.param("far") == "1")
 
 
 def link_brief(r, item_id):

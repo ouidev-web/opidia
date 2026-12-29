@@ -25,7 +25,7 @@ button{cursor:pointer}
 /* L'en-tête tient sur une ligne : le logo, l'étape, les écrans de l'onglet quand il en a plusieurs (.sub-nav), puis « ⋯ », qui ouvre « Autre ».
    Sur un téléphone, avec ces écrans, le logo se réduit à son « O » et le bouton à ses trois points. */
 .top{display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 0}
-.logo{display:inline-flex;flex:none;align-items:baseline;font:700 1.6rem/1 var(--logo);text-decoration:none} .logo svg{width:.75em;height:.75em;margin-right:.025em}
+.logo{display:inline-flex;flex:none;align-items:baseline;font:700 1.6rem/1 var(--logo);text-decoration:none} /* dessiné deux fois plus grand, puis réduit : des bords lisses */ .logo svg{flex:none;width:1.5em;height:1.5em;margin:-.75em -.73em 0 0;transform:scale(.5);transform-origin:0 100%;will-change:transform} .logo .lt{width:4.526em;height:1.456em;margin:-.728em -2.263em 0 0;overflow:visible}
 .tag{padding:2px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--muted);font-size:.72rem;font-weight:600;white-space:nowrap}
 .tag .narrow{display:none}
 /* En haut à droite, toujours à la même place : « ⋯ », qui ouvre « Autre ». À sa gauche, quand il y a la place, le nombre de commentaires qu'il me reste. */
@@ -217,7 +217,7 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .sub-nav.sn-more.sn-back{-webkit-mask-image:linear-gradient(to right,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
 @media (max-width:620px){
   .top{min-height:56px;padding:8px 0} .has-sub.top{gap:8px}
-  .has-sub .logo span,.has-sub .tag,.has-sub .bal b,.has-sub .bal>.ico{display:none} .has-sub .logo svg{width:27px;height:27px;margin:0} .has-sub .bal{padding:3px}
+  .has-sub .logo span,.has-sub .tag,.has-sub .bal b,.has-sub .bal>.ico{display:none} .has-sub .logo svg{width:54px;height:54px;margin:-27px -27px 0 0} .has-sub .bal{padding:3px}
   .sub-nav{flex:1 1 auto;margin:0} .sub-nav a{padding:8px 2px;font-size:clamp(.68rem,3.35vw,.86rem)} .sub-nav.feeds a{padding:8px;font-size:.84rem;letter-spacing:0}          /* trois noms entiers : la taille suit la largeur de l'écran, la place libre se répartit entre les noms */
 }
 @media (max-width:340px){.sub-nav{gap:0;padding:3px} .sub-nav a{padding:8px 1px;letter-spacing:-.015em}}
@@ -349,6 +349,11 @@ a.nw{text-decoration:none} .rules.pio-set{margin:18px 0 4px} .pn{display:flex;fl
 .hero.noimg .cv,.hero.noimg .press::before,.hero.noimg .press::after{display:none} .hero.noimg .press{display:block;padding:14px 16px 2px;color:var(--ink)} .hero.noimg .hero-badge{position:static;display:inline-block;margin:0 0 10px;background:var(--ink);color:var(--paper)} .hero.noimg .hero-txt{position:static;padding:0;background:none;text-shadow:none} .hero.noimg .hero-txt small{color:var(--muted)}
 .ncard{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)} .ncard.numbered{grid-template-columns:24px minmax(0,1fr) 88px;gap:10px}
 .n-found{display:inline-block;margin:0 0 6px;padding:2px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--muted);font-size:.72rem;font-weight:700}
+/* « Pour vous » : pourquoi un article est là, le rappel des thèmes, la fin de la liste, et « Mes choix » */
+.n-why{margin:2px 0 4px;color:var(--muted);font-size:.8rem;line-height:1.4} .n-why summary{display:inline-block;min-height:0;padding:4px 0;color:var(--muted);font-size:.8rem;font-weight:500;cursor:pointer;list-style:none;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.2em} .n-why summary::-webkit-details-marker{display:none} .n-why[open] summary{color:var(--ink)} .n-why p{margin:0 0 4px;color:var(--ink)}
+.nw-row.mine+.note-l{margin-top:2px} .fil-now.nw-start{margin:0 0 12px} .nw-start p{flex:1 1 220px;margin:0;font-size:.9rem;line-height:1.4} .nw-start .btn{flex:none;padding:.5em 1.1em;font-size:.88rem}
+.nw-end{padding:22px 0 8px;text-align:center} .nw-end p{margin:0 0 12px;color:var(--muted)} .nw-end>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px} .nw-end .btn{padding:.5em 1.1em;font-size:.88rem}
+.th-pct{min-width:0;margin:0;padding:0;border:0} .th-pct:disabled .seg{opacity:.45} .pop.low .wl-list{margin:10px 0 8px} .pop.low h3+.small+.chips.wrap{margin-top:10px}
 .lead-in .how{display:flex;align-items:center;gap:8px;margin-top:2px} .art-n{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:8px 0 0} .how .info,.art-n .info{width:24px;height:24px;font-size:.84rem} .share-go{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 10px} .share-go small{color:var(--muted);font-size:.76rem}
 /* La fenêtre du solde, et ce que veulent dire les flèches */
 .tally~h3{margin:18px 0 6px;font-size:1rem;font-weight:800} .pop .small .lnk{padding:4px 0}

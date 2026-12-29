@@ -6,7 +6,7 @@ transparence.html (transparence et vérification). Ils deviennent web/manifeste.
 web/charte.html et web/transparence.html. Leur texte, leur mise en page et leur script ne sont pas touchés.
 
 Trois raccords seulement avec le site (fonction raccords, reprise par tools/conditions.py) :
-  - le logo de l'en-tête ramène à l'accueil du site ;
+  - le logo de l'en-tête est celui du site (tools/logotype.py) et ramène à l'accueil ;
   - l'icône de l'onglet, l'adresse de référence et l'aperçu du lien partagé (titre, description, image) ;
   - le mode clair ou sombre choisi avec le bouton du site est repris (sinon : le réglage de l'appareil).
 Le manifeste porte le nom de son auteur sous le dernier mot, puis sa dédicace (AUTHOR, DEDICATION) : ajoutés s'ils manquent.
@@ -32,6 +32,9 @@ import re
 import sys
 from html import unescape
 from html.parser import HTMLParser
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import logotype  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
@@ -219,7 +222,8 @@ def bare(source):
     if len(POSED_LOGO.findall(source)) != 1:
         stop("le document porte les raccords du site, mais son logo n'est pas celui qu'on attend. Adapter l'outil.")
     out = re.sub(re.escape(STAMP) % (r"[^\n]*?", r"[^\n]*?"), "", source, 1)
-    out = POSED_CSS.sub("", POSED.sub("", out).replace(THEME_JS, "")).replace("<style></style>", "")
+    out = POSED_CSS.sub("", POSED.sub("", out).replace(THEME_JS, "")).replace(logotype.CSS, "").replace("<style></style>", "")
+    out = out.replace(logotype.MARK, logotype.WRITTEN)
     print("  (le document portait déjà les raccords du site : retirés, puis reposés)")
     return POSED_LOGO.sub(LOGO, out)
 
@@ -235,6 +239,7 @@ def raccords(source, name, kind, logo, extra_css="", author=True):
     out = one(source, logo, re.sub(r'href="[^"]*"', 'href="./"', logo, 1)
               .replace(re.search(r'aria-label="[^"]*"', logo).group(0), 'aria-label="Opidia, accueil du site"'),
               "logo de l'en-tête")
+    out = one(out, logotype.WRITTEN, logotype.MARK, "dessin du logo")
 
     # 2. Onglet, adresse de référence, aperçu du lien partagé ; 3. le mode clair ou sombre du site
     head = "".join((
@@ -263,7 +268,7 @@ def raccords(source, name, kind, logo, extra_css="", author=True):
     else:
         print("  (couleurs du mode sombre non trouvées : la page suivra seulement le réglage de l'appareil)")
     # À la fin de l'en-tête, après les styles du document : le choix du site passe avant le réglage de l'appareil
-    style = "<style>%s</style>" % (theme_css + extra_css) if theme_css or extra_css else ""
+    style = "<style>%s</style>" % (theme_css + logotype.CSS + extra_css)
     return one(out, "</head>", head + style + "</head>", "fin de l'en-tête")
 
 

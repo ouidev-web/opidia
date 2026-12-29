@@ -438,6 +438,13 @@ La version 2027.01.12 (29 décembre 2026) raccourcit l'entrée « 2021 » de « 
 La version 2027.01.13 (29 décembre 2026) règle les tailles et les espaces du haut de l'accueil (`web/index.html`) : le logo un peu plus petit, la
 phrase sous la devise en petit et sur une seule ligne sur un écran large, des espaces réguliers jusqu'à la recherche. Le serveur ne change que de numéro.
 
+La version 2027.01.14 (29 décembre 2026) refait « Pour vous », le fil de presse que chacun règle pour soi, à côté de la Une (`server/pour_vous.py`).
+Sans réglage, il montre les derniers articles partagés. Avec « Mes choix » : jusqu'à cinq thèmes dans l'ordre, la part de découvertes (0, 1, 2 ou 3 articles
+sur dix), les catégories et les journaux, et une case, vide au départ, pour utiliser aussi ses sujets notés et ses ▲▼. Chaque article dit pourquoi il est
+là. Les thèmes viennent de la page reliée ou de la rubrique écrite dans l'adresse du journal : aucun appel à une IA. La Une, son classement et les
+communautés ne changent pas. Le logo est redessiné, et le même partout (`tools/logotype.py`). Aucune variable de plus. Dans la base : trois champs dans
+les comptes qui s'en servent, `news_themes`, `news_discovery` et `news_signals`.
+
 La version 2027.01.08 donne un pays à une personnalité ouverte par la recherche quand l'IA n'en donne pas : la nationalité de sa fiche Wikidata, si
 c'est un pays d'aujourd'hui (`topics._land`, `server/wd_countries.json`). Sans pays, une telle page ne sortait que dans « Tous les pays ». Une page
 ouverte plus tôt le reçoit quand quelqu'un la rouvre. Aucune variable de plus ; dans la base, un champ de plus sur ces pages, `lands`.

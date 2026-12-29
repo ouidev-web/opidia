@@ -54,9 +54,10 @@ def listed(db) -> dict:
     return {"source": {"$in": [s for s in db.links.distinct("source") if medias.listed(s)]}}
 
 
-def recent(db, ids=None) -> dict:
-    """Les ▲ et les ▼ donnés depuis HOURS heures : {article: (▲, ▼)}. Changer d'avis remplace le précédent (posts.push), l'annuler l'efface."""
-    match = {"at": {"$gte": since()}}
+def recent(db, ids=None, at=None) -> dict:
+    """Les ▲ et les ▼ donnés depuis HOURS heures : {article: (▲, ▼)}. Changer d'avis remplace le précédent (posts.push), l'annuler l'efface.
+    at : comme si on était à cet instant (pour_vous.py)."""
+    match = {"at": {"$gte": at - datetime.timedelta(hours=HOURS), "$lte": at} if at else {"$gte": since()}}
     if ids is not None:
         match["item"] = {"$in": list(ids)}
     return {g["_id"]: (g["up"], g["down"]) for g in db.pushes.aggregate([{"$match": match}, {"$group": {
@@ -73,15 +74,15 @@ def place(up: int, down: int) -> dict:
     return {"up": up, "down": down, "score": round(100 * score(up, down)), "in": up + down >= ENOUGH and up > down}
 
 
-def admitted(db, query: dict) -> list:
+def admitted(db, query: dict, at=None) -> list:
     """Le classement : les articles qui ont assez de participants et plus de ▲ que de ▼, du meilleur score au moins bon."""
-    seen = {item: score(up, down) for item, (up, down) in recent(db).items() if up + down >= ENOUGH and up > down}
+    seen = {item: score(up, down) for item, (up, down) in recent(db, at=at).items() if up + down >= ENOUGH and up > down}
     found = list(db.links.find(dict(query, _id={"$in": list(seen)}, hidden=False)))
     return sorted(found, key=lambda x: (-seen[x["_id"]], -x["at"].timestamp()))
 
 
 # Jugé par assez de gens, sans plus de ▲ que de ▼ : l'article ne complète pas la Une. Il reste dans « Derniers arrivés » et sur la page de son sujet.
-_REFUSED = {"$and": [{"$gte": [{"$add": ["$up", "$down"]}, ENOUGH]}, {"$lte": ["$score", 0]}]}
+REFUSED = {"$and": [{"$gte": [{"$add": ["$up", "$down"]}, ENOUGH]}, {"$lte": ["$score", 0]}]}
 
 
 def _words(title: str) -> frozenset:
@@ -164,7 +165,7 @@ def front(db, page: int, size: int, only=None) -> dict:
     press = dict(listed(db), **(only or {}))
     ranked = admitted(db, press)
     there = {x["_id"] for x in ranked}
-    rest = dict(press, hidden=False, **{"$expr": {"$not": [_REFUSED]}})
+    rest = dict(press, hidden=False, **{"$expr": {"$not": [REFUSED]}})
     latest = [x for x in db.links.find(rest).sort("at", -1).limit(LATEST) if x["_id"] not in there]
     kept, also = gather(ranked + latest)
     order, found = compose(spread(kept), draw([x for x in kept if x["_id"] not in there]))
@@ -178,18 +179,6 @@ def front(db, page: int, size: int, only=None) -> dict:
     more = {x["_id"]: {"rank": ranks.get(x["_id"]), "found": x["_id"] in found,
                        "also": [{"id": o["_id"], "source": o["source"]} for o in also.get(x["_id"], [])[:ALSO]]} for x in items}
     return {"items": items, "more": more, "ranked": len(ranks)}
-
-
-def among(db, query: dict, page: int, size: int) -> list:
-    """« Pour vous » : le même classement parmi les journaux et les catégories choisis, puis leurs autres articles, du plus récent au plus
-    ancien. La personne les a choisis elle-même : pas de tirage au sort, pas de limite par journal, et rien n'est réuni."""
-    ranked = admitted(db, query)
-    start = page * size
-    items = ranked[start:start + size + 1]
-    if len(items) <= size:
-        items += list(db.links.find(dict(query, _id={"$nin": [x["_id"] for x in ranked]}, hidden=False)).sort("at", -1)
-                      .skip(max(0, start - len(ranked))).limit(size + 1 - len(items)))
-    return items
 
 
 def of_topic(db, topic: str, page: int, size: int) -> list:
