@@ -14,8 +14,21 @@
 .fh-t{flex:1 1 auto;min-width:0;margin:0;padding:6px 0;font-size:1.28rem;font-weight:800;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:wrap} .fh-t button{position:relative;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left} .fh-t button::after{content:"";position:absolute;inset:-9px -6px}
 .chev{width:.95em;height:.95em;margin-left:.2em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em}
 .fh-b{position:relative;display:inline-flex;flex:none;align-items:center;gap:7px;max-width:58%;min-height:38px;padding:4px 14px 4px 11px;border:1px solid var(--rule);border-radius:999px;background:none;color:var(--ink);font-size:.88rem;font-weight:600;line-height:1.2;text-align:left} .fh-b:hover{background:var(--panel)} .fh-b[data-on]{border-color:var(--ink)} .fh-b .ico{flex:none;width:16px;height:16px} .fh-b::after,.fh-f::after{content:"";position:absolute;inset:-4px 0}
-.fh-n{display:flex;align-items:center;gap:8px;min-height:32px;margin:0 0 8px;color:var(--muted);font-size:.9rem;line-height:1.4} .fh-n p{min-width:0;margin:0} .fh-n .info{position:relative;flex:none;width:21px;height:21px;border-width:1px;font-size:.78rem} .fh-n .info::after{content:"";position:absolute;inset:-12px}
+.fh-n{display:flex;align-items:center;gap:8px;min-height:40px;margin:0 0 4px;color:var(--muted);font-size:.9rem;line-height:1.4} .fh-n p{min-width:0;margin:0}
 .fh-f{position:relative;display:inline-flex;flex:none;align-items:center;max-width:60%;margin-left:auto;padding:4px 0;color:var(--muted);font-size:.84rem;font-weight:600} .fh-f:hover{color:var(--ink)} .fh-f[data-on]{color:var(--ink)}
+/* Le « i » : petit à l'œil, 44 pixels sous le doigt, quelle que soit sa taille. Il ouvre une fenêtre, avec une croix. */
+.info{position:relative;z-index:1;display:grid;flex:none;place-items:center;width:28px;height:28px;padding:0;border:1.5px solid var(--rule);border-radius:50%;background:none;color:var(--muted);font:italic 700 .95rem/1 Georgia,'Times New Roman',serif} .info:hover,.info[aria-expanded="true"]{border-color:var(--ink);color:var(--ink)} .info::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.fh-n .info,.tip .info,.tip-h .info{width:21px;height:21px;border-width:1px;font-size:.78rem}
+/* Une ligne courte et son « i » ; un titre et son « i » */
+.tip{display:flex;align-items:center;gap:9px;min-height:44px;color:var(--muted);font-size:.86rem;line-height:1.35} .tip p{min-width:0;margin:0;font-size:inherit;line-height:inherit} .tip b{color:var(--ink)} .tips{margin:0 0 6px}
+.tip-h{display:flex;align-items:center;gap:9px;min-height:44px;margin:8px 0 0}
+.pop-hd{position:sticky;top:-22px;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:-22px -20px 0;padding:22px 20px 8px;background:var(--paper)} .pop .pop-hd h2{min-width:0;margin:0}
+.pop-x{position:relative;display:grid;flex:none;place-items:center;width:32px;height:32px;margin:-3px -4px 0 0;padding:0;border:0;border-radius:50%;background:var(--panel);color:var(--ink)} .pop-x:hover{background:var(--rule)} .pop-x .ico{width:16px;height:16px} .pop-x::after{content:"";position:absolute;inset:-6px}
+/* Dans une fenêtre déjà ouverte, le texte se déplie sous sa ligne */
+.tip-in{scroll-margin:70px 0 150px;margin:0 0 10px;padding:11px 14px;border-radius:12px;background:var(--panel);color:var(--ink);font-size:.86rem;line-height:1.45} .tip-in p{margin:0} .tip-in p+p{margin-top:8px}
+.pop .tip-d p{margin:0 0 8px;font-size:.88rem;line-height:1.38} .pop .tip-d p:last-child{margin:0}
+@media (max-height:620px){.pop:has(>.pop-hd)>p,.pop:has(>.pop-hd) dd,.pop:has(>.pop-hd) li{font-size:.88rem;line-height:1.36}}          /* un petit écran : le texte se serre pour tenir en entier */
+
 /* Le menu de choix de l'appareil, posé sans se voir sur un bouton qui dit ce qui est choisi */
 .over select{position:absolute;inset:-4px 0;z-index:1;width:100%;height:calc(100% + 8px);opacity:0;font-size:16px;cursor:pointer} .over:has(select:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .fh-end{display:flex;flex-wrap:wrap;gap:2px 20px;margin:0;padding:18px 0 4px} .fh-end>*{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:.92rem;font-weight:600;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25em} .fh-end>:hover{text-decoration-color:currentColor}

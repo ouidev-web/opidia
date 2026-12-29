@@ -845,7 +845,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .deck-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px} .deck-row .none-row{grid-column:2}   /* "No opinion" stays in the middle, with or without the arrow */
 .app .skip{grid-column:3;justify-self:start;display:inline-flex;align-items:center;gap:1px;min-height:38px;padding:0 0 0 6px;border:0;background:none;color:var(--muted);font-size:.82rem;font-weight:700;white-space:nowrap;cursor:pointer} .app .skip svg{width:16px;height:16px} .app .skip:hover:not([disabled]){color:var(--ink)} .app .skip[disabled]{opacity:.5;cursor:default}
 .app .undo{grid-column:1;grid-row:1;justify-self:end;display:grid;place-items:center;width:38px;height:38px;padding:0;border:1.5px solid var(--rule);border-radius:50%;background:none;color:var(--muted);cursor:pointer} .app .undo svg{width:18px;height:18px} .app .undo:hover:not([disabled]){border-color:var(--muted);color:var(--ink)} .app .undo[disabled]{opacity:.5}
-.deck-hint{margin:9px 0 0;color:var(--muted);font-size:.72rem;line-height:1.4;text-align:center}
+.deck-hint{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;color:var(--muted);font-size:.74rem;line-height:1.35}
 .seal{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px;color:var(--on);text-align:center;animation:seal-in .14s ease-out} .seal[hidden]{display:none}
 .seal::before{content:"";position:absolute;inset:0;background:var(--z);opacity:.62;transition:opacity .2s} .card-rate[data-pick] .seal::before{opacity:.93} .seal>*{position:relative}
 .sealed .face-txt,.sealed .face-tag,.sealed .face-i{opacity:0}
@@ -897,12 +897,12 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 @container (max-width:54px){.hm-t{padding-inline:3px} .hm-t b{display:none} .hm-t small{font-size:.62rem}}
 @container (max-width:42px){.hm-t small{display:none}}
 @container (max-height:18px){.hm-t{display:none}}
-.hm-lg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 0 6px;color:var(--muted);font-size:.7rem}
+.hm-lg{display:flex;align-items:center;gap:9px;min-height:44px;margin:0;color:var(--muted);font-size:.7rem}
 .hm-sc{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums} .hm-sc i{display:flex;gap:1px} .hm-sc u{width:11px;height:9px;border-radius:1px;background:var(--hc)}
-.hm-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;margin:14px 0 10px}
+.hm-two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:14px 0 10px}
 .hm-two .h5{margin:0;padding-bottom:6px;border-bottom:1px solid var(--rule);font-size:.76rem}
 .hm-l{list-style:none;margin:0;padding:0}
-.hm-l button{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 8px;width:100%;margin:0;padding:8px 0;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);font:inherit;font-size:.8rem;text-align:left;cursor:pointer}
+.hm-l button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;margin:0;padding:4px 0;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);font:inherit;font-size:.8rem;text-align:left;cursor:pointer}
 .hm-l span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;line-height:1.25;overflow-wrap:anywhere} .hm-l b{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
 /* ---------- The simulator at the level of the app of 23 December 2026 (web/app/app.css): one line at the top, the ranking by category, the page of a topic with
    its results and their filter, the author first, the page of an article, the windows, the settings in cards. Everything is kept under .app: the rest of the site has its own rules. ---------- */
@@ -992,7 +992,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app .oth button{grid-template-columns:28px minmax(0,1fr) auto} .app .oth button>svg,.app .oth button>.av{justify-self:center} .app .oth .av.u.sm{width:28px;height:28px;font-size:.78rem;cursor:inherit}
 .app .oth-lang{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:62px} .app .oth-lang>svg{justify-self:center} .app .oth-lang .seg{margin:0} .app .oth-lang .seg button{display:block;min-height:0;padding:7px 11px}
 .app .set-c{margin:12px 0 14px;padding:14px 14px 15px;border:1px solid var(--rule);border-radius:16px} .app .set-c>.h5:first-child,.app .set-h .h5{margin:0;font-size:.98rem;font-weight:800} .app .set-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px} .app .set-c h6{margin:16px 0 5px;font-size:.84rem;font-weight:800} .app .set-c .chips{margin:5px 0 10px} .app .set-c>.set:last-child{margin-bottom:0}
-.app .chips.wrap{flex-wrap:wrap;overflow:visible} .app .info{display:grid;flex:none;place-items:center;width:26px;height:26px;padding:0;border:1.5px solid var(--rule);border-radius:50%;background:none;color:var(--muted);font:italic 700 .9rem/1 Georgia,'Times New Roman',serif;cursor:pointer} .app .info:hover{border-color:var(--ink);color:var(--ink)}
+.app .chips.wrap{flex-wrap:wrap;overflow:visible} .app .info{display:grid;flex:none;place-items:center;width:26px;height:26px;padding:0;border:1.5px solid var(--rule);border-radius:50%;background:none;color:var(--muted);font:italic 700 .9rem/1 Georgia,'Times New Roman',serif;cursor:pointer} .app .info:hover{border-color:var(--ink);color:var(--ink)} .app .info{position:relative} .app .info::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%)} .app .hm-lg .info{width:20px;height:20px;border-width:1px;font-size:.74rem}
 .app .set-c>.pick{width:100%;margin:0 0 7px} .app .buds>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px} .app .buds>div+div{border-top:1px solid var(--rule)} .app .buds label{margin:0;font-size:.82rem;font-weight:600;white-space:nowrap} .app .set .buds .pick{flex:none;width:auto;min-width:9.4rem;margin:0} .app .buds+.hint,.app .set .chips+.hint{margin:7px 0 0} .app .rb-fit{display:flex;align-items:center;gap:6px;margin:7px 0 0;font-size:.8rem;font-weight:700;line-height:1.35} .app .rb-fit svg{flex:none;width:15px;height:15px} .app .set-c>.seg{margin-bottom:8px} 
 .app .rules{margin:0;padding:0;list-style:none} .app .rules li+li{border-top:1px solid var(--rule)} .app .rules button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:9px 0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
 .app .rules i{position:relative;width:38px;height:23px;border-radius:999px;background:var(--rule);transition:background .15s} .app .rules i::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .15s} .app .rules [aria-checked="true"] i{background:var(--ink)} .app .rules [aria-checked="true"] i::after{transform:translateX(15px)}
@@ -1008,6 +1008,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app .app-pop:has(.low){place-items:end stretch;padding:26px 0 0} .app .pop.low{border-radius:20px 20px 0 0} .app .pop.low .chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:34px} .app .pop.low .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .app .pop.low .chip small{color:var(--muted);font-size:.7rem;font-weight:600;font-variant-numeric:tabular-nums} .app .pop.low .chip[aria-pressed="true"] small{color:inherit;opacity:.7}
 .app .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--z)} .app .dot[data-lv="split"]{background:linear-gradient(105deg,var(--z-2) 0 50%,var(--z2) 50% 100%)}
 .app .fil-now{display:flex;flex:1 1 100%;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 11px;min-height:42px;padding:8px 13px;border-radius:13px;background:var(--panel);font-size:.82rem} .app .fil-now>span{display:inline-flex;align-items:center;gap:8px} .app .fil-now small{color:var(--muted);font-size:.74rem}
+.app .pop-hd{position:sticky;top:-18px;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:-18px -17px 0;padding:18px 17px 7px;background:var(--paper)} .app .pop .pop-hd h4{min-width:0;margin:0} .app .pop-x{position:relative;display:grid;flex:none;place-items:center;width:30px;height:30px;margin:-4px -4px 0 0;padding:0;border:0;border-radius:50%;background:var(--panel);color:var(--ink);cursor:pointer} .app .pop-x svg{width:15px;height:15px} .app .pop-x::after{content:"";position:absolute;inset:-7px} .app .pop-hd+.pop-l{margin-top:4px}
 .app .pop-ico{display:grid;place-items:center;width:40px;height:40px;margin:0 0 11px;border-radius:50%;background:var(--panel)} .app .pop-ico svg{width:20px;height:20px} .app .pop-l{margin:11px 0 0;padding:0;list-style:none} .app .pop-l li{position:relative;padding:0 0 7px 17px;line-height:1.4} .app .pop-l li::before{content:"";position:absolute;left:3px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--up)}
 .app .wl{text-align:center} .app .wl-art{display:block;width:122px;height:122px;margin:0 auto 11px;overflow:visible} .app .wl-o{fill:currentColor;stroke:none;transform-box:fill-box;transform-origin:center;animation:sim-wl-o .75s cubic-bezier(.2,.8,.3,1) both} .app .wl-ck{stroke:var(--up);stroke-width:11;stroke-dasharray:76;stroke-dashoffset:76;animation:sim-wl-ck .4s .6s ease-out forwards}
 .app .wl-art circle{stroke:none;transform:translate(var(--x),var(--y));animation:sim-wl-dot .7s calc(.8s + var(--d)) cubic-bezier(.2,.8,.3,1) both} @keyframes sim-wl-o{from{opacity:0;transform:rotate(-200deg) scale(.4)}} @keyframes sim-wl-ck{to{stroke-dashoffset:0}} @keyframes sim-wl-dot{from{opacity:0;transform:none}} @media (prefers-reduced-motion:reduce){.app .wl-ck{stroke-dashoffset:0}}
@@ -2028,7 +2029,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.16</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.17</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span></div></div>
 
@@ -2406,8 +2407,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Most positive": "Les plus positifs",
     "Most negative": "Les plus négatifs",
     "None over this period.": "Aucun sur cette période.",
-    "Size: number of ratings": "Taille : nombre de notes",
-    "Colour: the general opinion over the period, in five degrees (majority judgment). Figure: the average of the ratings. Tap a box for the details.": "Couleur : l'avis général sur la période, en cinq degrés (jugement majoritaire). Chiffre : la moyenne des notes. Touchez une case pour le détail.",
+    "Reading the map": "Lire la carte",
+    "Colour: the general opinion over the period, in five degrees (majority judgment).": "Couleur : l'avis général sur la période, en cinq degrés (jugement majoritaire).",
+    "Figure: the average of the ratings.": "Chiffre : la moyenne des notes.",
+    "Size of the box: the number of ratings.": "Taille de la case : le nombre de notes.",
+    "Tap a box to see the details.": "Touchez une case pour voir le détail.",
     "{0}: {1} ratings, {2}, average {3}": "{0} : {1} notes, {2}, moyenne {3}",
     "sub.topics": "La Une",
     "Blog": "Blogue",
@@ -2420,7 +2424,10 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "For each topic, the ratings are lined up from the lowest to the highest. The one in the middle gives the general opinion; if two are in the middle, the lower one is kept. \"Best judged\" ranks pages by that opinion. When two are tied, one middle rating is taken away from each and they are compared again, as many times as needed; then the number of ratings decides. A topic needs at least {0} ratings to be ranked.": "Pour chaque sujet, on range les notes de la plus basse à la plus haute. Celle du milieu donne l'avis général ; s'il y en a deux au milieu, on garde la plus basse. « Les mieux jugées » classe les pages selon cet avis. À égalité, on retire à chacun une note du milieu et on compare de nouveau, autant de fois qu'il le faut ; puis on regarde le nombre de notes. Il faut au moins {0} notes pour être classé.",
     "Ratings are about the whole person, not about one of their jobs: someone with two roles appears in both rankings, with the same ratings.": "Les notes portent sur la personne entière, pas sur l'un de ses métiers : une personnalité qui a deux rôles paraît dans les deux classements, avec les mêmes notes.",
     "To rate a row, swipe a little for 0, further for ±3 or ±10. Right is positive, left is negative.": "Pour noter une ligne, glissez un peu pour 0, plus loin pour ±3 ou ±10. À droite positif, à gauche négatif.",
-    "Swipe a little for 0, further for ±3 or ±10.": "Glissez un peu pour 0, plus loin pour ±3 ou ±10.",
+    "Swipe the card or tap a face": "Glissez la carte ou touchez un visage",
+    "Rating a card": "Noter une carte",
+    "Right: a positive rating. Left: a negative rating.": "À droite : une note positive. À gauche : une note négative.",
+    "A little for 0, further for ±3, further still for ±10.": "Un peu pour 0, plus loin pour ±3, plus loin encore pour ±10.",
     "Opinions of all participants who rated each public figure.": "Avis de tous les participants ayant noté chaque personnalité.",
     "Opinions of all participants who rated each topic.": "Avis de tous les participants ayant noté chaque sujet.",
     "Not enough results yet to make a ranking.": "Pas encore assez de résultats pour établir un classement.",
@@ -5630,8 +5637,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     return '<div class="bar">' + kindSeg() + '</div><div class="chips hm-per" role="group" aria-label="Period">' + ['d', 'w', 'm'].map(function (p) { return chip('hot', p, HOT_PER[p][1], S.hot === p); }).join('') + '</div>' +
       '<p class="hint hm-ex">Sample figures, invented for this preview.</p>' +     /* above the map: a capture of the map always carries it */
       '<div class="hm" style="aspect-ratio:100/' + H.toFixed(1) + '" role="group" aria-label="Hot spots">' + map + '</div>' +
-      '<p class="hm-lg"><span class="hm-sc" data-raw><span>' + esc(tr('Very negative')) + '</span><i aria-hidden="true">' + LEVELS.map(function (lv) { return '<u data-lv="' + lv + '"></u>'; }).join('') + '</i><span>' + esc(tr('Very positive')) + '</span></span><span>Size: number of ratings</span></p>' +
-      '<p class="hint">Colour: the general opinion over the period, in five degrees (majority judgment). Figure: the average of the ratings. Tap a box for the details.</p>' +
+      '<p class="hm-lg"><span class="hm-sc" data-raw><span>' + esc(tr('Very negative')) + '</span><i aria-hidden="true">' + LEVELS.map(function (lv) { return '<u data-lv="' + lv + '"></u>'; }).join('') + '</i><span>' + esc(tr('Very positive')) + '</span></span>' + infoButton('spots') + '</p>' +
       '<div class="hm-two"><section><h5 class="h5">Most positive</h5>' + hotRows(up) + '</section><section><h5 class="h5">Most negative</h5>' + hotRows(down) + '</section></div>';
   }
 
@@ -5717,7 +5723,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       (undo ? '<button type="button" class="undo" data-act="deck-undo" aria-label="' + esc(undo) + '" title="' + esc(undo) + '">' + ico('undo') + '</button>' : '') +
       noneButton('deck-rate') +
       '<button type="button" class="skip" data-act="deck-skip" title="' + esc(tr('Skipping gives no rating.')) + '">Skip' + ico('next') + '</button></div>' +
-      '<p class="deck-hint">' + (S.dlast && S.dlast.skipped ? 'Skipping gives no rating. You can see this card again.' : 'Swipe a little for 0, further for ±3 or ±10.') + '</p></div>';
+      '<div class="deck-hint"><span>Swipe the card or tap a face</span>' + infoButton('deck') + '</div></div>';
   }
   /* The window "Filters": a draft of the choice (S.pop.w). Each choice says how many cards it leaves; nothing changes before "Apply". */
   function popCards() {
@@ -5987,11 +5993,15 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   /* ---------- The windows of the app, inside the phone: the filter of the results, what a setting is for, and the welcome after the sign-up.
      S.pop says which one is open. While it is open, the rest of the phone cannot be reached. ---------- */
   var INFO = {
+    deck: ['Rating a card', '<ul class="pop-l"><li>Right: a positive rating. Left: a negative rating.</li><li>A little for 0, further for ±3, further still for ±10.</li><li>Skipping gives no rating. You can see this card again.</li></ul>'],
+    spots: ['Reading the map', '<ul class="pop-l"><li>Colour: the general opinion over the period, in five degrees (majority judgment).</li><li>Figure: the average of the ratings.</li><li>Size of the box: the number of ratings.</li><li>Tap a box to see the details.</li></ul>'],
     pile: ['My cards to rate', 'This setting chooses the cards the "Rate" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.'],
     papers: ['My newspapers', 'Pick one or more newspapers: their articles are gathered under “My newspapers”, beside the front page, ranked with the same score. The front page stays the same for everyone. Nobody else sees this setting.'],
     feed: ['My feed', 'Here you will set what the "Opinion" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
     reco: ['My recommendations', 'Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.'] };
   function infoButton(key) { return '<button type="button" class="info" data-act="info" data-v="' + key + '" aria-label="What is this for?">i</button>'; }
+  /* An explanation: its title, a cross, the text. Touching beside it closes it too, as in the app. */
+  function headed(html) { return html.replace(/^<h4[^]*?<\/h4>/, function (h) { return '<div class="pop-hd">' + h + '<button type="button" class="pop-x" data-act="pop-close" aria-label="' + tr('Close') + '" data-raw>' + ico('x') + '</button></div>'; }); }
   function popFilter() {
     var t = shown(), sel = S.pop.sel, lv = filLv(t, sel), v = verdictOf(lv);
     function one(k, val, label) {   /* each choice says at once what it gives, with the other choices already made */
@@ -6032,8 +6042,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (p.k !== 'filter' && p.k !== 'cards' && key === popShown) return;   /* already on the screen: its animation is not played again */
     top = key === popShown ? popBox.firstChild.scrollTop : 0;
     popBox.innerHTML = '<div class="pop' + (p.k === 'filter' || p.k === 'cards' ? ' low' : '') + (key === popShown ? ' still' : '') + '" role="dialog" aria-modal="true" aria-labelledby="pop-t" tabindex="-1">' +
-      (p.k === 'filter' ? popFilter() : p.k === 'cards' ? popCards() : p.k === 'info' ? '<h4 id="pop-t">' + INFO[p.v][0] + '</h4><p>' + INFO[p.v][1] + '</p><div class="pop-go"><button type="button" class="btn" data-act="pop-close">Got it</button></div>' :
-      p.k === 'une' ? (p.v === 'why' ? nWhy(p.n) : p.v === 'rules' ? nRules() : nArrows(p.n)) + '<div class="pop-go"><button type="button" class="btn" data-act="pop-close">Got it</button></div>' : popWelcome(p.v)) + '</div>';
+      (p.k === 'filter' ? popFilter() : p.k === 'cards' ? popCards() : p.k === 'info' ? headed('<h4 id="pop-t">' + INFO[p.v][0] + '</h4>' + (p.v === 'spots' ? INFO[p.v][1] : '<p>' + INFO[p.v][1] + '</p>')) :
+      p.k === 'une' ? headed(p.v === 'why' ? nWhy(p.n) : p.v === 'rules' ? nRules() : nArrows(p.n)) : popWelcome(p.v)) + '</div>';
     localize(popBox, false);
     box = popBox.firstChild; box.scrollTop = top; popShown = key;
   }

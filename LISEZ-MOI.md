@@ -445,6 +445,10 @@ La version 2027.01.12 (29 décembre 2026) raccourcit l'entrée « 2021 » de « 
 La version 2027.01.13 (29 décembre 2026) règle les tailles et les espaces du haut de l'accueil (`web/index.html`) : le logo un peu plus petit, la
 phrase sous la devise en petit et sur une seule ligne sur un écran large, des espaces réguliers jusqu'à la recherche. Le serveur ne change que de numéro.
 
+La version 2027.01.17 (29 décembre 2026) raccourcit les textes de l'app : une ligne courte, puis un « i » qui ouvre l'explication entière (`tip` et `note`,
+dans `web/app/app.js` et `web/app/communautes.js`). La fenêtre se ferme par une croix ou en touchant à côté ; dans une fenêtre déjà ouverte, le texte se
+déplie sous sa ligne. Dans « Points chauds », les listes sous la carte ont des lignes de même hauteur, l'avis toujours à droite. Le serveur ne change pas.
+
 La version 2027.01.16 (29 décembre 2026) donne le même dessin à tous les fils de presse (`web/app/fil.css`) : trois onglets (La Une, Pour vous, Communautés),
 « Proposer » dans l'en-tête, avec la destination écrite, et une seule carte d'article, dans l'app comme dans `communautes.html`. « En bref » s'ouvre sous
 son article. Sur la Une, aucun article n'est mis en avant tant que rien n'est classé. Le nom de la liste ouvre les autres vues : « Points chauds », une

@@ -15,6 +15,7 @@
     off: ['Cette page n\'est pas ouverte pour le moment.', 'This page is not open for now.'],
     new_t: ['Créer la Une d\'un groupe', 'Create a group\'s front page'], paste: ['Collez le lien du premier article', 'Paste the link of the first article'], check: ['Continuer', 'Continue'],
     name: ['Le nom du groupe', 'The name of the group'], name_ex: ['La promo, la famille, le quartier…', 'The class, the family, the neighbourhood…'], create: ['Créer la communauté', 'Create the community'], change: ['Changer d\'article', 'Change the article'],
+    new_s: ['Vous gérerez cette communauté.', 'You will manage this community.'], ai_s: ['Résumé écrit par une IA, qui peut se tromper', 'Summary written by an AI, which can be wrong'], idle_s: ['Un accès sans visite s\'efface après 30 jours.', 'An access with no visit is erased after 30 days.'],
     new_note: ['Vous gérez la communauté que vous créez : inviter, annuler une invitation, choisir l\'article d\'accueil. Cela ne montre pas qui sont les membres.', 'You manage the community you create: inviting, cancelling an invitation, choosing the welcome article. It does not show who the members are.'],
     made: ['« {0} » est prête', '“{0}” is ready'], made_t: ['Envoyez l\'invitation à votre groupe. Le premier article se lit tout de suite, sans inscription.', 'Send the invitation to your group. The first article can be read right away, without signing up.'], see: ['Voir la Une', 'See the front page'],
     inv_t: ['Vous avez reçu une invitation', 'You have received an invitation'], read_at: ['Lire sur {0}', 'Read on {0}'], join: ['Rejoindre', 'Join'], group_une: ['Voir la Une du groupe', 'See the group\'s front page'],
@@ -62,7 +63,7 @@
     e_offline: ['Pas de réponse. Vérifiez votre connexion.', 'No answer. Check your connection.'], e_server: ['Quelque chose n\'a pas marché. Réessayez.', 'Something went wrong. Try again.']
   };
   STR.e_sign_in = STR.shut; STR.e_text = STR.e_name;
-  var ICO = { invite: 'M10 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3.5 19.5c.6-3.3 3.2-5 6.5-5s5.9 1.7 6.5 5M18.5 8.5v6M15.5 11.5h6', spark: 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z', up: 'M12 4l7.5 8H15v8H9v-8H4.5z', down: 'M12 20l-7.5-8H9V4h6v8h4.5z', dots: 'M5.5 12h.01M12 12h.01M18.5 12h.01' };
+  var ICO = { x: 'M6 6l12 12M18 6L6 18', invite: 'M10 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3.5 19.5c.6-3.3 3.2-5 6.5-5s5.9 1.7 6.5 5M18.5 8.5v6M15.5 11.5h6', spark: 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z', up: 'M12 4l7.5 8H15v8H9v-8H4.5z', down: 'M12 20l-7.5-8H9V4h6v8h4.5z', dots: 'M5.5 12h.01M12 12h.01M18.5 12h.01' };
   var $ = function (id) { return document.getElementById(id); }, main = $('main');
   var LANG, WHO = '', AI = 0, MINE = [], turn = 0, NOW = null, MARK = '', PICK = null;          /* WHO : la personne connectée, ou '' ; MINE : ses communautés ; NOW : celle à l'écran ; MARK : l'article à montrer ; PICK : l'article à proposer */
 
@@ -102,6 +103,10 @@
   function toast(text) { var b = $('toast'); b.textContent = text; b.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { b.hidden = true; }, 3400); }
   function oops(err) { toast(message(err)); }
   function popup(html) { var p = $('pop'); p.innerHTML = html; if (!p.open) p.showModal(); p.scrollTop = 0; }
+  /* Une explication : son titre, une croix, le texte. Une ligne courte et son « i » : le texte attend dans TIPS que quelqu'un le demande (les mêmes que dans app.js). */
+  function note(title, html) { popup('<div class="pop-hd"><h2 id="pop-t">' + title + '</h2><button type="button" class="pop-x" data-act="close" aria-label="' + t('close') + '">' + ico('x') + '</button></div>' + html); }
+  var TIPS = {};
+  function tip(key, short, title, text) { TIPS[key] = [title, '<p>' + text + '</p>']; return '<div class="tip"><p>' + short + '</p><button type="button" class="info" data-act="info" data-v="' + key + '" aria-label="' + title + '" title="' + title + '">i</button></div>'; }
   function shut() { if ($('pop').open) $('pop').close(); }
   function day(text) {
     var d = new Date(text + 'T12:00:00'), n = Math.round((new Date().setHours(12, 0, 0, 0) - d) / 864e5);
@@ -183,7 +188,7 @@
   /* ------------------------------------------------------------ écrans */
   function creating(d) {          /* un article vérifié : il ne manque que le nom */
     show('<h1>' + t('new_t') + '</h1><form data-form="create" data-url="' + esc(d.url) + '">' + (d.title ? '<div class="first"><small>' + esc(d.source) + '</small><h2 dir="auto">' + esc(d.title) + '</h2></div>' : '') +
-      '<label class="field">' + t('name') + '<input name="name" required maxlength="60" autocomplete="off" placeholder="' + t('name_ex') + '" value="' + esc(d.name || '') + '"></label><p class="err" role="alert"></p><p class="mut small panel">' + t('new_note') + '</p>' +
+      '<label class="field">' + t('name') + '<input name="name" required maxlength="60" autocomplete="off" placeholder="' + t('name_ex') + '" value="' + esc(d.name || '') + '"></label><p class="err" role="alert"></p>' + tip('new', t('new_s'), t('manage'), t('new_note')) +
       '<div class="go"><button class="btn">' + t('create') + '</button></div></form><a class="lnk" href="#" data-act="home">' + t('change') + '</a>');
   }
   function made(g, secret) {
@@ -278,7 +283,7 @@
   function managing() {
     popup('<h2 id="pop-t">' + t('manage') + '</h2><p class="mut small">' + t('n_inv', NOW.invites) + '</p><ul class="opts"><li><button type="button" data-act="inv"><span>' + t('invite') + '<small>' + t('invite_t') + '</small></span><i aria-hidden="true">›</i></button></li>' +
       '<li><button type="button" data-act="inv" data-v="1"><span>' + t('renew') + '<small>' + t('renew_t') + '</small></span><i aria-hidden="true">›</i></button></li><li><button type="button" data-act="revoke"><span>' + t('revoke') + '</span></button></li>' +
-      '<li><button type="button" data-act="hand"><span>' + t('hand') + '</span><i aria-hidden="true">›</i></button></li></ul><p class="mut small">' + t('idle') + '</p><div class="go"><button type="button" class="btn quiet" data-act="close">' + t('close') + '</button></div>');
+      '<li><button type="button" data-act="hand"><span>' + t('hand') + '</span><i aria-hidden="true">›</i></button></li></ul>' + tip('idle', t('idle_s'), t('manage'), t('idle')) + '<div class="go"><button type="button" class="btn quiet" data-act="close">' + t('close') + '</button></div>');
   }
 
   /* ------------------------------------------------------------ ce que font les boutons */
@@ -286,14 +291,20 @@
     close: shut, home: function () { shut(); go('#'); }, groups: groups, 'to-group': function (v) { shut(); go('#g=' + v); }, see: function () { refresh(); },
     open: function (v) { ask({ act: 'go', to: v || '#' }); },
     lang: function () { LANG = LANG === 'en' ? 'fr' : 'en'; try { localStorage.setItem('opidia-lang', LANG); } catch (err) {} route(); },
-    why: function () { popup('<h2 id="pop-t">' + t('why') + '</h2><p>' + t('why_1') + '</p><p>' + t('why_2') + '</p><p>' + t('why_3') + '</p><p>' + t('why_4') + '</p><div class="go"><button type="button" class="btn" data-act="close">' + t('close') + '</button></div>'); },
+    info: function (v, el) {          /* dans une fenêtre déjà ouverte, le texte se déplie sous sa ligne */
+      var line = el.parentNode, old = line.nextSibling;
+      if (!el.closest('#pop')) { note(TIPS[v][0], TIPS[v][1]); return; }
+      if (old && old.className === 'tip-in') { old.remove(); el.setAttribute('aria-expanded', 'false'); return; }
+      line.insertAdjacentHTML('afterend', '<div class="tip-in">' + TIPS[v][1] + '</div>'); el.setAttribute('aria-expanded', 'true');
+    },
+    why: function () { note(t('why'), '<p>' + t('why_1') + '</p><p>' + t('why_2') + '</p><p>' + t('why_3') + '</p><p>' + t('why_4') + '</p>'); },
     brief: function (v, el) {          /* chaque article a sa zone : une réponse lente s'écrit dans la sienne ; le bouton referme le résumé, et le rouvre sans le redemander */
       var box = el.closest('.ncard, .first').querySelector('[data-brief="' + v + '"]');
       if (box.firstChild) { box.hidden = !box.hidden; el.setAttribute('aria-expanded', String(!box.hidden)); return; }
       el.setAttribute('aria-expanded', 'true'); box.innerHTML = '<p class="mut small" role="status">' + t('brief_wait') + '</p>';
       call('POST', 'groupes/bref/' + v + '?lang=' + LANG).then(function (d) {
         if (!box.isConnected) return;
-        box.innerHTML = '<section class="tldr-box" tabindex="-1"><h3>' + ico('spark') + t('brief') + '</h3>' + (d.text ? '<p dir="auto">' + esc(d.text) + '</p><p class="mut small">' + t('brief_by', esc(d.source)) + '</p>' : '<p>' + t('brief_none', esc(d.source)) + '</p>') + '</section>';
+        box.innerHTML = '<section class="tldr-box" tabindex="-1"><h3>' + ico('spark') + t('brief') + '</h3>' + (d.text ? '<p dir="auto">' + esc(d.text) + '</p>' + tip('brief-' + v, t('ai_s'), t('brief'), t('brief_by', esc(d.source))) : '<p>' + t('brief_none', esc(d.source)) + '</p>') + '</section>';
         if (!box.hidden) { box.firstChild.focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' }); }
       }, function (err) { box.innerHTML = ''; box.hidden = false; el.setAttribute('aria-expanded', 'false'); oops(err); });
     },
