@@ -429,6 +429,9 @@ elle mène à la même page dans l'app (`app.html#wiki/<langue>/<titre>`, une ro
 quand l'anglais est la langue choisie : la traduction est dans `textes/traductions/manifeste.en.txt`, posée par `tools/manifeste.py` ; le texte
 français n'est pas touché. Le serveur ne change que de numéro.
 
+La version 2027.01.11 (29 décembre 2026) change deux passages de l'accueil du site (`web/index.html`) : l'entrée « Deux ans » de « Notre histoire »,
+et une introduction en tête de « Pourquoi maintenant ». Le serveur ne change que de numéro.
+
 La version 2027.01.08 donne un pays à une personnalité ouverte par la recherche quand l'IA n'en donne pas : la nationalité de sa fiche Wikidata, si
 c'est un pays d'aujourd'hui (`topics._land`, `server/wd_countries.json`). Sans pays, une telle page ne sortait que dans « Tous les pays ». Une page
 ouverte plus tôt le reçoit quand quelqu'un la rouvre. Aucune variable de plus ; dans la base, un champ de plus sur ces pages, `lands`.
