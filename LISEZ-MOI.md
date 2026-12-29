@@ -418,6 +418,10 @@ La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pa
 « Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
 (4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
 
+La version 2027.01.07 ajoute un plan du site (`web/sitemap.xml` : l'accueil, le manifeste, les piliers, la charte, « Transparence et vérification »
+et « Architecture et preuves »), des consignes aux robots (`web/robots.txt` : tout le site leur est ouvert, sauf `/api/`) et le nom du site en données
+structurées dans `web/index.html`. Rien ne change dans le serveur, sauf son numéro : aucune variable de plus, rien de neuf dans la base.
+
 La version 2027.01.06 réunit les fils de la Une sur une seule ligne, dans l'en-tête : La Une, Pour vous, Communautés, Points chauds, Derniers arrivés
 (`subnav` dans `web/app/app.js`, et la même ligne dans `web/app/communautes.js`). Sur un téléphone, cette ligne défile de côté, et glisser le doigt de côté sur
 l'écran ouvre le fil voisin. « Communautés » mène droit à la Une de qui n'a qu'une communauté (`communautes.html#une`). Un titre long agrandit la grande carte
