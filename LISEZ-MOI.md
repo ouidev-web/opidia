@@ -418,6 +418,10 @@ La version 2026.12.30 (27 décembre 2026) ajoute les centres d'intérêt, les pa
 « Points chauds », « Pas d'avis » à la place de « Aucun intérêt » et le choix du pseudonyme à l'inscription. Le catalogue est en version 28
 (4 458 pages). Une collection de plus, `fits`, et un index de plus, `links.source`. Elle contient aussi la Une des communautés, fermée sans réglage.
 
+La version 2027.01.09 change l'accueil du site (`web/index.html`) et rien d'autre : à droite du logo, derrière un trait fin, « THE OPINION MEDIA »,
+qui reste en anglais dans les deux langues ; sous le logo, la signature « Votre avis compte. Même sans un mot. » ; en titre de la section du
+simulateur, « Pour que l'humain garde le dernier mot, même sans en dire un. ». Le serveur ne change que de numéro.
+
 La version 2027.01.08 donne un pays à une personnalité ouverte par la recherche quand l'IA n'en donne pas : la nationalité de sa fiche Wikidata, si
 c'est un pays d'aujourd'hui (`topics._land`, `server/wd_countries.json`). Sans pays, une telle page ne sortait que dans « Tous les pays ». Une page
 ouverte plus tôt le reçoit quand quelqu'un la rouvre. Aucune variable de plus ; dans la base, un champ de plus sur ces pages, `lands`.
