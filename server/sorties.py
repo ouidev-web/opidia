@@ -40,7 +40,20 @@ SOURCES = {
     "paris": {"name": "Que faire à Paris ?", "by": "Ville de Paris", "url": "https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/", "licence": "ODbL",
               "reuse": True, "cache": True, "outside": True, "training": True, "media": False, "reviewed": "2026-12-30"},
     "librivox": {"name": "LibriVox", "by": "LibriVox", "url": "https://librivox.org/", "licence": "domaine public",
+                 "reuse": True, "cache": True, "outside": True, "training": True, "media": False, "reviewed": "2026-12-30", "audio": True},
+    "messeances": {"name": "MesSeances", "by": "MesSeances", "url": "https://messeances.fr/", "licence": "API ouverte, source à citer, horaires gratuits",
+                   "reuse": True, "cache": True, "outside": False, "training": False, "media": False, "reviewed": "2026-12-30"},
+    "wikidata": {"name": "Wikidata", "by": "Wikimedia", "url": "https://www.wikidata.org/", "licence": "CC0",
                  "reuse": True, "cache": True, "outside": True, "training": True, "media": False, "reviewed": "2026-12-30"},
+    "arte": {"name": "ARTE", "by": "ARTE", "url": "https://www.arte.tv/fr/", "licence": "titre, durée, dates et lien vers la page officielle",
+             "reuse": True, "cache": True, "outside": False, "training": False, "media": False, "reviewed": "2026-12-30"},
+    "bibliotheques": {"name": "Bibliothèques de prêt de la Ville de Paris", "by": "Ville de Paris", "url": "https://opendata.paris.fr/explore/dataset/tous-les-documents-des-bibliotheques-de-pret/", "licence": "ODbL",
+                      "reuse": True, "cache": True, "outside": True, "training": True, "media": False, "reviewed": "2026-12-30"},
+    # À écouter : des flux ouverts à toute application de podcast. On en garde des faits et un lien ; ni son, ni image, ni résumé, et rien n'en part vers une IA.
+    **{key: {"name": name, "by": name, "url": url, "licence": "titre, durée, date et lien vers l'éditeur", "reuse": True, "cache": True, "outside": False, "training": False, "media": False, "reviewed": "2026-12-30", "audio": True} for key, name, url in (
+        ("college", "Collège de France", "https://www.college-de-france.fr/fr/podcasts"), ("bnf", "BnF", "https://www.bnf.fr/"), ("bpi", "Bpi", "https://balises.bpi.fr/"), ("pompidou", "Centre Pompidou", "https://www.centrepompidou.fr/fr/podcast"),
+        ("museum", "Muséum national d'Histoire naturelle", "https://www.mnhn.fr/"), ("cnrs", "CNRS", "https://www.cnrs.fr/"), ("parismusees", "Paris Musées", "https://www.parismusees.paris.fr/"),
+        ("philharmonie", "Philharmonie de Paris", "https://philharmoniedeparis.fr/"), ("cinematheque", "Cinémathèque française", "https://www.cinematheque.fr/"), ("arteradio", "ARTE Radio", "https://www.arteradio.com/"))},
 }
 API = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/"
 CODE = 5                # à augmenter quand la lecture d'une fiche change : elles sont toutes relues

@@ -1008,11 +1008,28 @@ def _clear(n: int, counts: dict) -> set:
     return out
 
 
+# Une petite case de la carte n'a pas toujours la place d'un nom entier : le prénom y passe en initiales, « J.-L. Mélenchon ». Seulement dans les
+# catégories où l'on est connu sous un prénom et un nom : en musique ou au cinéma, beaucoup de noms sont des noms de scène.
+BRIEF = ("p-politics", "p-sport", "p-media", "p-business", "p-science")
+FAMILY_FIRST = {"CN", "TW", "HK", "MO", "KP", "KR", "VN", "KH"}          # le nom de famille s'écrit d'abord : l'abréger ne laisserait que le prénom
+_GIVEN = re.compile(r"[A-ZÀ-Þ][a-zà-ÿœ]{2,}(?:-[A-ZÀ-Þa-zà-ÿ][a-zà-ÿœ]+)*$")
+_NOT_GIVEN = re.compile(r"(?:Abbé|Cheikh|Commandant|Docteur|Don|Général|Imam|Lady|Les?|Lord|Maître|Maréchal|Mère|Miss|Mister|Père|Prince(?:sse)?|Reine|Roi|Saint|Sainte|Sir|Sœur|Sultan|The)$")
+_ORDINAL = re.compile(r"(?:[IVXL]+|I(?:er|re)|[0-9]+)$")
+
+
+def brief_name(title: str, group: str, lands=()) -> str:
+    """« Jean-Luc Mélenchon » → « J.-L. Mélenchon » ; la précision entre parenthèses d'un titre de Wikipédia n'y est pas. Vide si le nom ne s'abrège pas : un seul mot, un titre, un souverain, un nom de famille écrit d'abord."""
+    words = re.sub(r"\s*\([^()]*\)$", "", title).split()
+    if group not in BRIEF or len(words) < 2 or FAMILY_FIRST & set(lands) or not _GIVEN.match(words[0]) or _NOT_GIVEN.match(words[0]) or _ORDINAL.match(words[-1]):
+        return ""
+    return " ".join(["-".join(part[0].upper() + "." for part in words[0].split("-"))] + words[1:])
+
+
 def hot(db, account: dict, lang: str, kind: str = "people", period: str = "week", group: str = "") -> dict:
     """Les points chauds : où sont allées les notes de la période, et ce qu'elles disent.
 
     Par catégorie, les HOT_EACH sujets qui ont reçu le plus de notes depuis un jour, une semaine ou un
-    mois, avec leur nombre (« new »), leur médiane (« verdict » : l'avis général de la période, une des
+    mois, avec leur nombre (« new »), leur nom court (« brief »), leur médiane (« verdict » : l'avis général de la période, une des
     cinq notes, c'est elle qui donne la couleur) et leur moyenne (« mean », de -10 à +10). Une note
     changée pendant la période compte comme une note de la période, avec sa nouvelle valeur ; « Aucun
     intérêt » n'est pas une note. Médiane et moyenne valent None tant que _clear ne permet pas de les donner.
@@ -1040,7 +1057,7 @@ def hot(db, account: dict, lang: str, kind: str = "people", period: str = "week"
         row, move = row_view(topic, lang, topic["_id"] in done), moved[topic["_id"]]
         said_now = summary([move["v%d" % i] for i in range(len(VALUES))])
         told = period in _clear(topic["stats"]["n"], move)
-        row["new"] = move[period]
+        row["new"], row["brief"] = move[period], brief_name(row["title"], row["group"], topic.get("countries") or ())
         row["verdict"] = said_now["median"] if told else None
         row["mean"] = round(said_now["score"] / said_now["n"], 1) if told else None
         by.setdefault(row["group"], []).append(row)

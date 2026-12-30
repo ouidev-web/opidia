@@ -35,13 +35,14 @@
     period: ['Période', 'Period'], p_day: ['24 h', '24 h'], p_week: ['7 jours', '7 days'], p_month: ['30 jours', '30 days'],
    
    
-    hot_t: ['Lire la carte', 'Reading the map'], hot_1: ["Couleur : l'avis général sur la période, en cinq degrés (jugement majoritaire).", 'Colour: the general opinion over the period, in five degrees (majority judgment).'],
-    hot_2: ['Chiffre : la moyenne des notes.', 'Figure: the average of the ratings.'], hot_3: ['Taille de la case : le nombre de notes.', 'Size of the box: the number of ratings.'], hot_4: ['Touchez une case pour voir le détail.', 'Tap a box to see the details.'],
-    hot_wait: ['Case blanche : pas assez de notes', 'White box: not enough ratings'], hot_wait_d: ['Case sans couleur : pas assez de notes', 'Box without colour: not enough ratings'],
-    hot_wait_s: ["Avec si peu de notes, afficher le résultat permettrait de deviner la note d'une personne. Il apparaîtra quand il y aura plus de notes.", "With so few ratings, showing the result would let people guess someone's rating. It will appear when there are more ratings."],
+    hot_t: ['Lire la carte', 'Reading the map'], hot_1: ["Couleur : l'avis général sur la période, en cinq degrés (jugement majoritaire). Le gris veut dire « Neutre ».", 'Colour: the general opinion over the period, in five degrees (majority judgment). Grey means “Neutral”.'],
+    hot_3: ['Taille de la case : le nombre de notes sur la période, écrit sous le nom.', 'Size of the box: the number of ratings over the period, written under the name.'],
+    hot_key: ['Taille : nombre de notes · Couleur : avis général', 'Size: number of ratings · Colour: general opinion'], hot_lock: ['Résultat masqué', 'Hidden result'], hot_4: ['Touchez une case pour voir le détail.', 'Tap a box to see the details.'],
+    hot_lock_1: ['Nous masquons certains résultats pour protéger les avis individuels.', 'We hide some results to protect individual opinions.'],
+    hot_lock_2: ["Quand il y a peu de notes, ou quand une simple soustraction entre deux périodes suffirait, on pourrait deviner celle d'une personne. Le résultat s'affichera avec plus de notes.", "When there are few ratings, or when a simple subtraction between two periods would be enough, someone's rating could be guessed. The result will show with more ratings."],
     pilot_s: ['Phase pilote : comptes non vérifiés', 'Pilot phase: accounts not verified'],
     hot_up: ['Les plus positifs', 'Most positive'], hot_down: ['Les plus négatifs', 'Most negative'], hot_no: ['Aucun sur cette période.', 'None over this period.'], hot_more: ['{0} : voir plus', '{0}: see more'], hot_rank: ['Voir tout le classement', 'See the whole ranking'],
-    hot_none: ['Aucune note ici depuis {0}.', 'No rating here in the last {0}.'], hot_box: ['{0} : {1}, {2}, moyenne {3}', '{0}: {1}, {2}, average {3}'],
+    hot_none: ['Aucune note ici depuis {0}.', 'No rating here in the last {0}.'], hot_box: ['{0} : {1}, {2}', '{0}: {1}, {2}'], hot_box_x: ['{0} : {1}, résultat masqué', '{0}: {1}, hidden result'],
     people: ['Personnalités', 'People'], things: ['Sujets', 'Topics'], all_groups: ['Catégories', 'Categories'],
     'p-art': ['Art et culture', 'Arts and culture'], 'p-business': ['Business', 'Business'], 'p-fashion': ['Mode', 'Fashion'], 'p-media': ['Médias', 'Media'], 'p-music': ['Musique', 'Music'],
     'p-politics': ['Politique', 'Politics'], 'p-science': ['Sciences', 'Science'], 'p-spiritual': ['Spiritualité', 'Spirituality'], 'p-sport': ['Sport', 'Sports'], 'p-other': ['Autres', 'Others'],
@@ -129,10 +130,15 @@
     n_found: ['À découvrir', 'To discover'], n_left: ['Encore {0} cette semaine', '{0} left this week'],
     wl_go_t: ['Par où commencer ?', 'Where to start?'], wl_go_1: ["<b>La Une.</b> Donnez un ▲ aux articles qui méritent d'être lus.", '<b>The front page.</b> Give a ▲ to the articles that deserve to be read.'],
     wl_go_2: ['<b>Votre communauté.</b> Créez la Une de votre groupe : famille, promo, quartier.', "<b>Your community.</b> Create your group's front page: family, class, neighbourhood."], wl_go_3: ['<b>Noter.</b> Donnez votre avis sur des personnalités et des sujets, en un geste.', '<b>Rate.</b> Give your opinion on people and topics, in one gesture.'], wl_next: ['Continuer', 'Continue'],
-    fo: ['Suivre', 'Follow'], fo_on: ['Suivi', 'Following'], fo_t: ['Mes suivis', 'Following'], m_saved: ['Les pages que vous gardez pour voir ce qui change.', 'The pages you keep to see what changes.'], m_saved_one: ['{0} page suivie', '{0} page followed'], m_saved_n: ['{0} pages suivies', '{0} pages followed'],
-    fo_sub: ['Les sujets, les personnalités et les articles que vous suivez. Vous seul voyez cette liste.', 'The topics, people and articles you follow. Only you see this list.'], fo_empty: ["Rien pour le moment. Touchez « Suivre » en haut d'un sujet, d'une personnalité ou d'un article.", 'Nothing for now. Tap "Follow" at the top of a topic, a person or an article.'],
-    fo_was: ['Le {0} : {1}', 'On {0}: {1}'], fo_same: ['Inchangé depuis le {0}', 'Unchanged since {0}'], fo_none: ['pas encore de résultat', 'no result yet'], fo_topics: ['Sujets et personnalités', 'Topics and people'], fo_links: ['Articles', 'Articles'],
-    fo_done: ['Ajouté à vos suivis', 'Added to the pages you follow'], fo_off: ['Retiré de vos suivis', 'Removed from the pages you follow'], fo_see: ['Voir', 'See'], e_saved_full: ["Vous suivez déjà beaucoup de pages. Retirez-en une d'abord.", 'You already follow many pages. Remove one first.'],
+    kp: ['Enregistrer', 'Save'], kp_on: ['Enregistré', 'Saved'], kp_of: ['Enregistrer : {0}', 'Save: {0}'], kp_t: ['Mes enregistrements', 'Saved items'], m_saved: ['Les pages que vous gardez pour plus tard.', 'The pages you keep for later.'],
+    m_saved_one: ['{0} page enregistrée', '{0} saved page'], m_saved_n: ['{0} pages enregistrées', '{0} saved pages'], kp_only: ['Vous seul pouvez voir cette liste.', 'Only you can see this list.'], kp_all: ['Tout voir', 'See all'],
+    kp_f: ['Tout', 'All'], kp_things: ['Sujets', 'Topics'], kp_people: ['Personnalités', 'People'], kp_link: ['Articles', 'Articles'], kp_empty: ['Touchez le signet sur une carte pour la retrouver ici.', 'Tap the bookmark on a card to find it here.'],
+    kp_go: ['Découvrir des sujets', 'Explore topics'], kp_none: ['Rien de ce genre dans votre liste.', 'Nothing of this kind in your list.'], kp_rate: ['Noter', 'Rate'], kp_res: ['Voir le résultat', 'See the result'], kp_page: ['Voir la fiche', 'See the page'], kp_read: ["Voir l'article", 'See the article'],
+    kp_add: ["Enregistrer l'article", 'Save the article'], kp_rm: ['Retirer de mes enregistrements', 'Remove from my saved items'],
+    deep: ['Approfondir ce sujet', 'Go deeper on this subject'], sh: ["Partager l'article", 'Share the article'], sh_copy: ["Copier le lien de l'article", 'Copy the link of the article'], sh_talk: ['Copier le lien de la discussion', 'Copy the link of the discussion'], cp_done: ['Lien copié', 'Link copied'], cp_hand: ['Copiez ce lien', 'Copy this link'], to_talk: ['Aller aux commentaires', 'Go to the comments'],
+    kp_done: ['Ajouté à vos enregistrements', 'Added to your saved items'], kp_off: ['Retiré de vos enregistrements', 'Removed from your saved items'], kp_see: ['Voir', 'See'], kp_undo: ['Annuler', 'Undo'], e_saved_full: ["Votre liste est pleine. Retirez une page d'abord.", 'Your list is full. Remove a page first.'],
+    /* une page de la liste, au singulier */
+    'one-film': ['Film', 'Film'], 'one-serie': ['Série', 'Series'], 'one-emission': ['Émission', 'TV show'], 'one-livre': ['Livre', 'Book'], 'one-bd': ['BD', 'Comic'], 'one-jeu_video': ['Jeu vidéo', 'Video game'], 'one-musique': ['Musique', 'Music'], 'one-people': ['Personnalité', 'Person'], 'one-things': ['Sujet', 'Topic'], 'one-link': ['Article', 'Article'],
     heat: ['Points chauds', 'Hot spots'], heat_sub: ['Les articles qui font réagir depuis {0} jours', 'The articles people have reacted to in the last {0} days'],
     heat_low: ['Réactions récentes', 'Recent reactions'], heat_r1: ['{0} réaction en {1} jours', '{0} reaction in {1} days'],
     heat_rn: ['{0} réactions en {1} jours', '{0} reactions in {1} days'], heat_s1: ['{0} réaction', '{0} reaction'], heat_sn: ['{0} réactions', '{0} reactions'], heat_pc: ['{0} de ▲', '{0} ▲'],
@@ -347,7 +353,7 @@
     pop: ['Score pop', 'Pop score'], avg: ['Moyenne', 'Average'], median: ['Médiane', 'Median'], ratings: ['Notes', 'Ratings'],
     by_sex: ['Sexe', 'Sex'], by_age: ['Âge', 'Age'], by_country: ['Nationalité', 'Nationality'],
     /* Les lignes courtes suivies d'un « i » (tip) : l'explication entière est dans la fenêtre */
-    swipe_s: ['Glissez une ligne pour la noter', 'Swipe a row to rate it'], fo_only: ['Vous seul voyez cette liste.', 'Only you see this list.'], f_lead_s: ['Choisissez qui vous voulez écouter.', 'Choose who you want to hear.'], land_s: ['Pays de votre nationalité déclarée', 'Country of the nationality you declared'],
+    swipe_s: ['Glissez une ligne pour la noter', 'Swipe a row to rate it'], f_lead_s: ['Choisissez qui vous voulez écouter.', 'Choose who you want to hear.'], land_s: ['Pays de votre nationalité déclarée', 'Country of the nationality you declared'],
     ai_s: ['Résumé écrit par une IA, qui peut se tromper', 'Summary written by an AI, which can be wrong'], no_title_s: ['{0} ne donne pas son titre : corrigez celui-ci.', '{0} does not give its title: correct this one.'],
     fab_pio: ['Les pionniers', 'The pioneers'], fab_keep_s: ["Votre place est gardée jusqu'au {0}.", 'Your place is kept until {0}.'], fab_not_s: ['Proposer et discuter : réservé aux {0} pionniers.', 'Proposing and discussing: for the {0} pioneers.'], fab_lost_s: ['Votre place est passée au suivant.', 'Your place went to the next person.'],
     everyone: ['Tout le monde', 'Everyone'], f_title: ['Filtrer les notes', 'Filter the ratings'], f_lead: ["La couleur annonce l'avis du groupe, le chiffre son nombre de notes.", "The colour tells the group's opinion, the figure its number of ratings."],
@@ -440,7 +446,7 @@
   var main = $('main'), LANG = 'fr', ME = null, FAB = 0, BAL = null, AI = 0, PHASE = 'test';      /* AI : « En bref » s'affiche à partir de ce nombre de commentaires ; 0 : l'IA n'est pas branchée sur le serveur */
   /* PHASE : l'étape du lancement, dite par le serveur (« test » ou « pilote ») */
   var SLIDE = 0;          /* le sens du dernier glissement entre deux fils de la Une : l'écran suivant arrive de ce côté */
-  var S = { kind: 'people', visit: '', sort: 'median', life: '', land: 'auto', hot: 'week', feed: 'recent', news: 'top', sec: '', heat: '', map: false, blog: 'recent', tab: 'comments', q: '', scope: 'all', wiki: '' };
+  var S = { kind: 'people', visit: '', kept: '', sort: 'median', life: '', land: 'auto', hot: 'week', feed: 'recent', news: 'top', sec: '', heat: '', map: false, blog: 'recent', tab: 'comments', q: '', scope: 'all', wiki: '' };
   var KINDS = ['people', 'things'], SORTS = ['median', 'low', 'new', 'score', 'n'];
   var scrolls = {}, route = '', seq = 0;
 
@@ -477,6 +483,12 @@
     location.href = 'index.html#sign-up';
     return new Promise(function () {});      /* la page s'en va : ni réponse, ni message d'erreur */
   }
+  /* Sans compte, ou déconnecté : la page d'inscription ramène ensuite à l'écran demandé, la discussion d'un article dont on a reçu le lien par exemple.
+     L'invitation d'une communauté, si elle attend, garde sa place. */
+  function signIn() {
+    try { if (location.hash && sessionStorage.getItem('opidia-back') !== '#groupes') sessionStorage.setItem('opidia-back', location.hash); } catch (err) {}
+    location.replace('index.html#sign-up');
+  }
   function api(method, path, data) {
     if (method !== 'GET' && ME && !ME.complete && !READS.test(path)) return askWho();
     var url = '/api/' + path + (path.indexOf('?') > -1 ? '&' : '?') + 'lang=' + LANG;
@@ -484,7 +496,7 @@
       .then(function (r) {
         return r.json().catch(function () { throw { error: 'offline' }; }).then(function (d) {
           if (r.ok) return d;
-          if (d.error === 'sign_in') location.replace('index.html#sign-up');
+          if (d.error === 'sign_in') signIn();
           if (d.error === 'incomplete') askWho();
           throw d;
         });
@@ -504,7 +516,8 @@
 
   var toastTimer;
   function toast(text, label, action) {
-    var box = $('toast');
+    var box = $('toast'), row = $('deck') && main.querySelector('.rate5');
+    box.style.bottom = row ? innerHeight - row.getBoundingClientRect().top + 10 + 'px' : '';          /* sur « Noter », au-dessus des cinq notes : le message ne couvre aucun bouton */
     box.innerHTML = '<span>' + esc(text) + '</span>' + (label ? '<button type="button">' + esc(label) + '</button>' : '');
     if (label) box.lastChild.onclick = function () { box.hidden = true; action(); };
     box.hidden = false;
@@ -666,7 +679,7 @@
     off: 'M4 4l16 16M10.4 6.2Q11.2 6 12 6c5 0 8.3 4.2 9.3 6q-.7 1.5-2.3 3M6.5 7.7C4.6 9 3.3 10.7 2.7 12c1 1.8 4.3 6 9.3 6q2 0 3.8-.9M9.9 9.9a3 3 0 0 0 4.2 4.2',
     mark: 'M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z', filter: 'M4 8h8M17 8h3M4 16h3M12 16h8M14.5 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM9.5 13.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', x: 'M6 6l12 12M18 6L6 18',
     undo: 'M8 5L3.5 9.5 8 14M3.5 9.5H14a5.5 5.5 0 0 1 0 11h-3', next: 'M6 6.5l5.5 5.5L6 17.5M12.5 6.5L18 12l-5.5 5.5',
-    more: 'M9 5.5l6.5 6.5L9 18.5', up: 'M12 4l7.5 8H15v8H9v-8H4.5z', down: 'M12 20l-7.5-8H9V4h6v8h4.5z', dots: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
+    more: 'M9 5.5l6.5 6.5L9 18.5', back: 'M15 5.5L8.5 12l6.5 6.5', share: 'M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5', up: 'M12 4l7.5 8H15v8H9v-8H4.5z', down: 'M12 20l-7.5-8H9V4h6v8h4.5z', dots: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
     voice: 'M4 9.5v5h3.5L13 19V5L7.5 9.5zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11', lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
     spark: 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z', key: 'M7.5 15.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 11h9.5M18 11v3.5M21.5 11v2.5',
     talk: 'M20.5 11.5c0 4.1-3.8 7.5-8.5 7.5-1.3 0-2.6-.3-3.7-.8L3.5 19.5l1.4-3.9A7 7 0 0 1 3.5 11.5C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.5z'
@@ -715,15 +728,19 @@
   }
   /* Le menu ⋯ : supprimer ce qui est à soi, signaler le reste. Pour un article dans une liste, il dit aussi qui l'a partagé, son sujet et les autres
      journaux qui racontent le même événement ; sur la page de l'article (`page`), cela se lit déjà. */
+  /* « ⋯ ». Sur un article : le garder, le lien de sa discussion, une communauté ; puis d'où il vient ; puis le signaler. Rien ne part sans un geste de plus. */
   function dots(x, page) {
-    var link = x.type === 'link', kept = x.mine && link && x.comments, share = COMM && link ? '<button type="button" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + '</button>' : '';
+    var link = x.type === 'link', kept = x.mine && link && x.comments, saved = SAVED['link|' + x.id];
+    var first = !link ? '' : (page ? '' : '<button type="button" data-act="keep" data-k="link" data-v="' + x.id + '"><span data-off="kp_add" data-on="kp_rm">' + t(saved ? 'kp_rm' : 'kp_add') + '</span></button>') + sendButton(x, true) +
+      '<button type="button" data-act="copy-talk" data-v="' + x.id + '">' + t('sh_talk') + '</button>' + (COMM ? '<button type="button" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + '</button>' : '') +
+      (MYIA ? '<button type="button" data-act="deepen" data-v="' + esc(x.topic ? x.topic.title : '') + '">' + t('deep') + '</button>' : '');
     var about = !link || page ? '' : (x.author.pseudo ? '<a href="#u/' + encodeURIComponent(x.author.pseudo) + '">' + t('shared_by') + ' <b>' + esc(x.author.pseudo) + '</b>' + pioneer(x.author) + badge(x.level) + '</a>' : '') +
       (x.topic ? '<a href="#topic/' + x.topic.id + '">' + t('m_topic', '<b dir="auto">' + esc(x.topic.title) + '</b>') + '</a>' : '') + (x.also || []).map(function (o) { return '<a href="#link/' + o.id + '">' + t('m_same', '<b>' + esc(paperOf(o)) + '</b>') + '</a>'; }).join('');
     var give = !x.mine && x.author.pseudo ? '<button type="button" data-act="voice" data-v="' + esc(x.author.pseudo) + '" data-s="' + x.section + '">' + t('v_give') + '</button>' : '';
-    if (kept && !share && !about) return '';
-    return '<span class="dots"><button type="button" class="pill" data-act="dots" aria-expanded="false" aria-label="' + t('options') + '">' + ico('dots') + '</button><span class="menu" hidden>' + about + share + give + (kept ? '' : '<button type="button" data-act="' + (x.mine ? 'del' : 'report') + '">' + t(x.mine ? 'del' : 'report') + '</button>') + '</span></span>';
+    return '<span class="dots"><button type="button" class="ib" data-act="dots" aria-expanded="false" aria-label="' + t('options') + '">' + ico('dots') + '</button><span class="menu" hidden>' + first + about + give + (kept ? '' : '<button type="button" data-act="' + (x.mine ? 'del' : 'report') + '">' + t(x.mine ? 'del' : 'report') + '</button>') + '</span></span>';
   }
-  function talkPill(href, n, label) { return '<a class="pill" href="' + href + '" aria-label="' + esc(label) + '">' + ico('talk') + (n ? num(n) : '') + '</a>'; }          /* sans commentaire : la bulle seule */
+  function shutMenu(el) { var m = el.closest('.menu'); if (m) { m.hidden = true; m.previousSibling.setAttribute('aria-expanded', 'false'); m.previousSibling.focus({ preventScroll: true }); } }
+  function talkPill(href, n, label) { return '<a class="ib" href="' + href + '" aria-label="' + esc(label) + '">' + ico('talk') + (n ? num(n) : '') + '</a>'; }          /* sans commentaire : la bulle seule */
   /* Un commentaire, sous son sujet ou son article : on peut y répondre. (Dans le fil, c'est opinion().) */
   function comment(x) {
     var small = x.parent ? 'sm' : '';
@@ -752,12 +769,28 @@
       '<div class="pop-go"><button type="button" class="btn quiet" data-act="nw-mine">' + t('nw_mine_b') + '</button></div>');
   }
   /* Un article dans une liste, partout le même. La vue peut ajouter une mention au-dessus (x.mark), ou le mettre en avant (x.top : le premier du classement). */
+  /* Partager un article : son titre et l'adresse du journal, rien d'autre (ni pseudo, ni avis, ni communauté). Fermer la fenêtre du téléphone n'envoie et ne copie rien.
+     Là où cette fenêtre n'existe pas, le même bouton copie l'adresse. line : dans « ⋯ », où il descend quand l'écran est trop étroit (fil.css). */
+  function sendButton(x, line) {
+    var name = t(navigator.share ? 'sh' : 'sh_copy');
+    return '<button type="button" class="' + (line ? 'sh-m' : 'ib sh') + '" data-act="send-on" data-v="' + esc(x.url) + '" data-t="' + esc(x.title) + '"' + (line ? '>' + name : ' aria-label="' + name + '" title="' + name + '">' + ico('share')) + '</button>';
+  }
+  /* « Lien copié » ne s'affiche que si c'est fait. Sinon, le lien est montré, déjà sélectionné. */
+  function copyLink(url) {
+    function byHand() { note(t('cp_hand'), '<input class="cp" readonly value="' + esc(url) + '" aria-label="' + t('cp_hand') + '">'); var i = $('pop').querySelector('.cp'); i.focus(); i.select(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast(t('cp_done')); }, byHand); else byHand();
+  }
+  /* Les gestes d'un article, dans le même ordre partout : voter, « En bref », les commentaires, partager, « ⋯ » */
+  function newsActs(x, page) {
+    return '<div class="acts">' + pushBox(x) + briefButton(x) + '<span class="ibs">' + (page ? '<button type="button" class="ib" data-act="to-talk" aria-label="' + t('to_talk') + '">' + ico('talk') + '<span id="a-count">' + (x.comments ? num(x.comments) : '') + '</span></button>' : talkPill('#link/' + x.id, x.comments, many('n_comment', 'n_comments', x.comments))) +
+      sendButton(x) + dots(x, page) + '</span></div><div class="n-brief"></div>';
+  }
   function newsCard(x) {
     var sec = secOf(x);
     return '<li class="ncard' + (x.top ? ' n-top' : '') + (x.image ? '' : ' nopic') + '" data-kind="link" data-id="' + x.id + '"' + (x.pick ? ' data-why="' + x.pick.why + '"' : '') + '><div class="n-body">' + (x.mark ? '<p class="n-mark">' + x.mark + '</p>' : '') +
       pressLink(x, '<span class="n-src"><strong>' + esc(paperOf(x)) + '</strong> ' + OUT + (sec && !(x.pick && pickName(x.pick) === sec) ? '\u00a0· ' + sec : '') + '\u00a0· <time datetime="' + x.at + '">' + ago(x.at) + '</time></span><b dir="auto">' + esc(x.title) + '</b>') + typedNote(x) + pickedFor(x) + '</div>' +
       (x.image ? '<a class="n-pic" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow" tabindex="-1" aria-hidden="true">' + shot(x.image) + '</a>' : '') +
-      '<div class="acts">' + pushBox(x) + briefButton(x) + talkPill('#link/' + x.id, x.comments, many('n_comment', 'n_comments', x.comments)) + dots(x) + '</div><div class="n-brief"></div></li>';
+      newsActs(x) + '</li>';
   }
   /* Un avis dans le fil : d'abord qui parle et, à côté, de quoi ; puis ce qui est dit.
      L'auteur est en avant : avec la photo du sujet en tête, on pourrait croire que c'est le sujet qui parle. */
@@ -776,8 +809,8 @@
   function articlePage(x) {
     return '<article class="lead art" data-kind="link" data-id="' + x.id + '">' + shot(x.image) +
       '<p class="art-src">' + esc(paperOf(x)) + (secOf(x) ? ' <span>· ' + secOf(x) + '</span>' : '') + '</p><h1 class="art-t" tabindex="-1" dir="auto">' + esc(x.title) + '</h1>' + typedNote(x) +
-      '<p class="art-go"><a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(paperOf(x))) + ' ' + OUT + '</a>' + briefButton(x) + '</p><div class="n-brief"></div>' +
-      '<div class="art-meta"><p class="by">' + avatar(x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><div class="acts">' + pushBox(x) + dots(x, true) + '</div></div><p class="art-n"><button type="button" class="lnk" data-act="why" data-v="' + x.id + '">' + t('wy_why') + '</button>' + arrowsButton() + (COMM ? '<button type="button" class="lnk comm-l" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + ' ›</button>' : '') + '</p>' +
+      '<p class="art-go"><a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(paperOf(x))) + ' ' + OUT + '</a></p>' + newsActs(x, true) +
+      '<p class="by art-by">' + avatar(x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><p class="art-n"><button type="button" class="lnk" data-act="why" data-v="' + x.id + '">' + t('wy_why') + '</button>' + arrowsButton() + (COMM ? '<button type="button" class="lnk comm-l" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + ' ›</button>' : '') + '</p>' +
       (x.topic ? aboutLine(x.topic) : x.mine ? '<div class="slot opts"><button type="button" class="lnk" data-act="about-open">' + t('about_go') + '</button></div>' : '') + '</article>';
   }
   /* « En bref » : le résumé des commentaires, écrit par l'IA quand on le demande (server/posts.py, summary). Le bouton ne se montre que si l'IA est
@@ -1114,10 +1147,12 @@
   /* La photo garde les proportions qu'elle a sur Wikipédia : elle n'est jamais recadrée. La carte a toujours
      la même hauteur (les boutons ne bougent pas), et sa largeur suit la photo. */
   var RATIO = {};
-  function face(x) {
-    return '<button type="button" class="face" data-act="open" data-id="' + x.id + '" style="--h:' + hue(x.title) + '">' +
+  function face(x) {          /* toute la carte ouvre la page (.face-go) ; la bulle et le signet sont des boutons à part, posés dessus */
+    return '<div class="face" data-act="open" data-id="' + x.id + '" style="--h:' + hue(x.title) + '">' +
       (x.image ? '<img class="face-bg" src="' + esc(x.image) + '" alt="" draggable="false" referrerpolicy="no-referrer"><img class="face-pic" src="' + esc(x.image) + '" alt="" draggable="false" referrerpolicy="no-referrer">' : '<span class="face-no" aria-hidden="true">' + esc(Array.from(x.title)[0]) + '</span>') +
-      '<span class="face-tag">' + tagHTML(x) + '</span><span class="face-txt"><b dir="auto">' + esc(x.title) + '</b><small dir="auto">' + esc(x.desc) + '</small></span><span class="face-i" aria-hidden="true">i</span><span class="face-c" data-act="deck-write" title="' + t('dk_write') + '">' + ico('talk') + '</span><span class="seal" hidden></span></button>';
+      '<span class="face-tag">' + tagHTML(x) + '</span><span class="face-txt" aria-hidden="true"><b dir="auto">' + esc(x.title) + '</b><small dir="auto">' + esc(x.desc) + '</small></span><span class="face-i" aria-hidden="true">i</span>' +
+      '<button type="button" class="face-go" data-act="open" data-id="' + x.id + '" aria-label="' + esc(x.title + (x.desc ? ' · ' + x.desc : '')) + '"></button>' +
+      '<button type="button" class="face-c" data-act="deck-write" aria-label="' + t('dk_write') + '" title="' + t('dk_write') + '">' + ico('talk') + '</button>' + markButton('topic', x.id, x.title) + '<span class="seal" hidden></span></div>';
   }
   /* « de France », « du Maroc », « des États-Unis » : le nom d'un pays derrière « les personnalités » */
   function ofLand(code) {
@@ -1336,45 +1371,14 @@
   }
 
   /* ------------------------------------------------------------ Popularité, écran 3 : les points chauds
-     Une carte : une case par sujet, rangée par catégorie. La taille d'une case est le nombre de notes reçues pendant la période ;
-     sa couleur, l'avis général de ces notes (leur médiane : cinq degrés, de « Très négatif » à « Très positif », les couleurs des notes) ;
-     son chiffre, leur moyenne. Le mot passe avant le chiffre. Personnalités et sujets à part.
-     La photo prend la place qui reste sous le nom, à côté du chiffre : elle ne cache rien, et la couleur l'entoure (hotPic).
-     Une case sans couleur : le serveur ne donne ni l'avis ni la moyenne, on y lirait la note de quelqu'un (server/topics.py, _clear).
-     Le même écran, avec des chiffres d'exemple, est dans le simulateur du site (web/index.html, viewSpots) : ils se règlent ensemble. */
-  var HOT = { periods: ['day', 'week', 'month'], min: 0.22, gmin: 0.12 }, hotSeen = null;   /* min, gmin : la plus petite case dans sa catégorie, la plus petite catégorie sur la carte */
-  /* Une carte qui se lit. Le rectangle est coupé en deux, encore et encore, jusqu'à ce que chaque valeur ait le sien : sa surface est sa part,
-     et les valeurs restent dans l'ordre, la plus grande en haut à gauche. Toutes les découpes sont essayées ; celle dont les cases se lisent le
-     mieux gagne (la somme des réponses de leaf) et, à égalité, celle qui a les meilleures formes. C'est possible parce qu'il y a peu de valeurs
-     (six catégories de trois cases : quelques milliers d'essais) ; la méthode habituelle va plus vite mais laisse des bandes trop fines pour un nom.
-     list : [{ v }], la plus grande d'abord. leaf(item, w, h) dit comment se lit un rectangle de cette taille : { fit : de 0 à 1, bad : l'écart à une bonne forme }.
-     Jusqu'à trois valeurs, on essaie toutes les coupes ; au-delà, les deux plus proches du milieu. Les essayer toutes bloquerait un téléphone.
-     Rend { fit, bad, set } ; place() écrit ensuite x, y, w, h sur chaque valeur, et la réponse de leaf dans read. */
-  function cut(list, x, y, w, h, leaf) {
-    var sums = [0], k;
-    for (k = 0; k < list.length; k++) sums.push(sums[k] + list[k].v);
-    function go(lo, hi, x, y, w, h) {
-      var best = null, i, dir, s, a, b, fit, bad;
-      if (hi - lo === 1) { a = leaf(list[lo], w, h); return { fit: a.fit, bad: a.bad, set: [[lo, x, y, w, h, a]] }; }
-      var from = lo + 1, to = hi;
-      if (hi - lo > 3) {
-        while (from < hi - 2 && sums[from] - sums[lo] < sums[hi] - sums[from]) from++;
-        from = Math.max(lo + 1, from - 1); to = Math.min(hi, from + 2);
-      }
-      for (i = from; i < to; i++) {
-        s = (sums[i] - sums[lo]) / (sums[hi] - sums[lo]);
-        for (dir = 0; dir < 2; dir++) {   /* côte à côte, puis l'une au-dessus de l'autre */
-          a = dir ? go(lo, i, x, y, w, h * s) : go(lo, i, x, y, w * s, h);
-          b = dir ? go(i, hi, x, y + h * s, w, h * (1 - s)) : go(i, hi, x + w * s, y, w * (1 - s), h);
-          fit = a.fit + b.fit; bad = a.bad + b.bad;
-          if (!best || fit > best.fit + 1e-9 || (fit > best.fit - 1e-9 && bad < best.bad)) best = { fit: fit, bad: bad, set: a.set.concat(b.set) };
-        }
-      }
-      return best;
-    }
-    return go(0, list.length, x, y, w, h);
-  }
-  function place(list, res) { res.set.forEach(function (o) { var it = list[o[0]]; it.x = o[1]; it.y = o[2]; it.w = o[3]; it.h = o[4]; it.read = o[5]; }); }
+     Une carte : une case par sujet, rangée par catégorie. La taille d'une case est le nombre de notes reçues pendant la période, écrit dedans ;
+     sa couleur, l'avis général de ces notes (leur médiane : cinq degrés, de « Très négatif » à « Très positif », les couleurs des notes), avec son
+     mot quand il y a la place, et toujours pour « Neutre ». Personnalités et sujets à part.
+     Un résultat masqué a son fond bleu et son cadenas : le serveur ne donne ni l'avis ni la moyenne, on y lirait la note de quelqu'un
+     (server/topics.py, _clear). Le nom, le portrait et le nombre de notes restent : la case se reconnaît comme les autres.
+     Ce que montre chaque case, et où, est décidé dans carte.js. Le même écran, avec des chiffres d'exemple, est dans le simulateur du site
+     (web/index.html, viewSpots) et se sert du même fichier. La carte des articles (viewHeat) garde ses propres cases : hotFit et hotPic. */
+  var HOT = { periods: ['day', 'week', 'month'], min: 0.22, gmin: 0.12 }, hotSeen = null;   /* min, gmin : pour la carte des articles, la plus petite case dans sa catégorie, la plus petite catégorie sur la carte */
   /* Comment se lit une case de w sur h pixels : la part du nom qu'elle peut montrer (de 0 à 1), avec son chiffre. La feuille de style écrit le nom
      au-dessus du chiffre, sur trois lignes au plus, ou à côté quand la case est basse ; une lettre fait environ 6,4 pixels de large. */
   function hotFit(w, h, letters) {
@@ -1387,7 +1391,12 @@
     var lines = Math.max(1, Math.min(3, Math.ceil(letters * (w >= 104 && h >= 66 ? 7.4 : 6.5) / (w - 10)))), left = h - 12 - lines * (w >= 104 && h >= 66 ? 15 : 13);
     return w < 104 && h >= 112 ? w >= 56 && left >= 46 : w >= 78 && left >= 28;          /* une case étroite et haute : la photo va sous le chiffre */
   }
-  function hotBox(o, w, h) { return 'left:' + (o.x / w * 100).toFixed(2) + '%;top:' + (o.y / h * 100).toFixed(2) + '%;width:' + (o.w / w * 100).toFixed(2) + '%;height:' + (o.h / h * 100).toFixed(2) + '%'; }
+  /* Une ligne reçue du serveur, prête pour la carte de Popularité */
+  function hotCell(r) {
+    var who = r.group.indexOf('p-') === 0;
+    return CARTE.cell({ r: r, id: r.id, title: r.title, brief: r.brief, person: who, n: r.new, word: r.verdict === null ? '' : verdict(r.verdict), neutral: r.verdict === 0, count: many('n_rating', 'n_ratings', r.new),
+      image: r.image, logo: /\.svg/.test(r.image) || !who && /\.png/.test(r.image) });
+  }
   function hotRows(list) {
     return list.length ? '<ol>' + list.map(function (r) {
       return '<li><a href="#topic/' + r.id + '"><span>' + esc(r.title) + '</span>' + verdictChip(r.verdict) + '</a></li>';
@@ -1399,15 +1408,16 @@
   function viewHot(group) {
     if (group) S.kind = group.indexOf('p-') === 0 ? 'people' : 'things';
     return api('GET', 'hot?kind=' + S.kind + '&period=' + S.hot + (group ? '&group=' + group : '')).then(function (d) {
-      var rows = [], told, name = group ? t(group) : t('hot'), blank = matchMedia('(prefers-color-scheme: dark)').matches ? 'hot_wait_d' : 'hot_wait';          /* sur fond sombre, une case sans couleur n'est pas blanche */
+      var rows = [], told, name = group ? t(group) : t('hot');
       d.groups.forEach(function (g) { rows = rows.concat(g.rows); });
       told = rows.filter(function (r) { return r.verdict !== null; });
       hotSeen = d; d.one = !!group;
-      return (group ? '<a class="back" href="#hot" data-act="back">← ' + t('hot') + '</a><h1 class="h" tabindex="-1">' + esc(name) + '</h1>' : '<h1 class="sr">' + name + '</h1><div class="bar">' + kindSeg() + '</div>') +
+      TIPS['hot-lock'] = [t('hot_lock'), para(t('hot_lock_1')) + para(t('hot_lock_2'))];
+      return (group ? '<div class="hd-row"><a class="hd-back" href="#hot" data-act="back" aria-label="' + esc(t('hot')) + '">' + ico('back') + '</a><h1 class="h" tabindex="-1">' + esc(name) + '</h1></div>' : '<h1 class="sr">' + name + '</h1><div class="bar">' + kindSeg() + '</div>') +
         '<div class="chips" role="group" aria-label="' + esc(t('period')) + '">' + HOT.periods.map(function (p) { return '<button type="button" data-act="hot" data-v="' + p + '" aria-pressed="' + (p === d.period) + '">' + t('p_' + p) + '</button>'; }).join('') + '</div>' +
-        (rows.length ? '<div class="hm" id="hm" role="group" aria-label="' + esc(name) + '"></div>' +
-          '<div class="tips">' + tip('hot', hotScale(t('lv0'), t('lv4')), t('hot_t'), points([t('hot_1'), t('hot_2'), t('hot_3'), t('hot_4')])) +
-          (told.length < rows.length ? tip('hot-wait', t(blank), t(blank), para(t('hot_wait_s'))) : '') + (PHASE === 'test' ? '' : tip('pilot', t('pilot_s'), t('pilot_s'), para(t('unverified')))) + '</div>' +
+        (rows.length ? '<p class="hm-key"><span>' + t('hot_key') + '</span>' + (told.length < rows.length ? '<button type="button" data-act="info" data-v="hot-lock" aria-haspopup="dialog">' + ico('lock') + t('hot_lock') + '</button>' : '') + '</p>' +
+          '<div class="hm" id="hm" role="group" aria-label="' + esc(name) + '"></div>' +
+          '<div class="tips">' + tip('hot', hotScale(t('lv0'), t('lv4')), t('hot_t'), points([t('hot_3'), t('hot_1'), t('hot_4')])) + (PHASE === 'test' ? '' : tip('pilot', t('pilot_s'), t('pilot_s'), para(t('unverified')))) + '</div>' +
           (told.length && !group ? '<div class="hm-two"><section><h2>' + t('hot_up') + '</h2>' + hotRows(told.filter(function (r) { return r.verdict > 0; }).sort(function (a, b) { return b.verdict - a.verdict || b.mean - a.mean || b.new - a.new; }).slice(0, 3)) + '</section>' +
             '<section><h2>' + t('hot_down') + '</h2>' + hotRows(told.filter(function (r) { return r.verdict < 0; }).sort(function (a, b) { return a.verdict - b.verdict || a.mean - b.mean || b.new - a.new; }).slice(0, 3)) + '</section></div>' : '')
           : '<div class="empty"><p>' + t('hot_none', t('p_' + d.period)) + '</p><p style="margin-top:12px"><a class="btn" href="#rate">' + t('rank_go') + '</a></p></div>') +
@@ -1445,39 +1455,51 @@
      (sur un téléphone, la barre des onglets prend le bas). Elle tient dans cette place si chaque case y garde de quoi écrire un nom et montrer
      une photo, environ 11 000 pixels carrés ; sinon elle descend plus bas, jusqu'à deux fois sa largeur. Avec peu de cases, elle est moins haute. */
   function drawHot() {
-    var box = $('hm'), d = hotSeen, W, H, room, low, n = 0, sum = 0, groups, head;
+    var box = $('hm'), d = hotSeen, W, H, room, low, n, sum = 0, groups, head;
     if (!box || !d) return;
     W = box.clientWidth;
     head = d.one ? 0 : d.news ? 17 : 28;          /* le titre d'une catégorie, en pixels (.hm-h) ; seule, elle a déjà son titre au-dessus de la carte */
     room = window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - (window.innerWidth <= 620 ? 66 : 24);
     groups = d.groups.map(function (g) {
-      var rows = g.rows.map(function (r) { return { r: r, len: Array.from(r.title).length }; }), all = g.rows.reduce(function (acc, r) { return acc + r.new; }, 0), v = 0;
-      rows.forEach(function (o) { o.v = Math.max(o.r.new, all * (d.one ? Math.min(HOT.min, 0.6 / rows.length) : HOT.min)); v += o.v; });
-      n += rows.length; sum += v;
-      return { to: (g.total > rows.length ? '#hot/' : '#rank/') + g.group, name: t(g.group).split(/ et | and /)[0], all: all, rows: rows, v: v };          /* to : la suite de cette catégorie, sur la carte s'il lui reste des pages, sinon dans son classement */       /* « Économie et travail » ne tient pas au-dessus d'un bloc étroit */
+      var rows = g.rows.map(d.news ? function (r) { return { r: r, len: Array.from(r.title).length }; } : hotCell), all = g.rows.reduce(function (acc, r) { return acc + r.new; }, 0), v = 0;
+      if (d.news) rows.forEach(function (o) { o.v = Math.max(o.r.new, all * HOT.min); v += o.v; });
+      sum += v;
+      return { to: (g.total > rows.length ? '#hot/' : '#rank/') + g.group, name: t(g.group).split(/ et | and /)[0], all: all, rows: rows, v: v };          /* to : la suite de cette catégorie, sur la carte s'il lui reste des pages, sinon dans son classement */
     });
-    groups.forEach(function (g) { g.v = Math.max(g.v, sum * HOT.gmin); });
-    groups.sort(function (a, b) { return b.v - a.v; });
-    low = Math.min(W * 2, 11000 * n / W);
-    H = Math.round(Math.max(150, Math.min(Math.max(room, low), Math.max(W * 1.16, low)) * Math.max(0.4, Math.min(1, (n + groups.length) / 12))));
+    if (d.news) {
+      n = groups.reduce(function (acc, g) { return acc + g.rows.length; }, 0);
+      low = Math.min(W * 2, 11000 * n / W);
+      H = Math.round(Math.max(150, Math.min(Math.max(room, low), Math.max(W * 1.16, low)) * Math.max(0.4, Math.min(1, (n + groups.length) / 12))));
+      groups.forEach(function (g) { g.v = Math.max(g.v, sum * HOT.gmin); });
+      groups.sort(function (a, b) { return b.v - a.v; });
+      CARTE.place(groups, CARTE.cut(groups, W, H, function (g, w, h) {      /* une catégorie : son titre, puis ses cases */
+        var iw = Math.max(w - 4, 1), ih = Math.max(h - 3 - head, 1), res = CARTE.cut(g.rows, iw, ih, function (o, cw, ch) { return hotFit(cw, ch, o.len); });
+        res.iw = iw; res.ih = ih;
+        return res;
+      }));
+      groups.forEach(function (g) { CARTE.place(g.rows, g.read); });
+    } else {
+      groups.sort(function (a, b) { return b.all - a.all; });
+      H = CARTE.lay(groups, W, room, head, d.one);
+    }
     box.style.height = H + 'px';
     box.setAttribute('data-w', W);
-    place(groups, cut(groups, 0, 0, W, H, function (g, w, h) {      /* une catégorie : son titre, puis ses cases */
-      var iw = Math.max(w - 4, 1), ih = Math.max(h - 3 - head, 1), res = cut(g.rows, 0, 0, iw, ih, function (o, cw, ch) { return hotFit(cw, ch, o.len); });
-      res.iw = iw; res.ih = ih;
-      return res;
-    }));
     box.innerHTML = groups.map(function (g) {
-      place(g.rows, g.read);
-      return '<section class="hm-g" style="' + hotBox(g, W, H) + '" aria-label="' + esc(g.name) + '">' + (d.one ? '' : d.news ? '<p class="hm-h" aria-hidden="true"><span>' + g.name + '</span><small>' + many('heat_s1', 'heat_sn', g.all) + '</small></p>' :
+      return '<section class="hm-g" style="' + CARTE.box(g, W, H) + '" aria-label="' + esc(g.name) + '">' + (d.one ? '' : d.news ? '<p class="hm-h" aria-hidden="true"><span>' + g.name + '</span><small>' + many('heat_s1', 'heat_sn', g.all) + '</small></p>' :
         '<a class="hm-h" href="' + g.to + '" aria-label="' + esc(t('hot_more', g.name)) + '"><span>' + g.name + '</span>' + ico('more') + '</a>') + '<div class="hm-in">' +
-        g.rows.map(function (o) {
-          var r = o.r, count = d.news ? many('heat_one', 'heat_n', r.new) : many('n_rating', 'n_ratings', r.new), told = d.news ? r.share !== null : r.verdict !== null;
-          var lv = d.news ? shareLv(r.share) : VAL.indexOf(r.verdict), said = d.news ? t('heat_box', r.title, count, r.share) : t('hot_box', r.title, count, verdict(r.verdict), sign(r.mean, 1));
-          return '<a class="hm-c" href="#' + (d.news ? 'link/' : 'topic/') + r.id + '" ' + (told ? 'data-lv="' + lv + '"' : 'data-ch="x"') + ' style="' + hotBox(o, g.read.iw, g.read.ih) + '" aria-label="' + esc(told ? said : r.title + (LANG === 'fr' ? ' : ' : ': ') + count) + '">' +
-            '<span class="hm-t"><b>' + esc(r.title) + (r.typed ? ' *' : '') + '</b><small>' + (!told ? count : d.news ? r.share + ' % ▲' : sign(r.mean, 1)) + '</small>' + (r.image && (told || o.w >= 125 || o.w < 104 && o.h >= 112) && hotPic(o.w, o.h, o.len) ? '<img' + (!d.news && /\.svg|\.png/.test(r.image) && (S.kind === 'things' || /\.svg/.test(r.image)) ? ' class="logo"' : '') + ' src="' + esc(r.image) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span></a>';
-        }).join('') + '</div></section>';
+        g.rows.map(d.news ? newsBox : rateBox, g).join('') + '</div></section>';
     }).join('');
+    /* une case de Popularité : carte.js a décidé de ce qu'elle montre */
+    function rateBox(o) {
+      return '<a class="hm-c hm-p" href="#topic/' + o.id + '" ' + (o.told ? 'data-lv="' + VAL.indexOf(o.r.verdict) + '"' : 'data-ch="lock"') + ' style="' + CARTE.box(o, this.read.iw, this.read.ih) + '" aria-label="' + esc(t(o.told ? 'hot_box' : 'hot_box_x', o.title, o.count, o.word)) + '">' +
+        CARTE.inside(o, ico('lock')) + '</a>';
+    }
+    /* une case de la carte des articles : le titre, sur trois lignes au plus, et la part de ▲ */
+    function newsBox(o) {
+      var r = o.r, count = many('heat_one', 'heat_n', r.new), sure = r.share !== null;
+      return '<a class="hm-c" href="#link/' + r.id + '" ' + (sure ? 'data-lv="' + shareLv(r.share) + '"' : 'data-ch="x"') + ' style="' + CARTE.box(o, this.read.iw, this.read.ih) + '" aria-label="' + esc(sure ? t('heat_box', r.title, count, r.share) : r.title + (LANG === 'fr' ? ' : ' : ': ') + count) + '">' +
+        '<span class="hm-t"><b>' + esc(r.title) + (r.typed ? ' *' : '') + '</b><small>' + (sure ? r.share + ' % ▲' : o.w < 100 ? num(r.new) + ' ▲▼' : count) + '</small>' + (r.image && (sure || o.w >= 125 || o.w < 104 && o.h >= 112) && hotPic(o.w, o.h, o.len) ? '<img src="' + esc(r.image) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span></a>';
+    }
   }
   var hotTimer;
   window.addEventListener('resize', function () {
@@ -1705,6 +1727,7 @@
       var n = d.items.reduce(function (n, x) { return n + (x.deleted ? 0 : 1) + x.replies.length; }, 0);
       if (kind === 'topic' && topic) { topic.comments = n; $('t-tabs').innerHTML = topicTabs(); }
       if ($('l-count')) $('l-count').textContent = n ? many('n_comment', 'n_comments', n) : t('comments');
+      if ($('a-count')) $('a-count').textContent = n ? num(n) : '';
       main.querySelectorAll('[data-act=tldr]').forEach(function (b) { b.hidden = n < AI; });
       if ($('tldr') && +$('tldr').getAttribute('data-n') !== n) $('tldr').innerHTML = '';      /* le fil a changé : le résumé n'est plus le bon */
     }, oops);
@@ -1803,24 +1826,72 @@
      Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » « Pour vous » est une autre liste, à côté : les catégories et
      les journaux que la personne a choisis elle-même. Aucun réglage ne change la Une. Le menu des catégories réduit la liste montrée à une seule.
      Entre deux pages, l'ordre peut bouger (un ▲ arrive, l'heure tourne) : un article déjà à l'écran n'est pas montré une seconde fois. */
-  /* « Mes suivis » (server/suivis.py) : garder une page pour y revenir et voir ce qui change. SAVED : ce que la personne suit, pour dessiner le
-     bouton sans rien demander au serveur. Suivre n'est pas noter : aucun résultat n'en dépend, et personne d'autre ne le voit. */
-  var SAVED = {};
+  /* « Mes enregistrements » (server/suivis.py) : garder une page pour y revenir. SAVED : ce que la personne garde, pour dessiner les signets sans rien
+     demander au serveur. Enregistrer n'est pas noter : aucun résultat n'en dépend, et personne d'autre ne le voit.
+     Un signet ne se remplit, et ne se vide, que lorsque le serveur a répondu. SAVING : les envois en cours ; un deuxième appui n'en fait pas partir un autre. */
+  var SAVED = {}, SAVING = {};
   function savedSet(keys) { SAVED = {}; keys.forEach(function (k) { SAVED[k] = 1; }); }
-  function followButton(kind, id) { var on = !!SAVED[kind + '|' + id]; return '<button type="button" class="pill fol" data-act="follow" data-k="' + kind + '" data-v="' + id + '" aria-pressed="' + on + '">' + ico('mark') + '<span>' + t(on ? 'fo_on' : 'fo') + '</span></button>'; }
-  function backRow(href, kind, id) { return '<div class="back-row"><a class="back" href="' + href + '" data-act="back">' + t('back') + '</a>' + followButton(kind, id) + '</div>'; }
-  function savedRow(x) {          /* un sujet suivi : l'avis général d'aujourd'hui, et celui du jour où la personne a commencé à le suivre */
-    var same = x.was && x.open && x.was.split === x.split && x.was.median === x.median, then = !x.was ? t('fo_none') : x.was.split ? t('split') : verdict(x.was.median);
-    return '<li><a class="sv-a" href="#topic/' + x.id + '">' + thumb(x) + '<span class="row-txt"><b dir="auto">' + esc(x.title) + '</b><small>' + (same ? t('fo_same', dayOf(x.since)) : t('fo_was', dayOf(x.since), then)) + '</small></span><span class="row-num">' + opinionChip(x) + '</span></a></li>';
+  function markButton(kind, id, title, words) {          /* words : avec son mot, en haut d'une page ; sinon le signet seul, sur une carte ou une ligne */
+    var on = !!SAVED[kind + '|' + id];
+    return '<button type="button" class="keep' + (words ? ' pill' : '') + '" data-act="keep" data-k="' + kind + '" data-v="' + id + '" aria-pressed="' + on + '"' + (words ? '' : ' aria-label="' + esc(t('kp_of', title)) + '" title="' + t(on ? 'kp_on' : 'kp') + '"') + '>' + ico('mark') + (words ? '<span>' + t(on ? 'kp_on' : 'kp') + '</span>' : '') + '</button>';
   }
+  function marks(kind, id) {          /* tous les signets de cette page à l'écran, d'un coup : le bouton reste le même, le doigt et le lecteur d'écran ne le perdent pas */
+    var on = !!SAVED[kind + '|' + id];
+    document.querySelectorAll('[data-act="keep"][data-k="' + kind + '"][data-v="' + id + '"]').forEach(function (b) {
+      var say = b.querySelector('span');
+      b.setAttribute('aria-busy', !!SAVING[kind + '|' + id]); if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', on);
+      if (say) say.textContent = t(say.getAttribute(on ? 'data-on' : 'data-off') || (on ? 'kp_on' : 'kp')); else b.title = t(on ? 'kp_on' : 'kp');
+    });
+  }
+  function keep(kind, id, on, back) {          /* back : ce qu'un retrait a enlevé ; « Annuler » le rend, avec sa date */
+    var key = kind + '|' + id;
+    if (SAVING[key]) return;
+    SAVING[key] = true; marks(kind, id);
+    api('PUT', 'saved', { kind: kind, id: id, on: on, back: back }).then(function (d) {
+      delete SAVING[key]; savedSet(d.keys); marks(kind, id);
+      if (route === 'saved') savedGone(key, on);
+      if (!on) toast(t('kp_off'), t('kp_undo'), function () { keep(kind, id, true, d.back); });
+      else if (route === 'saved') toast(t('kp_done')); else toast(t('kp_done'), t('kp_see'), function () { location.hash = 'saved'; });
+    }, function (err) { delete SAVING[key]; marks(kind, id); toast(message(err), t('retry'), function () { keep(kind, id, on, back); }); });
+  }
+  function backRow(href, kind, id) { return '<div class="back-row"><a class="back" href="' + href + '" data-act="back">' + t('back') + '</a>' + markButton(kind, id, '', true) + '</div>'; }
+  /* Une ligne de la liste : le nom, ce que c'est, et ce qu'on peut y faire. Si l'avis général a changé depuis le jour de l'ajout, elle le dit. */
+  function savedRow(x, full) {
+    var link = x.type === 'link', what = link ? 'link' : (x.roles || []).filter(function (r) { return STR['one-' + r]; })[0] || x.kind;
+    function word(o) { return o.split ? t('split') : verdict(o.median); }
+    return '<li data-p="' + (link ? 'link' : 'topic') + '|' + x.id + '" data-k="' + (link ? 'link' : x.kind) + '"><a href="#' + (link ? 'link' : 'topic') + '/' + x.id + '">' + thumb(x) + '<span><b dir="auto">' + esc(x.title) + '</b><small>' + (link ? esc(paperOf(x)) : t('one-' + what)) + ' · <i>' + t(link ? 'kp_read' : !x.rated ? 'kp_rate' : x.open ? 'kp_res' : 'kp_page') + '</i></small>' +
+      (!link && x.was && x.open && word(x.was) !== word(x) ? '<small class="kp-ev">' + word(x.was) + ' → ' + word(x) + '</small>' : '') + '</span></a>' + (full ? markButton(link ? 'link' : 'topic', x.id, x.title) : '') + '</li>';
+  }
+  function savedNone() { return '<div class="empty"><p>' + t('kp_empty') + '</p><p style="margin-top:12px"><a class="btn" href="#rate">' + t('kp_go') + '</a></p></div>'; }
+  /* Dans « Mon profil », sous le pseudo : les trois dernières. Seul le compte lui-même reçoit sa liste, et son compteur. */
+  function savedCard(d) {
+    return !d ? '' : '<section class="card kp-card"><div class="kp-h"><h2>' + t('kp_t') + (d.n ? ' <span>(' + num(d.n) + ')</span>' : '') + '</h2>' + (d.n ? '<a href="#saved">' + t('kp_all') + ' ›</a>' : '') + '</div><p class="mut small">' + t('kp_only') + '</p>' +
+      (d.n ? '<ul class="kp">' + d.items.map(function (x) { return savedRow(x); }).join('') + '</ul>' : '<p>' + t('kp_empty') + '</p><p class="kp-go"><a class="btn quiet" href="#rate">' + t('kp_go') + '</a></p>') + '</section>';
+  }
+  function savedTop() { return api('GET', 'saved?top=3').catch(function () { return null; }); }          /* sans réponse, le profil s'affiche quand même */
+  var KEPT_KINDS = ['', 'things', 'people', 'link'];
   function viewSaved() {
     return api('GET', 'saved').then(function (d) {
-      var pages = d.items.filter(function (x) { return x.type === 'topic'; }), links = d.items.filter(function (x) { return x.type === 'link'; });
-      lookAgain(links);
-      return toMore() + '<h1 class="h" tabindex="-1">' + t('fo_t') + '</h1>' + tip('saved', t('fo_only'), t('fo_t'), para(t('fo_sub'))) + (d.items.length ? '' : empty(t('fo_empty'))) +
-        (pages.length ? '<h2 class="h">' + t('fo_topics') + '</h2><ul class="sv">' + pages.map(savedRow).join('') + '</ul>' : '') +
-        (links.length ? '<h2 class="h">' + t('fo_links') + '</h2><ol class="nlist">' + links.map(function (x) { return newsCard(x); }).join('') + '</ol>' : '');
+      d.items.forEach(function (x) { SAVED[(x.type === 'link' ? 'link' : 'topic') + '|' + x.id] = 1; });          /* une page gardée depuis un autre appareil a son signet plein, ici aussi */
+      return toMore() + '<h1 class="h" tabindex="-1">' + t('kp_t') + '</h1><p class="mut small kp-only">' + t('kp_only') + '</p>' + (!d.items.length ? savedNone() :
+        '<div class="chips" role="group" aria-label="' + t('kp_t') + '">' + KEPT_KINDS.map(function (k) { return '<button type="button" data-act="kp-f" data-v="' + k + '" aria-pressed="' + (k === S.kept) + '">' + t('kp_' + (k || 'f')) + '</button>'; }).join('') + '</div>' +
+        '<ul class="kp" id="kp">' + d.items.map(function (x) { return savedRow(x, true); }).join('') + '</ul><p class="mut" id="kp-0" hidden>' + t('kp_none') + '</p>');
     });
+  }
+  function savedShow() {          /* le filtre, et ce qui vient d'être retiré */
+    var n = 0;
+    if (!$('kp')) return;
+    $('kp').querySelectorAll('li').forEach(function (li) { li.hidden = li.hasAttribute('data-gone') || !!S.kept && li.getAttribute('data-k') !== S.kept; n += !li.hidden; });
+    $('kp-0').hidden = n > 0;
+  }
+  function savedGone(key, on) {          /* une ligne retirée s'en va ; « Annuler » la remet à sa place */
+    var li = $('kp') && $('kp').querySelector('li[data-p="' + key + '"]'), next;
+    if (on ? !li : !Object.keys(SAVED).length) { render(true); return; }
+    if (!li) return;
+    if (on) li.removeAttribute('data-gone'); else li.setAttribute('data-gone', '');
+    next = li.nextElementSibling || li.previousElementSibling;
+    savedShow();
+    if (!on && next && next.firstChild) next.firstChild.focus({ preventScroll: true });
   }
   var MINE = { papers: [], sections: [], themes: [], pile: { themes: [] } };          /* ce que la personne a choisi pour « Pour vous », d'après la dernière liste reçue */
   /* La lecture en cours de « Pour vous » : l'instant de sa première page, que les suivantes renvoient (la liste ne bouge pas pendant qu'on la lit, ni
@@ -2172,16 +2243,16 @@
     }, function () { if (f.asked === z) { f.asked = ''; f.wait = false; out.innerHTML = '<p class="small">' + t('e_town_down') + '</p>'; } });
   }
   function viewReader() {      /* le profil de qui n'a que sa clé d'accès : rien à montrer, tout à lire */
-    return pileGet().then(function () { return toMore() + '<div class="me"><div class="id">' + avatar(ME.pseudo, 'big') + '<div><h1 tabindex="-1">' + esc(ME.pseudo) + '</h1><p class="mut">' + t('r_mode') + '</p></div></div>' +
+    return Promise.all([savedTop(), pileGet()]).then(function (got) { return toMore() + '<div class="me"><div class="id">' + avatar(ME.pseudo, 'big') + '<div><h1 tabindex="-1">' + esc(ME.pseudo) + '</h1><p class="mut">' + t('r_mode') + '</p></div></div>' + savedCard(got[0]) +
       '<section class="card" style="margin-top:16px"><h2>' + t('r_title') + '</h2><p>' + t('r_text') + '</p><div class="go"><button type="button" class="btn" data-act="who">' + t('r_go') + '</button></div></section>' + thCard() +
       '<div class="go"><button type="button" class="btn quiet" data-act="rename">' + t('rename') + '</button><button type="button" class="btn quiet" data-act="signout">' + t('signout') + '</button></div><div class="slot" style="margin-top:14px"></div></div>' +
       '<p style="margin-top:34px"><button type="button" class="lnk" data-act="delete">' + t('delete_me') + '</button></p><div id="bye"></div>'; });
   }
   function viewProfile(pseudo) {
-    return Promise.all([api('GET', 'people/' + encodeURIComponent(pseudo)), pseudo === ME.pseudo ? pileGet() : null]).then(function (got) {
+    return Promise.all([api('GET', 'people/' + encodeURIComponent(pseudo)), pseudo === ME.pseudo ? pileGet() : null, pseudo === ME.pseudo ? savedTop() : null]).then(function (got) {
       var d = got[0], gave = d.standing.filter(function (s) { return line(s.section).to === d.pseudo; }), best = d.standing.filter(function (s) { return s.level !== 'member'; })[0];
       return (d.me ? toMore() : '<a class="back" href="#feed" data-act="back">' + t('back') + '</a>') + '<div class="me"><div class="id">' + avatar(d.pseudo, 'big') + '<div><div class="pn"><h1 tabindex="-1">' + esc(d.pseudo) + '</h1>' + pioneer(d) + '</div><p class="mut">' + esc(country(d.country)) + ' · ' + t(d.sex) + ' · ' + age(d.age) + '</p>' + (best ? '<p>' + badge(best.level) + ' <small>' + t(best.section) + '</small></p>' : '') + '</div></div>' +
-        (d.me ? balanceCard() + thCard() : '<div class="go"><button type="button" class="btn' + (gave.length ? ' quiet' : '') + '" data-act="voice" data-v="' + esc(d.pseudo) + '">' + ico('voice') + (gave.length ? t('v_yours') + ' · ' + gave.map(function (s) { return t(s.section); }).join(', ') : t('v_give')) + '</button></div>') +
+        (d.me ? savedCard(got[2]) + balanceCard() + thCard() : '<div class="go"><button type="button" class="btn' + (gave.length ? ' quiet' : '') + '" data-act="voice" data-v="' + esc(d.pseudo) + '">' + ico('voice') + (gave.length ? t('v_yours') + ' · ' + gave.map(function (s) { return t(s.section); }).join(', ') : t('v_give')) + '</button></div>') +
         '<dl class="nums"><div><dt>' + t('p_ratings') + '</dt><dd>' + num(d.ratings) + '</dd></div><div><dt>' + t('p_avg') + '</dt><dd>' + (d.avg === null ? '–' : sign(d.avg, 1)) + '</dd></div><div><dt>' + t('p_pushed') + '</dt><dd>' + sign(d.pushed) + '</dd></div></dl><p class="mut small">' + t('p_avg_why', d.min_public) + '</p>' +
         (d.me || !d.standing.length ? '' : '<section class="card" style="margin-top:16px"><h2>' + t('p_cats') + '</h2><table class="grp"><tbody>' + d.standing.map(function (s) {
           return '<tr><td>' + t(s.section) + '<small>' + t(s.level) + '</small></td><td>' + many('n_post', 'n_posts', s.posts) + '</td><td>' + num(s.voices) + ' ' + t('voices').toLowerCase() + '</td></tr>';
@@ -2233,7 +2304,7 @@
   }
   function viewMore() {
     function go(name, title, text) { return '<li><a href="#' + name + '">' + (name === 'me' ? avatar(ME.pseudo, 'sm') : icon(name)) + '<span><b>' + esc(title) + '</b><small>' + esc(text) + '</small></span><i aria-hidden="true">›</i></a></li>'; }
-    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + (COMM ? '<li><a href="communautes.html">' + icon('comm') + '<span><b>' + t('comm') + '</b><small>' + t('m_comm') + '</small></span><i aria-hidden="true">›</i></a></li>' : '') + go('saved', t('fo_t'), Object.keys(SAVED).length ? many('m_saved_one', 'm_saved_n', Object.keys(SAVED).length) : t('m_saved')) + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
+    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + (COMM ? '<li><a href="communautes.html">' + icon('comm') + '<span><b>' + t('comm') + '</b><small>' + t('m_comm') + '</small></span><i aria-hidden="true">›</i></a></li>' : '') + go('saved', t('kp_t'), Object.keys(SAVED).length ? many('m_saved_one', 'm_saved_n', Object.keys(SAVED).length) : t('m_saved')) + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
       '<li class="m-lang">' + icon('language') + '<b id="m-lang">' + t('language') + '</b><div class="lang" role="group" aria-labelledby="m-lang">' + [['fr', 'Français'], ['en', 'English']].map(function (l) { return '<button type="button" data-lang="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (l[0] === LANG) + '">' + l[1] + '</button>'; }).join('') + '</div></li></ul>' + soon());
   }
   /* « Votre avis sur Opidia » : un mot à l'équipe, gardé sans le compte (server/admin.py). */
@@ -2455,7 +2526,7 @@
       if (name === 'hot' || name === 'heat') drawHot();
       if (name === 'reco' && MYIA) MYIA.after();
       document.title = (name === 'topic' ? topic.title : ((main.querySelector('h1') || {}).textContent || 'Opidia').replace('\u2060', '')) + ' · Opidia';
-      if (moved) { window.scrollTo(0, /^(rank|hot|feed|news|reco|search)$/.test(name) || hash === 'blog' ? top : 0); if (started) (name === 'search' && !S.q ? $('q') : main).focus({ preventScroll: true }); }
+      if (moved) { window.scrollTo(0, /^(rank|hot|feed|news|reco|search|saved)$/.test(name) || hash === 'blog' ? top : 0); if (started) (name === 'search' && !S.q ? $('q') : main).focus({ preventScroll: true }); }
       started = true;
     }, function (err) {
       clearTimeout(timer);
@@ -2612,7 +2683,7 @@
     });
   }
   main.addEventListener('pointerdown', function (e) {
-    var el = e.target.closest('.row-main[data-act="open"], .face');
+    var el = e.target.closest('.face-c, .face .keep') ? null : e.target.closest('.row-main[data-act="open"], .face');          /* un doigt posé sur la bulle ou le signet ne fait pas glisser la carte */
     drop(true);          /* un geste dont on n'a jamais vu la fin, ou un deuxième doigt : la ligne revient */
     if (!el || e.button || e.isPrimary === false || (DECK && DECK.busy) || SENT[el.getAttribute('data-id')]) return;
     drag = { el: el, card: el.classList.contains('face'), row: el.parentNode, rate: el.previousElementSibling, id: el.getAttribute('data-id'), finger: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, touch: e.pointerType !== 'mouse' };
@@ -2654,7 +2725,7 @@
   var ACTS = {
     open: function (el) {
       if (Date.now() - dragged <= 300) return;
-      if (DECK && DECK.busy && el.classList.contains('face')) { if (DECK.skip) DECK.skip(); return; }          /* la carte montre le résultat : la toucher passe à la suivante */
+      if (DECK && DECK.busy && el.closest('.face')) { if (DECK.skip) DECK.skip(); return; }          /* la carte montre le résultat : la toucher passe à la suivante */
       location.hash = 'topic/' + el.getAttribute('data-id');
     },
     found: function (el) {
@@ -2847,15 +2918,16 @@
     },
     list: function (el, v) { S[route] = v; render(true); },
     'nw-mine': function () { mineOpen(); },
-    follow: function (el, v) {          /* suivre, ou ne plus suivre : le bouton change quand le serveur a répondu */
-      var kind = el.getAttribute('data-k'), on = el.getAttribute('aria-pressed') !== 'true', next;
-      el.disabled = true;
-      api('PUT', 'saved', { kind: kind, id: v, on: on }).then(function (d) {
-        savedSet(d.keys);
-        if (el.isConnected) { el.outerHTML = followButton(kind, v); next = main.querySelector('.fol[data-v="' + v + '"]'); if (next) next.focus({ preventScroll: true }); }
-        if (on) toast(t('fo_done'), t('fo_see'), function () { location.hash = 'saved'; }); else toast(t('fo_off'));
-      }, function (err) { el.disabled = false; oops(err); });
+    keep: function (el, v) { shutMenu(el); keep(el.getAttribute('data-k'), v, !SAVED[el.getAttribute('data-k') + '|' + v]); },
+    'send-on': function (el, v) {
+      shutMenu(el);
+      if (navigator.share) navigator.share({ title: el.getAttribute('data-t'), url: v }).catch(function (err) { if (!err || err.name !== 'AbortError') copyLink(v); });
+      else copyLink(v);
     },
+    'copy-talk': function (el, v) { shutMenu(el); copyLink(location.origin + location.pathname + '#link/' + v); },
+    'deepen': function (el, v) { MYIA.deepen(v); location.hash = 'reco'; },          /* des lectures sur ce sujet, dans MyIA. Un ▲ ou une note n'y entrent pas */
+    'to-talk': function () { var h = $('l-count'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
+    'kp-f': function (el, v) { S.kept = v; el.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b === el); }); savedShow(); },
     lead: function (el, v) { note(t(LEADS[v][0]), para(t(LEADS[v][1], num(MAX_BLOG)))); },
     'nw-cat': function (el, v) { thSet({ sections: flip(TH.sections, v) }, '[data-act="nw-cat"][data-v="' + v + '"]'); },
     'nw-paper': function (el, v) { thSet({ papers: flip(TH.papers, v) }, '[data-act="nw-paper"][data-v="' + v + '"]'); },
@@ -2942,7 +3014,7 @@
       if (!open) return;
       box = m.getBoundingClientRect();          /* il s'ouvre vers la gauche et vers le bas : s'il sort de l'écran, à 8 px du bord ; s'il passe sous la barre du bas, vers le haut */
       if (box.left < 8) { m.style.left = 8 - from + 'px'; m.style.right = 'auto'; box = m.getBoundingClientRect(); }
-      if (!m.contains(document.elementFromPoint(box.left + 20, box.bottom - 12))) { m.style.top = 'auto'; m.style.bottom = '38px'; }
+      if (!m.contains(document.elementFromPoint(box.left + 20, box.bottom - 12))) { m.style.top = 'auto'; m.style.bottom = '44px'; }
     },
     del: function (el) {            /* deux appuis : le premier demande, le second supprime */
       var h = host(el);
@@ -3243,7 +3315,7 @@
   function start() {
     api('GET', 'me').then(function (d) {
       PHASE = d.phase || 'test'; COMM = !!d.communautes;
-      if (!d.account || (!d.account.complete && PHASE === 'test')) { location.replace('index.html#sign-up'); return; }
+      if (!d.account || (!d.account.complete && PHASE === 'test')) { signIn(); return; }
       ME = d.account;
       if (d.myia && window.OpidiaMyIA) myiaStart();
       skipStart(); flowStart(); FAB = d.fabrique || 0; AI = +d.ai || 0; savedSet(d.saved || []); tabs(); setBalance(d.balance);

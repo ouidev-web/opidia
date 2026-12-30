@@ -35,6 +35,12 @@ documentaire | Documentaire | Documentaries | cinema |  | documentaire, document
 animation | Films d'animation | Animated films | cinema |  | film d animation, films d animation, cinema d animation, dessin anime, dessins animes, pixar, stop motion | Animation (audiovisuel)=Q11425, Film d'animation=Q11425, Dessin animé=Q28968511, Pixar Animation Studios=Q127552, Walt Disney Animation Studios=Q1047410
 bandes | Musiques de films | Film music | musique |  | musique de film, musique de films, musiques de film, musiques de films, bande originale, bandes originales, cine concert, cine concerts, musiques du cinema | Musique de film=Q492264, Bande originale=Q492264, Ciné-concert=Q2973054
 imaginaire | Science-fiction et fantastique | Science fiction and fantasy | cinema |  | science fiction, heroic fantasy, fantasy, litteratures de l imaginaire, star wars, harry potter, seigneur des anneaux, dystopi*, super heros, steampunk | Science-fiction=Q24925, Fantasy=Q132311, Fantastique=Q116213606, Star Wars=Q462, Harry Potter=Q8337, Le Seigneur des anneaux=Q15228, Dystopie=Q180774, Super-héros=Q188784, Univers cinématographique Marvel=Q642878
+comedie | Comédies | Comedies | cinema |  |  | Comédie (cinéma et télévision)=Q157443, Comédie noire=Q5778924, Comédie dramatique=Q859369
+drame | Drames | Dramas | cinema |  |  | Drame (cinéma et télévision)=Q130232
+amour | Histoires d'amour | Love stories | cinema |  |  | Film d'amour=Q1054574
+aventure | Aventure et action | Adventure and action | cinema |  |  | Film d'aventures=Q319221, Film d'action=Q188473
+epouvante | Épouvante | Horror | cinema |  |  | Film d'horreur=Q200092
+western | Western | Westerns | cinema |  |  | Western=Q172980
 series | Séries | TV series | series |  | serie televisee, series televisees, serie tele, festival de series | Série télévisée=Q5398426
 jazz | Jazz | Jazz | musique |  | jazz, jazzy, bebop, be bop, hard bop, big band, swing manouche, jazz manouche, !jazz roc | Jazz=Q8341, Bebop=Q105513, Jazz manouche=Q844245, Swing (musique)=Q203775, Big band=Q207378, Free jazz=Q211781, Jazz fusion=Q105527
 blues | Blues | Blues | musique |  | blues, boogie woogie, delta blues, !blues brothers, !rhythm and blues | Blues=Q9759, Boogie-woogie (musique)=Q212952
@@ -106,7 +112,7 @@ mer | Mer et océans | Sea and oceans | nature |  | oceans, ocean, fonds marins,
 humains | Vies et portraits | Lives and portraits | histoire |  | biographie, biographique, recit de vie, recits de vie, destin de, la vie d un, la vie d une, portrait de femme, portraits de femmes, ~temoignage, ~temoignages, autobiographi* | Biographie=Q36279, Autobiographie=Q4184
 
 # Deuxième partie, « noms » : des créateurs et des œuvres. Une ligne :
-#   page Wikipédia | sorte | goûts | autres façons de l'écrire (« - » devant : trop ambigu pour compter seul)
+#   page Wikipédia | sorte | goûts | autres façons de l'écrire (« - » devant : trop ambigu pour compter seul) | d'une œuvre, qui l'a faite
 # Sortes : compositeur, musicien, peintre, photographe, sculpteur, auteur, cineaste, createur (mode, design), savant, oeuvre.
 # « musicien vivant » et « auteur vivant » : la personne peut être là elle-même.
 
@@ -418,47 +424,47 @@ Marie Curie=Q7186 | savant | sciences |
 Albert Einstein=Q937 | savant | sciences | einstein
 Charles Darwin=Q1035 | savant | sciences, animaux | darwin
 Galilée (savant)=Q307 | savant | espace, sciences | galilee
-Les Quatre Saisons=Q12016 | oeuvre | classique, baroque | les 4 saisons de vivaldi, les quatre saisons de vivaldi, quatre saisons de vivaldi, 4 saisons de vivaldi
-La Flûte enchantée=Q5064 | oeuvre | opera |
-Carmen (opéra)=Q185968 | oeuvre | opera | carmen de bizet, opera carmen
-La traviata=Q186162 | oeuvre | opera | la traviata, traviata
-Don Giovanni=Q192039 | oeuvre | opera | don giovanni
-Le Lac des cygnes=Q199786 | oeuvre | danse, classique |
-Casse-noisette=Q193705 | oeuvre | danse, classique | casse noisette
-Boléro (Ravel)=Q327331 | oeuvre | classique | bolero de ravel, le bolero de ravel
+Les Quatre Saisons=Q12016 | oeuvre | classique, baroque | les 4 saisons de vivaldi, les quatre saisons de vivaldi, quatre saisons de vivaldi, 4 saisons de vivaldi | Antonio Vivaldi
+La Flûte enchantée=Q5064 | oeuvre | opera |  | Wolfgang Amadeus Mozart
+Carmen (opéra)=Q185968 | oeuvre | opera | carmen de bizet, opera carmen | Georges Bizet
+La traviata=Q186162 | oeuvre | opera | la traviata, traviata | Giuseppe Verdi
+Don Giovanni=Q192039 | oeuvre | opera | don giovanni | Wolfgang Amadeus Mozart
+Le Lac des cygnes=Q199786 | oeuvre | danse, classique |  | Piotr Ilitch Tchaïkovski
+Casse-noisette=Q193705 | oeuvre | danse, classique | casse noisette | Piotr Ilitch Tchaïkovski
+Boléro (Ravel)=Q327331 | oeuvre | classique | bolero de ravel, le bolero de ravel | Maurice Ravel
 Requiem (Mozart)=Q207875 | oeuvre | classique, choeurs | requiem de mozart
-Le Misanthrope=Q1053387 | oeuvre | theatre |
-Le Malade imaginaire=Q588161 | oeuvre | theatre | malade imaginaire
-Le Tartuffe ou l'Imposteur=Q205875 | oeuvre | theatre | tartuffe
-L'Avare=Q389933 | oeuvre | theatre | l avare de moliere
-Dom Juan ou le Festin de pierre=Q179485 | oeuvre | theatre | dom juan
-Les Fourberies de Scapin=Q2469735 | oeuvre | theatre | fourberies de scapin
-Le Bourgeois gentilhomme=Q1054372 | oeuvre | theatre | bourgeois gentilhomme
-Le Médecin malgré lui=Q663716 | oeuvre | theatre | medecin malgre lui
-Les Femmes savantes=Q1218375 | oeuvre | theatre | femmes savantes
-Cyrano de Bergerac (Rostand)=Q1048916 | oeuvre | theatre | cyrano de bergerac, cyrano
-Roméo et Juliette=Q83186 | oeuvre | theatre | romeo et juliette
-Hamlet=Q41567 | oeuvre | theatre | hamlet
-Macbeth (Shakespeare)=Q130283 | oeuvre | theatre | macbeth
-Le Songe d'une nuit d'été=Q104871 | oeuvre | theatre | songe d une nuit d ete
-Huis clos (Sartre)=Q670637 | oeuvre | theatre | -huis clos, huis clos de sartre
-En attendant Godot=Q19871 | oeuvre | theatre | en attendant godot
-La Cantatrice chauve=Q1218731 | oeuvre | theatre | cantatrice chauve
+Le Misanthrope=Q1053387 | oeuvre | theatre |  | Molière
+Le Malade imaginaire=Q588161 | oeuvre | theatre | malade imaginaire | Molière
+Le Tartuffe ou l'Imposteur=Q205875 | oeuvre | theatre | tartuffe | Molière
+L'Avare=Q389933 | oeuvre | theatre | l avare de moliere | Molière
+Dom Juan ou le Festin de pierre=Q179485 | oeuvre | theatre | dom juan | Molière
+Les Fourberies de Scapin=Q2469735 | oeuvre | theatre | fourberies de scapin | Molière
+Le Bourgeois gentilhomme=Q1054372 | oeuvre | theatre | bourgeois gentilhomme | Molière
+Le Médecin malgré lui=Q663716 | oeuvre | theatre | medecin malgre lui | Molière
+Les Femmes savantes=Q1218375 | oeuvre | theatre | femmes savantes | Molière
+Cyrano de Bergerac (Rostand)=Q1048916 | oeuvre | theatre | cyrano de bergerac, cyrano | Edmond Rostand
+Roméo et Juliette=Q83186 | oeuvre | theatre | romeo et juliette | William Shakespeare
+Hamlet=Q41567 | oeuvre | theatre | hamlet | William Shakespeare
+Macbeth (Shakespeare)=Q130283 | oeuvre | theatre | macbeth | William Shakespeare
+Le Songe d'une nuit d'été=Q104871 | oeuvre | theatre | songe d une nuit d ete | William Shakespeare
+Huis clos (Sartre)=Q670637 | oeuvre | theatre | -huis clos, huis clos de sartre | Jean-Paul Sartre
+En attendant Godot=Q19871 | oeuvre | theatre | en attendant godot | Samuel Beckett
+La Cantatrice chauve=Q1218731 | oeuvre | theatre | cantatrice chauve | Eugène Ionesco
 Ubu roi=Q1215852 | oeuvre | theatre | ubu roi
-Phèdre (Racine)=Q969098 | oeuvre | theatre | phedre
-Andromaque=Q19376 | oeuvre | theatre | andromaque
-Le Cid (Corneille)=Q637787 | oeuvre | theatre | le cid de corneille
-Les Misérables=Q180736 | oeuvre | litterature, musical | les miserables
-Notre-Dame de Paris (roman)=Q191380 | oeuvre | litterature | notre dame de paris de victor hugo, -notre dame de paris
-Le Petit Prince=Q25338 | oeuvre | litterature, contes | le petit prince
-Le Comte de Monte-Cristo=Q191838 | oeuvre | litterature | comte de monte cristo, monte cristo
-Les Trois Mousquetaires=Q140527 | oeuvre | litterature | trois mousquetaires
-Don Quichotte=Q480 | oeuvre | litterature | don quichotte, don quixote, don quijote
-L'Étranger=Q163297 | oeuvre | litterature | l etranger de camus, l etranger d albert camus, -l etranger
-Alice au pays des merveilles=Q92640 | oeuvre | contes, imaginaire | alice au pays des merveilles
-Le Tour du monde en quatre-vingts jours=Q1219561 | oeuvre | litterature | tour du monde en 80 jours, tour du monde en quatre vingts jours
-Vingt Mille Lieues sous les mers=Q183565 | oeuvre | litterature, mer | 20 000 lieues sous les mers, vingt mille lieues sous les mers
+Phèdre (Racine)=Q969098 | oeuvre | theatre | phedre | Jean Racine
+Andromaque=Q19376 | oeuvre | theatre | andromaque | Jean Racine
+Le Cid (Corneille)=Q637787 | oeuvre | theatre | le cid de corneille | Pierre Corneille
+Les Misérables=Q180736 | oeuvre | litterature, musical | les miserables | Victor Hugo
+Notre-Dame de Paris (roman)=Q191380 | oeuvre | litterature | notre dame de paris de victor hugo, -notre dame de paris | Victor Hugo
+Le Petit Prince=Q25338 | oeuvre | litterature, contes | le petit prince | Antoine de Saint-Exupéry
+Le Comte de Monte-Cristo=Q191838 | oeuvre | litterature | comte de monte cristo, monte cristo | Alexandre Dumas
+Les Trois Mousquetaires=Q140527 | oeuvre | litterature | trois mousquetaires | Alexandre Dumas
+Don Quichotte=Q480 | oeuvre | litterature | don quichotte, don quixote, don quijote | Miguel de Cervantes
+L'Étranger=Q163297 | oeuvre | litterature | l etranger de camus, l etranger d albert camus, -l etranger | Albert Camus
+Alice au pays des merveilles=Q92640 | oeuvre | contes, imaginaire | alice au pays des merveilles | Lewis Carroll
+Le Tour du monde en quatre-vingts jours=Q1219561 | oeuvre | litterature | tour du monde en 80 jours, tour du monde en quatre vingts jours | Jules Verne
+Vingt Mille Lieues sous les mers=Q183565 | oeuvre | litterature, mer | 20 000 lieues sous les mers, vingt mille lieues sous les mers | Jules Verne
 Peter Pan=Q107190 | oeuvre | contes | peter pan
 Pinocchio=Q6502703 | oeuvre | contes | pinocchio
 La Belle au bois dormant=Q11824 | oeuvre | contes, danse | belle au bois dormant
-Odyssée=Q35160 | oeuvre | contes, antique | l odyssee, -odyssee
+Odyssée=Q35160 | oeuvre | contes, antique | l odyssee, -odyssee | Homère

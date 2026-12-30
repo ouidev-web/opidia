@@ -1,48 +1,50 @@
-"""Ce qu'on peut écouter dans MyIA : les livres audio en français de LibriVox, lus par des volontaires et versés au domaine public.
+"""Écouter : des épisodes d'émissions, d'entretiens et de conférences, et des livres audio en français (ecoute.json, fabriqué par tools/ecoute.py).
 
-La liste est un fichier (ecoute.json, fabriqué par tools/ecoute.py). Le serveur ne demande rien à LibriVox, et LibriVox ne sait pas qui les ouvre avant
-qu'on touche le lien. Les émissions et les podcasts d'un éditeur n'y sont pas : leur reprise demande son accord.
+Des émissions, MyIA ne garde que des faits : le titre, l'émission, qui parle, la durée, l'année, le lien. Le son reste chez son éditeur : le bouton « Écouter »
+ouvre sa page, ou son fichier quand il n'a pas de page. Les livres audio viennent de LibriVox et sont dans le domaine public.
+
+Le serveur ne demande rien aux éditeurs, et aucun ne sait qui écoute avant qu'on touche le lien.
+
+LES ÉDITEURS. Des institutions publiques (Collège de France, BnF, Centre Pompidou, Muséum, CNRS, Paris Musées, Philharmonie, Cinémathèque, Bpi) et ARTE Radio : leur
+flux est ouvert à toute application de podcast, et leurs épisodes sont gratuits. Ceux qui réservent la reprise de leur catalogue à un accord n'y sont pas.
+La politique, la religion, la santé et la sexualité ne sont jamais proposées d'elles-mêmes : elles s'ouvrent à qui cherche un sujet.
 """
 from __future__ import annotations
 
 import datetime
-import json
-import os
-import re
 
-from . import reperes, sorties
+from . import oeuvres, rayons, sorties
 
-FORMATS = {"audio": ("Livre audio", "Audiobook")}
+FORMATS = {"podcast": ("Podcast", "Podcast"), "entretien": ("Entretien", "Interview"), "cours": ("Conférence", "Lecture"), "fiction": ("Fiction et lecture", "Fiction and reading"), "audio": ("Livre audio", "Audiobook")}
+KINDS = {k: (k,) for k in FORMATS}
 _kept = {}
 
 
-def load() -> dict:
-    """{"offers": [livres], "at": date de la liste} : la même forme que les sorties, avec une durée à la place d'une date et d'un lieu."""
-    if not _kept:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ecoute.json"), encoding="utf-8") as file:
-            data = json.load(file)
-        books = [_offer(x) for x in data["books"]] if sorties.allowed("librivox", "reuse") else []
-        sorties.families(books)
-        # Une liste de livres du domaine public ne se périme pas comme un agenda : elle est réputée fraîche tant que le fichier est là.
-        _kept.update(offers=books, at=None, read=data["read"], n=len(books), left=0)
-    return dict(_kept, at=datetime.datetime.now(datetime.timezone.utc))
+def shelf() -> rayons.Shelf:
+    if "shelf" not in _kept:
+        _kept["shelf"] = rayons.Shelf("ecoute.json", _episode, "audio", allowed=lambda r: sorties.allowed(r[12], "reuse"))
+    return _kept["shelf"]
 
 
-def _offer(x: dict) -> dict:
-    links = {}
-    for where, text in (("titre", x["title"]), ("source", " . ".join(x["words"])), ("chapeau", x["lead"])):
-        found = reperes.words(text)
-        for taste, spots in reperes.tastes_in(found, where == "titre").items():
-            links.setdefault(taste, {"to": taste, "role": "theme", "sure": True, "why": reperes._cite(text, found, *spots[0]), "by": where})
-    links.setdefault("litterature", {"to": "litterature", "role": "theme", "sure": True, "why": "livre audio", "by": "source"})
-    author, title = reperes.key(x["author"]), reperes.key(x["title"])
-    for qid, who in reperes.NAMES.items():
-        name = reperes.key(who["title"])
-        if who["kind"] != "oeuvre" and " " in name and name in author:
-            links[qid] = {"to": qid, "role": "createur", "sure": True, "why": x["author"], "by": "source"}
-        elif who["kind"] == "oeuvre" and len(name) > 5 and (title == name or title.startswith(name + " ")) and (not who["by"] or any(reperes.key(reperes.NAMES[b]["title"]).split()[-1] in author for b in who["by"])):
-            links[qid] = {"to": qid, "role": "oeuvre", "sure": True, "why": x["title"], "by": "titre"}
-    offer = {"_id": "audio:" + re.sub(r"_?librivox$", "", x["id"]), "src": "librivox", "url": "https://archive.org/details/" + x["id"], "title": x["title"], "lead": x["lead"], "form": "audio", "tags": [], "slots": [],
-             "minutes": x["minutes"], "author": x["author"], "lang": "fr", "price": {"free": True}, "links": list(links.values()), "tkey": sorties.title_key(x["title"]), "lkey": "", "text": ""}
-    sorties._prepare(offer, None)
-    return offer
+def _episode(r: list, links: dict) -> dict:
+    """Une ligne d'ecoute.json (tools/ecoute.py)."""
+    ref, title, sub, who, form, _, quiet, number, show, year, minutes, url, src, group, chapter, there, lead = r
+    offers = [{"type": "episode_audio", "minutes": minutes, "url": url, "part": ""}] + ([{"type": "episode_audio", "minutes": chapter, "url": there, "part": "chapitre"}] if chapter else [])
+    more = {"group": group} if "|" in group or group[:2] == "a:" else {}
+    return oeuvres.sheet("audio:" + ref, src, form, title, url, links, offers, sub=sub, author=who, show=show or sorties.SOURCES[src]["name"], by=sorties.SOURCES[src]["name"], year=year, minutes=minutes, lead=lead, lang="fr", first=number,
+                         names={oeuvres.flat(n): "createur" for n in who.replace(" & ", ", ").split(", ") if n}, quiet=bool(quiet), tkey=oeuvres.identity("livre" if form == "audio" else "audio", title, who), **more)
+
+
+def load(db=None) -> dict:
+    """Une liste d'épisodes ne se périme pas comme un agenda : elle est réputée fraîche tant que le fichier est là, et sa date est montrée."""
+    there = shelf()
+    return {"offers": [], "shelf": there, "at": datetime.datetime.now(datetime.timezone.utc), "read": there.date, "n": len(there.rows), "left": 0}
+
+
+def gather(catalog: dict, keys, names, must, keep, seed: str, words: str = "") -> list:
+    return catalog["shelf"].search(words, keep, seed) if words else catalog["shelf"].pick(keys, names, must, keep, seed)
+
+
+def fits(row: list, most: int) -> bool:
+    """L'épisode, le livre ou son premier chapitre tient-il dans ce temps ?"""
+    return row[10] <= most or 0 < row[14] <= most

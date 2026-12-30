@@ -173,7 +173,7 @@
     var member = NOW && NOW.member, notes = [day(x.day)].concat(x.own ? t('own') : [], member && NOW.first === x.id ? t('is_first') : []);
     return '<li class="ncard' + (x.rank === 1 ? ' n-top' : '') + (x.photo ? '' : ' nopic') + '" data-id="' + x.id + '"><div class="n-body">' + (x.rank === 1 ? '<p class="n-mark">' + t('n_top') + '</p>' : '') +
       away(x, 'press', '', '<span class="n-src"><strong>' + esc(x.source) + '</strong> ' + OUT + '\u00a0· <span class="nb">' + notes.join('</span>\u00a0· <span class="nb">') + '</span></span><b dir="auto">' + esc(x.title) + '</b>') + '</div>' + (x.photo ? away(x, 'n-pic', ' tabindex="-1" aria-hidden="true"', shot(x)) : '') +
-      '<div class="acts">' + arrows(x) + briefButton(x) + (member ? '<span class="dots"><button type="button" class="pill" data-act="article" data-v="' + x.id + '" aria-haspopup="dialog" aria-label="⋯ ' + esc(x.title) + '">' + ico('dots') + '</button></span>' : '') + '</div><div class="n-brief" data-brief="' + x.id + '"></div>' +
+      '<div class="acts">' + arrows(x) + briefButton(x) + (member ? '<span class="dots"><button type="button" class="ib" data-act="article" data-v="' + x.id + '" aria-haspopup="dialog" aria-label="⋯ ' + esc(x.title) + '">' + ico('dots') + '</button></span>' : '') + '</div><div class="n-brief" data-brief="' + x.id + '"></div>' +
       (x.also && x.also.length ? '<div class="also"><p class="mut small">' + t('also') + '</p><ul>' + x.also.map(function (o) { return '<li><a href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer nofollow" title="' + esc(o.title) + '">' + esc(o.source) + ' ' + OUT + '</a>' + arrows(o) + '</li>'; }).join('') + '</ul></div>' : '') + '</li>';
   }
   /* Les lectures retenues d'un côté, les propositions récentes de l'autre. `named` : l'en-tête de l'écran dit déjà ce que sont les premières. */
@@ -322,7 +322,11 @@
       group('PUT', '/articles/' + id, { value: next }).then(function (d) { var x = find(id); if (x) x.my = d.my; toast(t(!d.my ? 'off_1' : d.my > 0 ? 'on_1' : 'on_2') + ' · ' + NOW.name); }, function (err) { draw(was); oops(err); });
     },
     add: function () { popup('<h2 id="pop-t">' + t('add') + '</h2><p>' + t('dest', '<b dir="auto">' + esc(NOW.name) + '</b>') + '</p><p class="mut small">' + t('dest_s') + '</p><form data-form="add"><label class="field">' + t('add_url') + '<input name="url" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://" required></label><p class="err" role="alert"></p><div class="go"><button class="btn">' + t('add_go') + '</button><button type="button" class="btn quiet" data-act="close">' + t('cancel') + '</button></div></form>'); $('pop').querySelector('input').focus(); },
-    to: function (v) { send(v, tab('article')); },
+    to: function (v) {          /* toucher une communauté ne publie rien : l'article part avec « Proposer » */
+      var x = MINE.filter(function (m) { return m.id === v; })[0];
+      popup('<h2 id="pop-t">' + t('add') + '</h2><p><b dir="auto">' + esc(PICK.title) + '</b></p><p>' + t('dest', '<b dir="auto">' + esc(x.name) + '</b>') + '</p><p class="mut small">' + t('dest_s') + '</p><div class="go"><button type="button" class="btn" data-act="to-yes" data-v="' + v + '">' + t('add_go') + '</button><button type="button" class="btn quiet" data-act="close">' + t('cancel') + '</button></div>');
+    },
+    'to-yes': function (v, el) { el.disabled = true; send(v, tab('article')).catch(function () { el.disabled = false; }); },
     'to-new': function () { creating(PICK); },
     article: function (v) {
       var x = find(v);

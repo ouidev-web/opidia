@@ -46,17 +46,20 @@
 /* Entre les articles classés et les autres */
 .n-sep{padding:24px 0 4px;font-size:1.05rem;font-weight:800;letter-spacing:-.01em;line-height:1.3} .n-sep h2{margin:0;font:inherit;letter-spacing:inherit}
 
-/* Les gestes : ▲ et ▼, « En bref », les commentaires, ⋯ */
+/* Les gestes : ▲ et ▼, « En bref », les commentaires, partager, ⋯. Une icône seule (.ib) n'a pas de contour et se touche sur 44 px ; les trois dernières se suivent (.ibs) */
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px}
 .push,.pill{display:inline-flex;align-items:center;height:34px;border:1px solid var(--rule);border-radius:999px} .pill{gap:6px;padding:0 13px;background:none;color:inherit;font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap} .pill:hover,.push[data-on="0"]:hover{border-color:var(--muted)}
 .push{padding:0 2px;transition:background .15s,border-color .15s} .push button{position:relative;display:grid;place-items:center;width:34px;height:32px;padding:0;border:0;border-radius:999px;background:none} .push button::after{content:"";position:absolute;inset:-7px -4px} .push button:hover:not([disabled]){color:var(--up)} .push button[data-v="-1"]:hover:not([disabled]){color:var(--down)} .push button[disabled]{cursor:default;opacity:.3}
 .push b{min-width:22px;text-align:center;font-size:.84rem;font-weight:700;font-variant-numeric:tabular-nums}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:44px;padding:0 3px;border:0;border-radius:999px;background:none;color:inherit;font-size:.84rem;font-weight:600;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap} .ib .ico{width:21px;height:21px} .ib span:empty{display:none} .ibs{display:inline-flex;align-items:center;margin-left:auto} .tldr:has(+.ibs){margin-right:-8px}
+.push button[data-v="1"]::after{inset:-7px -2px -7px -8px} .push button[data-v="-1"]::after{inset:-7px -8px -7px -2px} .push .sum::after{inset:-7px 0}          /* 44 px de large pour chaque flèche ; le solde, au milieu, garde sa place */
 .push .sum{width:auto;min-width:36px;padding:0 3px} .push .sum b{text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.28em}          /* sur un article, le solde se touche */
 .push[data-on="1"]{border-color:var(--up);background:var(--up)} .push[data-on="-1"]{border-color:var(--down);background:var(--down)} .push:not([data-on="0"]) b,.push:not([data-on="0"]) button,.push:not([data-on="0"]) button:hover:not([disabled]){color:var(--paper)} .push [aria-pressed="true"] .ico{fill:currentColor}
-.dots{position:relative;margin-left:auto} .dots .pill{padding:0 9px;border-color:transparent;color:var(--muted)} .dots .ico{width:20px;height:20px;stroke-width:2.6}
-.ncard .acts{margin-top:12px} .ncard .push,.ncard .pill{height:38px} .ncard>.acts>.push:has(.sum){min-width:112px;justify-content:space-between} .ncard .push button{height:36px} .ncard .pill{position:relative} .ncard .pill::after{content:"";position:absolute;inset:-4px -2px} .ncard .dots .pill{min-width:44px;margin-right:-9px;justify-content:center}
+.dots{position:relative;margin:0 -11px 0 auto} .dots .ib{color:var(--muted)} .dots .ico{stroke-width:2.6} .menu .sh-m{display:none}
+.ncard .acts,.art .acts{margin:9px 0 -5px} .art .acts{margin:12px 0 4px} :is(.ncard,.art) :is(.push,.pill){height:38px} :is(.ncard,.art)>.acts>.push:has(.sum){min-width:112px;justify-content:space-between} :is(.ncard,.art) .push button{height:36px} :is(.ncard,.art) .pill{position:relative} :is(.ncard,.art) .pill::after{content:"";position:absolute;inset:-4px -2px}
 .tldr .ico{width:16px;height:16px} .tldr[disabled]{opacity:.5} .tldr[aria-expanded="true"]{background:var(--panel)}
-@media (max-width:350px){.acts{gap:6px} .push button{width:30px} .acts .pill{padding:0 9px} .dots .pill{padding:0 4px} .ncard .tldr .ico{display:none} .ncard>.acts>.push:has(.sum){min-width:104px}}
+@media (max-width:429px){.acts .tldr{padding:0 10px}} @media (max-width:399px){.acts .tldr .ico{display:none}}
+@media (max-width:350px){.acts{gap:6px} .tldr:has(+.ibs){margin-right:-6px} .acts .pill{padding:0 9px} .ibs .sh{display:none} .menu .sh-m{display:block}}          /* un écran trop étroit : partager descend dans « ⋯ », les zones à toucher gardent leur taille */
 @media (hover:none){.press:hover span,.ncard .press:hover b{text-decoration:none}}          /* au doigt, le survol reste après un toucher : au retour du journal, tout le titre restait souligné */
 
 /* « En bref » : le résumé, sous les gestes de son article */

@@ -1,7 +1,8 @@
-"""MyIA : jusqu'à trois idées de sorties, une raison pour chacune, et une correction immédiate.
+"""MyIA : jusqu'à trois idées pour ce soir, une raison pour chacune, et une correction immédiate.
 
-Ce module fait le lien entre une personne connectée et trois calculs qui ne la connaissent pas : le catalogue (sorties.py), le lexique des goûts
-(reperes.py) et le classement (conseil.py). Les associations entre goûts viennent d'affinites.py.
+Cinq portes, un seul calcul : sortir à Paris (sorties.py), aller au cinéma (cinema.py), regarder chez soi (ecrans.py), lire (livres.py), écouter (ecoute.py).
+Ce module fait le lien entre une personne connectée et des calculs qui ne la connaissent pas : ces catalogues, le lexique des goûts (reperes.py), les offres
+d'une œuvre (offres.py) et le classement (conseil.py). Les associations entre goûts viennent d'affinites.py.
 
 CE QUE MYIA LIT D'UNE PERSONNE. Rien, tant qu'elle ne l'a pas permis. Quatre accords séparés, tous éteints au départ (MAY) :
   notes    ses 12 dernières notes de culture et de loisirs, et ses centres d'intérêt. Jamais une note sur la politique, la société, la religion, la santé, un
@@ -18,11 +19,12 @@ OÙ VIT LA SÉANCE. Dans le navigateur. Il renvoie à chaque demande les gestes 
 le même geste (un réseau lent) n'en font qu'un. « Annuler » retire le geste de la liste.
 
 CE QUE LA BASE GARDE
-  myia_offers, myia_state, myia_edges, myia_vectors, myia_models   le catalogue, l'état des relectures, ce que l'IA a lu dans les fiches, les associations.
-           Rien n'y parle de quelqu'un
+  myia_offers, myia_seances, myia_films, myia_state, myia_edges, myia_vectors, myia_models   les catalogues, l'état des relectures, ce que l'IA a lu dans les
+           fiches de l'agenda, les associations. Rien n'y parle de quelqu'un
   myia_memory   pour un membre qui a allumé un accord ou changé un réglage : ses accords et leur date, son réglage, les pages notées qu'il a voulu garder
            entières, et, s'il l'a demandé, ce que MyIA doit retenir. Ni les demandes, ni les idées reçues, ni les limites, ni l'âge d'un enfant. Tout éteindre efface la ligne
-  myia_counts   des totaux par jour : combien de demandes, d'idées montrées, de « ça me tente », de « ça valait la peine ». Sans compte
+  myia_counts   des totaux par jour et par porte : combien de demandes, d'idées montrées, de liens ouverts, d'idées gardées, de « ça valait la peine », de
+           « découvert grâce à MyIA ». Sans compte, sans titre
 """
 from __future__ import annotations
 
@@ -31,15 +33,18 @@ import os
 import re
 from collections import Counter
 
-from . import affinites, conseil, ecoute, myia_ia, reperes, sorties, themes, une
+from . import affinites, cinema, conseil, ecoute, ecrans, livres, myia_ia, oeuvres, offres, rayons, reperes, sorties, themes, une
 from .db import ApiError, hit, iso, now
 from .priorites import THEMES
 
 MAY = ("notes", "news", "memory", "common")
 NOTES = NEWS = 12               # notes et ▲ lus au plus
 KEPT = 200                      # ce qu'une mémoire peut retenir, au plus
-DOORS = ("sortir", "ecouter")
-DO = ("other", "seen", "tried", "less", "more", "tempt")
+DOORS = ("sortir", "cinema", "maison", "lire", "ecouter")
+FORMATS = {**sorties.FORMATS, **cinema.FORMATS, **ecrans.FORMATS, **livres.FORMATS, **ecoute.FORMATS}
+KINDS = {"cinema": {k: (k,) for k in cinema.FORMATS}, "maison": ecrans.KINDS, "lire": livres.KINDS, "ecouter": ecoute.KINDS}          # ce que chaque porte propose de choisir
+SHELVES = {"maison": ecrans, "lire": livres, "ecouter": ecoute}
+DO = ("other", "seen", "tried", "less", "more")          # garder une idée ou ouvrir son lien ne dit pas un goût : ce ne sont pas des gestes de la séance (count)
 SAID = ("yes", "mid", "no")
 # Les thèmes d'un article dont un ▲ peut dire un goût. Les autres (politique, société, économie, santé, médias, éducation…) n'en disent pas.
 CULTURE = {"cinema", "musique", "series", "arts", "livres", "sport", "foot", "cuisine", "jeux", "nature", "sciences", "tech", "voyage"}
@@ -105,7 +110,7 @@ def _texts(value, most: int, pattern, what: str) -> list:
 
 def is_aspect(x) -> bool:
     """Un goût (« photo »), un grand centre d'intérêt (« t:musique »), un format (« f:expo »), un lieu (« l:jeu de paume ») ou une page (« Q11633 »)."""
-    return isinstance(x, str) and (x in reperes.TASTES or x[:2] == "t:" and x[2:] in THEMES or x[:2] == "f:" and (x[2:] in sorties.FORMATS or x[2:] in ecoute.FORMATS)
+    return isinstance(x, str) and (x in reperes.TASTES or x[:2] == "t:" and x[2:] in THEMES or x[:2] == "f:" and x[2:] in FORMATS
                                    or x[:2] == "l:" and 2 < len(x) <= 92 or bool(QID.fullmatch(x)))
 
 
@@ -145,7 +150,7 @@ def session(data) -> dict:
         _bad("sides")
     return {"seed": seed, "acts": list({a["id"]: a for a in map(_act, _list(data.get("acts"), 80, "acts"))}.values()), "wants": _aspects(data.get("wants"), 6, "wants"),
             "seeks": _aspects(data.get("seeks"), 5, "seeks"), "refs": [_ref(x) for x in _list(data.get("refs"), 12, "refs")], "shown": _texts(data.get("shown"), 300, CARD, "shown"),
-            "asked": _aspects(data.get("asked"), 20, "asked"), "off": _texts(data.get("off"), 40, re.compile(r"[a-z]{4,6}:[\w:' .-]{1,95}"), "off"), "cards": cards, "sides": sides}
+            "asked": _aspects(data.get("asked"), 20, "asked"), "gone": _texts(data.get("gone"), 200, re.compile(r"[0-9a-f]{12}|Q\d{1,12}"), "gone"), "off": _texts(data.get("off"), 40, re.compile(r"[a-z]{4,6}:[\w:' .-]{1,95}"), "off"), "cards": cards, "sides": sides}
 
 
 ROLES = ("envie", "gout", "moment", "decouverte", "musique", "opidia")
@@ -159,7 +164,7 @@ def _number(value, low: float, high: float, what: str):
     return value
 
 
-def limits(data, moment: tuple) -> dict:
+def limits(data, moment: tuple, door: str = "sortir") -> dict:
     """Les limites de la demande. Tout est facultatif ; ce qui est dit est tenu, ou refusé s'il est mal fait."""
     data = data if isinstance(data, dict) else {}
     today = datetime.date.fromisoformat(moment[0])
@@ -176,7 +181,19 @@ def limits(data, moment: tuple) -> dict:
         out["km"] = 2
     for flag in ("nobook", "pmr", "lsf"):
         out[flag] = data.get(flag) is True
-    return {k: v for k, v in out.items() if v is not None and v is not False and v != []}         # zéro euro et zéro an sont de vraies réponses
+    if data.get("form") is not None:                    # « roman », « bd »… : un choix ouvre un ou plusieurs formats
+        if data["form"] not in KINDS.get(door, {}):
+            _bad("form")
+        out["form"] = KINDS[door][data["form"]]
+    for name, right in (("version", ("vo", "vf")), ("where", offres.FREE)):
+        if data.get(name) is not None and data[name] not in right:
+            _bad(name)
+        out[name] = data.get(name)
+    if data.get("words") is not None:                   # un sujet à comprendre, pour lire et écouter. Il sert à cette réponse et n'est pas gardé
+        if not isinstance(data["words"], str) or len(data["words"]) > 60:
+            _bad("words")
+        out["words"] = " ".join(data["words"].split()) if door in ("lire", "ecouter") else None
+    return {k: v for k, v in out.items() if v is not None and v is not False and v != [] and v != ""}         # zéro euro et zéro an sont de vraies réponses
 
 
 # ---------------------------------------------------------------- les accords, la mémoire
@@ -342,17 +359,37 @@ def _known(clues: list, labels: dict, hold=()) -> list:
 
 # ---------------------------------------------------------------- préparer le calcul
 
-def _catalog(db, door: str) -> dict:
-    return ecoute.load() if door == "ecouter" else sorties.load(db)
+def _catalog(db, door: str, days=()) -> dict:
+    if door == "cinema":
+        cinema.ensure(db, days)                         # le jour demandé, s'il n'a pas encore été lu
+        return cinema.load(db)
+    return SHELVES[door].load(db) if door in SHELVES else sorties.load(db)
 
 
-def _desk(r, data: dict, s: dict, mine: dict) -> tuple:
-    """(le calcul prêt, le catalogue, les indices de la personne, les noms, la piste collective)."""
+def _row_fits(door: str, ask: dict):
+    """Ce qu'on peut vérifier d'une ligne d'un grand catalogue sans composer sa fiche : le format, la durée."""
+    forms, most = ask.get("form"), ask.get("minutes")
+    long = {"maison": lambda r: 0 < r[10] <= most, "ecouter": lambda r: ecoute.fits(r, most)}.get(door) if most else None
+    return lambda r: (not forms or r[rayons.FORM] in forms) and (not long or long(r))
+
+
+def _pool(catalog: dict, door: str, ask: dict, keys: set, names: list, must: list, seed: str) -> list:
+    """Les fiches à classer. Les sorties et le cinéma : toutes. Les grands catalogues : celles que la demande concerne, et un tirage au sort (rayons.py)."""
+    if door == "maison":
+        return ecrans.gather(catalog, keys, names, must, _row_fits(door, ask), seed, only_online=ask.get("where") in offres.FREE)
+    if door in SHELVES:
+        return SHELVES[door].gather(catalog, keys, names, must, _row_fits(door, ask), seed, ask.get("words") or "")
+    return oeuvres.attach(catalog["offers"], names) if door == "cinema" else catalog["offers"]
+
+
+def _desk(r, data: dict, s: dict, mine: dict) -> dict:
+    """Tout ce qu'il faut pour répondre : le calcul prêt, le catalogue, les fiches retenues pour cette demande, les indices de la personne, les noms, la piste collective."""
     db, lang, moment = r.db, r.lang, (sorties.today().isoformat(), sorties.minute())
     door = data.get("door") or "sortir"
     if door not in DOORS:
         _bad("door")
-    catalog = _catalog(db, door)
+    ask = limits(data.get("ask"), moment, door)
+    catalog = _catalog(db, door, ask.get("days") or ())
     own, labels = _own(db, r.account, mine, lang)
     own = [c for c in own if c["id"] not in s["off"]]
     pages = _pages(db, [x["id"] for x in s["refs"]] + [w for w in s["wants"] + s["seeks"] if w[0] == "Q"])
@@ -372,9 +409,30 @@ def _desk(r, data: dict, s: dict, mine: dict) -> tuple:
     model = data.get("model") or mine.get("model") or "renforce"
     if model not in conseil.MODELS:
         _bad("model")
-    desk = conseil.Desk(catalog["offers"], limits(data.get("ask"), moment), clues, s["acts"], s["wants"], s["seeks"], s["seed"], model, data.get("tune") or mine.get("tune"), moment, hours,
-                        [x["key"] for x in mine.get("seen") or []] if (mine.get("may") or {}).get("memory") else [], s["shown"], kin)
-    return desk, catalog, own, labels, _lead(db, desk, pages)
+    hidden = s["gone"] + ([x[k] for x in mine.get("seen") or [] for k in ("key", "q") if x.get(k)] if (mine.get("may") or {}).get("memory") else [])
+    keys = {to for c in clues for to in [c["ref"], *c.get("paths", ())]} | {*s["wants"], *s["seeks"]} | {t for ts in kin.values() for t in ts}
+    must = [a["card"] for a in s["acts"]] + s["shown"] + [c[0] for c in s["cards"] if c]
+    names, known = [], {}
+    if door != "sortir":                                # les pages citées, reliées aux œuvres par leur nom : l'agenda, lui, a déjà ses liens
+        quoted = [q for q in dict.fromkeys([c["ref"] for c in clues] + s["wants"] + s["seeks"]) if q[0] == "Q"]
+        known = _pages(db, quoted)
+        names = rayons.names_of([(q, _label(q, known.get(q), "fr"), (known.get(q) or {}).get("roles") or ()) for q in quoted])
+        keys |= {to for sheet in _praised(catalog, door, s["acts"]) for to in sheet["near"]}
+    pool = _pool(catalog, door, ask, keys, names, must, s["seed"])
+    desk = conseil.Desk(pool, ask, clues, s["acts"], s["wants"], s["seeks"], s["seed"], model, data.get("tune") or mine.get("tune"), moment, hours, hidden, s["shown"], kin, list(KINDS.get(door, {}).values()) if door != "cinema" else ())
+    return {"desk": desk, "door": door, "catalog": catalog, "pool": pool, "own": own, "labels": labels, "lead": _lead(db, desk, pages) if door in ("sortir", "ecouter") else None,
+            "wide": lambda: _pool(catalog, door, {k: v for k, v in ask.items() if k == "words"}, keys, names, must, s["seed"]) if door in SHELVES else pool}
+
+
+def _praised(catalog: dict, door: str, acts: list) -> list:
+    """Les fiches dont la personne a dit « plus comme ça » ou « ça valait la peine » : leurs goûts ouvrent d'autres fiches."""
+    cards = [a["card"] for a in acts if a["do"] in ("more", "tried")]
+    return [o for o in (_sheet(catalog, card) for card in cards) if o]
+
+
+def _sheet(catalog: dict, ref: str):
+    """La fiche d'un numéro, ou None."""
+    return next((o for o in catalog["offers"] if o["_id"] == ref), None) or (catalog["shelf"].one(ref) if "shelf" in catalog else None)
 
 
 def _lead(db, desk, pages: dict):
@@ -391,70 +449,94 @@ def _lead(db, desk, pages: dict):
 def _aspect(offer: dict, what: str, lang: str) -> str:
     """Le nom d'un goût, d'un format ou du lieu de cette idée. Vide pour une page : son nom est déjà dit."""
     if what[:2] == "l:":
-        return (offer.get("place") or {}).get("name") or ""
+        return _spot(offer)
     if what[:2] == "f:":
-        return (sorties.FORMATS.get(what[2:]) or ecoute.FORMATS.get(what[2:]))[1 if lang == "en" else 0]
+        return FORMATS[what[2:]][1 if lang == "en" else 0]
     return _label(what, None, lang) if what in reperes.TASTES else ""
 
 
+def _spot(offer: dict) -> str:
+    """D'où vient une idée : le lieu d'une sortie, l'émission d'un épisode, l'auteur d'un livre ou d'un film. Le même choix que conseil.spot."""
+    return (offer.get("place") or {}).get("name") or offer.get("show") or offer.get("author") or offer.get("by") or ""
+
+
 def aspects(offer: dict, lang: str, first=()) -> list:
-    """Ce qu'on peut dire aimer ou vouloir moins dans une idée : ses goûts les plus précis (d'abord ceux qui l'ont amenée), son format, son lieu."""
-    tastes = [t for t in offer["near"] if t in reperes.TASTES]
+    """Ce qu'on peut dire aimer ou vouloir moins dans une idée : ses goûts les plus précis (d'abord ceux qui l'ont amenée), son format, son lieu ou son auteur."""
+    tastes = [t for t in offer["near"] if t in reperes.TASTES and (offer.get("rare") or {}).get(t, 1)]          # « Cinéma » ne dit rien d'un film à l'affiche
     tastes.sort(key=lambda t: (t not in first, {"ville": 0, "titre": 0, "chapeau": 1}.get(offer["why"][t].get("by"), 2)))
     out = [{"id": t, "label": _label(t, None, lang)} for t in tastes[:3]]
-    form = sorties.FORMATS.get(offer["form"]) or ecoute.FORMATS.get(offer["form"])
+    form = FORMATS.get(offer["form"])
     if form and reperes.key(form[0]) not in {reperes.key(x["label"]) for x in out}:
         out.append({"id": "f:" + offer["form"], "label": form[1 if lang == "en" else 0]})
-    place = (offer.get("place") or {}).get("name")
+    place = _spot(offer)
     if place:
         out.append({"id": "l:" + reperes.key(place)[:90], "label": place})
     return out
 
 
+def _how(offer: dict, to: str) -> str:
+    """Le lien entre une idée et ce qu'on a dit aimer : elle en est l'œuvre, elle est de lui, avec lui, sur lui, ou elle le cite."""
+    return (offer.get("why") or {}).get(to, {}).get("role") or ""
+
+
 def view(desk, card: dict, labels: dict, lang: str) -> dict:
     o, when = card["offer"], None
-    if "minutes" not in o:
+    if "offers" not in o:
         when = conseil.seance(o, desk.ask, desk.moment)
         when["more"] = max(0, len(o["days"]) - 1)
     by_ref = {c["id"]: c for c in desk.clues}
     out = {"id": o["_id"], "title": o["title"], "lead": o.get("lead") or "", "form": o["form"], "url": o["url"], "src": o["src"], "role": card["role"],
            "aspects": aspects(o, lang, [*desk.wants, *card["by"], *(desk.akin(o, w) for w in desk.wants)]),
-           "because": [{"id": ref, "kind": by_ref[ref]["kind"], "label": by_ref[ref]["label"] or labels.get(by_ref[ref]["ref"]), "by": _aspect(o, by, lang)}
+           "because": [{"id": ref, "kind": by_ref[ref]["kind"], "label": by_ref[ref]["label"] or labels.get(by_ref[ref]["ref"]), "by": _aspect(o, by, lang), "how": _how(o, by),
+                        **({"who": labels.get(by) or _label(by, None, lang)} if by_ref[ref]["kind"] == "more" and by[0] == "Q" else {})}
                        for ref, by in zip(card["used"], card["by"]) if ref in card.get("because", ())],
-           "wants": [{"id": w, "by": _label(desk.akin(o, w), None, lang) if desk.akin(o, w) else ""} for w in desk.wants + desk.seeks if desk.wanted(o, w)]}
+           "wants": [{"id": w, "by": _label(desk.akin(o, w), None, lang) if desk.akin(o, w) else "", "how": _how(o, desk.akin(o, w) or w)} for w in desk.wants + desk.seeks if desk.wanted(o, w)]}
     if when:
         spot = {k: v for k, v in o["place"].items() if k != "at"}
         out.update(when=when, place=dict(spot, ward=sorties.ward(o)), price=o["price"], book=o["book"], link=o.get("link") or "", ages=o["ages"], pmr=o.get("pmr"), lsf=bool(o.get("lsf")), part=o.get("part") or "")
         if desk.ask.get("near"):
             out["km"] = round(sorties.far(o, desk.ask["near"]) or 0, 1)
     else:
-        out.update(minutes=o["minutes"], author=o.get("author") or "", lang=o.get("lang") or "")
+        out.update({k: o.get(k) or empty for k, empty in (("sub", ""), ("author", ""), ("show", ""), ("minutes", 0), ("year", 0), ("pages", 0), ("other", ""), ("whole", 0), ("episode", 0), ("episodes", 0), ("rating", 0), ("series", ""), ("lang", ""), ("q", ""))},
+                   k=o["tkey"], **offres.view(o, desk.ask, desk.moment))
     if card.get("lead"):
         out["lead_by"] = {"from": [labels.get(x) or _label(x, None, lang) or x for x in card["lead"]["from"]], "to": labels.get(card["lead"]["to"]) or _label(card["lead"]["to"], None, lang)}
     return out
 
 
 def advise(r, data: dict, s: dict, mine: dict) -> dict:
-    desk, catalog, own, labels, lead = _desk(r, data, s, mine)
-    lang, by_id = r.lang, {o["_id"]: o for o in catalog["offers"]}
+    it, lang = _desk(r, data, s, mine), r.lang
+    desk, door, catalog, labels, lead = (it[k] for k in ("desk", "door", "catalog", "labels", "lead"))
+    by_id = {o["_id"]: o for o in it["pool"]}
+    out = {"door": door, "cards": [], "n": len({o["group"] for o in desk.offers}), "known": _known(it["own"], labels), "at": iso(catalog["at"]) if catalog.get("at") else None, "less": sorted(desk.less), "left": catalog.get("left") or 0,
+           "v": {"calcul": conseil.VERSION, "goûts": reperes.VERSION, "model": desk.model}, "stock": {k: catalog[k] for k in ("n", "rooms", "seances", "online", "read") if catalog.get(k)}}
+    absent = [w for w in s["wants"] if w[0] == "Q" and not any(conseil.touches(o, w) for o in it["pool"])] if door != "sortir" else []
+    if absent and door in SHELVES:                      # présent, mais hors de ses limites : ce n'est pas « rien », c'est une limite à desserrer
+        wide = it["wide"]()
+        absent = [w for w in absent if not any(conseil.touches(o, w) for o in wide)]
+    if absent:                                          # rien ici sur ce qu'elle cherche : on le dit, et on demande avant de proposer autre chose
+        out["absent"] = [{"id": w, "label": labels.get(w) or w} for w in absent]
+        if len(absent) == len(s["wants"]) and data.get("close") is not True:
+            return {**out, "close": len({o["group"] for o in desk.offers if any(desk.akin(o, w) for w in absent)})}
     keep = {i: c for i, c in enumerate(s["cards"]) if c and c[0] in by_id and not any(conseil.touches(by_id[c[0]], a) for a in desk.less)}
     cards = conseil.choose(desk, keep, lead, data.get("surprise") is True)
     conseil.explain(desk, cards)
     led = {c["lead"]["to"] for c in cards if c.get("lead")} - set(reperes.NAMES) - set(reperes.TASTES)          # une page qui n'est ni un goût ni un nom du lexique
     labels.update({q: _label(q, page, lang) for q, page in _pages(r.db, sorted(led)).items()})
-    out = {"cards": [view(desk, c, labels, lang) for c in cards], "n": len({o["group"] for o in desk.offers}), "known": _known(own, labels), "at": iso(catalog["at"]) if catalog.get("at") else None,
-           "v": {"calcul": conseil.VERSION, "goûts": reperes.VERSION, "model": desk.model}, "less": sorted(desk.less), "left": catalog.get("left") or 0}
+    out["cards"] = [view(desk, c, labels, lang) for c in cards]
     if len(cards) < conseil.PLACES:
-        out["relax"] = conseil.relax(desk.near_miss(catalog["offers"]), desk.ask, desk.moment) or ({"what": "envies", "n": len({o["group"] for o in desk.offers})} if desk.picked and len(desk.offers) > len(cards) else None)
+        out["relax"] = conseil.relax(desk.near_miss(it["wide"]()), desk.ask, desk.moment) or ({"what": "envies", "n": len({o["group"] for o in desk.offers})} if desk.picked and len(desk.offers) > len(cards) else None)
+    if desk.ask.get("where") in ("abos", "location"):   # MyIA ne sait pas ce que contient un abonnement : elle le dit, et montre ce qu'elle a vérifié
+        out["note"] = "service"
     wish = conseil.hint(desk, by_id)
     if wish:
-        out["hint"] = {"id": wish, "label": _label(wish, None, lang) if wish in reperes.TASTES else (sorties.FORMATS.get(wish[2:]) or ecoute.FORMATS.get(wish[2:]))[1 if lang == "en" else 0]}
+        out["hint"] = {"id": wish, "label": _label(wish, None, lang) if wish in reperes.TASTES else FORMATS[wish[2:]][1 if lang == "en" else 0]}
     if cards and not s["asked"]:
         out["question"] = _question(r.db, desk, labels, lang)
     if data.get("grid") is True:
         out["grid"] = _grid(r.db, desk, lang)
     if data.get("forms") is True:
-        out["forms"] = dict(Counter(o["form"] for o in conseil.Desk(catalog["offers"], desk.ask, [], moment=desk.moment).offers))
+        out["forms"] = dict(Counter(o["form"] for o in conseil.Desk(it["pool"], desk.ask, [], moment=desk.moment).offers))
     return out
 
 
@@ -482,9 +564,9 @@ def _common(db) -> list:
 
 # ---------------------------------------------------------------- compter, sans compte
 
-def _tally(db, **what) -> None:
-    """Des totaux par jour. Ni compte, ni idée, ni heure."""
-    db.myia_counts.update_one({"_id": sorties.today().isoformat()}, {"$inc": {k: v for k, v in what.items() if v}}, upsert=True)
+def _tally(db, door: str, **what) -> None:
+    """Des totaux par jour et par porte. Ni compte, ni idée, ni heure."""
+    db.myia_counts.update_one({"_id": sorties.today().isoformat()}, {"$inc": {door + "." + k: v for k, v in what.items() if v}}, upsert=True)
 
 
 def _calm(r, what: str, most: int, seconds: int) -> None:
@@ -499,8 +581,8 @@ def about(r) -> dict:
     state = r.db.myia_state.find_one({"_id": "paris"}, {"checked": 1, "n": 1, "left": 1}) or {}
     side = 1 if r.lang == "en" else 0
     return {"at": iso(state["checked"]) if state.get("checked") else None, "n": state.get("n") or 0, "left": state.get("left") or 0, "ready": bool(state.get("n")) and not state.get("left"),
-            "sources": [{k: s[k] for k in ("name", "by", "url", "licence", "reviewed")} for s in sorties.SOURCES.values()], "forms": {k: v[side] for k, v in {**sorties.FORMATS, **ecoute.FORMATS}.items()},
-            "tastes": {k: {"label": v["en" if side else "fr"], "theme": v["theme"]} for k, v in reperes.TASTES.items()}, "audio": len(ecoute.load()["offers"]),
+            "sources": [{"id": i, **{k: s[k] for k in ("name", "by", "url", "licence", "reviewed", "audio") if k in s}} for i, s in sorties.SOURCES.items()], "forms": {k: v[side] for k, v in FORMATS.items()},
+            "tastes": {k: {"label": v["en" if side else "fr"], "theme": v["theme"]} for k, v in reperes.TASTES.items()}, "doors": list(DOORS), "kinds": {door: list(k) for door, k in KINDS.items()},
             "models": list(conseil.MODELS), "tune": conseil.TUNE, "channels": {name: affinites.state(name) for name in affinites.STATE},
             "v": {"calcul": conseil.VERSION, "goûts": reperes.VERSION}}
 
@@ -539,9 +621,19 @@ def recommend(r) -> dict:
     out = advise(r, data, s, mine)
     fresh = sum(c["id"] not in s["shown"] for c in out["cards"])
     if not s["shown"] and not s["acts"]:
-        _tally(r.db, **{"first": 1, "first_empty": int(not out["cards"]), "with_notes": int(bool(out["known"])), "refs": int(bool(s["refs"])), "model_" + out["v"]["model"]: 1})
-    _tally(r.db, asked=1, shown=fresh, **{"role_" + c["role"]: 1 for c in out["cards"] if c["id"] not in s["shown"]})
+        _tally(r.db, out["door"], **{"first": 1, "with_notes": int(bool(out["known"])), "refs": int(bool(s["refs"])), "model_" + out["v"]["model"]: 1})
+    _tally(r.db, out["door"], asked=1, empty=int(not out["cards"]), absent=int(bool(out.get("absent"))), shown=fresh, **{"role_" + c["role"]: 1 for c in out["cards"] if c["id"] not in s["shown"]})
     return out
+
+
+def count(r) -> dict:
+    """Un lien ouvert, une idée gardée : un total par porte, sans dire laquelle. Rien d'autre n'en est fait : ce n'est pas un goût, et le classement ne le lit pas."""
+    _calm(r, "count", 60, 60)
+    data = r.json()
+    if data.get("what") not in ("opened", "tempt"):
+        _bad("what")
+    _tally(r.db, _door(data), **{data["what"]: 1})
+    return {"ok": True}
 
 
 def feedback(r) -> dict:
@@ -554,26 +646,33 @@ def feedback(r) -> dict:
             _bad("undo")
         r.db.myia_memory.update_one({"_id": r.account["_id"]}, {"$pull": {"seen": {"act": data["undo"]}, "lived": {"act": data["undo"]}}})
         if hit(r.db, "myia-undo|" + data["undo"], 1, 86400):
-            _tally(r.db, undo=1)
+            _tally(r.db, _door(data), undo=1)
         return advise(r, data, s, memory(r.db, r.account))
     act = _act(data.get("act"))
     s["acts"] = [a for a in s["acts"] if a["id"] != act["id"]] + [act]
     if hit(r.db, "myia-act|" + act["id"], 1, 86400):            # un réseau lent peut envoyer deux fois le même geste : il ne compte qu'une fois
-        _tally(r.db, **{act["do"]: 1, **({"tried_" + act["v"]: 1} if act.get("v") else {}), **({"alone_" + data["alone"]: 1} if data.get("alone") in ("yes", "no") else {})})
+        _tally(r.db, _door(data), **{act["do"]: 1, **({"tried_" + act["v"]: 1} if act.get("v") else {}), **({"found" if data["found"] else "knew": 1} if type(data.get("found")) is bool else {})})
     if data.get("keep") is True:
         mine = _keep(r, data, act, mine)
     return advise(r, data, s, mine)
+
+
+def _door(data: dict) -> str:
+    door = data.get("door") or "sortir"
+    if door not in DOORS:
+        _bad("door")
+    return door
 
 
 def _keep(r, data: dict, act: dict, mine: dict) -> dict:
     """Retenir ce geste, à la demande de la personne et avec son accord."""
     if not (mine.get("may") or {}).get("memory"):
         raise ApiError(403, "myia_memory", "Allumez d'abord la mémoire de MyIA.")
-    offer = next((o for o in _catalog(r.db, data.get("door") or "sortir")["offers"] if o["_id"] == act["card"]), None)
+    offer = _sheet(_catalog(r.db, _door(data)), act["card"])
     if not offer:
         return mine
     if act["do"] == "seen":
-        field, row = "seen", {"act": act["id"], "key": offer["tkey"], "title": offer["title"][:120], "at": now()}
+        field, row = "seen", {"act": act["id"], "key": offer["tkey"], **({"q": offer["q"]} if offer.get("q") else {}), "title": offer["title"][:120], "at": now()}
     elif act["do"] == "tried" and act.get("v"):
         liked = [act["on"]] if act.get("on") else []
         field, row = "lived", {"act": act["id"], "key": offer["tkey"], "title": offer["title"][:120], "v": act["v"], "to": liked, "at": now()}
@@ -584,12 +683,18 @@ def _keep(r, data: dict, act: dict, mine: dict) -> dict:
 
 
 def refresh(r) -> dict:
-    """Relire l'agenda s'il est temps. L'écran l'appelle après avoir montré ses idées : personne n'attend. Rien sur la personne n'y entre."""
-    done = sorties.refresh(r.db, 4.0)
-    if not done["left"]:
+    """Relire un catalogue s'il est temps. L'écran l'appelle après avoir montré ses idées : personne n'attend. Rien sur la personne n'y entre.
+    Une petite lecture par appel : l'agenda, un jour de cinéma, ou une page d'ARTE."""
+    door = _door(r.json())
+    if door in ("maison", "lire", "ecouter"):
+        return ecrans.refresh(r.db)
+    done = sorties.refresh(r.db, 4.0) if door == "sortir" else {"left": 0, "read": 0}
+    if door == "sortir" and not done["left"]:
         myia_ia.fill(r.db)
         affinites.batch(r.db)
-    return {"left": done["left"], "read": done["read"]}
+    if door == "cinema":
+        done = cinema.refresh(r.db, 4.0)
+    return {"left": done["left"], "read": done.get("read") or 0}
 
 
 ROUTES = tuple((method, pattern, who, _when(is_on if function is about else is_open, function)) for method, pattern, who, function in (
@@ -600,5 +705,6 @@ ROUTES = tuple((method, pattern, who, _when(is_on if function is about else is_o
     ("DELETE", r"/api/myia/preferences", 1, clear),
     ("POST", r"/api/myia/recommend", 1, recommend),
     ("POST", r"/api/myia/feedback", 1, feedback),
+    ("POST", r"/api/myia/count", 1, count),
     ("POST", r"/api/myia/refresh", 1, refresh),
 ))

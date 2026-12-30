@@ -57,10 +57,9 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    résultats, il n'y a pas de rang.
    **Popularité › Points chauds** : une carte des sujets les plus notés sur 24 h, 7 jours ou
    30 jours, rangés par catégorie. Plus une case est grande, plus le sujet a reçu de notes ;
-   sa couleur donne l'avis général de ces notes (la médiane), son chiffre leur moyenne, de −10 à +10.
-   La photo, ronde, prend la place qui reste sous le nom ; une petite case n'en a pas.
-   Une case sans couleur n'a pas assez de notes : donner leur moyenne laisserait deviner la
-   note de quelqu'un. Toucher une case ouvre le sujet.
+   sa couleur et son mot donnent l'avis général de ces notes (la médiane). La moyenne est sur la page du sujet.
+   Chaque case a un portrait rond en bas à droite, ou des initiales si l'image manque. Fond bleu et cadenas : le
+   résultat est masqué, parce qu'il laisserait deviner la note de quelqu'un. Toucher une case ouvre le sujet.
 4. Dans un sujet : noter, voir les résultats, commenter, ajouter un article de presse. Le
    résumé de Wikipédia tient en deux lignes ; « Voir plus » montre la suite. Tant qu'on n'a pas
    noté, la carte pour noter vient d'abord, les résultats juste après. Une fois la note donnée,
@@ -85,8 +84,8 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    écrit dans l'onglet, et on les commente sur leur page.
 6. **Donner ma voix** : sur le profil de quelqu'un, ou dans le menu « ⋯ » d'un commentaire. Un
    message explique, puis on confirme ou on annule.
-7. **MyIA** : à l'essai chez les pionniers, elle propose jusqu'à trois vraies idées, pour sortir à Paris ou écouter un
-   livre : voir « MyIA », plus bas. Pour les autres, l'écran est un aperçu avec des exemples de sorties.
+7. **MyIA** : à l'essai chez les pionniers, elle propose jusqu'à trois vraies idées pour regarder, lire, écouter ou
+   sortir à Paris : voir « MyIA », plus bas. Pour les autres, l'écran est un aperçu avec des exemples de sorties.
 8. **Autre**, l'icône « ⋯ » en haut à droite : votre **profil** (votre compte et votre solde),
    la **langue**, et trois aperçus : **Sondages** (une entreprise ou une institution demande un
    avis), **Ma commune** (une commune décide avec ses habitants) et **Réglages**. Tout ce qu'on
@@ -128,7 +127,7 @@ Les règles appliquées :
 - points chauds : la moyenne des notes d'une période n'est donnée que si la période compte au
   moins 2 notes (`OPIDIA_MIN_NOTES`) et si aucune soustraction entre deux chiffres publiés (le
   total du sujet, la semaine, les 24 heures, le mois) ne peut isoler une seule note (`_clear`
-  dans `server/topics.py`). Sinon la case reste sans couleur, avec son nombre de notes. Limite
+  dans `server/topics.py`). Sinon la case porte un cadenas et son nombre de notes, sans aucun résultat. Limite
   acceptée pour le test : quelqu'un qui relève les chiffres jour après jour peut encore déduire
   une note quand elle sort de la période, comme avec le score du classement. À revoir avant le
   lancement public ;
@@ -305,20 +304,40 @@ L'écran « La Fabrique d'Opidia » est dans « Autre » (`app.html#fabrique`). 
 
 ## MyIA
 
-Jusqu'à trois idées pour sortir à Paris ou écouter un livre, une raison pour chacune, et une correction immédiate.
+Jusqu'à trois idées pour ce soir, une raison pour chacune, et une correction immédiate. Quatre entrées : **Regarder** (au cinéma ou chez moi),
+**Lire**, **Écouter**, **Sortir à Paris**. Deux questions facultatives au plus, et une réponse dès la première visite, sans rien savoir de la personne.
+
 **Ouverte aux pionniers.** `OPIDIA_MYIA=oui` l'ouvre à tout le monde, `OPIDIA_MYIA=non` la ferme. Pour les autres, l'écran montre
-des exemples et l'API répond « Adresse inconnue », sauf `GET /api/myia` : d'où viennent les idées, et où en est la lecture de l'agenda.
+des exemples et l'API répond « Adresse inconnue », sauf `GET /api/myia` : d'où viennent les idées, et où en est la lecture des sources.
 
 L'essayer sur un Mac : `OPIDIA_MYIA=oui python3 run.py`, puis « MyIA ». La première demande lit l'agenda de Paris : une quinzaine de secondes.
 
-- **D'où viennent les idées.** L'agenda « Que faire à Paris ? » de la Ville de Paris (licence ODbL), relu toutes les six heures, et les livres
-  audio en français de LibriVox (domaine public). Les droits de chaque source sont écrits dans `sorties.SOURCES`, et le code les lit : un droit
-  absent coupe l'usage. Aucune image n'est prise.
+- **D'où viennent les idées.** Les droits de chaque source sont écrits dans `sorties.SOURCES`, et le code les lit : un droit absent coupe l'usage.
+  On garde des faits (titre, durée, dates, lien), jamais une image ni un texte de présentation, sauf ceux de l'agenda de Paris et de LibriVox.
+
+  | Entrée | Source | Ce qu'on en sait | Ce qu'on n'en sait pas |
+  |---|---|---|---|
+  | Au cinéma | MesSeances (API ouverte, à citer) : une semaine d'avance, relue toutes les deux à douze heures | la salle, l'heure, la version, la page de réservation | le prix, les places qui restent |
+  | Chez moi | ARTE, une page toutes les 45 secondes au plus ; 7 734 films, séries et documentaires des bibliothèques de Paris (ODbL) | sur ARTE : la durée, la date de fin, l'heure de diffusion | sur quel abonnement un film se trouve : « Vérifier où le voir » |
+  | Lire | 10 545 livres des bibliothèques de prêt de Paris (ODbL) | l'éditeur, les pages, le nombre de bibliothèques | si un exemplaire est en rayon ce soir |
+  | Écouter | 2 190 épisodes et livres audio, de onze éditeurs | la durée, celle du premier chapitre d'un livre | |
+  | Sortir | « Que faire à Paris ? » (Ville de Paris, ODbL), relu toutes les six heures | le jour, le prix, le lieu, l'accès | |
+
+- **Choisir un éditeur à écouter.** Son flux est ouvert à toute application, ses épisodes sont gratuits et entiers, leur durée est écrite, et rien dans
+  ses conditions n'interdit de les citer. Aujourd'hui : Collège de France, BnF, Cinémathèque française, LibriVox, ARTE Radio, Centre Pompidou, Muséum,
+  Philharmonie de Paris, CNRS, Bpi et Paris Musées. Le son reste chez lui : MyIA donne le lien.
+- **Une œuvre, plusieurs offres** (`server/oeuvres.py`, `server/offres.py`). Un film a une fiche, qu'il soit projeté deux cents fois ou en ligne chez ARTE. Chaque
+  limite se vérifie sur chaque offre : refuser une heure ne retire que cette séance, un replay qui expire disparaît seul. « Déjà vu » porte sur
+  l'œuvre : le film s'en va du cinéma et de la maison, le roman reste.
+- **Ce qui n'est pas proposé de soi-même.** La politique, la religion, la santé, la sexualité et la violence (`oeuvres.tender`). Un livre ou un épisode qui en
+  parle s'ouvre à qui cherche ce sujet ; tous sont alors classés de la même façon, sans tri selon leur thèse.
 - **Ce que MyIA lit d'une personne.** Rien sans son accord. Quatre accords séparés, éteints au départ : ses notes de culture, ses ▲ sur des
   articles de culture, ses retours, l'ajout de ses goûts à des totaux communs. Jamais la politique, la société, la religion ni la santé.
 - **Ce que MyIA n'écrit jamais.** Une note, un ▲, un commentaire. Rien ici ne change un résultat d'Opidia ni la Une.
-- **Comment elle choisit.** Le barème est en tête de `server/conseil.py`, avec sa version. Les limites (jour, prix, âge, distance) écartent ; les
-  goûts et les envies classent. Deux façons de choisir, au choix de chacun : « Simple » (le barème seul) et « Renforcé » (dix règles de plus).
+- **Comment elle choisit.** Dans un grand catalogue, on tire d'abord au sort des fiches de chaque goût, puis d'autres au hasard (`server/rayons.py`). Le barème
+  est en tête de `server/conseil.py`, avec sa version. Les limites (jour, durée, prix, âge, distance) écartent ; les goûts et les envies classent. Un goût
+  que tout le catalogue partage ne compte pas : « littérature » ne dit rien d'un roman. Ni le nombre de séances, ni celui des exemplaires, ni un clic n'y
+  entrent. Garder une idée ou ouvrir son lien n'est pas l'aimer ; « Plus comme ça » agit sur les idées suivantes. Deux façons de choisir, au choix de chacun : « Simple » (le barème seul) et « Renforcé » (douze règles de plus).
   Une raison n'est donnée que si, sans elle, l'idée n'aurait pas été là : le calcul est refait sans elle.
 - **Ce que d'autres ont aimé** (`server/affinites.py`). Deux canaux, jamais additionnés, qui ne peuvent proposer que la troisième idée :
   - la musique, pour qui aime un artiste : « Souvent écoutés par les mêmes personnes : Miles Davis et Bill Evans ». Elle vient d'écoutes publiques,
@@ -371,7 +390,9 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
 | `server/myia.py`, `web/app/myia.js`, `web/app/myia.css` | MyIA : les accords, les adresses `/api/myia…`, ce qui est gardé ; et l'écran |
 | `server/conseil.py` | Le calcul de MyIA : d'un catalogue et de quelques goûts à trois idées. Ni base, ni réseau, ni compte |
-| `server/sorties.py`, `server/ecoute.py`, `server/ecoute.json` | Ses deux catalogues : l'agenda de la Ville de Paris, et les livres audio (fabriqué par `tools/ecoute.py`) |
+| `server/sorties.py`, `server/cinema.py`, `server/ecrans.py`, `server/livres.py`, `server/ecoute.py` | Ses cinq catalogues : l'agenda de Paris et la liste des sources, le cinéma, la maison, les livres, l'écoute |
+| `server/oeuvres.py`, `server/offres.py`, `server/rayons.py` | Une œuvre et ses goûts ; ses offres et leurs limites ; le tirage dans un grand catalogue |
+| `server/livres.json`, `server/films.json`, `server/ecoute.json`, `server/arte.json` | Fabriqués par `tools/bibliotheques.py` (et `tools/genres.py` pour ce que Wikidata dit des films), `tools/ecoute.py` et `tools/arte.py`. À refaire quand le lexique change : un test le vérifie |
 | `server/reperes.py`, `server/reperes.txt` | Le lexique des goûts : par quels mots, quels noms et quelles pages une sortie touche un goût. `tools/reperes.py` écrit les numéros Wikidata |
 | `server/affinites.py`, `server/musique.json` | Les associations entre goûts : EASE et la ressemblance, réunis par leurs rangs, et le retrait |
 | `tools/musique.py`, `tools/parquet.py` | Fabrique `server/musique.json` : le genre des artistes et leurs proches. Le second lit le format des fichiers de ListenBrainz |
@@ -401,7 +422,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `tools/manifeste_ppt.py`, `tools/manifeste_word.py` | Sortent le manifeste installé en fichiers modifiables, dans `manifeste-modifiable/` : PowerPoint (texte court, puis texte long), Word et texte brut. Des copies : les modifier ne change pas le site. Ils lisent la forme de la version du 20 décembre (20 passages) : sur le document d'aujourd'hui ils s'arrêtent sans rien écrire, à adapter |
 | `web/preuves.html` | « Architecture et preuves » : où en est Opidia, pilier par pilier (la phrase de chaque pilier est celle de `piliers.html`, un essai le vérifie). Une page simple, en français, écrite à la main pour être lue par tous, IA comprises. À tenir à jour à chaque étape, avec la date sous le titre |
 | `web/admin.html` | Le portail de suivi. Aucun lien n'y mène : on tape l'adresse. Sans la clé, il est vide |
-| `web/app.html`, `web/app/` | La web app. `fil.css` : les onglets de la Une et la carte d'un article, communs à l'app et à la page des communautés. `apercu.js` : les aperçus, MyIA tant qu'elle est fermée et une partie d'Autre (Sondages, Ma commune, Réglages), sans aucune donnée réelle |
+| `web/app.html`, `web/app/` | La web app. `carte.js` : la carte des « Points chauds » (tailles, noms, portraits), commune à l'app et au simulateur du site. `fil.css` : les onglets de la Une et la carte d'un article, communs à l'app et à la page des communautés. `apercu.js` : les aperçus, MyIA tant qu'elle est fermée et une partie d'Autre (Sondages, Ma commune, Réglages), sans aucune donnée réelle |
 | `tools/sim_photos.py`, `tools/site_schemas.py` | Photos du simulateur, schémas des pages de pilier |
 | `tools/ouvrir_pilote.py` | Le jour où le pilote ouvre : montre, puis efface sur confirmation, tout ce que la version de test a laissé. Les sujets restent, à zéro note |
 | `tests/` | `python3 -m unittest discover tests` : une vraie base MongoDB, un faux Wikipédia |
@@ -489,6 +510,14 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.01.22 (31 décembre 2026) réunit quatre choses.
+- **MyIA** a quatre entrées : regarder (au cinéma, chez soi), lire, écouter, sortir à Paris (voir « MyIA »). Nouveaux fichiers : `server/oeuvres.py`, `offres.py`, `cinema.py`,
+  `ecrans.py`, `rayons.py`, `livres.py`, et les catalogues `films.json`, `livres.json`, `arte.json`. Depuis un article, « Approfondir ce sujet » ouvre Lire sur ce sujet.
+- **Points chauds** (`web/app/carte.js`, nouveau) : un portrait ou des initiales dans chaque case, un cadenas quand le résultat est masqué, aucun nom coupé. La règle de confidentialité ne change pas.
+- **« Mes enregistrements »** (`server/suivis.py`) remplace « Mes suivis » : un signet sur les cartes à noter et les articles, les trois derniers dans son profil, la liste et ses filtres. Visible de
+  soi seul, sans effet sur les notes. Le champ `saved` du compte ne change pas.
+- **Partager un article** depuis le fil : le titre et le lien du journal, rien d'autre. « Copier le lien de la discussion » mène à l'article sur Opidia. Une confirmation avant de proposer à une communauté.
 
 La version 2027.01.21 (30 décembre 2026) ouvre MyIA aux pionniers : sortir à Paris et écouter un livre (voir « MyIA » ; `server/myia.py`, `conseil.py`, `sorties.py`,
 `ecoute.py`, `reperes.py`, `affinites.py`, `myia_ia.py`, `web/app/myia.js` et `myia.css`). Elle ne lit rien sans accord, n'écrit dans aucun résultat, et dit la raison de

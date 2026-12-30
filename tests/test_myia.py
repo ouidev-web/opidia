@@ -1,6 +1,6 @@
-"""Vérifie MyIA : la lecture de l'agenda, le calcul, les accords, la séance et les associations.   Lancer :  python3 -m unittest tests.test_myia
+"""Vérifie MyIA : la lecture des sources, les œuvres et leurs offres, le calcul, les accords, la séance et les associations.   Lancer :  python3 -m unittest tests.test_myia
 
-Des sorties et des comptes inventés, une base vide et jetable. Rien n'est demandé à la Ville de Paris, à Wikipédia ni à OpenAI.
+Des sorties, des films, des livres et des comptes inventés, une base vide et jetable. Rien n'est demandé à la Ville de Paris, à MesSeances, à ARTE, à Wikipédia ni à OpenAI.
 """
 import datetime
 import json
@@ -43,6 +43,24 @@ def offers(*rows) -> list:
 
 
 NOW = lambda: (day(0), 600)             # 10 heures du matin
+
+
+def work(ref, form, title, links="", offers=(), **more) -> dict:
+    """Une œuvre prête pour le calcul, sans base. links : comme les catalogues les gardent (« polar:g Q8341:a »)."""
+    from server import oeuvres
+    return oeuvres.sheet(ref, more.pop("src", "bibliotheques"), form, title, "https://exemple.fr/" + ref, oeuvres.unpack(links, title), list(offers) or [{"type": "edition", "by": "Éditions Inventées", "url": "https://exemple.fr/" + ref}], **more)
+
+
+def replay(minutes, until, since=None, **more) -> dict:
+    return {"type": "replay", "by": "ARTE", "access": "gratuit", "minutes": minutes, "until": until, "since": since, "url": "https://www.arte.tv/fr/videos/invente/", **more}
+
+
+def screenings(*rows, lang="en") -> dict:
+    """rows : (jour, début, version, arrondissement) ; une séance dure deux heures."""
+    shows = {}
+    for on, start, version, ward in rows:
+        shows.setdefault(on, []).append((start, start + 120, version, ("Cinéma du %de" % ward, ward, "1 rue inventée", ""), "https://exemple.fr/place/%s-%d" % (on, start), ""))
+    return {"type": "seance", "shows": shows, "lang": lang}
 
 # Douze sorties inventées, dont trois expositions de photo.
 TOWN = lambda: [
@@ -248,10 +266,10 @@ class Formula(unittest.TestCase):
         self.assertEqual({"Exposition du jour"}, there(12 * 60 - 20))                                             # vingt minutes : pas le temps d'y aller
         self.assertEqual({"Exposition du jour"}, there(16 * 60 + 30))                                             # une demi-heure pour y aller, une heure sur place
         self.assertEqual(set(), there(16 * 60 + 31))
-        audio = {"_id": "audio:x", "minutes": 50, "price": {"free": True}, "form": "audio"}
-        self.assertEqual({"jour"}, c.refusals(dict(audio, until=640), {}, (day(0), 600)))                        # retiré dans quarante minutes
-        self.assertEqual(set(), c.refusals(dict(audio, until=700), {}, (day(0), 600)))
-        self.assertEqual({"duree"}, c.refusals(audio, {"minutes": 45}, (day(0), 600)))
+        online = lambda until: work("arte:x", "docu", "Un film court", offers=[replay(50, until=(day(0), until))])
+        self.assertEqual({"jour"}, c.refusals(online(640), {}, (day(0), 600)))                                    # retiré dans quarante minutes
+        self.assertEqual(set(), c.refusals(online(700), {}, (day(0), 600)))
+        self.assertEqual({"duree"}, c.refusals(online(700), {"minutes": 45}, (day(0), 600)))
 
     def test_four_answers_four_effects(self):
         """« Déjà vu », « Autre idée », « Moins de » et une limite ne font pas la même chose."""
@@ -315,6 +333,7 @@ class Formula(unittest.TestCase):
         liked = self.desk([self.jazz], model="renforce", seeks=["Q480"])                                         # « à découvrir » n'efface pas un « j'aime »
         self.assertIn("Quartet de minuit", [x["offer"]["title"] for x in c.choose(liked)])
 
+    @mock.patch("server.conseil.SWAY", 0)
     def test_watching_is_not_doing(self):
         """Un goût pour des œuvres mène d'abord à ce qui les montre ; un atelier vient après, sauf si on demande un atelier."""
         c = self.c
@@ -381,6 +400,310 @@ class Formula(unittest.TestCase):
         found = self.c.grid(self.desk(), list(reperes.TASTES))
         there = {to for o in self.town for to in o["near"]}
         self.assertTrue(set(found) <= there and len(set(found)) == len(found) <= 12)
+
+
+class Works(unittest.TestCase):
+    """Un film, un livre, un épisode : l'œuvre d'un côté, ses offres de l'autre (oeuvres.py, offres.py, cinema.py, ecrans.py, rayons.py). Sans base ni compte."""
+
+    def desk(self, offers, ask=None, **more):
+        from server import conseil
+        return conseil.Desk(offers, ask or {}, more.pop("clues", ()), seed=more.pop("seed", "séance"), moment=more.pop("moment", NOW()), **more)
+
+    def first(self, desk, **more) -> list:
+        from server import conseil
+        cards = conseil.choose(desk, **more)
+        conseil.explain(desk, cards)
+        return cards
+
+    # ---- une œuvre, plusieurs offres
+
+    def test_an_offer_ends_the_film_does_not(self):
+        """117 minutes, diffusé demain à 20 h 55, en ligne jusqu'au matin du trentième jour : chaque offre tient ou tombe seule."""
+        from server import ecrans, offres
+        when = self._utc
+        film = ecrans._program("1", {"title": "La reine inventée", "sub": "", "form": "film", "minutes": 117, "url": "https://www.arte.tv/fr/videos/1/", "until": when(30, 5 * 60), "since": when(0, 5 * 60),
+                                     "air": when(1, 20 * 60 + 55), "seen": datetime.datetime.now(datetime.timezone.utc), "replay": True}, {})
+        kinds = lambda ask, moment: [x["type"] for x, _ in offres.fine(film, ask, moment)]
+        self.assertEqual(["replay", "diffusion_tv"], kinds({}, (day(1), 20 * 60)))
+        self.assertEqual([], kinds({"minutes": 90}, (day(1), 20 * 60)))                                          # quatre-vingt-dix minutes ne suffisent pas
+        self.assertEqual({"duree"}, offres.refusals(film, {"minutes": 90}, (day(1), 20 * 60)))
+        self.assertEqual(["replay"], kinds({"minutes": 120}, (day(1), 21 * 60 + 30)))                            # la diffusion a commencé : seule l'offre vérifiée reste
+        self.assertEqual(["replay"], kinds({}, (day(29), 22 * 60)))
+        self.assertEqual({"jour"}, offres.refusals(film, {}, (day(30), 3 * 60 + 30)))                            # retiré avant la fin du film
+        self.assertEqual({"jour"}, offres.refusals(film, {}, (day(30), 6 * 60)))
+        self.assertEqual((day(30), 5 * 60), offres.fine(film, {}, (day(1), 600))[0][0]["until"])
+
+    def _utc(self, n, minutes) -> datetime.datetime:
+        """L'instant où il est cette heure-là à Paris, dans n jours."""
+        from server import sorties
+        base = datetime.datetime.combine(sorties.today() + datetime.timedelta(days=n), datetime.time(0, 0)) + datetime.timedelta(minutes=minutes)
+        return next(u.replace(tzinfo=datetime.timezone.utc) for u in (base - datetime.timedelta(hours=1), base - datetime.timedelta(hours=2)) if sorties.paris(u).replace(tzinfo=None) == base)
+
+    def test_close_titles_are_two_films(self):
+        """« Elizabeth » n'est pas « Elizabeth : l'âge d'or ». Le même film dans deux catalogues n'a qu'une fiche, au même titre et à la même durée."""
+        from server import ecrans, oeuvres, rayons
+        self.assertNotEqual(oeuvres.identity("film", "Elizabeth", "Une Cinéaste"), oeuvres.identity("film", "Elizabeth : l'âge d'or", "Une Cinéaste"))
+        self.assertEqual(oeuvres.identity("film", "Élizabeth", "Une Cinéaste"), oeuvres.identity("film", "Elizabeth", "une cineaste"))
+        self.assertNotEqual(oeuvres.identity("film", "La peste", "Une Cinéaste"), oeuvres.identity("livre", "La peste", "Une Cinéaste"))
+        row = lambda n, title, minutes, q: [n, title, "", "Une Cinéaste", "film", "drame:g", 0, 9, "", "", minutes, 0, 1998, 0, q]
+        shelf = rayons.Shelf.__new__(rayons.Shelf)
+        with mock.patch.object(rayons, "read", lambda name: {"rows": [row(1, "Elizabeth", 119, "Q1"), row(2, "Elizabeth : l'âge d'or", 110, "Q2"), row(3, "Un autre film", 117, "")], "read": "2026-12-30"}):
+            shelf.__init__("films.json", ecrans._film, "dvd", ((8, "joue"), (9, "sujet")))
+        online = lambda title, minutes, q="": work("arte:" + title, "film", title, offers=[replay(minutes, (day(9), 0))], minutes=minutes, q=q, src="arte", year=0, family=False)
+        with mock.patch.object(ecrans, "shelf", lambda: shelf):
+            same, other, homonym, longer = online("Elizabeth", 117, "Q1"), online("Elizabeth : l'âge d'or", 117, "Q2"), online("Elizabeth", 117, "Q9"), online("Elizabeth", 90)
+            self.assertEqual([{"arte:Elizabeth": 0}, {}, {}, {}], [ecrans._twins([x]) for x in (same, other, homonym, longer)])
+            one = ecrans.merged(same, shelf.sheet(0))
+        self.assertEqual((["replay", "pret"], "Une Cinéaste", 1998), ([x["type"] for x in one["offers"]], one["author"], one["year"]))
+
+    def test_a_loan_is_not_a_film_to_watch_tonight(self):
+        """Présent en bibliothèque : on ne sait pas où le voir ce soir. Qui veut un titre disponible ne le reçoit pas."""
+        from server import offres
+        film = work("dvd:1", "film", "Un film rangé", offers=[{"type": "pret", "by": "Bibliothèques de Paris", "access": "", "minutes": 95, "n": 4, "url": ""}])
+        self.assertEqual(set(), offres.refusals(film, {}, NOW()))
+        for where in offres.FREE:
+            self.assertEqual({"service"}, offres.refusals(film, {"where": where}, NOW()))
+        unknown = work("dvd:2", "film", "Une durée inconnue", offers=[{"type": "pret", "minutes": 0, "n": 4, "url": ""}])
+        self.assertEqual({"duree"}, offres.refusals(unknown, {"minutes": 120}, NOW()))
+
+    # ---- au cinéma
+
+    def test_the_hour_of_a_screening_in_paris(self):
+        from server import cinema
+        self.assertEqual([21 * 60 + 55, 24 * 60 + 30, 21 * 60, None], [cinema._local(*x) for x in (("2026-12-30T20:55:00Z", "2026-12-30"), ("2026-12-30T23:30:00Z", "2026-12-30"), ("2026-07-14T19:00:00Z", "2026-07-14"), ("bientôt", "2026-12-30"))])
+
+    def test_a_day_at_the_cinema_reduced_to_facts(self):
+        """Ni affiche, ni résumé, ni salle hors de Paris, ni adresse douteuse. Une fin estimée le dit."""
+        from server import cinema
+        programme = {"theaters": [{"id": 1, "name": "Salle Une", "postal_code": "75005", "address": "4 rue inventée 75005 PARIS", "slug": "une"}, {"id": 2, "name": "Salle Loin", "postal_code": "92100"}],
+                     "items": [{"movie": {"slug": "film-invente", "title": "Le film inventé", "original_language": "en", "runtime_minutes": 100, "tmdb_id": 7, "poster_url": "https://x/affiche.jpg", "overview": "Un résumé."},
+                                "directors": [{"name": "Une Cinéaste"}], "french_release_date": "2026-12-23"}]}
+        shown = lambda start, **more: {"movie": {"slug": "film-invente"}, "start_time": start, "language": "VOSTFR", **more}
+        grid = {"theaters": [{"id": 1, "showtimes": [shown("2026-12-30T19:00:00Z", estimated_end_time="2026-12-30T21:00:00Z", booking_url='https://x/"onclick'), shown("2026-12-30T17:00:00Z", end_time="2026-12-30T18:50:00Z", booking_url="https://x/resa"), shown("demain")]},
+                             {"id": 2, "showtimes": [shown("2026-12-30T19:00:00Z")]}]}
+        row = cinema.day(programme, grid, "2026-12-30")
+        self.assertEqual([["Salle Une", 5, "4 rue inventée", "une"]], row["rooms"])
+        self.assertEqual([[18 * 60, 19 * 60 + 50, "vost", 0, "https://x/resa", ""], [20 * 60, -22 * 60, "vost", 0, "", ""]], row["films"][0]["seances"])
+        for private in ("affiche", "résumé"):
+            self.assertNotIn(private, json.dumps(row, ensure_ascii=False).lower())
+
+    def test_every_limit_holds_on_the_same_screening(self):
+        """En VO, après 20 heures, dans ce quartier : une seule séance doit tout tenir. Refuser une heure garde le film."""
+        from server import offres
+        film = work("film:1", "affiche", "Le film inventé", offers=[screenings((day(1), 1080, "vost", 5), (day(1), 1230, "vf", 5), (day(1), 1260, "vost", 19))])
+        ask = {"version": "vo", "from": 1200}
+        self.assertEqual(1260, offres.view(film, ask, NOW())["offer"]["start"])
+        self.assertEqual({"heure"}, offres.refusals(film, {"version": "vo", "from": 1290}, NOW()))
+        self.assertTrue(offres.refusals(film, {**ask, "near": 5, "km": 1}, NOW()))                               # la seule VO après 20 heures est loin d'ici
+        self.assertEqual(set(), offres.refusals(film, {"before": 1100}, NOW()))
+        self.assertEqual({"jour"}, offres.refusals(film, {"days": [day(2)]}, NOW()))
+        shown = offres.view(film, {}, NOW())
+        self.assertEqual((1080, [1230, 1260], 2), (shown["offer"]["start"], [x["start"] for x in shown["others"]], shown["count"]))
+        self.assertEqual({"jour"}, offres.refusals(film, {}, (day(1), 1260 - 20)))                               # vingt minutes : pas le temps d'y aller
+
+    def test_a_french_film_is_always_in_its_own_language(self):
+        from server import offres
+        film = work("film:2", "affiche", "Un film d'ici", offers=[screenings((day(1), 1200, "vf", 5), lang="fr")])
+        for want in ("vo", "vf"):
+            self.assertEqual("fr", offres.view(film, {"version": want}, NOW())["offer"]["version"])
+        self.assertEqual({"version"}, offres.refusals(work("film:3", "affiche", "Un film d'ailleurs", offers=[screenings((day(1), 1200, "vf", 5))]), {"version": "vo"}, NOW()))
+
+    @mock.patch("server.conseil.SWAY", 0)
+    def test_the_number_of_screenings_gives_no_chance_more(self):
+        many = work("film:4", "affiche", "Partout", offers=[screenings(*[(day(1), 700 + 5 * i, "vost", 1 + i % 20) for i in range(100)])])
+        once = work("film:5", "affiche", "Une seule fois", offers=[screenings((day(1), 1200, "vost", 5))])
+        self.assertEqual(self.desk([many, once]).alone(many), self.desk([many, once]).alone(once))
+        first = Counter(self.first(self.desk([many, once], seed="s%d" % i))[0]["offer"]["title"] for i in range(200))
+        self.assertTrue(70 < first["Partout"] < 130, first)
+
+    # ---- écouter
+
+    def test_a_short_moment_to_listen(self):
+        """Le livre entier s'il tient dans le temps demandé, sinon son premier chapitre. Un épisode n'a pas de chapitre."""
+        from server import offres
+        sound = lambda minutes, part="": {"type": "episode_audio", "minutes": minutes, "url": "https://exemple.fr/%d" % minutes, "part": part}
+        book, talk = work("audio:1", "audio", "Un livre lu", offers=[sound(190), sound(8, "chapitre")]), work("audio:2", "podcast", "Un épisode", offers=[sound(40)])
+        self.assertEqual([8, 190], [offres.view(book, {"minutes": m}, NOW())["offer"]["minutes"] for m in (15, 200)])
+        self.assertEqual([{"duree"}, set()], [offres.refusals(talk, {"minutes": m}, NOW()) for m in (15, 45)])
+        self.assertEqual(40, offres.need(talk, "duree", {"minutes": 15}, NOW()))
+
+    def test_one_course_one_chance(self):
+        """Un cours de vingt leçons a la chance d'un seul épisode, et on y entre par la première."""
+        course = [work("audio:c%d" % i, "cours", "Leçon %d" % i, group="s:cours", first=i, offers=[{"type": "episode_audio", "minutes": 50, "url": "https://exemple.fr/c"}]) for i in range(1, 21)]
+        others = [work("audio:e%d" % i, "cours", "Épisode %d" % i, group="s:e%d" % i, offers=[{"type": "episode_audio", "minutes": 50, "url": "https://exemple.fr/e"}]) for i in range(5)]
+        first = Counter(self.first(self.desk(course + others, seed="s%d" % i))[0]["offer"]["title"] for i in range(240))
+        self.assertTrue(15 < first["Leçon 1"] < 75, first)
+        self.assertFalse([t for t in first if t.startswith("Leçon") and t != "Leçon 1"])
+
+    # ---- les gestes
+
+    def test_seen_takes_the_film_away_everywhere_and_leaves_the_novel(self):
+        from server import oeuvres
+        key = oeuvres.identity("film", "La peste inventée", "Une Cinéaste")
+        shown, online = (work(ref, "film", "La peste inventée", offers=[x], tkey=key, q="Q77", src=src) for ref, src, x in (("film:9", "messeances", screenings((day(1), 1200, "vost", 5))), ("arte:9", "arte", replay(100, (day(9), 0)))))
+        renamed, novel = work("dvd:9", "film", "La peste inventée, version longue", q="Q77"), work("livre:9", "roman", "La peste inventée", "Q77:f", author="Un Auteur")
+        for hidden in ([key], ["Q77"], [key, "Q77"]):
+            left = {o["_id"] for o in self.desk([shown, online, renamed, novel], hidden=hidden).offers}
+            self.assertIn("livre:9", left)
+            self.assertFalse(left & {"film:9", "arte:9"} if hidden != ["Q77"] else left & {"film:9", "arte:9", "dvd:9"})
+
+    def library(self) -> list:
+        """Vingt livres : tous de la littérature, neuf romans dont trois policiers, trois livres du même auteur."""
+        author = "Q9100"
+        rows = [("Le premier", "roman", "polar:g %s:a" % author, "Ana Inventée"), ("Le deuxième", "roman", "%s:a" % author, "Ana Inventée"), ("Le troisième", "essai", "%s:a" % author, "Ana Inventée"),
+                ("Nuit noire", "roman", "polar:g", "Bo Un"), ("Port gris", "roman", "polar:g", "Bo Deux"), ("Ruelle", "roman", "", "Bo Trois"), ("Sans issue", "roman", "", "Bo Quatre"), ("Le marais", "roman", "", "Bo Cinq"),
+                ("La gare", "roman", "", "Bo Six"), ("Le quai", "roman", "", "Bo Sept"), ("Les étoiles", "essai", "espace:t", "Cy Un"), ("Les océans", "essai", "mer:t", "Cy Deux"), ("Les volcans", "essai", "nature:t", "Cy Trois"),
+                ("Les ponts", "essai", "architecture:t", "Cy Quatre"), ("Planches", "album", "", "Dé Un"), ("Cases", "album", "", "Dé Deux"), ("Vers libres", "poemes", "", "Dé Trois"), ("Trois coups", "piece", "", "Dé Quatre"),
+                ("Brèves", "nouvelles", "", "Dé Cinq"), ("Le jardin", "essai", "nature:t", "Cy Cinq")]
+        from server import oeuvres
+        out = [work("livre:%d" % i, form, title, "litterature:g " + links, author=who, names={oeuvres.flat(who): "createur"}) for i, (title, form, links, who) in enumerate(rows)]
+        rare = oeuvres.rarity(Counter(to for o in out for to in o["near"]), len(out))
+        return [{**o, "rare": rare} for o in out]
+
+    KINDS = [("roman", "lettres"), ("essai",), ("album", "manga"), ("nouvelles", "poemes", "piece")]
+
+    def test_what_everybody_shares_is_not_a_hint(self):
+        """Deux « Autre idée » : elle propose « moins de polars », jamais « moins de littérature » à qui cherche un livre."""
+        from server import conseil
+        books = self.library()
+        by_id, ref = {o["_id"]: o for o in books}, {o["title"]: o["_id"] for o in books}
+        def after(*titles):
+            return conseil.hint(self.desk(books, acts=[{"id": str(i), "do": "other", "card": ref[x]} for i, x in enumerate(titles)]), by_id)
+        self.assertEqual("polar", after("Nuit noire", "Port gris"))
+        self.assertEqual("", after("Le marais", "Vers libres"))                                                   # rien en commun que la littérature
+        self.assertEqual("f:essai", after("Les étoiles", "Les océans"))                                          # deux essais : « moins d'essais », cela veut dire quelque chose
+
+    @mock.patch("server.conseil.SWAY", 0)
+    def test_more_like_this(self):
+        """« Plus comme ça » agit sur l'idée suivante : le même genre, la même famille de lecture, un seul livre de plus du même auteur. L'idée n'est pas sa propre raison."""
+        books = self.library()
+        liked, why = next(o for o in books if o["title"] == "Le premier"), Counter()
+        for seed in range(25):
+            desk = self.desk(books, acts=[{"id": "a", "do": "more", "card": liked["_id"]}], kinds=self.KINDS, seed="s%d" % seed)
+            cards = self.first(desk, keep={0: (liked["_id"], "moment")})
+            self.assertEqual("Le premier", cards[0]["offer"]["title"])
+            self.assertEqual([], cards[0]["because"])
+            why.update(c["role"] for c in cards[1:])
+            self.assertEqual(["roman", "roman"], [c["offer"]["form"] for c in cards[1:]])
+            self.assertEqual(1, sum(c["offer"]["author"] == "Ana Inventée" for c in cards[1:]))
+            self.assertIn("polar", {to for c in cards[1:] for to in c["offer"]["near"]})
+        self.assertGreater(why["gout"], 40, why)                                                                 # les autres seraient venues de toute façon : elle ne prétend pas le contraire
+        plain = Counter(c["offer"]["form"] for seed in range(25) for c in self.first(self.desk(books, kinds=self.KINDS, seed="s%d" % seed)))
+        self.assertGreater(len(plain), 2)                                                                        # sans ce geste, les formats se mêlent
+
+    def shelf(self, n: int, links=lambda i: "", src=lambda i: "bibliotheques") -> list:
+        """n livres qui se valent : même genre, même éditeur, une seule différence à la fois."""
+        return [work("livre:e%d" % i, "roman", "Titre inventé %d" % i, "litterature:g " + links(i), author="Auteur %d" % i, src=src(i)) for i in range(n)]
+
+    def test_everyone_does_not_get_the_same_three(self):
+        """Sans goût ni envie, des livres qui se valent sont départagés par la séance : quarante arrivées, et aucun titre montré à plus d'une personne sur cinq."""
+        books, shown = self.shelf(60), Counter()
+        for i in range(40):
+            shown.update(c["offer"]["title"] for c in self.first(self.desk(books, model="renforce", seed="arrivee%d" % i)))
+        self.assertGreater(len(shown), 30)
+        self.assertLessEqual(shown.most_common(1)[0][1], 8, shown.most_common(3))
+
+    def test_the_draw_only_settles_what_is_even(self):
+        """La part du hasard ne sert qu'entre deux idées qui se valent : un livre du genre demandé, ou du genre aimé, passe toujours devant."""
+        from server import conseil
+        books = self.shelf(40, lambda i: "polar:g" if i < 3 else "")
+        liked = conseil.liked("Q9101", [("polar", "theme", "")], 10)
+        for i in range(60):
+            for more in ({"wants": ["polar"]}, {"clues": [liked]}):
+                first = self.first(self.desk(books, model="renforce", seed="s%d" % i, **more))[0]["offer"]
+                self.assertIn("polar", first["near"], (i, more))
+        poor = [work("livre:p%d" % i, "roman", "Fiche pauvre %d" % i, "litterature:g", offers=[{"type": "pret"}], author="Auteur %d" % i) for i in range(39)]
+        for i in range(60):                                                                                      # ni une fiche nettement plus complète : un lien, et un livre qu'on est sûr de trouver
+            self.assertEqual("Titre inventé 0", self.first(self.desk(poor + self.shelf(1), model="renforce", seed="p%d" % i))[0]["offer"]["title"])
+
+    def test_a_name_everyone_knows_opens_only_when_there_is_a_crowd(self):
+        """À qui n'a rien dit, un nom connu peut passer un peu devant pour la première idée. S'ils sont trop peu nombreux, non : tout le monde recevrait les mêmes."""
+        from server import conseil, reperes
+        names = sorted(q for q, who in reperes.NAMES.items() if who["kind"] != "oeuvre")[:conseil.CROWD]
+        known = lambda many: self.shelf(120, lambda i: "%s:s" % names[i] if i < many else "")
+        self.assertTrue(self.desk(known(conseil.CROWD), model="renforce").named)
+        self.assertFalse(self.desk(known(conseil.CROWD - 1), model="renforce").named)
+        self.assertFalse(self.desk(known(conseil.CROWD), wants=["polar"], model="renforce").named)
+        books = known(conseil.CROWD)
+        places = Counter(place for i in range(60) for place, c in enumerate(self.first(self.desk(books, model="renforce", seed="n%d" % i))) if conseil._named(c["offer"]))
+        self.assertGreater(places[0], 2 * max(places[1], places[2]), places)
+
+    def test_the_third_idea_comes_from_someone_else(self):
+        """Deux idées de la même maison suffisent : à valeur égale, la troisième vient d'une autre."""
+        books = self.shelf(60, src=lambda i: "gutenberg" if i % 12 == 0 else "bibliotheques")
+        for i in range(30):
+            cards = [c["offer"]["src"] for c in self.first(self.desk(books, model="renforce", seed="m%d" % i))]
+            self.assertLessEqual(max(Counter(cards).values()), 2, cards)
+
+    def test_what_was_asked_is_not_a_repetition(self):
+        """Deux romans policiers ne font pas double emploi pour qui demande un policier. Deux romans policiers japonais, si."""
+        from server import conseil
+        plain, other, land, twin = (work("livre:r%d" % i, "roman", "Roman %d" % i, links) for i, links in enumerate(("polar:g", "polar:g", "polar:g Q17:b", "polar:g Q17:b")))
+        self.assertGreater(conseil._same(plain, other), 0.9)
+        self.assertEqual(0.0, conseil._same(plain, other, frozenset(["polar"])))
+        self.assertGreater(conseil._same(land, twin, frozenset(["polar"])), 0)
+
+    def test_a_surname_points_to_the_artist_and_not_to_a_namesake(self):
+        """« La Cinquième Symphonie de Beethoven » : un nom de famille connu suffit. Pas s'il a un autre sens, ni s'il appartient à quelqu'un d'autre."""
+        from server import oeuvres, reperes
+        found = lambda *title: [reperes.NAMES[q]["title"] for q, _ in oeuvres.names(*title) if q in reperes.NAMES]
+        for title, who in ((("La Cinquième Symphonie de Beethoven", "", True), "Ludwig van Beethoven"), (("Un été avec Proust", "", True), "Marcel Proust"), (("Kafka, le dernier été", ""), "Franz Kafka"),
+                           (("L'Odyssée", "Homère", True), "Odyssée")):
+            self.assertEqual([who], found(*title), title)
+        for title in (("Kafka sur le rivage", ""), ("Un été avec Brecht Evens", "", True), ("Le groupe Wagner en Afrique", "", True), ("L'odyssée des fourmis", ""), ("Les quatre saisons de Léon", ""),
+                      ("Le cauchemar de Darwin", "")):
+            self.assertEqual([], found(*title), title)
+
+    def test_a_rare_taste_says_more(self):
+        from server import oeuvres
+        found = oeuvres.rarity({"litterature": 90, "polar": 5, "roman": 40, "histoire": 25, "Q9100": 3}, 100)
+        self.assertEqual((0.0, 1.0), (found["litterature"], found["polar"]))
+        self.assertTrue(0 < found["histoire"] < 1)
+        self.assertNotIn("Q9100", found)                                                                         # un nom compte toujours entièrement
+
+    def test_twelve_marks_say_something_of_a_book(self):
+        from server import conseil, reperes
+        self.assertNotIn("litterature", conseil.grid(self.desk(self.library()), list(reperes.TASTES)))
+
+    # ---- ce qui n'est pas proposé de soi-même
+
+    @mock.patch("server.conseil.SWAY", 0)
+    def test_a_tender_subject_waits_to_be_looked_for(self):
+        """Politique, religion, santé, sexualité, violence : jamais d'elle-même ; à qui cherche ce sujet, tous les livres qui en parlent, sans tri selon leur thèse."""
+        from server import livres, oeuvres, offres, rayons
+        for title in ("La gauche et la droite", "Histoire des religions", "Vivre avec un cancer", "Prison, mode d'emploi"):
+            self.assertTrue(oeuvres.tender(title), title)
+        for title in ("La mare au diable", "Voyage au centre de la Terre", "Le Requiem de Mozart"):
+            self.assertFalse(oeuvres.tender(title), title)
+        row = lambda n, title, quiet: [n, title, "", "Un Auteur %d" % n, "essai", "", quiet, 3, "Éditions Inventées", 2020, 200, "fre", ""]
+        shelf = rayons.Shelf.__new__(rayons.Shelf)
+        with mock.patch.object(rayons, "read", lambda name: {"rows": [row(1, "Pour le nucléaire et contre l'impôt", 1), row(2, "Contre le nucléaire et pour l'impôt", 1), row(3, "Un jardin", 0)], "read": "2026-12-30"}):
+            shelf.__init__("livres.json", livres._book, "livre")
+        every = lambda r: True
+        self.assertEqual(["Un jardin"], [o["title"] for o in shelf.pick([], [], [], every, "s")])
+        found = shelf.search("nucléaire", every, "s")
+        self.assertEqual(2, len(found))
+        self.assertEqual({frozenset()}, {frozenset(offres.refusals(o, {"words": "nucléaire"}, NOW())) for o in found})
+        self.assertEqual({"sujet"}, offres.refusals(found[0], {}, NOW()))
+        desk = self.desk(found, {"words": "nucléaire"})
+        self.assertEqual(desk.alone(found[0]), desk.alone(found[1]))                                             # l'un pour, l'autre contre : la même note
+
+    # ---- les catalogues livrés avec l'app
+
+    def test_the_catalogues_were_made_with_this_lexicon(self):
+        """Un lexique changé sans refaire les catalogues relierait de travers."""
+        from server import ecoute, rayons, reperes, sorties
+        for name in ("livres.json", "films.json", "ecoute.json"):
+            data = rayons.read(name)
+            self.assertEqual(reperes.VERSION, data["v"], name)
+            self.assertEqual(len(data["rows"]), len({r[0] for r in data["rows"]}), name)
+        audio = rayons.read("ecoute.json")["rows"]
+        self.assertEqual(set(), {r[12] for r in audio if r[16]} - {"librivox"})                                  # d'une émission, aucun texte de présentation
+        self.assertTrue(all(sorties.SOURCES[s]["audio"] for s in {r[12] for r in audio}))
+        self.assertTrue(all(re.match(r"https://", r[11]) for r in audio))
+        self.assertEqual(len(audio), len(ecoute.shelf().rows))
+        with mock.patch.dict(sorties.SOURCES["college"], {"reuse": False}), mock.patch.dict(ecoute._kept, clear=True):          # un éditeur retire son accord : ses épisodes s'en vont
+            self.assertEqual(sum(r[12] != "college" for r in audio), len(ecoute.shelf().rows))
 
 
 class Collective(unittest.TestCase):
@@ -586,8 +909,8 @@ class ByAI(unittest.TestCase):
         self.assertAlmostEqual(1.0, m.close(m.small(a), m.small(a)), places=6)
 
 
-class Journey(ApiTest):
-    """Le parcours par l'API, avec des comptes inventés : les accords, la séance, les retours, l'effacement (myia.py)."""
+class Members(ApiTest):
+    """Ce qu'il faut pour essayer MyIA par l'API, avec des comptes et des catalogues inventés."""
 
     def setUp(self):
         self._open = mock.patch.dict(os.environ, {"OPIDIA_MYIA": "oui"})
@@ -646,6 +969,10 @@ class Journey(ApiTest):
 
     def allow(self, who=None, **may):
         return (who or self.me).ok("PUT", "/api/myia/preferences", {"may": may})
+
+
+class Journey(Members):
+    """Le parcours d'un membre : les accords, la séance, les retours, l'effacement (myia.py)."""
 
     # ---- la piste musicale
 
@@ -783,7 +1110,8 @@ class Journey(ApiTest):
         self.ask()                                                                                               # la base est prête
         before = {name: sorted(map(str, self.db[name].find())) for name in watched}
         one = self.ask(s=self.s(refs=[{"id": "Q11633", "v": 10}, {"id": "Q8341", "v": -10}]))
-        for n, do in enumerate(("seen", "tried", "tempt", "more", "less", "other")):
+        self.me.ok("POST", "/api/myia/count", {"door": "sortir", "what": "tempt"})
+        for n, do in enumerate(("seen", "tried", "more", "less", "other")):
             self.act({"id": "g%d" % n, "do": do, "card": one["cards"][0]["id"], "v": "yes", "on": "photo"} if do == "tried" else {"id": "g%d" % n, "do": do, "card": one["cards"][0]["id"], "on": "photo"},
                      self.s(one), keep=do in ("seen", "tried"))
         self.assertEqual(before, {name: sorted(map(str, self.db[name].find())) for name in watched})
@@ -819,7 +1147,7 @@ class Journey(ApiTest):
         act, s = {"id": "g1", "do": "less", "card": one["cards"][0]["id"], "on": "photo"}, self.s(one, refs=[{"id": "Q11633", "v": 10}])
         two, again = self.act(act, s), self.act(act, dict(s, acts=[act]))
         self.assertEqual([c["id"] for c in two["cards"]], [c["id"] for c in again["cards"]])
-        self.assertEqual(1, self.db.myia_counts.find_one()["less"])
+        self.assertEqual(1, self.db.myia_counts.find_one()["sortir"]["less"])
 
     def test_undo_restores_and_checks_again(self):
         """« Annuler » remet l'idée d'avant, si elle est toujours possible, et oublie ce qui avait été retenu."""
@@ -852,8 +1180,12 @@ class Journey(ApiTest):
         self.assertIn((one["cards"][2]["id"], "decouverte"), [(c["id"], c["role"]) for c in two["cards"]])
 
     def test_listening_is_another_door(self):
+        """Le temps demandé est celui de ce qu'on va écouter : l'épisode, le livre, ou son premier chapitre."""
+        from server import sorties
         answer = self.ask(door="ecouter", s=self.s(wants=["contes"]), ask={"minutes": 60})
-        self.assertTrue(answer["cards"] and all(c["minutes"] <= 60 and c["src"] == "librivox" and c["url"].startswith("https://archive.org/details/") for c in answer["cards"]))
+        self.assertEqual(3, len(answer["cards"]))
+        for c in answer["cards"]:
+            self.assertTrue(0 < c["offer"]["minutes"] <= 60 and c["offer"]["url"].startswith("https://") and sorties.SOURCES[c["src"]]["audio"])
 
     def test_a_wrong_request_is_refused(self):
         for body, code in (({}, "seed"), ({"s": {"seed": "x"}}, "seed"), ({"s": self.s(wants=["inconnu"])}, "wants"), ({"s": self.s(acts=[{"id": "a", "do": "effacer", "card": "paris:1"}])}, "act"),
@@ -883,11 +1215,11 @@ class Journey(ApiTest):
     def test_what_was_worth_it_becomes_a_taste_with_consent(self):
         self.allow(memory=True)
         one = self.ask(s=self.s(wants=["jazz"]))
-        self.act({"id": "g1", "do": "tried", "card": one["cards"][0]["id"], "v": "yes", "on": "jazz"}, self.s(one), keep=True, alone="no")
+        self.act({"id": "g1", "do": "tried", "card": one["cards"][0]["id"], "v": "yes", "on": "jazz"}, self.s(one), keep=True, found=True)
         mine = self.me.ok("GET", "/api/myia/preferences")
         self.assertEqual([("Quartet de minuit", "yes")], [(x["title"], x["v"]) for x in mine["lived"]])
         self.assertEqual(["lived"], [k["kind"] for k in mine["known"]])
-        self.assertEqual((1, 1, 1), tuple(self.db.myia_counts.find_one()[k] for k in ("tried", "tried_yes", "alone_no")))
+        self.assertEqual((1, 1, 1), tuple(self.db.myia_counts.find_one()["sortir"][k] for k in ("tried", "tried_yes", "found")))
         self.me.ok("PUT", "/api/myia/preferences", {"remove": "g1"})
         self.assertEqual([], self.me.ok("GET", "/api/myia/preferences")["lived"])
 
@@ -1099,7 +1431,10 @@ class Journey(ApiTest):
 
     def test_the_totals_say_nothing_of_anyone(self):
         one = self.ask(s=self.s(refs=[{"id": "Q11633", "v": 10}]))
-        self.act({"id": "g1", "do": "tempt", "card": one["cards"][0]["id"]}, self.s(one))
+        self.act({"id": "g1", "do": "less", "card": one["cards"][0]["id"], "on": "photo"}, self.s(one))
+        for what in ("opened", "tempt"):
+            self.me.ok("POST", "/api/myia/count", {"door": "sortir", "what": what, "card": one["cards"][0]["id"]})
+        self.assertEqual((1, 1, 1), tuple(self.db.myia_counts.find_one()["sortir"][k] for k in ("less", "opened", "tempt")))
         text, account = json.dumps(list(self.db.myia_counts.find()), default=str), self.db.accounts.find_one({"pseudo": self.me.pseudo})
         for private in (self.me.pseudo, str(account["_id"]), "Q11633", one["cards"][0]["id"], "photo"):
             self.assertNotIn(private, text)
@@ -1110,6 +1445,227 @@ class Journey(ApiTest):
         for _ in range(60):
             hit(self.db, "myia-ask|%s" % account, 60, 60)
         self.error((429, "too_many"), self.me.call("POST", "/api/myia/recommend", {"s": self.s(), "ask": {}}))
+
+
+class Doors(Members):
+    """Regarder, lire, écouter : chaque porte répond dès la première visite, tient les limites, et n'affirme que ce qu'elle a vérifié."""
+
+    def setUp(self):
+        super().setUp()
+        from server import cinema, ecrans, rayons
+        self.asked, real = [], rayons.read
+        self._closed = [mock.patch.object(cinema, "_ask", self.offline), mock.patch.object(ecrans, "fetch", self.offline), mock.patch.object(rayons, "read", lambda name: {} if name == "arte.json" else real(name))]
+        for patch in self._closed:
+            patch.start()
+        self.show()
+        self.online()
+
+    def tearDown(self):
+        for patch in self._closed:
+            patch.stop()
+        super().tearDown()
+
+    def offline(self, *args, **more):
+        from server import sorties
+        self.asked.append(args)
+        raise sorties.Unavailable("en panne")
+
+    FILMS = (("Le vent du large", "Ana Cinéaste", "en", ("Q319221",), {}), ("La nuit des masques", "Bo Cinéaste", "en", ("Q959790",), {}), ("Un amour d'été", "Cy Cinéaste", "fr", ("Q1054574",), {}),
+             ("Le roman volé", "Dé Cinéaste", "en", ("Q157443",), {"from": ["Q9200"]}), ("Le grand rire", "Eve Cinéaste", "en", ("Q157443",), {}))
+
+    def show(self):
+        """Trois jours de cinéma : chaque film en VOST à 18 h et 21 h dans le 5e, en VF à 20 h dans le 19e."""
+        global turn
+        from server.db import now
+        turn += 1
+        rooms = [["Salle du Centre", 5, "1 rue inventée", "centre"], ["Salle du Canal", 19, "2 rue inventée", "canal"]]
+        for n in range(3):
+            films = [{"id": "f%d" % i, "title": title, "other": "", "lang": lang, "minutes": 100, "tmdb": str(i), "real": [who], "out": day(0), "fr": day(0), "seances": [
+                [1080, 1180, "vost", 0, "https://exemple.fr/resa/%d" % i, ""], [1200, 1300, "vf", 1, "", ""], [1260, -1360, "vost", 0, "", ""]]} for i, (title, who, lang, _, _) in enumerate(self.FILMS)]
+            self.db.myia_seances.replace_one({"_id": day(n)}, {"_id": day(n), "rooms": rooms, "films": films, "at": now()}, upsert=True)
+        for i, (title, who, lang, genres, more) in enumerate(self.FILMS):
+            self.db.myia_films.replace_one({"_id": "tmdb:%d" % i}, {"_id": "tmdb:%d" % i, "q": "Q80%d" % i, "at": now(), "facts": {"id": "Q80%d" % i, "kind": "film", "year": 2026, "minutes": 100, "genres": list(genres), "real": [], "cast": [], "land": [],
+                                                                                                                            "from": [], "about": [], **more}}, upsert=True)
+        self.db.myia_state.replace_one({"_id": "cinema"}, {"_id": "cinema", "turn": turn * 1000, "checked": now(), "n": len(self.FILMS)}, upsert=True)
+
+    def programme(self, number, title, minutes=60, form="docu", until=9, **more) -> dict:
+        from server.db import now
+        return {"_id": "arte:%s" % number, "src": "arte", "title": title, "sub": "", "form": form, "minutes": minutes, "url": "https://www.arte.tv/fr/videos/%s/" % number, "replay": True, "rating": 0,
+                "until": now() + datetime.timedelta(days=until), "since": now() - datetime.timedelta(days=1), "seen": now(), **more}
+
+    def online(self, *rows):
+        """Ce qu'ARTE a en ligne."""
+        global turn
+        turn += 1
+        self.db.myia_offers.delete_many({"src": "arte"})
+        self.db.myia_offers.insert_many(rows or [self.programme(1, "Les oiseaux de l'île", 50), self.programme(2, "Un orchestre au travail", 80), self.programme(3, "Le peintre et la mer", 52),
+                                                 self.programme(4, "La reine inventée", 117, "film"), self.programme(5, "La nuit des masques", 101, "film")])
+        self.db.myia_state.replace_one({"_id": "arte"}, {"_id": "arte", "turn": turn * 1000}, upsert=True)
+
+    def refused(self, code, **body):
+        self.error((400, "myia_" + code), self.me.call("POST", "/api/myia/recommend", {"s": self.s(), "ask": {}, **body}))
+
+    def test_a_newcomer_gets_three_ideas_everywhere(self):
+        """Sans note, sans accord, sans réponse aux questions."""
+        kinds = {"cinema": {"seance"}, "maison": {"replay", "pret"}, "lire": {"edition"}, "ecouter": {"episode_audio"}}
+        for door, types in kinds.items():
+            with self.subTest(door=door):
+                got = self.ask(door=door, s=self.s(seed="arrivee" + door))
+                self.assertEqual((3, {"moment"}, []), (len(got["cards"]), {c["role"] for c in got["cards"]}, got["known"]))
+                self.assertLessEqual({c["offer"]["type"] for c in got["cards"]}, types)
+                self.assertEqual(3, len({c["k"] for c in got["cards"]}))
+        self.assertEqual([], self.asked)                                                                         # tout était déjà lu : rien n'est demandé pendant qu'on attend
+        self.assertEqual(0, self.db.myia_memory.count_documents({}))
+
+    def test_a_choice_is_kept(self):
+        from server import ecoute, livres
+        for form, kinds in livres.KINDS.items():
+            self.assertLessEqual({c["form"] for c in self.ask(door="lire", ask={"form": form})["cards"]}, set(kinds))
+        short = self.ask(door="ecouter", ask={"form": "podcast", "minutes": 15})
+        self.assertEqual((3, {"podcast"}), (len(short["cards"]), {c["form"] for c in short["cards"]}))
+        self.assertTrue(all(c["offer"]["minutes"] <= 15 for c in short["cards"]))
+        self.assertEqual(set(ecoute.KINDS), set(Person("10.8.0.3").ok("GET", "/api/myia")["kinds"]["ecouter"]))
+        late = self.ask(door="cinema", ask={"days": [day(1)], "version": "vo", "from": 1200})
+        self.assertEqual(3, len(late["cards"]))
+        for c in late["cards"]:
+            self.assertTrue(c["offer"]["start"] >= 1200 and (c["offer"]["version"] in ("vost", "fr")), c["offer"])
+        close = self.ask(door="cinema", ask={"days": [day(1)], "near": 19, "km": 1})
+        self.assertEqual({19}, {c["offer"]["ward"] for c in close["cards"]})
+        for body, code in (({"door": "cinema", "ask": {"form": "roman"}}, "form"), ({"door": "cinema", "ask": {"version": "xx"}}, "version"), ({"door": "maison", "ask": {"where": "ailleurs"}}, "where"), ({"door": "lire", "ask": {"words": "x" * 61}}, "words"),
+                           ({"door": "lire", "ask": {"words": 3}}, "words"), ({"door": "ecouter", "ask": {"minutes": 0}}, "minutes")):
+            with self.subTest(code=code):
+                self.refused(code, **body)
+
+    def test_nothing_on_that_and_nothing_pushed(self):
+        """Aucun film à l'affiche autour de ce nom : elle le dit, et n'en propose de proches que si on veut bien. Aucun ne se fait passer pour ce qu'on cherchait."""
+        s = self.s(wants=["Q480"])
+        first = self.ask(door="cinema", s=s)
+        self.assertEqual(([], [{"id": "Q480", "label": "Don Quichotte"}], 1), (first["cards"], first["absent"], first["close"]))
+        then = self.ask(door="cinema", s=s, close=True)
+        self.assertEqual("Le roman volé", then["cards"][0]["title"])                                             # tiré d'un livre
+        self.assertEqual(("envie", "adapte", True), (then["cards"][0]["role"], then["cards"][0]["wants"][0]["how"], bool(then["cards"][0]["wants"][0]["by"])))
+        self.assertEqual("Don Quichotte", then["absent"][0]["label"])
+        self.assertTrue(self.ask(door="lire", s=s)["cards"][0]["wants"])                                         # des livres en parlent : la même envie, une autre porte
+
+    def test_only_what_was_checked_is_said_to_be_there_tonight(self):
+        """« Gratuit » : ARTE, avec sa date de fin. « Mes abonnements » : elle dit qu'elle ne sait pas. Sans préférence : un film à vérifier est dit tel."""
+        for where in ("gratuit", "abos", "location"):
+            got = self.ask(door="maison", ask={"where": where, "minutes": 120})
+            self.assertEqual({"replay"}, {c["offer"]["type"] for c in got["cards"]})
+            self.assertEqual(where != "gratuit", got.get("note") == "service")
+            for c in got["cards"]:
+                self.assertTrue(c["offer"]["until"]["day"] >= day(8) and c["offer"]["minutes"] <= 120 and c["offer"]["url"].startswith("https://www.arte.tv/fr/"))
+        loans = [c for i in range(6) for c in self.ask(door="maison", s=self.s(seed="untirage%d" % i))["cards"] if c["offer"]["type"] == "pret"]
+        self.assertTrue(loans)
+        self.assertEqual({""}, {c["offer"]["url"] for c in loans})
+
+    def test_when_the_replay_ends_the_card_goes(self):
+        titles = lambda: {c["title"] for i in range(4) for c in self.ask(door="maison", s=self.s(seed="untirage%d" % i), ask={"where": "gratuit", "form": "film"})["cards"]}
+        self.assertEqual({"La reine inventée", "La nuit des masques"}, titles())
+        self.online(self.programme(4, "La reine inventée", 117, "film", until=-1), self.programme(5, "La nuit des masques", 101, "film"))
+        self.assertEqual({"La nuit des masques"}, titles())
+
+    def test_seen_at_the_cinema_is_seen_at_home(self):
+        """« Déjà vu » porte sur le film, pas sur la salle."""
+        self.allow(memory=True)
+        self.db.myia_films.insert_one({"_id": "arte:" + self.key("La nuit des masques"), "q": "Q801", "facts": {"id": "Q801", "kind": "film", "year": 2026, "minutes": 104, "genres": ["Q959790"]}})
+        self.online()
+        s = self.s(wants=["Q801"])
+        self.page("Q801", "La nuit des masques", roles=["film"])
+        one = self.ask(door="cinema", s=s)
+        self.assertEqual("La nuit des masques", one["cards"][0]["title"])
+        self.act({"id": "g1", "do": "seen", "card": one["cards"][0]["id"]}, self.s(one, wants=["Q801"]), door="cinema", keep=True)
+        for i in range(5):
+            home = self.ask(door="maison", s=self.s(seed="untirage%d" % i), ask={"where": "gratuit"})
+            self.assertNotIn("La nuit des masques", self.titles(home))
+        self.assertIn("La nuit des masques", {t for i in range(5) for t in self.titles(self.ask(self.person(), door="maison", s=self.s(seed="untirage%d" % i), ask={"where": "gratuit"}))})
+
+    def key(self, title) -> str:
+        from server import sorties
+        return sorties.title_key(title)
+
+    def test_a_subject_is_looked_for_and_not_kept(self):
+        """« Un sujet à comprendre » sert à cette réponse. Il n'est écrit nulle part."""
+        got = self.ask(door="lire", ask={"words": "intelligence artificielle"})
+        self.assertEqual(3, len(got["cards"]))
+        for c in got["cards"]:
+            self.assertIn("intelligence artificielle", (c["title"] + " " + c["sub"]).lower())
+        for name in self.db.list_collection_names():
+            self.assertNotIn("intelligence artificielle", json.dumps(list(self.db[name].find({}, {"titles": 0, "pages": 0})), default=str, ensure_ascii=False).lower(), name)
+
+    def test_opening_a_link_is_not_liking(self):
+        """Un total par porte. Rien de plus, et le classement ne le lit pas."""
+        before = self.ask(door="lire")
+        for what in ("opened", "tempt"):
+            self.assertEqual({"ok": True}, self.me.ok("POST", "/api/myia/count", {"door": "lire", "what": what}))
+        self.assertEqual({"opened": 1, "tempt": 1}, {k: self.db.myia_counts.find_one()["lire"][k] for k in ("opened", "tempt")})
+        self.assertEqual([c["id"] for c in before["cards"]], [c["id"] for c in self.ask(door="lire")["cards"]])
+        for wrong in ({"door": "lire"}, {"door": "lire", "what": "liked"}, {"door": "ailleurs", "what": "opened"}):
+            self.assertEqual(400, self.me.call("POST", "/api/myia/count", wrong)[0])
+        with mock.patch.dict(os.environ, {"OPIDIA_MYIA": "non"}):
+            self.error((404, "address"), self.me.call("POST", "/api/myia/count", {"door": "lire", "what": "opened"}))
+        self.assertEqual(401, Person("10.8.0.4").call("POST", "/api/myia/count", {"door": "lire", "what": "opened"})[0])
+
+    def test_another_idea_keeps_the_others_behind_every_door(self):
+        for door in ("cinema", "maison", "lire", "ecouter"):
+            with self.subTest(door=door):
+                one = self.ask(door=door)
+                ids = [c["id"] for c in one["cards"]]
+                two = self.act({"id": "g" + door, "do": "other", "card": ids[1]}, self.s(one), door=door)
+                self.assertEqual([ids[0], ids[2]], [two["cards"][0]["id"], two["cards"][2]["id"]])
+                self.assertNotIn(ids[1], [c["id"] for c in two["cards"]])
+
+    # ---- relire les sources
+
+    def test_the_guide_does_not_erase_the_replay(self):
+        """Un film passe ce soir et reste en ligne un mois : le guide dit l'heure, la page des films dit jusqu'à quand. L'une n'efface pas l'autre, dans les deux sens."""
+        from server import ecrans
+        from server.db import now
+        t = now().replace(microsecond=0)
+        iso = lambda hours: (t + datetime.timedelta(hours=hours)).isoformat().replace("+00:00", "Z")
+        page = lambda kind, start, end, coming: {"programId": "9", "title": "La reine inventée", "url": "/fr/videos/9/", "genre": {"label": "Cinéma"}, "geoblocking": {"code": "DE_FR"}, "duration": 117 * 60, "kind": {"code": "SHOW"},
+                                                 "availability": {"type": kind, "start": iso(start), "end": iso(end), "upcomingDate": iso(coming)}}
+        guide, films, soon = page("LIVESTREAM_TV", -1, 1, -0.9), page("VOD", -24, 700, -24), page("VOD", -24, 700, 3)
+        self.assertIsNone(ecrans.programme(films)["air"])                                                        # l'heure de mise en ligne n'est pas celle d'une diffusion
+        self.assertEqual(t + datetime.timedelta(hours=3), ecrans.programme(soon)["air"])
+        self.assertEqual(t - datetime.timedelta(hours=1), ecrans.programme(guide)["air"])
+        a, b = ({**ecrans.programme(x), "seen": t} for x in (films, guide))
+        for one, two in ((a, b), (b, a)):
+            both = ecrans.joined(one, two, t)
+            self.assertEqual((True, t + datetime.timedelta(hours=700)), (both["replay"], both["until"]))
+        self.assertEqual(False, ecrans.joined({}, b, t)["replay"])
+        self.assertEqual(t + datetime.timedelta(hours=3), ecrans.joined({**a, "air": t + datetime.timedelta(hours=9)}, {**ecrans.programme(soon), "seen": t}, t)["air"])          # la prochaine diffusion
+        with mock.patch.object(ecrans, "fetch", lambda path: [guide] if "guide" in path else [films]), mock.patch.object(ecrans, "know", lambda db: None):
+            for n in range(3):
+                self.db.myia_state.update_one({"_id": "arte"}, {"$unset": {"lease": ""}})
+                self.assertEqual(1, ecrans.refresh(self.db)["read"])
+        row = self.db.myia_offers.find_one({"_id": "arte:9"})
+        self.assertEqual((True, t + datetime.timedelta(hours=700)), (row["replay"], row["until"]))
+
+    def test_one_page_at_a_time_for_the_whole_site(self):
+        """ARTE demande du temps entre deux pages : dix visites en même temps n'en font lire qu'une."""
+        from server import ecrans
+        read = []
+        with mock.patch.object(ecrans, "fetch", lambda path: read.append(path) or []), mock.patch.object(ecrans, "know", lambda db: None):
+            for _ in range(10):
+                self.assertEqual(0, self.me.ok("POST", "/api/myia/refresh", {"door": "maison"})["left"])
+        self.assertEqual(1, len(read))
+        self.assertGreaterEqual(ecrans.PAUSE, 42)
+
+    def test_a_source_that_fails_empties_nothing(self):
+        before = {name: self.db[name].count_documents({}) for name in ("myia_seances", "myia_offers", "myia_films")}
+        self.db.myia_seances.update_many({}, {"$set": {"at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=20)}})
+        for door in ("cinema", "maison"):
+            self.me.ok("POST", "/api/myia/refresh", {"door": door})
+        self.assertEqual(before, {name: self.db[name].count_documents({}) for name in before})
+        self.assertEqual(3, len(self.ask(door="cinema")["cards"]))
+        self.me.ok("POST", "/api/myia/refresh", {"door": "cinema"})
+        self.assertEqual(2, len(self.asked))                                                                     # une demande à chacun, puis on attend avant de redemander
+
+    def test_a_day_too_old_is_not_shown(self):
+        self.db.myia_seances.update_many({}, {"$set": {"at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=40)}})
+        self.db.myia_state.update_one({"_id": "cinema"}, {"$inc": {"turn": 1}})
+        self.assertEqual([], self.ask(door="cinema")["cards"])
 
 
 if __name__ == "__main__":

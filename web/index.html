@@ -351,7 +351,7 @@ html[lang="fr"] .en-only{display:none}
 <details class="faq" id="q-5"><summary><span><span>Who will MyAI</span> <span>work for?</span></span></summary><div class="detail">
         <p class="mf-b">For you.</p>
         <p>Your favourite singer gets a majority of −10. You gave them +10. The day they play in your city, whom should your AI trust?</p>
-        <p>You. Pioneers are testing a first version of MyAI: going out in Paris, listening to a book. With your agreement, it relies on your opinions to advise you. You will be able to choose an open source model, change its settings or switch to another one and keep your preferences.</p>
+        <p>You. Pioneers are testing a first version of MyAI: something to watch, read or listen to, and going out in Paris. With your agreement, it relies on your opinions to advise you. You will be able to choose an open source model, change its settings or switch to another one and keep your preferences.</p>
         <p class="mf-say">No one can buy a place in your recommendations.</p>
         <div class="op-how"><span class="op-label">How?</span><a href="#personal-ai">An intelligence of your own</a><a href="#open-source">The right to verify</a><a href="#anonymous">The right to anonymity</a></div></div></details>
     <a class="read after" href="#pillars"><span>Explore the seven pillars</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
@@ -844,33 +844,21 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 @media (max-width:480px){.rate5 [data-lv]{--d:46px}}
 @media (max-width:350px){.rate5 [data-lv]{--d:42px} .app .none{gap:6px;padding-right:10px;font-size:.76rem} .app .none i{width:26px;height:26px} .deck-row{gap:4px} .app .skip{padding:0;font-size:.76rem} .app .undo{width:34px;height:34px} .sub-nav button{font-size:.8rem}}
 /* Hot spots, the third screen of Popularity: a map with one box per topic, grouped by category. The size of a box is its number of new ratings;
-   its colour is the general opinion of those ratings, in five degrees: the colours of the five ratings (data-lv). Each group and each box is
-   a container: a title or a text that no longer fits goes away. */
+   its colour is the general opinion of those ratings, in five degrees: the colours of the five ratings (data-lv). app/carte.js cuts and measures every
+   line: nothing wraps or hides here. The same rules as in the app (web/app/app.css, .hm). */
 .hm-c[data-lv],.hm-sc u[data-lv]{--hc:var(--z);--ht:var(--on)}
 .app-body>.hm-per{margin-bottom:8px}
-.hm{position:relative;aspect-ratio:100/116;margin:0 -2px 6px}
-.hm-g{position:absolute;container-type:size;display:flex;flex-direction:column;padding:0 2px 3px}
-.hm-h{display:flex;flex:none;align-items:center;justify-content:space-between;gap:6px;height:17px;margin:0;padding:0 2px;overflow:hidden;color:var(--muted);font-size:.58rem;font-weight:700;letter-spacing:.07em;line-height:17px;text-transform:uppercase;white-space:nowrap}
-.hm-h span{min-width:0;overflow:hidden;text-overflow:ellipsis} .app button.hm-h{position:relative;z-index:1;width:100%;height:26px;border:0;background:none;font-family:inherit;line-height:26px;text-align:left;overflow:visible;cursor:pointer} .app button.hm-h::after{content:"";position:absolute;inset:-8px 0} .app .hm-h svg{flex:none;width:17px;height:17px;padding:3px;border-radius:50%;background:var(--panel);color:var(--ink);stroke-width:3}
+.hm{position:relative;margin:0 -2px 6px}
+.hm-g{position:absolute;display:flex;flex-direction:column;padding:0 2px 3px}
+.app button.hm-h{position:relative;z-index:1;display:flex;flex:none;align-items:center;justify-content:space-between;gap:6px;width:100%;height:26px;margin:0;padding:0 2px;border:0;background:none;color:var(--muted);font-family:inherit;font-size:.58rem;font-weight:700;letter-spacing:.07em;line-height:26px;text-align:left;text-transform:uppercase;white-space:nowrap;cursor:pointer} .app button.hm-h::after{content:"";position:absolute;inset:-8px 0}
+.hm-h span{min-width:0;overflow:hidden;text-overflow:ellipsis} .app .hm-h svg{flex:none;width:17px;height:17px;padding:3px;border-radius:50%;background:var(--panel);color:var(--ink);stroke-width:3}
 .hm-in{position:relative;flex:1;min-height:0}
-.hm-c{position:absolute;container-type:size;margin:0;padding:0;border:1px solid var(--paper);border-radius:4px;background:var(--hc);color:var(--ht);font:inherit;line-height:1.12;text-align:left;overflow:hidden;cursor:pointer}
-.hm-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:100%;padding:4px 5px}
-.hm-t b{display:-webkit-box;flex:none;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-width:100%;overflow:hidden;font-size:.72rem;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere;hyphens:auto}
-.hm-t small{flex:none;font-size:.7rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hm-c{position:absolute;margin:0;padding:0;border:1px solid var(--paper);border-radius:5px;background:var(--hc);color:var(--ht);line-height:1.12;overflow:hidden;cursor:pointer}
+.hm-p{position:absolute;inset:0;display:block;padding:4px 5px 3px;text-align:left} .hm-p>b,.hm-p>em,.hm-p>small{display:block;font-family:var(--sans);letter-spacing:0;white-space:nowrap} .hm-p>b{margin-bottom:2px;font-weight:700;line-height:1.14} .hm-p>b span{display:block}
+.hm-p>em,.hm-p>small{font-size:.6875rem;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;line-height:.84375rem} .hm-p>em{font-weight:700}
 .hm-c:hover{filter:brightness(.95)} .hm-c:focus-visible{z-index:1;outline:2px solid var(--ink);outline-offset:-3px}
-.hm-t:has(img){display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:3px 5px;padding-right:4px} .hm-t:has(img) b{grid-column:1/-1}
-.hm-t img{place-self:end;width:auto;height:100%;min-height:0;max-height:min(100cqw - 50px,92px);border-radius:50%;aspect-ratio:1;object-fit:cover;object-position:50% 15%}
-.hm-t .logo{padding:14%;background:#fff;object-fit:contain;object-position:50%}   /* a logo: whole, in a white circle */
-@container (max-width:103px) and (min-height:112px){.hm-t:has(img){grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)} .hm-t img{max-height:calc(100cqw - 14px)}}   /* a narrow, tall box: the photo under the figure */
-@container (min-width:104px) and (min-height:66px){.hm-t b{font-size:.82rem} .hm-t small{font-size:.76rem}}
-@container (max-height:61px){.hm-t b{-webkit-line-clamp:2}}
-@container (max-height:48px){.hm-t b{display:block;white-space:nowrap;text-overflow:ellipsis}}
-@container (max-height:35px){.hm-t{gap:0;padding-block:2px}}
-@container (max-height:29px){.hm-t{flex-direction:row;align-items:baseline;gap:6px;padding-block:3px} .hm-t b{flex:1 1 auto;min-width:0}}   /* a low box: the name and the change on one line */
-@container (max-height:29px) and (max-width:89px){.hm-t b{display:none}}
-@container (max-width:54px){.hm-t{padding-inline:3px} .hm-t b{display:none} .hm-t small{font-size:.62rem}}
-@container (max-width:42px){.hm-t small{display:none}}
-@container (max-height:18px){.hm-t{display:none}}
+.hm-f{position:absolute;right:4px;bottom:3px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:color-mix(in srgb,var(--ht) 16%,transparent);font-weight:800} .hm-f i{grid-area:1/1;font-style:normal;line-height:1} .app .hm-f img{grid-area:1/1;display:block;width:100%;height:100%;background:var(--hc);object-fit:cover;object-position:50% 15%} .app .hm-f .logo{padding:14%;background:#fff;object-fit:contain;object-position:50%}   /* a logo: whole, in a white circle */
+.app .hm-key{margin:0 0 8px;color:var(--muted);font-size:.7rem;line-height:1.35}
 .hm-lg{display:flex;align-items:center;gap:9px;min-height:44px;margin:0;color:var(--muted);font-size:.7rem}
 .hm-sc{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums} .hm-sc i{display:flex;gap:1px} .hm-sc u{width:11px;height:9px;border-radius:1px;background:var(--hc)}
 .hm-two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:14px 0 10px}
@@ -1541,6 +1529,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
   <header class="page-head"><h1 tabindex="-1">Join</h1><p class="from" id="su-from" data-live></p></header>
   <div class="page-body">
     <div class="su-back" id="su-back" hidden><p>One passkey is enough for all your communities. Then you go back to where you were.</p></div>
+    <div class="su-back" id="su-talk" hidden><p>The discussion of this article opens right after.</p></div>
     <aside class="su-note" id="su-note" hidden>
       <p data-only="test"><b>This sign-up is only for the tests.</b> A 6-digit code is enough for now.</p>
       <p><b>Opidia opens in three phases.</b></p>
@@ -2058,10 +2047,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.21</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.22</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span></div></div>
 
+<script src="app/carte.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -2128,7 +2118,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Does an article deserve more readers? Give it a ▲. A ▼ says it deserves less room.": "Un article mérite plus de lecteurs ? Donnez-lui un ▲. Le ▼ indique qu’il mérite moins de place.",
     "The answers shown here are examples. Pioneers are testing a first version of MyAI in the app.": "Les réponses affichées ici sont des exemples. Les pionniers essaient une première version de MyIA dans l’application.",
     "Try it without an account. The topics come from Wikipedia. The figures, the comments and the news headlines are fictional. Nothing you try here changes the results of the pilot.": "Essayez sans compte. Les sujets viennent de Wikipédia. Les chiffres, les commentaires et les titres d’actualité sont fictifs. Vos essais ne changent rien aux résultats du pilote.",
-    "You. Pioneers are testing a first version of MyAI: going out in Paris, listening to a book. With your agreement, it relies on your opinions to advise you. You will be able to choose an open source model, change its settings or switch to another one and keep your preferences.": "À vous. Les pionniers essaient une première version de MyIA : sortir à Paris, écouter un livre. Avec votre accord, elle s’appuie sur vos avis pour vous conseiller. Vous pourrez choisir un modèle open source, modifier ses réglages ou en changer en gardant vos préférences.",
+    "You. Pioneers are testing a first version of MyAI: something to watch, read or listen to, and going out in Paris. With your agreement, it relies on your opinions to advise you. You will be able to choose an open source model, change its settings or switch to another one and keep your preferences.": "À vous. Les pionniers essaient une première version de MyIA : regarder, lire, écouter, sortir à Paris. Avec votre accord, elle s’appuie sur vos avis pour vous conseiller. Vous pourrez choisir un modèle open source, modifier ses réglages ou en changer en gardant vos préférences.",
     "Your favourite singer gets a majority of −10. You gave them +10. The day they play in your city, whom should your AI trust?": "Votre chanteur préféré récolte une majorité de −10. Vous lui avez donné +10. Le jour où il passe dans votre ville, à qui votre IA devrait-elle se fier ?",
     "Who will MyAI": "Pour qui travaillera",
     "A free mind can also look for contradiction.": "Un esprit libre peut aussi chercher la contradiction.",
@@ -2455,10 +2445,10 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "None over this period.": "Aucun sur cette période.",
     "Reading the map": "Lire la carte",
     "Colour: the general opinion over the period, in five degrees (majority judgment).": "Couleur : l'avis général sur la période, en cinq degrés (jugement majoritaire).",
-    "Figure: the average of the ratings.": "Chiffre : la moyenne des notes.",
     "Size of the box: the number of ratings.": "Taille de la case : le nombre de notes.",
     "Tap a box to see the details.": "Touchez une case pour voir le détail.",
-    "{0}: {1} ratings, {2}, average {3}": "{0} : {1} notes, {2}, moyenne {3}",
+    "{0}: {1}, {2}": "{0} : {1}, {2}",
+    "Size: number of ratings · Colour: general opinion": "Taille : nombre de notes · Couleur : avis général",
     "sub.topics": "La Une",
     "Blog": "Blogue",
     "Rate one card at a time.": "Notez une carte à la fois.",
@@ -3360,6 +3350,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "ID document": "Pièce d'identité",
     "Without the check that is asked, your ratings and your data are erased.": "Sans la vérification demandée, vos notes et vos données sont effacées.",
     "Create my passkey": "Créer ma clé d'accès",
+    "The discussion of this article opens right after.": "La discussion de cet article s’ouvre juste après.",
     "One passkey is enough for all your communities. Then you go back to where you were.": "Une seule clé suffit pour toutes vos communautés. Ensuite, vous revenez là où vous étiez.",
     "Without an e-mail, Opidia cannot give a lost account back. If you lose the device that keeps your passkey and the passkey is not backed up, you will have to create a new account.": "Sans e-mail, Opidia ne peut pas vous rendre un compte perdu. Si vous perdez l'appareil qui garde votre clé d'accès et qu'elle n'est pas sauvegardée, il faudra créer un nouveau compte.",
     "Not now, I keep reading": "Pas maintenant, je continue à lire",
@@ -4146,6 +4137,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     $('su-note').hidden = step !== 'su-key' && step !== 'su-code';      /* the three phases are read before creating the account; they do not push the questions down the screen */
     $('su-why').hidden = $('su-later').hidden = SU.phase === 'test';
     $('su-back').hidden = $('su-note').hidden || suMark('opidia-back') !== '#groupes';      /* sent here by a community: say what the passkey is for, and where one goes next */
+    $('su-talk').hidden = $('su-note').hidden || suMark('opidia-back').indexOf('#link/') !== 0;      /* the link of a discussion, opened without being signed in */
   }
   function suMark(name, value) {   /* a mark that lives as long as the tab; read with no value, removed with '' */
     try { if (value === undefined) return sessionStorage.getItem(name) || ''; if (value) sessionStorage.setItem(name, value); else sessionStorage.removeItem(name); } catch (err) {}
@@ -5585,88 +5577,34 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   }
 
   /* ---------- Hot spots, the third screen of Popularity: a map of the topics that received the most new ratings over the period.
-     One box per topic, grouped by category. The size of a box is the number of ratings it received over the period; its colour is the general
-     opinion of those ratings (their median: five degrees, from "Very negative" to "Very positive", the colours of the five ratings); its figure
-     is their average. The word comes first. Topics and people are never on the same map.
-     The photo takes the room left under the name, beside the figure: it hides nothing, and the colour stays around it (hotPic).
-     The average, and not a percentage of the pop score: it means the same thing with three ratings or three million, so the app can show it too.
-     The same screen exists in the app after sign-up (web/app/app.js, #hot),
-     where it only shows real ratings. ---------- */
-  var HOT_GROUPS = 6, HOT_EACH = 3, HOT_MORE = 12, HOT_PER = { d: ['D', '24 h'], w: ['W', '7 days'], m: ['M', '30 days'] }, HOT_W = 100;
-  var HOT_MIN = 0.22, HOT_GMIN = 0.12, HOT_CAP = 5.5;   /* the smallest box, as a share of its group; the smallest group, as a share of the map; the largest average of a period in the sample */
-  /* A map that can be read. The box is cut in two, again and again, until each value has its rectangle: the area of a rectangle is the share
-     of its value, and the values stay in order, the largest at the top left. Every way of cutting is tried. The one whose boxes read best wins
-     (the sum of what leaf answers); between equals, the one with the best shapes overall. This is fine for a few values (six groups of three boxes:
-     a few thousand tries); the usual "squarified" method is faster but leaves slivers too thin for a name.
-     list: [{ v }], the largest first. leaf(item, w, h) says how a rectangle of that size reads: { fit: 0 to 1, bad: how far from a good shape }.
-     Returns { fit, bad, set }; place() then writes x, y, w and h on each item, and what leaf answered as item.read. */
-  function cut(list, x, y, w, h, leaf) {
-    var sums = [0], k;
-    for (k = 0; k < list.length; k++) sums.push(sums[k] + list[k].v);
-    function go(lo, hi, x, y, w, h) {
-      var best = null, i, dir, s, a, b, fit, bad;
-      if (hi - lo === 1) { a = leaf(list[lo], w, h); return { fit: a.fit, bad: a.bad, set: [[lo, x, y, w, h, a]] }; }
-      for (i = lo + 1; i < hi; i++) {
-        s = (sums[i] - sums[lo]) / (sums[hi] - sums[lo]);
-        for (dir = 0; dir < 2; dir++) {   /* side by side, then one above the other */
-          a = dir ? go(lo, i, x, y, w, h * s) : go(lo, i, x, y, w * s, h);
-          b = dir ? go(i, hi, x, y + h * s, w, h * (1 - s)) : go(i, hi, x + w * s, y, w * (1 - s), h);
-          fit = a.fit + b.fit; bad = a.bad + b.bad;
-          if (!best || fit > best.fit + 1e-9 || (fit > best.fit - 1e-9 && bad < best.bad)) best = { fit: fit, bad: bad, set: a.set.concat(b.set) };
-        }
-      }
-      return best;
-    }
-    return go(0, list.length, x, y, w, h);
-  }
-  function place(list, res) { res.set.forEach(function (o) { var it = list[o[0]]; it.x = o[1]; it.y = o[2]; it.w = o[3]; it.h = o[4]; it.read = o[5]; }); }
-  /* How a box of w by h pixels reads: the share of the name it can show (0 to 1), with its figure. The style sheet writes the name above the figure,
-     on up to three lines, or beside it when the box is low; a letter is about 6.4 pixels wide and a line 13 pixels tall. The best shape is almost square. */
-  function hotFit(w, h, letters) {
-    var lines = h >= 64 ? 3 : h >= 51 ? 2 : h >= 32 ? 1 : 0, above = w < 58 ? 0 : lines * (w - 12) / 6.4 * (lines > 1 ? 0.8 : 1), beside = h < 21 || w < 92 ? 0 : (w - 66) / 6.4;
-    /* fourteen letters are enough to know a name; the square root makes one box that cannot be read cost more than two that are cut short */
-    return { fit: Math.sqrt(Math.max(0, Math.min(1, Math.max(above, beside) / Math.min(letters, 14)))), bad: Math.abs(Math.log(w / h / 1.1)) };
-  }
-  /* Is there room for a photo under the name? It takes 28 pixels in height: below that, nobody can be recognised. */
-  function hotPic(w, h, letters) {
-    var lines = Math.max(1, Math.min(3, Math.ceil(letters * (w >= 104 && h >= 66 ? 7.4 : 6.5) / (w - 10)))), left = h - 12 - lines * (w >= 104 && h >= 66 ? 15 : 13);
-    return w < 104 && h >= 112 ? w >= 56 && left >= 46 : w >= 78 && left >= 28;   /* a narrow, tall box: the photo goes under the figure */
-  }
-  /* The whole map: groups: [{ v, rows: [{ v, len }] }], both lists with the largest first; len is the number of letters of a name.
-     px: the width of the map on the screen, in pixels; H: its height, when its width is HOT_W. Each group has a title, 17 pixels tall. */
-  function hotLayout(groups, px, H) {
-    var f = px / HOT_W;
-    place(groups, cut(groups, 0, 0, HOT_W, H, function (g, w, h) {
-      var iw = Math.max(w - 4 / f, 0.1), ih = Math.max(h - 20 / f, 0.1);
-      var r = cut(g.rows, 0, 0, iw, ih, function (o, cw, ch) { return hotFit(cw * f, ch * f, o.len); });
-      r.iw = iw; r.ih = ih;
-      return r;
-    }));
-    groups.forEach(function (g) { place(g.rows, g.read); });
-    return groups;
-  }
+     One box per topic, grouped by category. The size of a box is the number of ratings it received over the period, written in it; its colour is
+     the general opinion of those ratings (their median: five degrees, from "Very negative" to "Very positive", the colours of the five ratings),
+     with its word. Topics and people are never on the same map. The place of each box and what it shows come from app/carte.js, the file of the
+     app: the same screen exists after sign-up (web/app/app.js, #hot), where it only shows real ratings and hides the results that could give away
+     the rating of one person. The sample always has enough ratings: nothing is hidden here. ---------- */
+  var HOT_GROUPS = 6, HOT_EACH = 3, HOT_MORE = 12, HOT_PER = { d: ['D', '24 h'], w: ['W', '7 days'], m: ['M', '30 days'] };
+  var HOT_CAP = 5.5, mapped = 0;   /* the largest average of a period in the sample; the width the map was drawn for */
   /* Sample data: the general opinion that goes with the average of a period, as a place in LEVELS (0 is "Very negative", 4 "Very positive").
      The app after sign-up does not guess: it takes the median of the ratings of the period (server/topics.py, hot). */
   function hotWord(m) {
     var a = Math.abs(m);
     return a < 1 ? 2 : m < 0 ? (a < 4 ? 1 : 0) : (a < 4 ? 3 : 4);
   }
-  function hotBox(o, w, h) { return 'left:' + (o.x / w * 100).toFixed(2) + '%;top:' + (o.y / h * 100).toFixed(2) + '%;width:' + (o.w / w * 100).toFixed(2) + '%;height:' + (o.h / h * 100).toFixed(2) + '%'; }
   function hotRows(list) {
     return list.length ? '<ol class="hm-l">' + list.map(function (o) {
       return '<li><button type="button" data-act="open" data-id="' + o.t.id + '" data-raw><span>' + esc(L(o.t, 'name')) + '</span><i class="vd" data-lv="' + LEVELS[o.i] + '">' + esc(tr(LNAME[o.i])) + '</i></button></li>';
     }).join('') + '</ol>' : '<p class="hint">None over this period.</p>';
   }
   function viewSpots() {
-    var one = S.hgrp, k = HOT_PER[S.hot][0], by = {}, list = [], sum = 0, groups, px = Math.max(240, body.clientWidth - 24), H;
+    var one = S.hgrp, k = HOT_PER[S.hot][0], by = {}, list = [], groups, W = Math.max(240, body.clientWidth - 20), H;
     /* The six busiest categories over the period, each with its three topics that received the most ratings (as the ranking of the app
-       shows the first three of each category). A box or a group never gets too small to be read and touched: HOT_MIN and HOT_GMIN.
-       In the sample, what the ratings of a period add to the pop score, divided by their number, is their average.
-       It is kept within HOT_CAP: with hundreds of ratings, an average never comes near the ends of the scale. */
+       shows the first three of each category). In the sample, what the ratings of a period add to the pop score, divided by their number,
+       is their average. It is kept within HOT_CAP: with hundreds of ratings, an average never comes near the ends of the scale. */
     TOPICS.forEach(function (t) {
       if (t.kind !== S.kind || one && t.grp !== one) return;
-      var s = stats(t, 'world'), n = s['nw' + k], m = Number(Math.max(-HOT_CAP, Math.min(HOT_CAP, s['ch' + k] / Math.max(1, n))).toFixed(1));
-      (by[t.grp] || (by[t.grp] = { grp: t.grp, rows: [] })).rows.push({ t: t, len: L(t, 'name').length, n: n, m: m, i: hotWord(m) });
+      var s = stats(t, 'world'), n = s['nw' + k], m = Number(Math.max(-HOT_CAP, Math.min(HOT_CAP, s['ch' + k] / Math.max(1, n))).toFixed(1)), i = hotWord(m), p = photo(t.wiki), src = p && (p[3] || p[0]) || '';
+      (by[t.grp] || (by[t.grp] = { grp: t.grp, rows: [] })).rows.push(CARTE.cell({ t: t, m: m, i: i, id: t.id, title: L(t, 'name'), person: S.kind !== 'topics', n: n, word: tr(LNAME[i]), neutral: i === 2, count: nrat(n),
+        image: src, logo: /\.svg/.test(src) || S.kind === 'topics' && /\.png/.test(src) }));
     });
     groups = Object.keys(by).map(function (sec) {
       var g = by[sec];
@@ -5675,29 +5613,20 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       g.n = g.rows.reduce(function (acc, o) { return acc + o.n; }, 0);
       return g;
     }).sort(function (a, b) { return b.n - a.n; }).slice(0, HOT_GROUPS);
-    groups.forEach(function (g) {
-      list = list.concat(g.rows);
-      g.v = 0;
-      g.rows.forEach(function (o) { o.v = Math.max(o.n, g.n * (one ? Math.min(HOT_MIN, 0.6 / g.rows.length) : HOT_MIN)); g.v += o.v; });
-      sum += g.v;
-    });
-    groups.forEach(function (g) { g.v = Math.max(g.v, sum * HOT_GMIN); });
-    /* A little taller than wide; taller still in a narrow frame, so that each box keeps room for a name and a photo (about 11,000 square pixels) */
-    H = HOT_W * Math.max(1.16, Math.min(2, 11000 * list.length / (px * px)));
-    hotLayout(groups.sort(function (a, b) { return b.v - a.v; }), px, H);
+    groups.forEach(function (g) { list = list.concat(g.rows); });
+    H = CARTE.lay(groups, W, 0, one ? 0 : 26, !!one); mapped = body.clientWidth;
     var map = groups.map(function (g) {
-      return '<section class="hm-g" style="' + hotBox(g, HOT_W, H) + '" aria-label="' + esc(gname(g.grp)) + '">' + (one ? '' : '<button type="button" class="hm-h" data-act="' + (g.more ? 'hgrp' : 'rgo') + '" data-v="' + g.grp + '" aria-label="' + esc(tr('{0}: see more', gname(g.grp))) + '" data-raw><span>' + esc(gname(g.grp)) + '</span>' + ico('more') + '</button>') + '<div class="hm-in">' +
+      return '<section class="hm-g" style="' + CARTE.box(g, W, H) + '" aria-label="' + esc(gname(g.grp)) + '">' + (one ? '' : '<button type="button" class="hm-h" data-act="' + (g.more ? 'hgrp' : 'rgo') + '" data-v="' + g.grp + '" aria-label="' + esc(tr('{0}: see more', gname(g.grp))) + '" data-raw><span>' + esc(gname(g.grp)) + '</span>' + ico('more') + '</button>') + '<div class="hm-in">' +
         g.rows.map(function (o) {
-          var name = esc(L(o.t, 'name')), txt = sg(o.m, 1), p = hotPic(o.w * px / HOT_W, o.h * px / HOT_W, o.len) && photo(o.t.wiki);
-          return '<button type="button" class="hm-c" data-act="open" data-id="' + o.t.id + '" data-lv="' + LEVELS[o.i] + '" style="' + hotBox(o, g.read.iw, g.read.ih) + '" aria-label="' + esc(tr('{0}: {1} ratings, {2}, average {3}', L(o.t, 'name'), num(o.n), tr(LNAME[o.i]), txt)) + '" data-raw><span class="hm-t"><b>' + name + '</b><small>' + txt + '</small>' + (p ? '<img' + (/\.svg|\.png/.test(p[3] || p[0]) && (S.kind === 'topics' || /\.svg/.test(p[3] || p[0])) ? ' class="logo"' : '') + ' src="' + esc(p[3] || p[0]) + '" alt="" referrerpolicy="no-referrer" data-wiki="' + esc(o.t.wiki) + '">' : '') + '</span></button>';
+          return '<button type="button" class="hm-c" data-act="open" data-id="' + o.id + '" data-lv="' + LEVELS[o.i] + '" style="' + CARTE.box(o, g.read.iw, g.read.ih) + '" aria-label="' + esc(tr('{0}: {1}, {2}', o.title, o.count, o.word)) + '" data-raw><span class="hm-p">' + CARTE.inside(o, '', ' data-wiki="' + esc(o.t.wiki) + '"') + '</span></button>';
         }).join('') + '</div></section>';
     }).join('');
     /* The two lists leave "Neutral" out: it is neither positive nor negative. The word decides first, then the average. */
     var up = list.filter(function (o) { return o.i > 2; }).sort(function (a, b) { return b.i - a.i || b.m - a.m || b.n - a.n; }).slice(0, 3);
     var down = list.filter(function (o) { return o.i < 2; }).sort(function (a, b) { return a.i - b.i || a.m - b.m || b.n - a.n; }).slice(0, 3);
     return (one ? '<button type="button" class="lnk back" data-act="hgrp" data-v="">← <span>Hot spots</span></button><h4 class="h4" data-raw>' + esc(gname(one)) + '</h4>' : '<div class="bar">' + kindSeg() + '</div>') + '<div class="chips hm-per" role="group" aria-label="Period">' + ['d', 'w', 'm'].map(function (p) { return chip('hot', p, HOT_PER[p][1], S.hot === p); }).join('') + '</div>' +
-      '<p class="hint hm-ex">Sample figures, invented for this preview.</p>' +     /* above the map: a capture of the map always carries it */
-      '<div class="hm" style="aspect-ratio:100/' + H.toFixed(1) + '" role="group" aria-label="Hot spots">' + map + '</div>' +
+      '<p class="hint hm-ex">Sample figures, invented for this preview.</p><p class="hm-key">Size: number of ratings · Colour: general opinion</p>' +     /* above the map: a capture of the map always carries them */
+      '<div class="hm" style="height:' + H + 'px" role="group" aria-label="Hot spots">' + map + '</div>' +
       '<p class="hm-lg"><span class="hm-sc" data-raw><span>' + esc(tr('Very negative')) + '</span><i aria-hidden="true">' + LEVELS.map(function (lv) { return '<u data-lv="' + lv + '"></u>'; }).join('') + '</i><span>' + esc(tr('Very positive')) + '</span></span>' + infoButton('spots') + '</p>' + (one ? '<p class="sk-go"><button type="button" class="btn quiet" data-act="rgo" data-v="' + one + '">See the whole ranking</button></p>' :
       '<div class="hm-two"><section><h5 class="h5">Most positive</h5>' + hotRows(up) + '</section><section><h5 class="h5">Most negative</h5>' + hotRows(down) + '</section></div>');
   }
@@ -5821,7 +5750,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     img.src = p[3];
   }
   window.addEventListener('resize', fitCard);
-  if ('ResizeObserver' in window) new ResizeObserver(function () { fitCard(); }).observe(body);
+  if ('ResizeObserver' in window) new ResizeObserver(function () { fitCard(); if (mapped && mapped !== body.clientWidth && body.querySelector('.hm')) render(true); }).observe(body);   /* the map of hot spots is measured in pixels: it is drawn again when the phone changes width */
   /* After the choice, as in the app: the card takes the colour and the face of the rating, then shows the general opinion, then leaves on the side of the rating
      and the next card comes. Touching the card goes on at once. The rating counts from the first moment: whatever redraws the screen shows the next card. */
   var SHOW = { wait: 240, read: 1000, out: 300, skip: 240 }, DK = { busy: false, leave: null, timer: 0, focus: '' };
@@ -6053,7 +5982,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
      S.pop says which one is open. While it is open, the rest of the phone cannot be reached. ---------- */
   var INFO = {
     deck: ['Rating a card', '<ul class="pop-l"><li>Tap a face, or swipe the card: right for a positive rating, left for a negative one.</li><li>Swipe a little for 0, further for ±3, further still for ±10.</li><li>Skipping gives no rating. You can see this card again.</li></ul>'],
-    spots: ['Reading the map', '<ul class="pop-l"><li>Colour: the general opinion over the period, in five degrees (majority judgment).</li><li>Figure: the average of the ratings.</li><li>Size of the box: the number of ratings.</li><li>Tap a box to see the details.</li></ul>'],
+    spots: ['Reading the map', '<ul class="pop-l"><li>Colour: the general opinion over the period, in five degrees (majority judgment).</li><li>Size of the box: the number of ratings.</li><li>Tap a box to see the details.</li></ul>'],
     pile: ['My cards to rate', 'This setting chooses the cards the "Rate" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.'],
     papers: ['My newspapers', 'Pick one or more newspapers: their articles are gathered under “My newspapers”, beside the front page, ranked with the same score. The front page stays the same for everyone. Nobody else sees this setting.'],
     feed: ['My feed', 'Here you will set what the "Opinion" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],

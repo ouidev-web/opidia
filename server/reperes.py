@@ -10,6 +10,7 @@ différentes, et aucune n'annonce qu'elle est sur scène :
   affiche     la personne est là (vivante, nommée dans le titre ou le chapeau d'un spectacle ou d'une rencontre)
   oeuvre      l'œuvre elle-même est jouée ou montrée
   createur    on joue ou on montre ses œuvres
+  joue        la personne joue dans ce film (cinema.py, ecrans.py)
   sujet       la sortie parle de cette personne ou de cette œuvre
   hommage     quelqu'un d'autre reprend son répertoire
   influence   son nom sert à décrire un style
@@ -33,7 +34,7 @@ CODE = 1                # à augmenter quand les règles de ce fichier changent 
 _WORD = re.compile(r"[^\W_]+")
 
 # Le lien entre un geste et une sortie, du plus direct au plus lointain.
-NEAR = {"affiche": 1.0, "oeuvre": 1.0, "createur": 0.60, "sujet": 0.40, "hommage": 0.40, "influence": 0.25, "lieu": 0.0}
+NEAR = {"affiche": 1.0, "oeuvre": 1.0, "createur": 0.60, "joue": 0.50, "sujet": 0.40, "hommage": 0.40, "influence": 0.25, "adapte": 0.10, "lieu": 0.0}
 THEME, GENRE = 0.40, 0.25       # un goût nommé tel quel ; un goût déduit d'une personne ou d'une œuvre (Daft Punk : la musique électronique)
 
 

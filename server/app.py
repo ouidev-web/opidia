@@ -106,7 +106,7 @@ def me(r):
             "balance": standing.balance(r.db, r.account) if r.account else None,
             "countries": list(COUNTRIES), "min_age": accounts.MIN_AGE,
             "phase": accounts.PHASE, "version": VERSION, **communities(r.account),
-            "saved": suivis.keys(r.account) if r.account else [],                # « Mes suivis » : de quoi dessiner le bouton
+            "saved": suivis.keys(r.account) if r.account else [],                # « Mes enregistrements » : de quoi dessiner les signets
             "fabrique": fabrique.news(r.db, r.account) if r.account else 0,      # ce qui a bougé dans la Fabrique
             # « En bref » : à partir de combien de commentaires le bouton s'affiche ; 0 si l'IA n'est pas branchée
             "ai": posts.SUMMARY_MIN if ia.available() else 0}
@@ -250,11 +250,11 @@ def pile_fit(r):
 
 
 def saved(r):
-    """« Mes suivis » : les pages gardées pour y revenir (suivis.py)."""
+    """« Mes enregistrements » : les pages gardées pour y revenir (suivis.py). ?top=3 : les trois dernières, pour le profil."""
     if r.method == "PUT":
         data = r.json()
-        return suivis.follow(r.db, r.account, data.get("kind"), data.get("id"), data.get("on"))
-    return suivis.mine(r.db, r.account, r.lang)
+        return suivis.keep(r.db, r.account, data.get("kind"), data.get("id"), data.get("on"), data.get("back"))
+    return suivis.mine(r.db, r.account, r.lang, 3 if r.param("top") == "3" else None)
 
 
 def papers(r):

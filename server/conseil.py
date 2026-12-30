@@ -8,22 +8,28 @@ Le barème, publié ici et versionné (VERSION) :
   score  = 0,60 × C + 0,40 × Q + G − 0,35 × N − 0,18 × R + correction de séance
 
   C  part des envies du moment satisfaites. Sans envie dite, la même valeur pour tout le monde
-  Q  qualité de la fiche : confirmée quand, complète ou non, prouvée comment. Jamais un paiement, un clic, une popularité
+  Q  qualité de la fiche : confirmée quand, complète ou non, prouvée comment, accessible ce soir ou à vérifier. Jamais un paiement, un clic, une popularité
   N  ce que la personne a dit ne pas aimer, pour ce qui en est tout proche. Ni le genre, ni le créateur
   R  ressemblance avec une idée déjà retenue
 
-Une limite (le jour, le prix, l'âge, la distance) n'entre pas dans le score : elle écarte. Elle vaut pour toutes les idées, d'où qu'elles viennent.
+Une limite (le jour, le prix, l'âge, la distance, la durée, la version) n'entre pas dans le score : elle écarte. Elle vaut pour toutes les idées, d'où qu'elles
+viennent. Une œuvre à regarder, à lire ou à écouter peut avoir plusieurs offres (offres.py) : elle est possible dès que l'une d'elles convient, et ne compte
+qu'une fois, quel que soit leur nombre.
+
+Garder une idée, ouvrir son lien : cela ne dit pas un goût, et ne change rien au classement. « Plus comme ça » en dit un, pour la séance ; avoir aimé après
+avoir essayé en dit un plus fort (MORE).
 
 Deux façons de choisir, avec le même barème (MODELS) :
   temoin    le barème seul, place après place. C'est la référence : tout ce qu'on ajoute se mesure contre lui, et on y revient si un ajout échoue
-  renforce  le même score, et dix règles de plus. Un goût déjà servi compte moins pour la place suivante : chacun de ses goûts a sa chance.
+  renforce  le même score, et douze règles de plus. Un goût déjà servi compte moins pour la place suivante : chacun de ses goûts a sa chance.
             Une idée qui sert un goût dit passe devant une idée qui n'en sert aucun ; la troisième d'un même goût, seulement si elle apporte autre
             chose que les deux premières. « Moins de X » est tenu : aucune idée de X tant qu'il en reste une autre. Pas deux idées au même endroit,
             et des formats variés. Une envie va d'abord à ce qui en parle vraiment, et de deux envies, celle qui n'a rien eu passe devant. Sans goût dit,
             ce qui s'adresse à tout le monde passe devant un cours ou un atelier, et ce qui porte un nom connu du lexique passe un peu devant : on juge
             mieux ce qu'on reconnaît. Voir n'est pas faire : aimer un peintre ne dit pas qu'on veut peindre, un atelier passe donc après une exposition,
             sauf si on demande un atelier. Un goût évoqué au détour d'une phrase compte moins que le sujet de la sortie, et aimer un musicien mène
-            d'abord à un concert. Des idées presque à égalité sont départagées au hasard de la séance : tout le monde ne reçoit pas les trois mêmes.
+            d'abord à un concert. Des idées presque à égalité (SWAY) sont départagées au hasard de la séance : tout le monde ne reçoit pas les trois
+            mêmes. Et les trois ne viennent pas du même éditeur ou du même diffuseur, quand un autre convient.
 Les pistes collectives (affinites.py) n'ajoutent rien au score : elles peuvent proposer la troisième place, jamais plus (choose).
 """
 from __future__ import annotations
@@ -33,23 +39,32 @@ import heapq
 import math
 from collections import Counter, defaultdict
 
-from . import reperes, sorties
+from . import offres, reperes, sorties
 from .priorites import DISCOVERY
 
-VERSION = "1.0"
+VERSION = "1.1"
 PLACES = 3
 C, Q, ONE, TWO, N, R = 0.60, 0.40, 0.30, 0.20, 0.35, 0.18
 STEP = 0.18                     # la correction de séance : 0,18 × (P − M) / (1 + P + M)
 CHOSEN = (0.85, 0.75, 0.65, 0.55, 0.45)         # des centres d'intérêt rangés dans l'ordre ; sans ordre, 0,85 chacun
 LIKED = {10: 1.0, 3: 0.65}                      # une note de goût, ou un « j'aime » confirmé (0,65)
 HATED = {-10: 0.70, -3: 0.35}                   # sur ce qui en est tout proche seulement
+MORE = {"more": 0.65, "tried": 1.0}             # dans la séance : « plus comme ça », et une idée essayée qui en valait la peine
+COMMON = 0.5                                    # un goût, un format ou un lieu présent dans plus de la moitié des idées possibles ne distingue rien : ni question, ni « moins de »
+VAGUE = 0.5                                     # la rareté sous laquelle un genre ne sert plus l'envie d'un nom, et ne se propose plus en « moins de »
 NEWS = 0.20                                     # un ▲ sur un article culturel : ce total, partagé entre ses thèmes
 HALF = {"note": 180, "news": 4}                 # demi-vie, en jours ; un ▲ disparaît après NEWS_DAYS
 NEWS_DAYS = 7
 SERVED, TWICE, SAID, ELSE = 0.6, 2, 0.2, 0.5     # façon « renforce » : ce que vaut encore un goût déjà servi par une idée retenue ; combien d'idées un goût fait
                                                 # passer devant le reste, sans condition ; la force qu'il faut pour cela ; et la ressemblance qu'une troisième ne dépasse pas
 AKIN = 0.15                                     # façon « renforce » : l'envie d'un nom sans fiche, servie par son genre. Autant qu'un « j'aime », pas plus
-FAMILIAR = 0.03                                 # façon « renforce », sans goût ni envie : un nom du lexique dans la fiche
+FAINT = 0.12                                    # un lien plus lâche entre un goût et une œuvre ne vaut pas une raison
+LIKE = 0.35                                     # « plus comme ça », pour une œuvre : ce que vaut le même genre de lecture, d'écoute ou de programme (Desk, kinds)
+CITED = 0.7                                     # l'envie d'un nom, servie par une œuvre qui ne fait que le citer
+FAMILIAR, CROWD = 0.03, 30                      # façon « renforce », sans goût ni envie : un nom du lexique dans la fiche, pour la première idée seulement, et s'il y en a
+                                                # au moins CROWD à se partager cette place : sinon, tout le monde recevrait les mêmes
+ALONE = 0.08                                    # façon « renforce » : une troisième œuvre du même éditeur ou du même diffuseur passe après celle d'un autre, si elle convient aussi
+SWAY = 0.06                                     # façon « renforce » : la part du hasard de la séance. Deux idées plus proches que cela se valent
 PASSING = 0.7                                   # façon « renforce » : ce que vaut un goût qu'une fiche évoque seulement (fit)
 DOING = 0.5                                     # façon « renforce » : ce que vaut, pour un atelier, le goût de ce qu'on regarde ou qu'on écoute (WORKS)
 BROAD = 0.25                                    # un grand centre d'intérêt (« musique ») rejoint une fiche par un de ses genres
@@ -132,7 +147,7 @@ def interests(ids: list, ordered: bool) -> list:
 def one_voice(clues: list) -> list:
     """Un même sujet ne parle qu'une fois. Ce qu'on dit après l'avoir vécu passe devant une note, une note devant un « j'aime » importé ; et une dépêche reprise
     cinq fois est une dépêche."""
-    order, best = {"lived": 0, "note": 1, "grid": 2, "import": 3, "choice": 4, "news": 5}, {}
+    order, best = {"lived": 0, "more": 0, "note": 1, "grid": 2, "import": 3, "choice": 4, "news": 5}, {}
     for c in clues:
         if c and (c["ref"] not in best or order[c["kind"]] < order[best[c["ref"]]["kind"]]):
             best[c["ref"]] = c
@@ -142,35 +157,43 @@ def one_voice(clues: list) -> list:
 # ---------------------------------------------------------------- ce qu'une fiche a de proche
 
 def spot(offer: dict) -> str:
-    """Le lieu d'une fiche, sous la forme qui se compare. Écrit une fois sur la fiche : le classement le demande des milliers de fois."""
+    """D'où vient une idée, sous la forme qui se compare : le lieu d'une sortie, l'émission d'un épisode, le réalisateur d'un film. La chaîne qui diffuse un programme
+    n'en dit rien. Écrit une fois sur la fiche : le classement le demande des milliers de fois."""
     if "_spot" not in offer:
-        offer["_spot"] = reperes.key(offer.get("place", {}).get("name"))
+        offer["_spot"] = reperes.key((offer.get("place") or {}).get("name") or offer.get("show") or offer.get("author") or ("" if "offers" in offer else offer.get("by")))
     return offer["_spot"]
 
 
 def links(offer: dict) -> dict:
-    """{goût ou numéro: proximité × confiance}, avec les grands centres d'intérêt."""
+    """{goût ou numéro: proximité × confiance}, avec les grands centres d'intérêt. Dans un catalogue d'œuvres, × ce que ce goût y a de rare (oeuvres.rarity)."""
     if "_near" not in offer:
-        near = {to: p * TRUST.get(offer.get("why", {}).get(to, {}).get("by"), 1) for to, p in offer["near"].items()}
+        rare = offer.get("rare") or {}
+        near = {to: p * TRUST.get(offer.get("why", {}).get(to, {}).get("by"), 1) * rare.get(to, 1) for to, p in offer["near"].items()}
         for to in list(near):
             if to in reperes.TASTES:
                 near["t:" + reperes.TASTES[to]["theme"]] = BROAD
         offer["_near"] = near
         offer["_set"] = frozenset(offer["near"]) | {"f:" + offer["form"], "l:" + spot(offer)[:90]}
+        # Ce qui fait ressembler une idée à une autre : ni l'œuvre elle-même, ni qui y joue.
+        offer["_core"] = frozenset(to for to in offer["near"] if "offers" not in offer or offer["why"][to]["role"] not in ("oeuvre", "joue")) or frozenset(offer["near"])
     return offer["_near"]
 
 
 def reach(offer: dict, c: dict) -> tuple:
-    """(proximité, par quoi) : le chemin le plus direct d'un indice à une fiche."""
-    near, best = links(offer), (0.0, "")
+    """(proximité, par quoi) : le chemin le plus direct d'un indice à une fiche. Pour « plus comme ça », tous les chemins comptent : deux fiches qui se
+    ressemblent par l'auteur et par le genre sont plus proches que par l'auteur seul."""
+    near, best, apart = links(offer), (0.0, ""), 1.0
     for to, most in c["paths"].items():
         if to in near:
             p = near[to] if most is None else min(near[to], most)
         else:
             p = most if to[:2] in ("l:", "f:") and to in offer["_set"] else 0
+        apart *= 1 - p
         if p > best[0]:
             best = (p, to)
-    return best
+    if c["kind"] == "more":
+        best = (0.0 if c["ref"] == offer["_id"] else 1 - apart, best[1])          # une fiche n'est pas sa propre raison
+    return best if best[0] >= FAINT or "offers" not in offer else (0.0, "")
 
 
 def force(offer: dict, c: dict) -> tuple:
@@ -225,25 +248,27 @@ def hated(offer: dict, clues: list) -> bool:
 # ---------------------------------------------------------------- la qualité d'une fiche
 
 # Ce qu'une fiche complète dit, selon son format. Publié : personne ne peut acheter une meilleure place.
-USEFUL = {"any": ("prix", "debut", "lieu", "acces", "lien"), "expo": ("prix", "fin", "lieu", "acces", "lien"), "audio": ("duree", "langue", "auteur", "lien")}
+USEFUL = {"any": ("prix", "debut", "lieu", "acces", "lien"), "expo": ("prix", "fin", "lieu", "acces", "lien")}
 
 
 def _says(offer: dict, what: str) -> bool:
     price = offer.get("price") or {}
     slots = next(iter(offer.get("days", {}).values()), [(None, None)])
     return {"prix": lambda: price.get("free") or "full" in price, "debut": lambda: slots[0][0] is not None, "fin": lambda: slots[0][1] is not None,
-            "lieu": lambda: bool(offer["place"].get("name") and offer["place"].get("zip")), "acces": lambda: bool(offer.get("book")), "lien": lambda: bool(offer.get("url")),
-            "duree": lambda: bool(offer.get("minutes")), "langue": lambda: bool(offer.get("lang")), "auteur": lambda: bool(offer.get("author"))}[what]()
+            "lieu": lambda: bool(offer["place"].get("name") and offer["place"].get("zip")), "acces": lambda: bool(offer.get("book")), "lien": lambda: bool(offer.get("url"))}[what]()
 
 
 def quality(offer: dict, hours: float = 0.0) -> float:
-    """Q : la moyenne de trois choses. hours : depuis quand la source l'a confirmée."""
-    if "_full" not in offer:
-        useful = USEFUL["audio" if offer.get("minutes") else "expo" if offer["form"] == "expo" else "any"]
+    """Q : la moyenne de trois choses, de quatre pour une œuvre qui a des offres. hours : depuis quand la source l'a confirmée."""
+    if "_proof" not in offer:
         proof = {"ville": 1.0, "titre": 1.0, "chapeau": 0.9, "texte": 0.8, "ia": 0.8, "source": 1.0}
-        offer["_full"] = sum(_says(offer, u) for u in useful) / len(useful)
         offer["_proof"] = max([proof.get(x.get("by"), 0.8) for x in offer.get("why", {}).values()] or [0.7])
     fresh = 1.0 if hours <= 24 else 0.9 if hours <= 72 else 0.6
+    if "offers" in offer:
+        return offres.quality(offer, fresh, offer["_proof"])
+    if "_full" not in offer:
+        useful = USEFUL["expo" if offer["form"] == "expo" else "any"]
+        offer["_full"] = sum(_says(offer, u) for u in useful) / len(useful)
     return (fresh + offer["_full"] + offer["_proof"]) / 3
 
 
@@ -308,17 +333,11 @@ def refusals(offer: dict, ask: dict, moment: tuple) -> set:
     out = set()
     if offer.get("off"):
         return {"off"}
+    if "offers" in offer:
+        return offres.refusals(offer, ask, moment)
     cap, price = ask.get("cap"), offer.get("price") or {}
     if cap is not None and not price.get("free") and not (cap > 0 and "full" in price and price["full"] <= cap and not price.get("note")):
         out.add("prix")
-    if offer.get("minutes"):                        # à écouter : la durée, et le temps qui reste avant que l'éditeur la retire
-        if ask.get("minutes") and offer["minutes"] > ask["minutes"]:
-            out.add("duree")
-        if offer.get("until") is not None and offer["until"] < moment[1] + offer["minutes"]:
-            out.add("jour")
-        if ask.get("age") is not None:
-            out.add("age")
-        return out
     if not old_enough(offer, ask.get("age")):
         out.add("age")
     if ask.get("near") and ask.get("km") is not None:
@@ -337,7 +356,7 @@ def refusals(offer: dict, ask: dict, moment: tuple) -> set:
     return out
 
 
-STEPS = {"prix": (5, 10, 15, 20, 30, 40, 60, 100, 1000), "loin": tuple(range(1, 13)), "duree": (15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 420, 480, 600, 720, 1440)}
+STEPS = {"prix": (5, 10, 15, 20, 30, 40, 60, 100, 1000), "loin": tuple(range(1, 13)), "duree": (5, 15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 420, 480, 600, 720, 1440)}
 
 
 def relax(offers: list, ask: dict, moment: tuple):
@@ -348,10 +367,10 @@ def relax(offers: list, ask: dict, moment: tuple):
         bad = refusals(o, ask, moment)
         if len(bad) == 1:
             (what,) = bad
-            need = {"prix": lambda: (o.get("price") or {}).get("full"), "loin": lambda: sorties.far(o, ask["near"]), "duree": lambda: o["minutes"]}.get(what, lambda: 0)()
+            need = offres.need(o, what, ask, moment) if "offers" in o else {"prix": lambda: (o.get("price") or {}).get("full"), "loin": lambda: sorties.far(o, ask["near"])}.get(what, lambda: 0)()
             if need is not None:
                 alone[what][o["group"]] = min(need, alone[what].get(o["group"], need))
-    for never in ("off", "age", "acces"):           # l'âge d'un enfant et un accès en fauteuil ne sont pas des limites qu'on desserre
+    for never in ("off", "age", "acces", "sujet"):  # l'âge d'un enfant, un accès en fauteuil, un sujet sensible ne sont pas des limites qu'on desserre
         alone.pop(never, None)
     if not alone:
         return None
@@ -366,8 +385,8 @@ def relax(offers: list, ask: dict, moment: tuple):
 
 # ---------------------------------------------------------------- les gestes de la séance
 
-# La carte s'en va pour la séance. « Autre idée » : toute sa série avec elle, sinon la suivante lui ressemblerait. « Déjà vue », « J'ai essayé » : cette œuvre
-# seulement, ses voisines restent.
+# La carte s'en va pour la séance. « Autre idée » : toute sa série avec elle, sinon la suivante lui ressemblerait ; d'un auteur ou d'une émission, seulement ce
+# livre ou cet épisode (leave). « Déjà vue », « J'ai essayé » : cette œuvre seulement, ses voisines restent.
 LEAVE = {"other": "group", "seen": "work", "tried": "work"}
 MOTIVES = {"more": 1, "less": -1}
 
@@ -388,10 +407,36 @@ def corrections(acts: list) -> list:
     return out
 
 
+def praised(acts: list, by_id: dict, common, kinds=()) -> list:
+    """« Plus comme ça », et une idée essayée qui en valait la peine : la fiche entière devient un goût de la séance, par tout ce qu'elle a de particulier.
+    common : ce que presque tout le catalogue partage. kinds : les formats qui vont ensemble, pour une œuvre ; un roman appelle un roman plutôt qu'un
+    traité. Garder une idée ou l'ouvrir n'y entre pas."""
+    out = {}
+    for act in acts:
+        good = act["do"] == "more" and not act.get("on") or act["do"] == "tried" and act.get("v") == "yes"
+        offer = by_id.get(act.get("card") or "")
+        if good and offer:
+            paths = {to: near for to, near in offer["near"].items() if to not in common and offer.get("why", {}).get(to, {}).get("role") != "oeuvre"}
+            if kinds:
+                for who in [to for to in paths if offer["why"][to]["role"] == "createur"]:          # ce qu'on sait de son auteur : Sartre, la philosophie
+                    paths.update({t: max(reperes.GENRE, paths.get(t, 0)) for t in reperes.NAMES.get(who, {}).get("tastes", ()) if t not in common})
+                paths.update({"f:" + f: LIKE for kind in kinds if offer["form"] in kind for f in kind if "f:" + f not in common})
+            if act.get("on"):                           # elle a dit ce qui lui a plu : cela seulement
+                paths = lived(act["on"])["paths"]
+            if paths:
+                out[offer["_id"]] = clue("more", offer["_id"], max(MORE[act["do"]], out.get(offer["_id"], {}).get("weight", 0)), paths, offer["title"])
+    return list(out.values())
+
+
 def corrected(offer: dict, fixes: list) -> float:
     """La correction qui s'applique : la plus forte, puis la plus récente."""
     mine = [(abs(v), rank, v) for aspect, v, rank in fixes if touches(offer, aspect)]
     return max(mine)[2] if mine else 0.0
+
+
+def vague(offer: dict, taste: str) -> bool:
+    """Un genre que trop d'œuvres du même catalogue partagent : tout roman est de la littérature. Un essai dont c'est le sujet n'est pas dans ce cas."""
+    return (offer.get("rare") or {}).get(taste, 1) < VAGUE and offer["why"][taste].get("why") == "genre"
 
 
 def touches(offer: dict, aspect: str) -> bool:
@@ -402,7 +447,12 @@ def touches(offer: dict, aspect: str) -> bool:
 def central(offer: dict, taste: str) -> float:
     """À quel point une fiche parle de ce goût : 1 s'il est dans le titre ou s'il est seul, moins quand il est cité parmi beaucoup d'autres."""
     by = offer.get("why", {}).get(taste, {}).get("by")
-    return 1.0 if by == "titre" else TRUST.get(by, 1) / max(1, sum(to in reperes.TASTES for to in offer["near"])) ** 0.5
+    if by == "titre":
+        return 1.0
+    if "offers" in offer:                           # le genre d'une œuvre est dit par son catalogue : un policier qui est aussi un drame reste un policier
+        rare = offer.get("rare") or {}
+        return TRUST.get(by, 1) / max(1, sum(to in reperes.TASTES and rare.get(to, 1) >= VAGUE for to in offer["near"])) ** 0.25
+    return TRUST.get(by, 1) / max(1, sum(to in reperes.TASTES for to in offer["near"])) ** 0.5
 
 
 def fit(offer: dict, tastes) -> int:
@@ -410,7 +460,7 @@ def fit(offer: dict, tastes) -> int:
     best = 0.0
     for t in tastes:
         if t in reperes.TASTES:
-            home = HOME.get(reperes.TASTES[t]["theme"])
+            home = None if "offers" in offer else HOME.get(reperes.TASTES[t]["theme"])
             told = 1.0 if offer.get("why", {}).get(t, {}).get("by") == "ville" else central(offer, t)          # une étiquette de l'agenda dit le sujet
             best = max(best, told * (1 if not home or offer["form"] in home else 0.5))
         else:
@@ -434,33 +484,46 @@ class Desk:
 
     wants : les envies du moment (goût, nom, format). seeks : ce que la personne voudrait découvrir, sans l'aimer déjà.
     kin : {nom: ses goûts}, pour une envie qui n'a pas de sortie à elle. hidden : les œuvres déjà vues, si elle a demandé qu'on s'en souvienne.
-    shown : les idées déjà montrées dans la séance. hours : depuis quand le catalogue est confirmé."""
+    shown : les idées déjà montrées dans la séance. hours : depuis quand le catalogue est confirmé. kinds : [(formats qui vont ensemble)], pour des œuvres."""
 
-    def __init__(self, offers, ask, clues, acts=(), wants=(), seeks=(), seed="", model="renforce", tune=None, moment=None, hours=0.0, hidden=(), shown=(), kin=None):
+    def __init__(self, offers, ask, clues, acts=(), wants=(), seeks=(), seed="", model="renforce", tune=None, moment=None, hours=0.0, hidden=(), shown=(), kin=None, kinds=()):
         self.ask, self.acts, self.seed, self.model = ask, list(acts), seed, model if model in MODELS else "renforce"
         self.wants, self.seeks, self.tune, self.kin = list(wants), list(seeks), tuned(tune), kin or {}
         self.moment, self.hours, self.shown, self._luck = moment, hours, set(shown), {}
         self.clues = one_voice(clues)
         self.fixes = corrections(self.acts)
         by_id, hidden = {o["_id"]: o for o in offers}, set(hidden)
-        self.gone = {by_id[a["card"]][LEAVE[a["do"]]] for a in self.acts if a["do"] in LEAVE and a.get("card") in by_id} | {o["work"] for o in offers if o["tkey"] in hidden}
+        leaves = lambda o, what: o.get("leave") or o["group"] if what == "group" else o["work"]
+        self.gone = {leaves(by_id[a["card"]], LEAVE[a["do"]]) for a in self.acts if a["do"] in LEAVE and a.get("card") in by_id} | {o["work"] for o in offers if o["tkey"] in hidden or o.get("q") and o["q"] in hidden}
+        self.rated = {c["ref"] for c in self.clues if c["kind"] in ("note", "grid", "import")} - set(self.wants)
         self.offers = [o for o in offers if self._open(o) and not refusals(o, ask, moment)]
+        count = Counter(to for o in self.offers for to in o["near"])
+        count.update("f:" + o["form"] for o in self.offers)
+        count.update("l:" + spot(o)[:90] for o in self.offers)
+        self.works = "offers" in next(iter(offers), {})                    # des œuvres, et non des sorties
+        self.common = {to for to, n in count.items() if n > COMMON * len(self.offers)} if self.works else set()
+        self.clues += praised(self.acts, by_id, self.common, kinds)
+        self.patterns = {a["card"] for a in self.acts if a["do"] == "more" and not a.get("on") and a.get("card")}          # « plus comme ça » : des modèles
         self._settle()
 
     def _open(self, o: dict) -> bool:
-        """Ni écartée dans la séance, ni déjà vue, ni notée −3 ou −10 elle-même."""
-        return o["group"] not in self.gone and o["work"] not in self.gone and not hated(o, self.clues)
+        """Ni écartée dans la séance, ni déjà vue, ni notée −3 ou −10 elle-même. Un film ou un livre déjà noté est connu : il n'est pas proposé non plus, sauf si on le demande."""
+        known = "offers" in o and any(o["near"].get(q, 0) >= 1 and o["why"][q]["role"] == "oeuvre" for q in self.rated)
+        return o.get("leave") not in self.gone and o["group"] not in self.gone and o["work"] not in self.gone and not known and not hated(o, self.clues)
 
     def near_miss(self, offers) -> list:
         """Ce qui répond à ses envies, limites mises à part : de quoi dire quelle limite desserrer."""
         return [o for o in offers if self._open(o) and self.themed(o)]
 
     def _settle(self) -> None:
-        """Des centres d'intérêt ou des envies choisis bornent les idées ; les goûts lus dans des notes les classent, sans borner.
-        Ce qu'on vient de demander « moins » ne borne plus rien."""
+        """Des envies choisies bornent les idées ; les goûts lus dans des notes les classent, sans borner. Des centres d'intérêt bornent les sorties ; pour une
+        œuvre, ils classent : aimer le sport et la musique ne veut pas dire ne lire que des livres de sport et de musique. Ce qu'on vient de demander « moins » ne borne plus rien."""
         self.less = {a for a, v, _ in self.fixes if v < 0}
-        self.chosen = [c for c in self.clues if c["kind"] == "choice" and c["ref"] not in self.less]
+        self.chosen = [c for c in self.clues if c["kind"] == "choice" and c["ref"] not in self.less and not self.works]
         self.picked = bool(self.chosen or [w for w in self.wants if w not in self.less])
+        self.new = not (self.clues or self.wants or self.seeks)
+        self.named = self.new and len({o["group"] for o in self.offers if _named(o) and quality(o, self.hours) >= 0.8}) >= CROWD
+        self.said = frozenset(self.wants + self.seeks) | {to for c in self.clues if "bad" not in c for to in c["paths"]} | self.common if self.works else frozenset()
         self._base, self._found, self._alone, self._order = {}, {}, {}, {}
 
     def but(self, **changes) -> "Desk":
@@ -471,21 +534,24 @@ class Desk:
         return other
 
     def luck(self, o: dict) -> int:
-        """Ce qui départage deux idées à égalité : le hasard de la séance, le même du début à la fin."""
+        """Ce qui départage deux idées à égalité : le hasard de la séance, le même du début à la fin. Un cours de vingt leçons a une chance, pas vingt,
+        et on y entre par la première."""
         if o["_id"] not in self._luck:
-            self._luck[o["_id"]] = _shuffle(self.seed, o["_id"])
+            self._luck[o["_id"]] = (_shuffle(self.seed, o["group"]), o.get("first") or 0, _shuffle(self.seed, o["_id"])) if self.works else _shuffle(self.seed, o["_id"])
         return self._luck[o["_id"]]
 
     def wanted(self, o: dict, want: str) -> float:
         """Une envie est-elle satisfaite ? Un nom sans sortie à lui l'est à moitié par une sortie de son genre.
         Façon « renforce » : une fiche qui parle surtout de cette envie passe avant une fiche qui l'a parmi dix autres sujets."""
         if touches(o, want):
+            if self.works and o["near"].get(want, 1) < reperes.NEAR["sujet"] and want not in reperes.TASTES:
+                return CITED                        # sa présentation le cite, elle n'en parle pas vraiment
             return 1.0 if self.model == "temoin" or want not in reperes.TASTES else 0.5 + 0.5 * central(o, want) * self.watch(o, want)
         return (0.5 if self.model == "temoin" else AKIN) if self.akin(o, want) else 0.0
 
     def akin(self, o: dict, want: str) -> str:
         """Le genre par lequel une fiche répond à l'envie d'un nom qu'elle ne porte pas."""
-        return "" if touches(o, want) else next((t for t in self.kin.get(want) or reperes.NAMES.get(want, {}).get("tastes") or () if t in o["near"]), "")
+        return "" if touches(o, want) else next((t for t in self.kin.get(want) or reperes.NAMES.get(want, {}).get("tastes") or () if t in o["near"] and not vague(o, t)), "")
 
     def watch(self, o: dict, taste: str) -> float:
         """Voir n'est pas faire : DOING pour un atelier, quand le goût dit est celui d'œuvres et que personne n'a parlé d'atelier."""
@@ -495,9 +561,10 @@ class Desk:
     def base(self, o: dict) -> float:
         """La part du score qui ne dépend pas des autres idées, sans G."""
         if o["_id"] not in self._base:
-            soft = [self.wanted(o, w) for w in self.wants + self.seeks] + ([for_kids(o)] if (self.ask.get("age") or 99) < 13 and "form" in o else [])
+            soft = [self.wanted(o, w) for w in self.wants + self.seeks] + ([for_kids(o)] if (self.ask.get("age") or 99) < 13 and "offers" not in o else [])
+            soft += [1.0 if o["match"] == "titre" else 0.7] if o.get("match") else []          # un sujet cherché : le titre en parle, ou seulement le sous-titre
             context = sum(soft) / len(soft) if soft else 1.0
-            self._base[o["_id"]] = C * context + Q * quality(o, self.hours) - N * against(o, self.clues) + corrected(o, self.fixes)
+            self._base[o["_id"]] = C * context + Q * quality(o, self.hours) - N * against(o, self.clues) + corrected(o, self.fixes) + (SWAY * _shuffle(self.seed + "~", o["group"]) / 2 ** 48 if self.model == "renforce" else 0)
         return self._base[o["_id"]]
 
     def found(self, o: dict) -> list:
@@ -516,9 +583,16 @@ class Desk:
         return not self.picked or any(self.wanted(o, w) for w in self.wants if w not in self.less) or any(reach(o, c)[0] for c in self.chosen)
 
 
-def _same(a: dict, b: dict) -> float:
-    """R : ce que deux fiches ont en commun, sur tout ce qu'elles ont. Zéro si l'une ne dit rien."""
-    x, y = a["near"].keys(), b["near"].keys()
+def _named(o: dict) -> bool:
+    """Cette fiche porte-t-elle un nom que beaucoup reconnaissent ? D'une œuvre, un nom du lexique ; d'une sortie, n'importe quelle page."""
+    return any(to[0] == "Q" and ("offers" not in o or to in reperes.NAMES) for to in o["near"])
+
+
+def _same(a: dict, b: dict, said=frozenset()) -> float:
+    """R : ce que deux fiches ont en commun, sur tout ce qu'elles ont. Zéro si l'une ne dit rien. said : pour des œuvres, ce que la personne a demandé et ce que tout
+    le catalogue partage. Deux romans policiers ne font pas double emploi pour qui veut un policier ; deux romans policiers japonais, si."""
+    links(a), links(b)
+    x, y = a["_core"] - said, b["_core"] - said
     return len(x & y) / len(x | y) if x and y else 0.0
 
 
@@ -535,24 +609,26 @@ def rank(desk: Desk, kept: list, among: list = None) -> list:
 def _rank(desk: Desk, kept: list, among: list) -> list:
     strong = desk.model == "renforce"
     taste, variety = (desk.tune["gouts"], desk.tune["variete"]) if strong else (1, 1)
-    groups, forms, served = {o["group"] for o in kept}, Counter(o["form"] for o in kept), Counter()
-    places = {spot(o) for o in kept} - {""}
     wishes = [(w, sum(desk.wanted(k, w) > 0 for k in kept)) for w in desk.wants + desk.seeks] if strong else []
+    # Une idée dont on a demandé « plus comme ça » est un modèle : lui ressembler n'est pas un défaut. Du même auteur, une seule de plus.
+    works, kept = {o["work"] for o in kept} | {o["group"] for o in kept if not desk.works}, [o for o in kept if o["_id"] not in desk.patterns]
+    groups, forms, served = {o["group"] for o in kept}, Counter(o["form"] for o in kept), Counter()
+    places, sources = {spot(o) for o in kept} - {""}, Counter(o["src"] for o in kept) if desk.works else {}
     if strong:
         for o in kept:
             served.update(set(gain(desk.found(o))[2]))
-    out, new = [], not (desk.clues or desk.wants or desk.seeks)
+    out, named = [], desk.named and not kept
     for o in among:
-        if o["group"] in groups:
+        if o["group"] in groups and o["_id"] not in desk.patterns or o["work"] in works or o["group"] in works:
             continue
         g, used, by = gain(desk.found(o), served)
         score = desk.base(o) + g * taste
-        alike = max([_same(o, k) for k in kept] or [0.0])
+        alike = max([_same(o, k, desk.said if strong else frozenset()) for k in kept] or [0.0])
         score -= R * variety * alike
         if strong:
             score -= variety * (0.02 * forms[o["form"]] + (0.05 if places and spot(o) in places else 0))
-            score -= 0.03 * (o["form"] in FOR_SOME and not g and not desk.wants)
-            score += FAMILIAR * (new and any(to[0] == "Q" for to in o["near"]))
+            score -= 0.03 * (o["form"] in FOR_SOME and not g and not desk.wants) + ALONE * (sources.get(o["src"], 0) >= 2)
+            score += FAMILIAR * (named and _named(o))
             score -= C * sum(desk.wanted(o, w) * (1 - SERVED ** n) for w, n in wishes if n) / max(1, len(wishes))
             said = any(f >= SAID and c["own"] and (served[b] < TWICE or alike <= ELSE) for f, b, c in desk.found(o)) or any(desk.wanted(o, w) for w in desk.wants + desk.seeks)
             order = (any(touches(o, a) for a in desk.less), not said, -round(score, 2), o["_id"] in desk.shown, -fit(o, by), desk.luck(o))
@@ -584,8 +660,9 @@ def choose(desk: Desk, keep: dict = None, lead=None, surprise: bool = False, pla
     possible = {o["_id"]: o for o in desk.offers}
     out, count = {}, len(desk.shown)
     for place, (ref, role) in sorted((keep or {}).items()):
-        if ref in possible and possible[ref]["group"] not in {x["offer"]["group"] for x in out.values()}:
-            out[place] = _again(desk, possible[ref], role, [x["offer"] for x in out.values()], lead)
+        kept = [x["offer"] for x in out.values()]
+        if ref in possible and rank(desk, kept, [possible[ref]]):
+            out[place] = _again(desk, possible[ref], role, kept, lead)
     free = [p for p in range(places) if p not in out]
     new = [p for i, p in enumerate(free) if desk.picked and (count + i) % 10 + 1 in DISCOVERY[desk.tune["decouverte"]]]
     if new and desk.model == "renforce":
@@ -663,7 +740,9 @@ def hint(desk: Desk, by_id: dict) -> str:
     if len(last) < 2:
         return ""
     common = Counter(to for o in last for to in [t for t in o["near"] if t in reperes.TASTES] + ["f:" + o["form"]])
-    best = [(n, to in reperes.TASTES, to) for to, n in common.items() if n == len(last) and to not in said and to not in desk.wants]
+    # Ce que presque tout le catalogue partage ne dit rien : « moins de littérature » n'a pas de sens parmi des livres.
+    dull = lambda to: to in desk.common or to in reperes.TASTES and all(vague(o, to) for o in last)
+    best = [(n, to in reperes.TASTES, to) for to, n in common.items() if n == len(last) and to not in said and to not in desk.wants and not dull(to)]
     return max(best)[2] if best else ""
 
 
@@ -692,8 +771,8 @@ def question(desk: Desk, asked=()) -> dict:
     total = len(desk.offers)
     if total < 6:
         return {}
-    known = {to for c in desk.clues if "bad" not in c for to in c["paths"]} | set(desk.wants) | {a for a, _, _ in desk.fixes} | set(asked)
-    count = Counter(to for o in desk.offers for to in o["near"] if to in reperes.TASTES and to not in known)
+    known = {to for c in desk.clues if "bad" not in c for to in c["paths"]} | set(desk.wants) | {a for a, _, _ in desk.fixes} | set(asked) | desk.common
+    count = Counter(to for o in desk.offers for to in o["near"] if to in reperes.TASTES and to not in known and (not desk.works or links(o)[to] >= FAINT))
     best = (0, "", 0)
     for to, n in sorted(count.items(), key=lambda x: (-min(x[1], total - x[1]), x[0]))[:10]:        # d'abord celles qui partagent les fiches en deux moitiés
         if n < 3 or n > 0.8 * total:
@@ -735,7 +814,7 @@ def grid(desk: Desk, common: list, size: int = 12) -> list:
     opens = defaultdict(set)
     for o in desk.offers:
         for to, near in o["near"].items():
-            if near >= 0.40:
+            if near >= 0.40 and (o.get("rare") or {}).get(to, 1) >= VAGUE:          # « Littérature » n'apprend rien parmi des livres
                 opens[to].add(o["group"])
     known = {to for c in desk.clues if "bad" not in c for to in c["paths"]} | {c["ref"] for c in desk.clues}
     covered, out = Counter(), []

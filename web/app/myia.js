@@ -1,49 +1,72 @@
 /* MyIA : l'écran. Le calcul est sur le serveur (server/myia.py et server/conseil.py) ; ici, les questions, les cartes et les retours.
 
-   CE QUI RESTE SUR L'APPAREIL. La séance (les gestes, les envies, les références choisies) vit dans cet onglet et part avec lui (T). La demande (jour, prix,
-   quartier), les budgets et la liste « Ça vous tente » restent dans ce navigateur, pour ce compte (D), et s'effacent à la déconnexion. À chaque demande, le
-   serveur reçoit la séance, répond, et n'en garde rien.
+   CINQ PORTES, QUATRE ENTRÉES. Regarder (au cinéma ou chez soi), lire, écouter, sortir à Paris. Chaque porte a sa demande (D.ask) et sa séance (T[porte]) ;
+   les goûts choisis (T.refs) et ce qu'on a déjà vu (T.gone) valent pour toutes.
+
+   CE QUI RESTE SUR L'APPAREIL. La séance (les gestes, les envies, les références choisies, un sujet cherché) vit dans cet onglet et part avec lui (T). La
+   demande (jour, prix, durée, quartier), les budgets et les idées gardées restent dans ce navigateur, pour ce compte (D), et s'effacent à la déconnexion.
+   À chaque demande, le serveur reçoit la séance, répond, et n'en garde rien.
    Un texte collé depuis un autre assistant n'est jamais envoyé : il est lu ici, comme du simple texte, et les noms sont cherchés dans un index déjà sur
    l'appareil. Seuls partent les numéros des pages que la personne a confirmées.
    Rien de ce qu'on fait ici n'est une note d'Opidia. */
 (function () {
   'use strict';
   var STR = {
-    title: ['MyIA', 'MyAI'], ask_t: ['Que voulez-vous faire ?', 'What would you like to do?'], sortir: ['Sortir à Paris', 'Go out in Paris'], ecouter: ['Écouter', 'Listen'],
+    title: ['MyIA', 'MyAI'], ask_t: ['Que voulez-vous faire ?', 'What would you like to do?'], wait: ['MyIA cherche…', 'MyAI is looking…'],
+    regarder: ['Regarder', 'Watch'], lire: ['Lire', 'Read'], ecouter: ['Écouter', 'Listen'], sortir: ['Sortir à Paris', 'Go out in Paris'], sortir_s: ['Sortir', 'Go out'], cinema: ['Au cinéma', 'At the cinema'], maison: ['Chez moi', 'At home'], cinema_s: ['Cinéma', 'Cinema'],
+    regarder_i: ['Au cinéma ou chez vous', 'At the cinema or at home'], lire_i: ['Roman, essai, BD', 'Novel, essay, comics'], ecouter_i: ['Podcast, livre audio', 'Podcast, audiobook'], sortir_i: ['Expo, concert, théâtre', 'Exhibition, concert, play'],
+    f_lire: ['Quelle lecture ?', 'What kind of read?'], f_ecouter: ['Quel format ?', 'What format?'], f_maison: ['Quel programme ?', 'What kind of programme?'], f_cinema: ['Quels films ?', 'Which films?'], any_f: ['Peu importe', 'Any'], any_lire: ['Surprenez-moi', 'Surprise me'], all_lire: ['Toutes lectures', 'Any read'], all_f: ['Tous formats', 'Any format'],
+    kd_nouveau: ['Nouveautés', 'New releases'], kd_affiche: ["À l'affiche", 'Now showing'], kd_reprise: ['Reprises', 'Back on screen'], kd_film: ['Film', 'Film'], kd_serie: ['Série', 'Series'], kd_docu: ['Documentaire', 'Documentary'], kd_autre: ['Autre', 'Other'], kd_roman: ['Roman', 'Novel'], kd_essai: ['Essai', 'Non-fiction'], kd_bd: ['BD', 'Comics'],
+    kd_podcast: ['Podcast', 'Podcast'], kd_entretien: ['Entretien', 'Interview'], kd_cours: ['Conférence', 'Lecture'], kd_fiction: ['Fiction', 'Fiction'], kd_audio: ['Livre audio', 'Audiobook'],
+    version: ['Version', 'Version'], vo: ['VO', 'Original'], vf: ['VF', 'French'], any_v: ['VO ou VF', 'Any version'], where_t: ['Où pouvez-vous regarder ?', 'Where can you watch?'], w_gratuit: ['Gratuit', 'Free'], w_abos: ['Mes abonnements', 'My subscriptions'], w_location: ['Location', 'Rental'],
+    words: ['Un sujet à comprendre ?', 'A subject to understand?'], words_p: ['Ex. : intelligence artificielle', 'E.g. artificial intelligence'], words_i: ["MyIA cherche ces mots dans les titres. Ce qu'elle trouve est tiré au sort, puis classé comme le reste, sans tri selon les opinions des auteurs.", 'MyAI looks for these words in titles. What it finds is drawn at random, then ranked like the rest, without sorting by the authors’ opinions.'], words_j: ["Votre sujet sert à cette recherche. Il n'est pas gardé.", 'Your subject is used for this search. It is not kept.'],
     when: ['Quand ?', 'When?'], today: ["Aujourd'hui", 'Today'], tomorrow: ['Demain', 'Tomorrow'], weekend: ['Ce week-end', 'This weekend'], week: ['7 jours', '7 days'], any_day: ['Peu importe', 'Any day'], a_day: ['Un autre jour', 'Another day'],
     price: ['Prix par personne', 'Price per person'], free: ['Gratuit', 'Free'], upto: ["Jusqu'à {0} €", 'Up to €{0}'], euros: ['{0} €', '€{0}'], any: ['Peu importe', 'Any'], any_price: ['Tous prix', 'Any price'], any_long: ['Toute durée', 'Any length'], left_b: ['reste de votre budget', 'left in your budget'],
-    long: ['Combien de temps ?', 'How long?'], mins: ['{0} min', '{0} min'], hours: ['{0} h', '{0} h'], hm: ['{0} h {1}', '{0} h {1}'],
-    more: ['Plus de choix', 'More options'], part: ['Moment de la journée', 'Time of day'], morning: ['Matin', 'Morning'], afternoon: ['Après-midi', 'Afternoon'], evening: ['Soir', 'Evening'],
+    long: ['Combien de temps avez-vous ?', 'How much time do you have?'], mins: ['{0} min', '{0} min'], hours: ['{0} h', '{0} h'], hm: ['{0} h {1}', '{0} h {1}'],
+    more: ['Plus de choix', 'More options'], part: ['Moment de la journée', 'Time of day'], morning: ['Matin', 'Morning'], afternoon: ['Après-midi', 'Afternoon'], evening: ['Soir', 'Evening'], night: ['Après 20 h', 'After 8 pm'],
     near: ['Autour de', 'Around'], all_paris: ['Tout Paris', 'All of Paris'], ward: ['Paris {0}', 'Paris {0}'], km: ['{0} km', '{0} km'], child: ['Accessible à partir de quel âge ?', 'Suitable from what age?'], adults: ['Sans enfant', 'No children'], age_0: ['Moins de 1 an', 'Under 1'], age_1: ['{0} an', '{0} year old'], age_n: ['{0} ans', '{0} years old'],
     pmr: ['Accessible en fauteuil', 'Wheelchair access'], lsf: ['Langue des signes', 'Sign language'], nobook: ['Sans réservation', 'No booking'],
     from_t: ['Partir de', 'Start from'], from_notes: ['Mes notes', 'My ratings'], from_news: ['Mes ▲', 'My ▲'], none_known: ["Rien à reprendre pour l'instant.", 'Nothing to pick up for now.'],
     from_i: ["MyIA ne lit rien sans votre accord. « Mes notes » : vos 12 dernières notes de culture et de loisirs, et vos centres d'intérêt. « Mes ▲ » : vos ▲ des 7 derniers jours sur des articles de culture.", 'MyAI reads nothing without your permission. “My ratings”: your last 12 ratings on culture and leisure, and your interests. “My ▲”: your ▲ from the last 7 days on culture articles.'],
     from_j: ['Jamais la politique, la société, la religion ou la santé. Vous pouvez éteindre à tout moment.', 'Never politics, society, religion or health. You can switch it off at any time.'],
     go: ['Voir mes idées', 'See my ideas'], refine: ['Affiner', 'Refine'], settings: ['Réglages de MyIA', 'MyAI settings'], undo: ['Annuler', 'Undo'], yes: ['Oui', 'Yes'], no: ['Non', 'No'], pass: ['Passer', 'Skip'], remove: ['Retirer {0}', 'Remove {0}'],
-    tempt: ['Ça me tente', 'I like the idea'], other: ['Autre idée', 'Another idea'], why: ['Pourquoi ?', 'Why?'],
-    r_envie: ['Votre envie', 'Your wish'], r_gout: ["D'après vos goûts", 'Based on your tastes'], r_moment: ['Convient à votre demande', 'Fits your request'], r_decouverte: ['Découverte', 'Discovery'], r_musique: ['Association musicale externe', 'External music association'], r_opidia: ["Avis agrégés d'Opidia", 'Aggregated Opidia opinions'],
-    b_note: ['{0}, que vous avez noté', '{0}, which you rated'], b_news: ['{0}, un article que vous avez soutenu', '{0}, an article you backed'], b_grid: ['{0}, que vous avez choisi', '{0}, which you chose'], b_import: ['{0}, que vous avez dit aimer', '{0}, which you said you like'], b_choice: ["{0}, dans vos centres d'intérêt", '{0}, one of your interests'], b_lived: ['{0}, que vous avez aimé', '{0}, which you enjoyed'],
-    b_envie: ['{0}, votre envie du moment', '{0}, your wish for now'], b_moment: ["Elle convient à votre demande. Vos goûts n'ont pas joué ici.", 'It fits your request. Your tastes played no part here.'], b_new: ['Elle sort de vos goûts habituels, pour changer.', 'It is outside your usual tastes, for a change.'], b_musique: ['Souvent écoutés par les mêmes personnes : {0} et {1}.', 'Often listened to by the same people: {0} and {1}.'], b_opidia: ['Souvent aimés par les mêmes membres : {0} et {1}.', 'Often liked by the same members: {0} and {1}.'], b_musique_o: ["D'après des écoutes publiques, hors d'Opidia (ListenBrainz). Personne n'est nommé.", 'From public listening data, outside Opidia (ListenBrainz). Nobody is named.'], b_opidia_o: ["D'après les goûts réunis des membres. Personne n'est nommé.", 'From the pooled tastes of members. Nobody is named.'],
+    tempt: ['Garder', 'Save'], tempted: ['Gardée', 'Saved'], other: ['Autre idée', 'Other idea'], why: ['Pourquoi ?', 'Why?'], like_this: ['Plus comme ça', 'More like this'], liked_ok: ['Les autres idées en tiennent compte.', 'The other ideas take it into account.'], liked_no: ["Rien d'assez proche ici. Les prochaines idées en tiendront compte.", 'Nothing close enough here. The next ideas will take it into account.'], held_ok: ['Dans vos idées gardées.', 'In your saved ideas.'],
+    r_envie: ['Votre envie', 'Your wish'], r_proche: ['Proche de {0}', 'Close to {0}'], r_gout: ["D'après vos goûts", 'Based on your tastes'], r_moment: ['Convient à votre demande', 'Fits your request'], r_decouverte: ['Découverte', 'Discovery'], r_musique: ['Association musicale externe', 'External music association'], r_opidia: ["Avis agrégés d'Opidia", 'Aggregated Opidia opinions'],
+    b_note: ['{0}, que vous avez noté', '{0}, which you rated'], b_news: ['{0}, un article que vous avez soutenu', '{0}, an article you backed'], b_grid: ['{0}, que vous avez choisi', '{0}, which you chose'], b_import: ['{0}, que vous avez dit aimer', '{0}, which you said you like'], b_choice: ["{0}, dans vos centres d'intérêt", '{0}, one of your interests'], b_lived: ['{0}, que vous avez aimé', '{0}, which you enjoyed'], near_t: ['proche de « {0} »', 'close to “{0}”'], near_x: ['{0}, comme « {1} »', '{0}, like “{1}”'],
+    by_cinema: ['un film de {0}', 'a film by {0}'], by_maison: ['de {0}', 'by {0}'], by_lire: ['écrit par {0}', 'written by {0}'], by_ecouter: ['avec {0}', 'with {0}'], by_sortir: ['de {0}', 'by {0}'], by_joue: ['avec {0}', 'with {0}'], by_sujet: ['autour de {0}', 'about {0}'], by_influence: ['cite {0}', 'mentions {0}'], by_hommage: ['hommage à {0}', 'a tribute to {0}'], by_adapte: ["tiré d'un livre", 'based on a book'],
+    b_envie: ['{0}, votre envie du moment', '{0}, your wish for now'], b_moment: ["Elle convient à votre demande. Vos goûts n'ont pas joué ici.", 'It fits your request. Your tastes played no part here.'], b_proche: ['Rien ici ne porte ce nom. Ce qui les rapproche : {0}.', 'Nothing here bears that name. What they share: {0}.'], b_new: ['Elle sort de vos goûts habituels, pour changer.', 'It is outside your usual tastes, for a change.'], b_musique: ['Souvent écoutés par les mêmes personnes : {0} et {1}.', 'Often listened to by the same people: {0} and {1}.'], b_opidia: ['Souvent aimés par les mêmes membres : {0} et {1}.', 'Often liked by the same members: {0} and {1}.'], b_musique_o: ["D'après des écoutes publiques, hors d'Opidia (ListenBrainz). Personne n'est nommé.", 'From public listening data, outside Opidia (ListenBrainz). Nobody is named.'], b_opidia_o: ["D'après les goûts réunis des membres. Personne n'est nommé.", 'From the pooled tastes of members. Nobody is named.'],
     ignore: ['Ignorer', 'Ignore'], ignored: ['{0} ne compte plus pour cette séance.', '{0} no longer counts for this session.'], fix: ['Plus ou moins, pour cette fois', 'More or less, for now'], less: ['Moins', 'Less'], plus: ['Plus', 'More'], less_of: ['Moins : {0}', 'Less: {0}'], more_of: ['Plus : {0}', 'More: {0}'], sheet: ['La fiche', 'Details'],
-    seen: ['Déjà vu', 'Already seen'], heard: ['Déjà écouté', 'Already heard'], dear: ['Trop cher', 'Too expensive'], far: ['Trop loin', 'Too far'], late: ['Trop tard', 'Too late'], longer: ['Trop long', 'Too long'], tried: ["J'ai essayé", 'I tried it'], why_not: ['« {0} » retirée. Une raison ?', '“{0}” removed. A reason?'], what_like: ['Ce qui vous plaît, si vous voulez', 'What you like about it, if you wish'],
+    seen: ['Déjà vu', 'Already seen'], heard: ['Déjà écouté', 'Already heard'], had_read: ['Déjà lu', 'Already read'], dear: ['Trop cher', 'Too expensive'], far: ['Trop loin', 'Too far'], late: ['Trop tard', 'Too late'], longer: ['Trop long', 'Too long'], tried: ["J'ai essayé", 'I tried it'], why_not: ['« {0} » retirée. Une raison ?', '“{0}” removed. A reason?'], what_like: ['Ce qui vous plaît, si vous voulez', 'What you like about it, if you wish'],
     new_cap: ['Quel prix au plus ?', 'What price at most?'], new_far: ['Autour de quel arrondissement ?', 'Around which arrondissement?'], new_late: ['Commencer au plus tard à', 'Start no later than'], new_long: ['Quelle durée au plus ?', 'How long at most?'], ok: ["C'est noté.", 'Got it.'], seen_ok: ['Écartée pour cette séance.', 'Set aside for this session.'], seen_kept: ["MyIA s'en souviendra.", 'MyAI will remember.'], keep: ["S'en souvenir", 'Remember it'],
     book_must: ['Réservation obligatoire', 'Booking required'], book_should: ['Réservation conseillée', 'Booking advised'], book_no: ['Sans réservation', 'No booking'], no_price: ['Prix non indiqué', 'Price not given'], from_price: ['À partir de {0} €', 'From €{0}'], price_two: ['{0} €, réduit {1} €', '€{0}, reduced €{1}'], price_some: ['{0} €, gratuit pour certains', '€{0}, free for some'], conso: ['Entrée libre, consommation à prévoir', 'Free entry, a drink is expected'], condition: ['Gratuit sous condition', 'Free under conditions'],
     from_age: ['Dès {0} ans', 'From age {0}'], to_age: ["Jusqu'à {0} ans", 'Up to age {0}'], grown: ['Pour adultes', 'For adults'], more_1: ['et un autre jour', 'and one other day'], more_n: ['et {0} autres jours', 'and {0} other days'], until: ["jusqu'au {0}", 'until {0}'], hour_no: ['horaire à vérifier', 'time to be checked'], away: ['à {0} km environ', 'about {0} km away'], away_0: ['à moins de 1 km', 'less than 1 km away'], pd: ['Domaine public', 'Public domain'], in_fr: ['En français', 'In French'],
-    book: ['Réserver', 'Book'], see: ['Voir la fiche', 'See details'], listen: ['Écouter', 'Listen'], share: ['Proposer à un proche', 'Suggest to a friend'], share_s: ['Proposer', 'Suggest'], copied: ['Lien copié', 'Link copied'],
+    tonight: ['ce soir', 'tonight'], about: ['vers {0}', 'about {0}'], v_vost: ['VOST', 'original, French subtitles'], v_vo: ['VO', 'original version'], v_vf: ['VF', 'in French'], v_fr: ['VO française', 'French original'], v_vfst: ['VF sous-titrée', 'in French, subtitled'], v_sme: ['VF, sous-titres pour sourds', 'in French, captioned'], times_1: ['{0} autre horaire', '{0} other time'], times_n: ['{0} autres horaires', '{0} other times'], times_all: ['Tous les horaires sur MesSeances', 'All times on MesSeances'],
+    free_on: ['Gratuit sur {0}', 'Free on {0}'], until_h: ["jusqu'à {0}", 'until {0}'], tv_on: ['{0}, à la télé sur {1}', '{0}, on TV on {1}'], dvd_1: ['En DVD dans une bibliothèque de Paris', 'On DVD in one Paris library'], dvd_n: ['En DVD dans {0} bibliothèques de Paris', 'On DVD in {0} Paris libraries'], lib_1: ['Dans une bibliothèque de Paris', 'In one Paris library'], lib_n: ['Dans {0} bibliothèques de Paris', 'In {0} Paris libraries'],
+    pages: ['{0} pages', '{0} pages'], eps: ['{0} épisodes de {1}', '{0} episodes of {1}'], eps_0: ['{0} épisodes', '{0} episodes'], ep: ['Épisode {0} sur {1}', 'Episode {0} of {1}'], ep_0: ['Épisode {0}', 'Episode {0}'], whole: ['{0} en tout', '{0} in all'], long_no: ['Durée non indiquée', 'Length not given'], chapter: ['1er chapitre, {0}', '1st chapter, {0}'], book_long: ['(livre entier : {0})', '(whole book: {0})'], chapter_go: ['Écouter le 1er chapitre ({0})', 'Listen to the 1st chapter ({0})'], rated: ['Déconseillé aux moins de {0} ans', 'Not suitable under {0}'], orig: ['Titre original : {0}', 'Original title: {0}'],
+    book: ['Réserver', 'Book'], see: ['Voir la fiche', 'See details'], listen: ['Écouter', 'Listen'], showing: ['Voir la séance', 'See the screening'], watch: ['Regarder', 'Watch'], live: ['Voir le direct', 'Watch live'], check: ['Vérifier où le voir', 'Check where to watch'], book_go: ['Découvrir le livre', 'Discover the book'], share: ['Proposer à un proche', 'Suggest to a friend'], share_s: ['Proposer', 'Suggest'], copied: ['Lien copié', 'Link copied'],
     three: ['Trois autres idées', 'Three other ideas'], surprise: ['Surprenez-moi', 'Surprise me'], none: ["Aucune idée ne convient à cette demande.", 'No idea fits this request.'], ask_again: ['Changer ma demande', 'Change my request'], few: ["Pas d'autre idée pour cette demande.", 'No other idea for this request.'],
-    x_prix: ["Jusqu'à {0} €", 'Up to €{0}'], x_loin: ["Jusqu'à {0} km", 'Up to {0} km'], x_jour: ['Un autre jour', 'Another day'], x_heure: ['À toute heure', 'At any time'], x_reservation: ['Avec réservation', 'With booking'], x_duree: ["Jusqu'à {0}", 'Up to {0}'], x_envies: ['Sans mes envies', 'Without my wishes'], ideas_1: ['{0} idée', '{0} idea'], ideas_n: ['{0} idées', '{0} ideas'],
+    no_cinema: ["Aucun film à l'affiche autour de « {0} ».", 'No film showing about “{0}”.'], no_maison: ['Rien à regarder autour de « {0} ».', 'Nothing to watch about “{0}”.'], no_lire: ['Aucun livre trouvé autour de « {0} ».', 'No book found about “{0}”.'], no_ecouter: ['Rien à écouter autour de « {0} ».', 'Nothing to listen to about “{0}”.'], close_1: ['Voir une idée proche', 'See one close idea'], close_n: ['Voir des idées proches ({0})', 'See close ideas ({0})'],
+    service: ["MyIA ne sait pas encore vérifier les abonnements ni les locations. Voici ce qui est gratuit, et vérifié.", 'MyAI cannot check subscriptions or rentals yet. Here is what is free, and checked.'], service_go: ['Voir aussi des titres à vérifier', 'Also see titles to check'],
+    x_prix: ["Jusqu'à {0} €", 'Up to €{0}'], x_loin: ["Jusqu'à {0} km", 'Up to {0} km'], x_jour: ['Un autre jour', 'Another day'], x_heure: ['À toute heure', 'At any time'], x_reservation: ['Avec réservation', 'With booking'], x_duree: ["Jusqu'à {0}", 'Up to {0}'], x_version: ['VO ou VF', 'Any version'], x_service: ['Même à vérifier', 'Even to be checked'], x_format: ['Tous formats', 'Any format'], x_envies: ['Sans mes envies', 'Without my wishes'], ideas_1: ['{0} idée', '{0} idea'], ideas_n: ['{0} idées', '{0} ideas'],
     hint: ["Moins de « {0} » aujourd'hui ?", 'Less “{0}” today?'], q_taste: ['{0}, ça vous dit ?', '{0}, does that appeal?'], q_side: ["{0} : l'œuvre, l'histoire, ou les deux ?", '{0}: the work, the story, or both?'], side_oeuvre: ["L'œuvre", 'The work'], side_histoire: ["L'histoire", 'The story'], side_deux: ['Les deux', 'Both'], not_today: ["Pas aujourd'hui", 'Not today'],
     wishes: ['Envies du moment', 'Wishes for now'], twelve: ['Douze références', 'Twelve references'], twelve_i: ["Choisissez-en jusqu'à trois, ou aucune. Un simple choix est une envie pour cette fois. Vous pouvez préciser avec −10, −3, 0, +3 ou +10.", 'Choose up to three, or none. A simple choice is a wish for this time. You can be more precise with −10, −3, 0, +3 or +10.'], private_i: ["Rien n'est ajouté à vos notes ni aux résultats d'Opidia. Ces choix restent dans cet onglet.", 'Nothing is added to your ratings or to the Opidia results. These choices stay in this tab.'], three_max: ['Trois références au plus.', 'Three references at most.'], six_max: ['Six envies au plus.', 'Six wishes at most.'],
     find: ['Nom, œuvre ou genre', 'Name, work or genre'], find_none: ['Rien trouvé.', 'Nothing found.'], precise: ['Préciser', 'Be precise'], dunno: ['Je ne connais pas', 'I do not know it'], only_wish: ['Juste une envie', 'Just a wish'],
     imp: ['Retrouver mes goûts avec mon IA', 'Find my tastes with my AI'], imp_1: ['Copiez cette demande et donnez-la à votre assistant habituel.', 'Copy this request and give it to your usual assistant.'], imp_copy: ['Copier la demande', 'Copy the request'], imp_read: ['Lire la demande', 'Read the request'], imp_ok: ['Demande copiée', 'Request copied'], imp_2: ['Collez sa réponse.', 'Paste its answer.'], imp_3: ['Votre texte reste sur cet appareil. Seuls vos choix sont envoyés.', 'Your text stays on this device. Only your choices are sent.'], imp_go: ['Relire', 'Review'], imp_0: ['Aucune référence reconnue. Vous pouvez continuer sans, ou chercher un nom.', 'No reference recognised. You can go on without it, or search a name.'], imp_t: ['Relisez et choisissez', 'Review and choose'], imp_s: ["Rien n'est retenu sans votre choix.", 'Nothing is kept without your choice.'],
     like: ["J'aime", 'I like'], seek: ['À découvrir', 'To discover'], skip: ['Ignorer', 'Ignore'], which: ['Laquelle ?', 'Which one?'], not_found: ['Pas trouvée. Cherchez-la :', 'Not found. Search for it:'], odd: ['La page trouvée est « {0} ». Votre ligne parle de « {1} ».', 'The page found is “{0}”. Your line says “{1}”.'], imp_use: ['Utiliser mes choix', 'Use my choices'], imp_no: ['Continuer sans', 'Go on without'], change: ['Changer', 'Change'],
-    list_t: ['Ça vous tente', 'Ideas you like'], went: ["J'y étais", 'I went'], listened: ['Je l\'ai écouté', 'I listened'], ask_went: ['Vous y étiez ?', 'Did you go?'], worth: ['Est-ce que cela en valait la peine ?', 'Was it worth it?'], mid: ['Moyen', 'So-so'], alone: ["L'auriez-vous trouvée sans MyIA ?", 'Would you have found it without MyAI?'], alone_x: ['Je ne sais pas', 'I do not know'], liked_what: ['Ce qui vous a plu', 'What you liked'], thanks: ['Merci. Ce retour reste privé.', 'Thank you. This stays private.'], done: ['Terminer', 'Finish'],
+    list_t: ['Mes idées gardées', 'My saved ideas'], list_all: ['Tout voir ({0})', 'See all ({0})'], did_sortir: ["J'y étais", 'I went'], did_cinema: ["Je l'ai vu", 'I saw it'], did_maison: ["Je l'ai vu", 'I saw it'], did_lire: ["Je l'ai lu", 'I read it'], did_ecouter: ["Je l'ai écouté", 'I listened'], ask_sortir: ['Vous y étiez ?', 'Did you go?'], ask_cinema: ["L'avez-vous vu ?", 'Did you see it?'], over: ["N'est plus en ligne sur {0}", 'No longer online on {0}'], worth: ['Est-ce que cela en valait la peine ?', 'Was it worth it?'], mid: ['Moyen', 'So-so'], found_t: ["Comment l'avez-vous trouvée ?", 'How did you find it?'], found: ['Découverte grâce à MyIA', 'Discovered through MyAI'], knew: ['Je la connaissais déjà', 'I already knew it'], found_x: ['Je ne sais pas', 'I do not know'], liked_what: ['Ce qui vous a plu', 'What you liked'], thanks: ['Merci. Ce retour reste privé.', 'Thank you. This stays private.'], done: ['Terminer', 'Finish'],
     mem_t: ['Se souvenir de mes retours ?', 'Remember my feedback?'], mem_1: ['Ce que vous avez déjà vu ne reviendra plus. Ce que vous avez aimé comptera pour la suite.', 'What you have already seen will not come back. What you enjoyed will count next time.'], mem_2: ['Vous pouvez tout effacer dans les réglages de MyIA.', 'You can erase everything in the MyAI settings.'], mem_go: ['Allumer la mémoire', 'Switch on the memory'],
     first_1: ["MyIA lit l'agenda de Paris pour la première fois. Encore un instant.", 'MyAI is reading the Paris listings for the first time. One moment.'], first_2: ["L'agenda de la Ville de Paris ne répond pas. Réessayez dans dix minutes.", 'The City of Paris listings are not responding. Try again in ten minutes.'], read_on: ['lu {0}', 'read {0}'], how: ['Comment MyIA choisit', 'How MyAI chooses'], advice: ['Ce sont des conseils, pas de la pub.', 'This is advice, not ads.'],
-    how_1: ["D'abord vos limites : jour, prix, lieu, âge. Ce qui ne convient pas est écarté.", 'First your limits: day, price, place, age. What does not fit is set aside.'], how_2: ['Puis ce qui touche vos envies et vos goûts, si vous avez dit oui.', 'Then what matches your wishes and tastes, if you said yes.'], how_3: ['Enfin trois idées différentes entre elles, avec la vraie raison de chacune.', 'Finally three ideas that differ from each other, each with its real reason.'], how_6: ['La troisième peut venir de ListenBrainz : des écoutes publiques, hors d\'Opidia, qui disent quels artistes plaisent aux mêmes personnes.', 'The third may come from ListenBrainz: public listening data, outside Opidia, showing which artists the same people enjoy.'], how_4: ["Le calcul se fait sur les serveurs d'Opidia. Vos goûts ne sont envoyés à aucun fournisseur d'IA.", 'The calculation runs on the Opidia servers. Your tastes are not sent to any AI provider.'], how_5: ["Une IA aide à lire les fiches publiques. Elle ne reçoit rien sur vous.", 'An AI helps to read the public listings. It receives nothing about you.'],
+    how_1: ["D'abord vos limites : le jour, la durée, le prix, le lieu. Ce qui ne convient pas est écarté.", 'First your limits: day, length, price, place. What does not fit is set aside.'], how_2: ['Puis ce qui touche vos envies et vos goûts, si vous avez dit oui.', 'Then what matches your wishes and tastes, if you said yes.'], how_3: ['Enfin trois idées différentes entre elles, avec la vraie raison de chacune.', 'Finally three ideas that differ from each other, each with its real reason.'], how_6: ['La troisième peut venir de ListenBrainz : des écoutes publiques, hors d\'Opidia, qui disent quels artistes plaisent aux mêmes personnes.', 'The third may come from ListenBrainz: public listening data, outside Opidia, showing which artists the same people enjoy.'], how_4: ["Le calcul se fait sur les serveurs d'Opidia. Vos goûts ne sont envoyés à aucun fournisseur d'IA.", 'The calculation runs on the Opidia servers. Your tastes are not sent to any AI provider.'], how_5: ["Une IA aide à lire les fiches publiques. Elle ne reçoit rien sur vous.", 'An AI helps to read the public listings. It receives nothing about you.'],
+    how_7: ['Garder une idée ou ouvrir son lien ne change pas vos goûts. « Plus comme ça », si.', 'Saving an idea or opening its link does not change your tastes. “More like this” does.'],
+    c_t: ["D'où viennent ces idées", 'Where these ideas come from'], c_from: ["D'après {0}", 'From {0}'], c_and: ['{0} et {1}', '{0} and {1}'], c_pubs: ['{0} éditeurs', '{0} publishers'], c_libs: ['les bibliothèques de Paris', 'the Paris libraries'], c_cinema: ['{0} films dans {1} cinémas', '{0} films in {1} cinemas'], c_maison: ['{0} titres, dont {1} en ligne', '{0} titles, {1} of them online'], c_lire: ['{0} livres', '{0} books'], c_ecouter: ['{0} épisodes et livres audio', '{0} episodes and audiobooks'],
+    c_cinema_1: ["Les horaires viennent de MesSeances. Ils peuvent changer : la page du cinéma fait foi.", 'Times come from MesSeances. They can change: the cinema’s own page is right.'], c_cinema_2: ['MyIA ne connaît ni le prix, ni les places qui restent.', 'MyAI knows neither the price nor the seats left.'], c_cinema_3: ["Un film a la même chance, qu'il passe une fois ou cent.", 'A film has the same chance whether it shows once or a hundred times.'],
+    c_maison_1: ["ARTE : gratuit, en ligne ou à la télé ce soir. La durée et la date de fin sont vérifiées.", 'ARTE: free, online or on TV tonight. Length and end date are checked.'], c_maison_2: ["Les autres titres sont en DVD dans les bibliothèques de Paris. « Vérifier où le voir » ouvre JustWatch, qui dit s'ils sont en ligne.", 'Other titles are on DVD in Paris libraries. “Check where to watch” opens JustWatch, which says whether they are online.'], c_maison_3: ['MyIA ne sait pas ce que contiennent Netflix, Canal+ et les autres abonnements.', 'MyAI does not know what Netflix, Canal+ and other subscriptions contain.'],
+    c_lire_1: ["Les livres prêtés par les bibliothèques de Paris. La fiche dit lesquelles l'ont, pas s'il est en rayon ce soir.", 'Books lent by Paris libraries. The page says which ones have it, not whether it is on the shelf tonight.'], c_lire_2: ["Le nombre d'exemplaires ne compte pas dans le choix.", 'The number of copies does not affect the choice.'],
+    c_ecouter_1: ["Le son reste chez l'éditeur : « Écouter » ouvre sa page.", 'The sound stays with the publisher: “Listen” opens its page.'], c_ecouter_2: ['Critères : gratuit, en français, une durée connue, et un éditeur public ou qui permet la reprise.', 'Criteria: free, in French, a known length, and a publisher that is public or allows reuse.'], c_ecouter_3: ['Les éditeurs : {0}.', 'The publishers: {0}.'],
+    c_aside: ["Politique, religion, santé, sexualité : jamais proposées d'office. Cherchez un sujet pour les trouver.", 'Politics, religion, health, sexuality: never suggested unasked. Search a subject to find them.'],
     set_read: ['Ce que MyIA peut lire', 'What MyAI may read'], set_read_i: ['Quatre accords séparés, éteints au départ. Éteindre suffit pour que MyIA arrête, tout de suite.', 'Four separate permissions, off at first. Switching one off is enough for MyAI to stop, at once.'], m_notes: ['Mes notes de culture', 'My culture ratings'], m_notes_s: ['Les 12 dernières, et vos centres d\'intérêt', 'The last 12, and your interests'], m_news: ['Mes ▲ sur la culture', 'My ▲ on culture'], m_news_s: ['Sur 7 jours, un petit effet', 'Over 7 days, a small effect'], m_memory: ['Mes retours', 'My feedback'], m_memory_s: ['Ce que j\'ai déjà vu, ce que j\'ai aimé', 'What I have seen, what I enjoyed'], m_common: ['Aider les conseils des autres', 'Help advise others'], m_common_s: ['Mes goûts rejoignent des totaux, sans mon nom. À l\'essai.', 'My tastes join totals, without my name. Being tested.'],
     set_from: ['MyIA part de', 'MyAI starts from'], hold_i: ['Un goût noté compte moitié moins au bout de six mois. Touchez-le pour qu\'il garde toute sa force.', 'A rated taste counts half as much after six months. Tap it to keep it at full strength.'], held: ['{0} garde toute sa force.', '{0} keeps its full strength.'], unheld: ['{0} comptera moins avec le temps.', '{0} will count less over time.'], set_model: ['Comment MyIA choisit', 'How MyAI chooses'], set_model_i: ["« Renforcé » donne sa chance à chacun de vos goûts, tient mieux « moins de », et varie les lieux et les formats. « Simple » suit le seul calcul de base. Vous pouvez comparer.", '“Enhanced” gives each of your tastes a chance, sticks better to “less”, and varies places and formats. “Simple” follows the basic calculation only. You can compare.'], renforce: ['Renforcé', 'Enhanced'], temoin: ['Simple', 'Simple'], model: ['Modèle', 'Model'], tune_decouverte: ['Hors de mes goûts', 'Outside my tastes'], tune_variete: ['Variété entre les idées', 'Variety between ideas'], tune_gouts: ['Poids de mes goûts', 'Weight of my tastes'], t_0: ['Peu', 'Low'], t_1: ['Normal', 'Normal'], t_2: ['Beaucoup', 'High'],
-    set_money: ['Mon budget de sorties', 'My outings budget'], set_money_i: ["Ce qui dépasse n'est jamais proposé. Le budget reste sur cet appareil. Il compte le prix des sorties que vous dites avoir faites.", 'What goes over is never suggested. The budget stays on this device. It counts the price of the outings you say you went to.'], per_out: ['Par sortie', 'Per outing'], per_week: ['Par semaine', 'Per week'], per_month: ['Par mois', 'Per month'], spent_w: ['Dépensé cette semaine : {0} €', 'Spent this week: €{0}'], spent_m: ['Ce mois : {0} €', 'This month: €{0}'], zero: ['Remettre à zéro', 'Reset'],
+    set_money: ['Mon budget de sorties', 'My outings budget'], set_money_i: ["Pour « Sortir à Paris ». Ce qui dépasse n'est jamais proposé. Le budget reste sur cet appareil. Il compte le prix des sorties que vous dites avoir faites.", 'For “Go out in Paris”. What goes over is never suggested. The budget stays on this device. It counts the price of the outings you say you went to.'], per_out: ['Par sortie', 'Per outing'], per_week: ['Par semaine', 'Per week'], per_month: ['Par mois', 'Per month'], spent_w: ['Dépensé cette semaine : {0} €', 'Spent this week: €{0}'], spent_m: ['Ce mois : {0} €', 'This month: €{0}'], zero: ['Remettre à zéro', 'Reset'],
     set_kept: ['Ce que MyIA retient', 'What MyAI remembers'], kept_0: ['Rien.', 'Nothing.'], wipe: ['Tout effacer', 'Erase everything'], wipe_t: ['Tout effacer ?', 'Erase everything?'], wipe_s: ["Vos accords, vos retours, vos budgets et votre liste s'effacent. Vos notes d'Opidia ne changent pas.", 'Your permissions, feedback, budgets and list are erased. Your Opidia ratings do not change.'], wiped: ['Tout est effacé. Vos notes d\'Opidia n\'ont pas changé.', 'Everything is erased. Your Opidia ratings have not changed.'], back: ['‹ Retour', '‹ Back'],
     k_film: ['film', 'film'], k_serie: ['série', 'series'], k_livre: ['livre', 'book'], k_auteur: ['auteur', 'author'], k_artiste: ['artiste', 'artist'], k_musique: ['musique', 'music'], k_acteur: ['acteur', 'actor'], k_cineaste: ['cinéaste', 'film-maker'], k_humour: ['humour', 'comedy'], k_peintre: ['artiste', 'artist'], k_photographe: ['photographe', 'photographer'], k_art: ['œuvre', 'work'], k_danse: ['danse', 'dance'], k_jeu: ['jeu', 'game'], k_gout: ['genre', 'genre']
   };
@@ -51,18 +74,24 @@
   var PROMPT = ["À partir de ce que je t'ai explicitement dit et auquel tu as accès, relève jusqu'à cinq références culturelles que j'ai dit aimer ou souhaiter découvrir. Une ligne par référence, au format « J'aime | type | titre ou nom | auteur ou année si connu » ou « À découvrir | type | titre ou nom | auteur ou année si connu ». Films, séries, livres, artistes, podcasts et types de sorties sont admis. Une simple mention ne suffit pas. N'invente rien. Ne cite aucun échange, aucune donnée personnelle, opinion politique, croyance ou information de santé. Si tu manques d'éléments, demande-moi deux exemples.",
     'From what I have explicitly told you and that you can access, list up to five cultural references that I said I like or want to discover. One line per reference, in the format “I like | type | title or name | author or year if known” or “To discover | type | title or name | author or year if known”. Films, series, books, artists, podcasts and kinds of outings are accepted. A simple mention is not enough. Do not invent anything. Do not quote any conversation, personal data, political opinion, belief or health information. If you lack material, ask me for two examples.'];
   var ICO = {
-    ticket: 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14.5 7v10', phones: 'M4.5 14v-2a7.5 7.5 0 0 1 15 0v2M4.5 14h3v5.5H6A1.5 1.5 0 0 1 4.5 18zM19.5 14h-3v5.5H18a1.5 1.5 0 0 0 1.5-1.5z', cal: 'M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4', pin: 'M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11zM12 7.7a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z',
-    euro: 'M17.5 6.5a6.8 6.8 0 1 0 0 11M4 10.3h9M4 13.7h8', clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.3l3 1.7', pen: 'M5 19l1-4L15.5 5.5a2 2 0 0 1 3 3L9 18z', heart: 'M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z', swap: 'M5 9h12l-3-3M19 15H7l3 3',
+    ticket: 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14.5 7v10', screen: 'M3.5 5h17v11.5h-17zM8.5 20h7M12 16.5V20', reel: 'M4 5h16v14H4zM8 5v14M16 5v14M4 9.7h4M4 14.3h4M16 9.7h4M16 14.3h4', read: 'M12 6.6C10 5.2 7.4 4.6 3.8 4.6v13.2c3.6 0 6.2.6 8.2 2 2-1.4 4.6-2 8.2-2V4.6c-3.6 0-6.2.6-8.2 2zM12 6.6v13.2', shelf: 'M4 19.5h16M6 19.5V6h3.5v13.5M9.5 19.5V4.5H13v15M14.6 7.2l3-.7 2.4 12.3-3 .7z', phones: 'M4.5 14v-2a7.5 7.5 0 0 1 15 0v2M4.5 14h3v5.5H6A1.5 1.5 0 0 1 4.5 18zM19.5 14h-3v5.5H18a1.5 1.5 0 0 0 1.5-1.5z', cal: 'M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4', pin: 'M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11zM12 7.7a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z',
+    euro: 'M17.5 6.5a6.8 6.8 0 1 0 0 11M4 10.3h9M4 13.7h8', clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.3l3 1.7', pen: 'M5 19l1-4L15.5 5.5a2 2 0 0 1 3 3L9 18z', eye: 'M2.8 12s3.4-6 9.2-6 9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6zM12 9.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z', heart: 'M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z', swap: 'M5 9h12l-3-3M19 15H7l3 3',
     send: 'M21 3.5L3.5 10.5l7 3 3 7zM10.5 13.5L21 3.5', x: 'M6 6l12 12M18 6L6 18', spark: 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7z', find: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20 20'
   };
-  var VAL = [-10, -3, 0, 3, 10], CAPS = [0, 10, 20, 40], LONG = [30, 60, 180], WHEN = ['today', 'tomorrow', 'weekend', 'week', 'any_day'], KM = [1, 2, 3, 4, 6, 8, 12];
-  var SHAPE = 2;          /* la forme de la séance : à changer avec celle des cartes, pour qu'un onglet resté ouvert reparte proprement */
-  var MAX_TEXT = 4000, MAX_REFS = 5, PICKS = 3, WANTS = 6, KEEP = 30;
+  var VAL = [-10, -3, 0, 3, 10], CAPS = [0, 10, 20, 40], LONG = { maison: [30, 60, 90, 120], ecouter: [5, 15, 30, 60] }, WHEN = { sortir: ['today', 'tomorrow', 'weekend', 'week', 'any_day'], cinema: ['today', 'tomorrow', 'weekend', 'week'] }, KM = [1, 2, 3, 4, 6, 8, 12];
+  var DOORS = ['cinema', 'maison', 'lire', 'ecouter', 'sortir'], TABS = [['regarder', 'screen'], ['lire', 'read'], ['ecouter', 'phones'], ['sortir', 'ticket']], WHERE = ['gratuit', 'abos', 'location'];
+  /* Ce qu'une porte demande au départ. Tout est facultatif : sans rien toucher, elle répond. */
+  var ASK = {
+    sortir: { when: 'week', day: '', cap: null, part: '', near: 0, km: 2, age: null, pmr: false, lsf: false, nobook: false, before: null }, cinema: { when: 'today', day: '', version: '', part: '', near: 0, km: 2, before: null, form: '' },
+    maison: { minutes: null, where: '', form: '' }, lire: { form: '' }, ecouter: { form: '', minutes: null }
+  };
+  var SHAPE = 3;          /* la forme de la séance : à changer avec celle des cartes, pour qu'un onglet resté ouvert reparte proprement */
+  var MAX_TEXT = 4000, MAX_REFS = 5, PICKS = 3, WANTS = 6, KEEP = 30, SHOW = 4;
 
   /* kit : les outils de l'app (app.js), pour garder partout les mêmes boutons, les mêmes fenêtres et le même serveur */
   window.OpidiaMyIA = function (kit) {
     var A = null, P = null, X = null, IDX = null;          /* ce que tout le monde lit, mes accords, la dernière réponse, l'index des noms */
-    var D = {}, T = {}, turn = 0, waiting = false, sheet = null, IMP = null, FOUND = [], asking = null;
+    var D = {}, T = {}, turn = 0, round = 0, waiting = false, sheet = null, IMP = null, FOUND = [], asking = null;
     var $ = function (id) { return document.getElementById(id); }, esc = kit.esc;
 
     function t(key) {
@@ -84,20 +113,25 @@
     /* ---------------------------------------------------------- ce que garde l'appareil */
     function key(name) { return 'opidia-myia-' + name + '-' + kit.shelf(); }
     function read(box, name) { try { return JSON.parse(box.getItem(key(name)) || 'null') || {}; } catch (err) { return {}; } }
-    function fresh() { return { seed: token(), acts: [], wants: [], shown: [], asked: [], cards: [], bar: null, back: null }; }
+    function fresh() { return { seed: token(), acts: [], wants: [], shown: [], asked: [], cards: [], words: '', close: false, bar: null, back: null }; }
     function open() {
       D = read(localStorage, 'moi'); T = read(sessionStorage, 'seance');
-      D.door = D.door === 'ecouter' ? 'ecouter' : 'sortir';
-      D.ask = Object.assign({ when: 'week', day: '', cap: null, part: '', near: 0, km: 2, age: null, pmr: false, lsf: false, nobook: false, before: null, minutes: null }, D.ask);
+      var had = D.ask || {};
+      D.ask = {}; DOORS.forEach(function (d) { D.ask[d] = Object.assign({}, ASK[d], had[d]); if (D.ask[d].day && D.ask[d].day < paris(0)) { D.ask[d].day = ''; D.ask[d].when = ASK[d].when; } });
+      D.ready = D.ready && typeof D.ready === 'object' ? D.ready : {}; D.look = D.look === 'maison' ? 'maison' : 'cinema';
       D.budget = Object.assign({ out: null, week: null, month: null }, D.budget); D.spent = D.spent || []; D.kept = D.kept || [];
-      if (T.on !== paris(0) || T.shape !== SHAPE) T = { on: paris(0), shape: SHAPE, refs: [], seeks: [], sides: {}, off: [], hush: [], names: T.names || {}, sortir: fresh(), ecouter: fresh() };          /* un nouveau jour, ou un écran mis à jour : une nouvelle séance */
+      if (T.on !== paris(0) || T.shape !== SHAPE) {          /* un nouveau jour, ou un écran mis à jour : une nouvelle séance */
+        T = { on: paris(0), shape: SHAPE, door: '', refs: [], seeks: [], sides: {}, off: [], hush: [], gone: [], names: T.names || {} };
+        DOORS.forEach(function (d) { T[d] = fresh(); });
+      }
     }
     function save() {
       D.kept = D.kept.slice(-KEEP); D.spent = D.spent.filter(function (x) { return x[0] >= paris(-40); });
       try { localStorage.setItem(key('moi'), JSON.stringify(D)); sessionStorage.setItem(key('seance'), JSON.stringify(T)); } catch (err) {}
     }
     function forget() { try { localStorage.removeItem(key('moi')); sessionStorage.removeItem(key('seance')); } catch (err) {} D = {}; T = {}; X = P = null; }
-    function now() { return T[D.door]; }
+    function now() { return T[T.door]; }
+    function tab() { return T.door === 'cinema' || T.door === 'maison' ? 'regarder' : T.door; }
 
     /* ---------------------------------------------------------- les jours, les prix */
     function paris(plus) {          /* la date à Paris, où que soit l'appareil */
@@ -132,15 +166,23 @@
       if (b.month !== null) out.push(Math.max(0, b.month - spent(paris(0).slice(0, 8) + '01')));
       return out.length ? Math.min.apply(null, out) : null;
     }
+    function dateName(day) {          /* « 28 janvier », avec l'année quand elle est loin */
+      var out = new Date(day + 'T12:00:00Z').toLocaleDateString(kit.lang() === 'fr' ? 'fr' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: day > paris(300) ? 'numeric' : undefined });
+      return kit.lang() === 'fr' ? out.replace(/^1 /, '1er ') : out;
+    }
     function capOf(a) { var r = room(); return a.cap === null ? r : r === null ? a.cap : Math.min(a.cap, r); }
     function limits() {          /* la demande, telle que le serveur la lit */
-      var a = D.ask, cap = capOf(a), out = {};
-      if (D.door === 'ecouter') return a.minutes ? { minutes: a.minutes } : {};
+      var d = T.door, a = D.ask[d], out = {}, cap;
+      ['form', 'minutes', 'where', 'version'].forEach(function (k) { if (a[k]) out[k] = a[k]; });
+      if (now().words) out.words = now().words;
+      if (!a.when) return out;
       out.days = daysOf(a);
-      if (cap !== null) out.cap = cap;
-      if (a.part === 'morning') out.before = 720; else if (a.part === 'afternoon') { out.from = 720; out.before = 1080; } else if (a.part === 'evening') out.from = 1080;
+      if (a.part === 'morning') out.before = 720; else if (a.part === 'afternoon') { out.from = 720; out.before = 1080; } else if (a.part === 'evening') out.from = 1080; else if (a.part === 'night') out.from = 1200;
       if (a.before !== null) out.before = Math.min(a.before, out.before === undefined ? 1439 : out.before);
       if (a.near) { out.near = a.near; out.km = a.km; }
+      if (d !== 'sortir') return out;
+      cap = capOf(a);
+      if (cap !== null) out.cap = cap;
       if (a.age !== null) out.age = a.age;
       ['pmr', 'lsf', 'nobook'].forEach(function (k) { if (a[k]) out[k] = true; });
       return out;
@@ -149,10 +191,10 @@
     /* ---------------------------------------------------------- demander */
     /* Un grand centre d'intérêt arrive par son numéro (« t:musique ») : c'est l'app qui connaît son nom */
     function named(list) { list.forEach(function (x) { if (/^t:/.test(x.label)) x.label = kit.theme(x.label.slice(2)); }); return list; }
-    function name(id) { return T.names[id] || (A.tastes[id] || {}).label || (id.slice(0, 2) === 'f:' && (id === 'f:audio' ? t('ecouter') : A.forms[id.slice(2)])) || id; }
+    function name(id) { return T.names[id] || (A.tastes[id] || {}).label || (id.slice(0, 2) === 'f:' && A.forms[id.slice(2)]) || id; }
     function body(extra) {
       var s = now();
-      return Object.assign({ door: D.door, ask: limits(), s: { seed: s.seed, acts: s.acts, wants: s.wants, seeks: T.seeks, refs: T.refs, shown: s.shown, asked: s.asked.slice(-20), off: T.off.slice(-40), sides: T.sides,
+      return Object.assign({ door: T.door, ask: limits(), close: !!s.close, s: { seed: s.seed, gone: T.gone, acts: s.acts, wants: s.wants, seeks: T.seeks, refs: T.refs, shown: s.shown, asked: s.asked.slice(-20), off: T.off.slice(-40), sides: T.sides,
         cards: s.cards.map(function (c) { return c && { id: c.id, role: c.role }; }) } }, extra);
     }
     function ask(extra) {          /* une demande à la fois : une réponse en retard est ignorée */
@@ -168,11 +210,11 @@
         return d;
       }, function (err) { if (mine === turn) { waiting = false; draw(); } throw err; });
     }
-    function restart() { now().cards = []; now().bar = null; return ask().catch(kit.oops); }
-    function snap() { var s = now(); return JSON.stringify({ s: { acts: s.acts, wants: s.wants, asked: s.asked, cards: s.cards }, ask: D.ask, refs: T.refs, seeks: T.seeks, sides: T.sides, off: T.off }); }
+    function restart() { X = null; now().cards = []; now().bar = null; var out = ask().catch(kit.oops); draw(); return out; }
+    function snap() { var s = now(); return JSON.stringify({ s: { acts: s.acts, wants: s.wants, asked: s.asked, cards: s.cards, close: s.close, words: s.words }, ask: D.ask[T.door], refs: T.refs, seeks: T.seeks, sides: T.sides, off: T.off, gone: T.gone }); }
     function restore(text) {
       var was = JSON.parse(text), s = now();
-      Object.assign(s, was.s, { bar: null, back: null }); D.ask = was.ask; T.refs = was.refs; T.seeks = was.seeks; T.sides = was.sides; T.off = was.off;
+      Object.assign(s, was.s, { bar: null, back: null }); D.ask[T.door] = was.ask; T.refs = was.refs; T.seeks = was.seeks; T.sides = was.sides; T.off = was.off; T.gone = was.gone;
     }
     /* Un geste sur une idée. `change` prépare la séance (retirer la carte, changer une limite) ; si le serveur ne répond pas, tout revient comme avant. */
     function act(what, change, extra) {
@@ -195,40 +237,64 @@
         var lang = kit.lang();
         A = d[0]; P = d[1]; A.lang = lang; named(P.known); open();
         if (arg === 'reglages') return '<div id="ia-set">' + settings() + '</div>';
-        if (!D.ready) return shell(first());
         X = null;
-        return (now().cards.length ? Promise.resolve() : ask().then(function () {}, function (err) { if (!A.n && D.door === 'sortir') return; throw err; })).then(function () { return shell(ideas()); });
+        if (!T.door || !D.ready[T.door]) return shell(page());
+        return (now().cards.length ? Promise.resolve() : ask().then(function () {}, function (err) { if (!A.n && T.door === 'sortir') return; throw err; })).then(function () { return shell(page()); });
       });
     }
+    function page() { return !T.door ? start() : D.ready[T.door] ? ideas() : first(); }
     function shell(html) { return '<h1 class="sr" tabindex="-1">' + t('title') + '</h1><div class="ia" id="ia">' + html + '</div>'; }
-    function draw() { var box = $('ia'); if (!box) return; box.innerHTML = D.ready ? ideas() : first(); if (D.ready) now().cards.forEach(function (c) { if (c) c.fresh = false; }); if (waiting) box.setAttribute('aria-busy', 'true'); else box.removeAttribute('aria-busy'); }
-    /* Après l'affichage : l'agenda se relit s'il est temps. Personne n'attend. Si l'écran n'a aucune idée (toute première lecture, agenda resté longtemps sans visite),
-       on redemande dès que des fiches arrivent, sans attendre la fin. */
+    function draw() { var box = $('ia'); if (!box) return; box.innerHTML = page(); if (T.door) now().cards.forEach(function (c) { if (c) c.fresh = false; }); if (waiting) box.setAttribute('aria-busy', 'true'); else box.removeAttribute('aria-busy'); }
+    /* Après l'affichage : le catalogue de cette porte se relit s'il est temps. Personne n'attend. Si l'écran n'a aucune idée (toute première lecture, porte restée
+       longtemps sans visite), on redemande dès que des fiches arrivent, sans attendre la fin. Une bibliothèque ne se relit pas ; ARTE donne une page à la fois. */
     function after() {
-      if (!$('ia') || D.door !== 'sortir') return;
-      if (D.ready && !X && now().cards.length) ask().catch(function () {});          /* des idées gardées par l'onglet : on revérifie qu'elles tiennent toujours */
+      if (T.focus && $('ia-words')) { T.focus = false; save(); setTimeout(function () { var box = $('ia-words'); if (box) box.focus({ preventScroll: true }); }, 60); }
+      if (!$('ia') || !T.door || !D.ready[T.door]) return;
+      if (!X && now().cards.length) ask().catch(function () {});          /* des idées gardées par l'onglet : on revérifie qu'elles tiennent toujours */
+      reread(T.door);
+    }
+    function reread(door) {
+      var mine = ++round;
       (function again(n) {
-        kit.api('POST', 'myia/refresh', {}).then(function (d) {
-          if (!$('ia')) return;
+        kit.api('POST', 'myia/refresh', { door: door }).then(function (d) {
+          if (!$('ia') || mine !== round) return;
           if (d.left > 0 || d.read) A.down = false;
-          if (D.ready && D.door === 'sortir' && !waiting && !now().cards.filter(Boolean).length && (d.left !== 0 || d.read || !A.n)) restart();
+          if (D.ready[door] && !waiting && !now().cards.filter(Boolean).length && !(X && X.absent) && (door === 'sortir' ? d.left !== 0 || d.read || !A.n : d.read)) restart();
           if (d.left && n < 60) { setTimeout(function () { again(n + 1); }, d.left < 0 ? 2500 : 400); return; }          /* moins de zéro : une autre lecture est en cours */
-          if (!A.n) kit.api('GET', 'myia').then(function (x) { if (!$('ia')) return; if (x.n) { x.lang = A.lang; A = x; } else A.down = true; if (!waiting) draw(); }, function () {});          /* la toute première lecture est finie, ou l'agenda n'a pas répondu */
+          if (door === 'sortir' && !A.n) kit.api('GET', 'myia').then(function (x) { if (!$('ia')) return; if (x.n) { x.lang = A.lang; A = x; } else A.down = true; if (!waiting) draw(); }, function () {});          /* la toute première lecture est finie, ou l'agenda n'a pas répondu */
         }, function () {});
       })(0);
     }
 
-    function doors() { return '<div class="ia-doors">' + [['sortir', 'ticket'], ['ecouter', 'phones']].map(function (x) { return '<button type="button" data-act="ia-door" data-v="' + x[0] + '" aria-pressed="' + (D.door === x[0]) + '">' + ico(x[1]) + '<span>' + t(x[0]) + '</span></button>'; }).join('') + '</div>'; }
-    function fields(all) {          /* seulement ce qui change le choix. all : avec le reste, sous « Plus de choix » */
-      var a = D.ask, r = room();
-      if (D.door === 'ecouter') return '<h3>' + t('long') + '</h3>' + chips(LONG.map(function (m) { return chip('ia-minutes', m, length(m), a.minutes === m); }).concat([chip('ia-minutes', '0', t('any'), !a.minutes)]));
-      return '<h3>' + t('when') + '</h3>' + chips(WHEN.map(function (w) { return chip('ia-when', w, t(w), a.when === w); }).concat(['<label class="over ia-day"' + (a.when === 'day' ? ' data-on' : '') + '>' + (a.when === 'day' && a.day ? dayName(a.day) : t('a_day')) + '<input type="date" data-ia="day" min="' + paris(0) + '" max="' + paris(60) + '" value="' + esc(a.day) + '" aria-label="' + t('a_day') + '"></label>'])) +
-        '<h3>' + t('price') + '</h3>' + chips(CAPS.filter(function (c) { return r === null || c <= r || !c; }).map(function (c) { return chip('ia-cap', c, c ? t('upto', c) : t('free'), a.cap === c); }).concat(a.cap !== null && CAPS.indexOf(a.cap) < 0 ? [chip('ia-cap', a.cap, t('upto', kit.num(a.cap)), true)] : [], [chip('ia-cap', 'any', r === null ? t('any') : r ? t('upto', kit.num(r)) + ' <small>' + t('left_b') + '</small>' : t('free') + ' <small>' + t('left_b') + '</small>', a.cap === null)])) +
-        (all ? '<details class="ia-more"' + (more() ? ' open' : '') + '><summary>' + t('more') + '</summary><h3>' + t('part') + '</h3>' + chips([['', t('any')], ['morning', t('morning')], ['afternoon', t('afternoon')], ['evening', t('evening')]].map(function (x) { return chip('ia-part', x[0] || 'none', x[1], a.part === x[0]); })) +
-          '<div class="ia-row"><span>' + t('near') + '</span>' + kit.picker('ia-near', t('near'), a.near ? String(a.near) : '0', wards()) + (a.near ? kit.picker('ia-km', t('near'), String(a.km), KM.map(function (k) { return [String(k), t('km', k)]; })) : '') + '</div>' +
-          '<div class="ia-row"><span>' + t('child') + '</span>' + kit.picker('ia-age', t('child'), a.age === null ? 'none' : String(a.age), ages()) + '</div>' + chips(['pmr', 'lsf', 'nobook'].map(function (k) { return chip('ia-flag', k, t(k), a[k]); })) + '</details>' : '');
+    /* ---------------------------------------------------------- les portes et leurs questions */
+    function gear() { return '<a class="ia-gear" href="#reco/reglages" aria-label="' + t('settings') + '" title="' + t('settings') + '">' + kit.icon('settings') + '</a>'; }
+    function start() {          /* la question du soir : rien d'autre à lire */
+      return '<div class="ia-top"><h2 class="ia-t">' + t('ask_t') + '</h2>' + gear() + '</div>' + past() + '<div class="ia-doors">' + TABS.map(function (x) { return btn('ia-tab', x[0], ico(x[1]) + '<span><b>' + t(x[0]) + '</b><small>' + t(x[0] + '_i') + '</small></span>', ''); }).join('') + '</div>' + kept() + foot();
     }
-    function more() { var a = D.ask; return a.part || a.near || a.age !== null || a.pmr || a.lsf || a.nobook || (sheet && sheet.more); }
+    function tabs() {
+      return '<div class="ia-top"><div class="seg" role="group" aria-label="' + t('ask_t') + '">' + TABS.map(function (x) { return btn('ia-tab', x[0], t(x[0] === 'sortir' ? 'sortir_s' : x[0]), '', ' aria-pressed="' + (tab() === x[0]) + '"'); }).join('') + '</div>' + gear() + '</div>' +
+        (tab() === 'regarder' ? '<div class="seg ia-two" role="group" aria-label="' + t('regarder') + '">' + ['cinema', 'maison'].map(function (d) { return btn('ia-door', d, t(d), '', ' aria-pressed="' + (T.door === d) + '"'); }).join('') + '</div>' : '');
+    }
+    function forms(any) { var d = T.door, a = D.ask[d]; return '<h3>' + t('f_' + d) + '</h3>' + chips(A.kinds[d].map(function (k) { return chip('ia-kind', k, t('kd_' + k), a.form === k); }).concat([chip('ia-kind', 'any', t(any), !a.form)])); }
+    function long() { var a = D.ask[T.door]; return '<h3>' + t('long') + '</h3>' + chips(LONG[T.door].map(function (m) { return chip('ia-minutes', m, length(m), a.minutes === m); }).concat(a.minutes && LONG[T.door].indexOf(a.minutes) < 0 ? [chip('ia-minutes', a.minutes, t('x_duree', length(a.minutes)), true)] : [], [chip('ia-minutes', '0', t('any'), !a.minutes)])); }
+    function days() {
+      var a = D.ask[T.door];
+      return '<h3>' + t('when') + '</h3>' + chips(WHEN[T.door].map(function (w) { return chip('ia-when', w, t(w), a.when === w); }).concat(['<label class="over ia-day"' + (a.when === 'day' ? ' data-on' : '') + '>' + (a.when === 'day' && a.day ? dayName(a.day) : t('a_day')) + '<input type="date" data-ia="day" min="' + paris(0) + '" max="' + paris(T.door === 'cinema' ? 6 : 60) + '" value="' + esc(a.day) + '" aria-label="' + t('a_day') + '"></label>']));
+    }
+    function part() { var a = D.ask[T.door]; return '<h3>' + t('part') + '</h3>' + chips([['', t('any')], ['morning', t('morning')], ['afternoon', t('afternoon')], ['evening', t('evening')]].concat(T.door === 'cinema' ? [['night', t('night')]] : []).map(function (x) { return chip('ia-part', x[0] || 'none', x[1], a.part === x[0]); })); }
+    function near() { var a = D.ask[T.door]; return '<div class="ia-row"><span>' + t('near') + '</span>' + kit.picker('ia-near', t('near'), a.near ? String(a.near) : '0', wards()) + (a.near ? kit.picker('ia-km', t('near'), String(a.km), KM.map(function (k) { return [String(k), t('km', k)]; })) : '') + '</div>'; }
+    function subject() { return '<div class="tip-h"><h3>' + t('words') + '</h3>' + kit.tip('ia-words', t('words'), '<p>' + t('words_i') + '</p><p>' + t('c_aside') + '</p><p>' + t('words_j') + '</p>') + '</div><input type="text" class="ia-words" id="ia-words" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="' + esc(t('words_p')) + '" aria-label="' + esc(t('words')) + '" value="' + esc(now().words) + '">'; }
+    function rest(html) { return '<details class="ia-more"' + (more() ? ' open' : '') + '><summary>' + t('more') + '</summary>' + html + '</details>'; }
+    function fields(all) {          /* deux questions au plus, facultatives. all : avec le reste, sous « Plus de choix » */
+      var d = T.door, a = D.ask[d], r = room();
+      if (d === 'cinema') return days() + '<h3>' + t('version') + '</h3>' + chips(['vo', 'vf'].map(function (v) { return chip('ia-version', v, t(v), a.version === v); }).concat([chip('ia-version', 'any', t('any'), !a.version)])) + (all ? rest(part() + near() + forms('any_f')) : '');
+      if (d === 'maison') return long() + '<h3>' + t('where_t') + '</h3>' + chips(WHERE.map(function (w) { return chip('ia-where', w, t('w_' + w), a.where === w); }).concat([chip('ia-where', 'any', t('any'), !a.where)])) + (all ? forms('any_f') : '');
+      if (d === 'lire') return forms('any_lire') + subject();
+      if (d === 'ecouter') return forms('any_f') + long() + (all ? subject() : '');
+      return days() + '<h3>' + t('price') + '</h3>' + chips(CAPS.filter(function (c) { return r === null || c <= r || !c; }).map(function (c) { return chip('ia-cap', c, c ? t('upto', c) : t('free'), a.cap === c); }).concat(a.cap !== null && CAPS.indexOf(a.cap) < 0 ? [chip('ia-cap', a.cap, t('upto', kit.num(a.cap)), true)] : [], [chip('ia-cap', 'any', r === null ? t('any') : r ? t('upto', kit.num(r)) + ' <small>' + t('left_b') + '</small>' : t('free') + ' <small>' + t('left_b') + '</small>', a.cap === null)])) +
+        (all ? rest(part() + near() + '<div class="ia-row"><span>' + t('child') + '</span>' + kit.picker('ia-age', t('child'), a.age === null ? 'none' : String(a.age), ages()) + '</div>' + chips(['pmr', 'lsf', 'nobook'].map(function (k) { return chip('ia-flag', k, t(k), a[k]); }))) : '');
+    }
+    function more() { var a = D.ask[T.door]; return a.part || a.near || (T.door === 'cinema' ? a.form : a.age !== null || a.pmr || a.lsf || a.nobook) || (sheet && sheet.more); }
     function wardName(n) { return kit.lang() === 'fr' ? n + (n === 1 ? 'er' : 'e') : n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'); }
     function wards() { var out = [['0', t('all_paris')]], i; for (i = 1; i < 21; i++) out.push([String(i), t('ward', wardName(i))]); return out; }
     function ages() { var out = [['none', t('adults')]], i; for (i = 0; i < 18; i++) out.push([String(i), i ? t(i > 1 ? 'age_n' : 'age_1', i) : t('age_0')]); return out; }
@@ -241,35 +307,42 @@
     }
     function tag(act, v, label) { return '<button type="button" class="ia-tag" data-act="' + act + '" data-v="' + esc(v) + '" aria-label="' + esc(t('remove', label)) + '"><span>' + esc(label) + '</span>' + ico('x') + '</button>'; }
     function first() {
-      return '<h2 class="ia-t">' + t('ask_t') + '</h2>' + doors() + fields(false) + starts() + '<div class="ia-go">' + btn('ia-go', '', t('go'), 'btn') + btn('ia-refine', '', t('refine'), 'btn quiet') + '</div>' + foot();
+      return tabs() + '<div class="ia-first">' + fields(false) + '</div>' + starts() + '<div class="ia-go">' + btn('ia-go', '', t('go'), 'btn') + btn('ia-refine', '', t('refine'), 'btn quiet') + '</div>' + foot();
     }
 
     /* ---------------------------------------------------------- les idées */
     function facts() {          /* la demande en cours, en étiquettes qu'on touche pour la changer */
-      var a = D.ask, cap = capOf(a), out = [], s = now();
-      if (D.door === 'ecouter') out.push(a.minutes ? t('x_duree', length(a.minutes)) : t('any_long'));
-      else {
-        out.push(a.when === 'day' && a.day ? dayName(a.day) : t(a.when === 'day' ? 'any_day' : a.when), cap === null ? t('any_price') : cap ? t('upto', kit.num(cap)) : t('free'));
-        if (a.part) out.push(t(a.part));
-        if (a.before !== null) out.push('≤ ' + hour(a.before));
-        if (a.near) out.push(t('ward', wardName(a.near)) + ', ' + t('km', kit.num(a.km, a.km % 1 ? 1 : 0)));
+      var d = T.door, a = D.ask[d], out = [], s = now(), cap;
+      if (a.when) out.push(a.when === 'day' && a.day ? dayName(a.day) : t(a.when === 'day' ? 'week' : a.when));
+      if (d === 'sortir') { cap = capOf(a); out.push(cap === null ? t('any_price') : cap ? t('upto', kit.num(cap)) : t('free')); }
+      if (d === 'cinema') out.push(t(a.version || 'any_v'));
+      if (d === 'lire' || d === 'ecouter' || a.form) out.push(a.form ? t('kd_' + a.form) : t(d === 'lire' ? 'all_lire' : 'all_f'));
+      if (d === 'maison' || d === 'ecouter') out.push(a.minutes ? t('x_duree', length(a.minutes)) : t('any_long'));
+      if (a.where) out.push(t('w_' + a.where));
+      if (a.part) out.push(t(a.part));
+      if (a.before || a.before === 0) out.push('≤ ' + hour(a.before));
+      if (a.near) out.push(t('ward', wardName(a.near)) + ', ' + t('km', kit.num(a.km, a.km % 1 ? 1 : 0)));
+      if (d === 'sortir') {
         if (a.age !== null) out.push(a.age ? t(a.age > 1 ? 'age_n' : 'age_1', a.age) : t('age_0'));
         ['pmr', 'lsf', 'nobook'].forEach(function (k) { if (a[k]) out.push(t(k)); });
       }
-      return '<div class="chips ia-facts">' + out.map(function (x) { return btn('ia-ask', '', x, 'ia-f'); }).join('') +
+      return '<div class="chips ia-facts">' + out.map(function (x) { return btn('ia-ask', '', x, 'ia-f'); }).join('') + (s.words ? tag('ia-unword', '', s.words) : '') +
         s.wants.map(function (w) { return tag('ia-want', w, name(w)); }).join('') + T.refs.map(function (x) { return tag('ia-ref', x.id, name(x.id) + (x.v === 'like' ? '' : ' ' + sign(x.v))); }).join('') + T.seeks.map(function (x) { return tag('ia-seek', x, name(x)); }).join('') +
-        btn('ia-refine', '', '+ ' + t('refine'), 'ia-f') + '</div>';
+        btn('ia-refine', '', '+ ' + t('refine'), 'ia-f') + (d === 'sortir' ? btn('ia-door', 'cinema', ico('reel') + t('cinema_s'), 'ia-f') : '') + '</div>';
     }
     function sign(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }
     function ideas() {
-      var s = now(), list = s.cards.filter(Boolean), out = '<div class="ia-top"><div class="seg" role="group" aria-label="' + t('ask_t') + '">' + ['sortir', 'ecouter'].map(function (d) { return btn('ia-door', d, t(d), '', ' aria-pressed="' + (D.door === d) + '"'); }).join('') + '</div><a class="ia-gear" href="#reco/reglages" aria-label="' + t('settings') + '" title="' + t('settings') + '">' + kit.icon('settings') + '</a></div>' + facts() + past();
-      if (!list.length && !waiting && D.door === 'sortir' && !A.ready && !A.n) return out + '<div class="empty"><p>' + t(A.down ? 'first_2' : 'first_1') + '</p></div>';
+      var s = now(), list = s.cards.filter(Boolean), out = tabs() + facts() + past(), lost = X && X.absent;
+      if (!list.length && !waiting && T.door === 'sortir' && !A.ready && !A.n) return out + '<div class="empty"><p>' + t(A.down ? 'first_2' : 'first_1') + '</p></div>';
+      if (lost) out += line(X.absent.map(function (x) { return t('no_' + T.door, nb(x.label)); }).join(' '), X.close ? [btn('ia-close', '', X.close > 1 ? t('close_n', kit.num(X.close)) : t('close_1'), 'btn'), btn('ia-refine', '', t('ask_again'))] : list.length ? [] : [btn('ia-refine', '', t('ask_again'), 'btn')]);
+      if (X && X.note === 'service') out += line(t('service'), [btn('ia-anywhere', '', t('service_go'))]);
       if (list.length) out += '<ul class="ia-list">' + s.cards.map(function (c, i) { return c ? card(c, i) + (s.bar && s.bar.at === i ? '<li class="ia-bar">' + bar(s.bar) + '</li>' : '') : ''; }).join('') + '</ul>';
-      else if (!waiting) out += '<div class="empty"><p>' + t('none') + '</p>' + (relax() || '<p>' + btn('ia-ask', '', t('ask_again')) + '</p>') + '</div>';
+      else if (waiting) out += '<p class="ia-wait mut">' + t('wait') + '</p>';
+      else if (!lost) out += '<div class="empty"><p>' + t('none') + '</p>' + (relax() || '<p>' + btn('ia-ask', '', t('ask_again')) + '</p>') + '</div>';
       if (X && list.length) out += (X.hint && (T.hush || []).indexOf(X.hint.id) < 0 ? line(t('hint', esc(X.hint.label)), [btn('ia-hint', X.hint.id, t('yes'), 'btn'), btn('ia-nohint', X.hint.id, t('no'))]) : question()) + (list.length < 3 && X.relax ? '<div class="ia-line"><p>' + t('few') + '</p>' + relax() + '</div>' : '');
       return out + (list.length ? '<div class="ia-go">' + btn('ia-three', '', t('three')) + btn('ia-surprise', '', t('surprise')) + '</div>' : '') + kept() + foot();
     }
-    function line(text, buttons) { return '<div class="ia-line"><p>' + text + '</p><div>' + buttons.join('') + '</div></div>'; }
+    function line(text, buttons) { return '<div class="ia-line"><p>' + text + '</p>' + (buttons.length ? '<div>' + buttons.join('') + '</div>' : '') + '</div>'; }
     function question() {
       var q = X.question;
       if (!q || now().asked.length) return '';
@@ -283,12 +356,44 @@
       return '<p>' + btn('ia-relax', '', t('x_' + x.what, x.what === 'duree' ? length(x.to) : kit.num(x.to || 0)) + ' <small>' + many('ideas', x.n) + '</small>', 'btn quiet') + '</p>';
     }
 
-    function when(c) {
-      var w = c.when, h;
-      if (!w) return length(c.minutes) + (c.author ? ' · ' + esc(c.author) : '');
-      h = w.start === null || w.start === undefined ? (w.till ? t('until', dayName(w.till)) : t('hour_no')) : w.end && (c.form === 'expo' || c.form === 'marche' || c.form === 'festival') ? hour(w.start) + ' – ' + hour(w.end) : hour(w.start);
-      return '<b>' + dayName(w.day, true) + '</b>, ' + h + (w.more ? ' <span class="mut">' + (w.more > 1 ? t('more_n', w.more) : t('more_1')) + '</span>' : '');
+    function when(c) {          /* une sortie dans Paris */
+      var w = c.when, h = w.start === null || w.start === undefined ? (w.till ? t('until', dayName(w.till)) : t('hour_no')) : w.end && (c.form === 'expo' || c.form === 'marche' || c.form === 'festival') ? hour(w.start) + ' – ' + hour(w.end) : hour(w.start);
+      return '<b>' + upper(dayName(w.day, true)) + '</b>, ' + h + (w.more ? ' <span class="mut">' + (w.more > 1 ? t('more_n', w.more) : t('more_1')) + '</span>' : '');
     }
+    function evening(day, m) { return day === paris(0) && m >= 1080 ? t('tonight') : dayName(day, true); }
+    function screening(s) { return '<b>' + upper(evening(s.day, s.start)) + '</b>, ' + hour(s.start) + (s.end ? ' – ' + (s.about ? t('about', hour(Math.round(s.end / 5) * 5)) : hour(s.end)) : '') + (s.version ? ' · ' + t('v_' + s.version) : ''); }
+    function roomOf(s) { return esc(s.room) + ', ' + t('ward', wardName(s.ward)) + (s.km !== undefined ? ' <span class="mut">' + (s.km < 1 ? t('away_0') : t('away', Math.round(s.km))) + '</span>' : ''); }
+    function until(o) { return !o.until ? '' : o.until.day === paris(0) ? t('until_h', hour(o.until.minute)) : t('until', dateName(o.until.day)); }
+    function lasts(c) {          /* ce que cela dure : un film, un épisode, une saison */
+      var m = c.offer.minutes || c.minutes;
+      if (c.episode) return (c.episodes ? t('ep', c.episode, c.episodes) : t('ep_0', c.episode)) + (m ? ' · ' + length(m) : '');
+      if (c.episodes) return m ? t('eps', c.episodes, length(m)) : t('eps_0', c.episodes);
+      return c.whole ? t('whole', length(c.whole)) : m ? length(m) : t('long_no');
+    }
+    function onTv(o) { return t('tv_on', '<b>' + evening(o.at.day, o.at.minute) + '</b>, ' + hour(o.at.minute), esc(o.by)); }
+    function lib(kind, n) { return n > 1 ? t(kind + '_n', kit.num(n)) : t(kind + '_1'); }
+    /* Les faits d'une œuvre, une ligne par fait : [icône, texte]. D'abord ce qui décide ce soir */
+    function told(c) {
+      var o = c.offer, more = c.others || [], out = [], tv = more.filter(function (x) { return x.type === 'diffusion_tv'; })[0], loan = o.type === 'pret' ? o : more.filter(function (x) { return x.type === 'pret'; })[0];
+      if (o.type === 'seance') return [['cal', screening(o)], ['pin', roomOf(o)]];
+      if (o.type === 'episode_audio') return [['clock', o.part ? t('chapter', length(o.minutes)) + (c.minutes > o.minutes ? ' <span class="mut">' + t('book_long', length(c.minutes)) + '</span>' : '') : length(o.minutes)], ['phones', [esc(c.show), (c.show || '').indexOf(source(c.src).name) < 0 ? esc(source(c.src).name) : '', c.year, t('free')].filter(Boolean).join(' · ')]];
+      if (o.type === 'edition') return [['read', [esc([o.by, o.year].filter(Boolean).join(', ')), o.pages ? t('pages', kit.num(o.pages)) : ''].filter(Boolean).join(' · ')]].concat(loan ? [['shelf', lib('lib', loan.n)]] : []);
+      out.push(['clock', lasts(c)]);
+      if (o.type === 'replay') out.push(['screen', t('free_on', esc(o.by)) + ', ' + until(o)]);
+      if (o.type === 'diffusion_tv') out.push(['screen', onTv(o)]); else if (tv) out.push(['cal', onTv(tv)]);
+      if (o.type === 'pret') out.push(['shelf', lib('dvd', o.n)]);
+      return out;
+    }
+    function sought(c) { return 'https://www.justwatch.com/fr/recherche?q=' + encodeURIComponent(c.title); }          /* un lien, rien d'autre : JustWatch ne reçoit que ce titre, quand on le touche */
+    function main(c) {          /* le geste principal : [son nom, son adresse] */
+      var o = c.offer;
+      if (!c.k) return [t(c.link && (c.book === 'must' || c.book === 'should') ? 'book' : 'see'), c.link || c.url];
+      if (o.type === 'seance') return o.url ? [t('book'), o.url] : [t('showing'), c.url];
+      if (o.type === 'pret') return [t('check'), sought(c)];
+      return [t({ replay: 'watch', diffusion_tv: 'live', edition: 'book_go', episode_audio: 'listen' }[o.type]), o.url || c.url];
+    }
+    function link(c, cls) { var m = main(c); return '<a class="' + cls + '" href="' + esc(m[1]) + '" target="_blank" rel="noopener noreferrer" data-act="ia-open">' + m[0] + '</a>'; }
+    function byline(c) { return [c.author, T.door !== 'lire' && T.door !== 'ecouter' && c.year].filter(Boolean).join(', '); }
     function cost(p) {
       if (p.free) return t('free');
       if (p.full !== undefined && p.full !== null) return (p.low === 0 ? t('price_some', kit.num(p.full, p.full % 1 ? 2 : 0)) : p.low !== undefined && p.low < p.full ? t('price_two', kit.num(p.full, p.full % 1 ? 2 : 0), kit.num(p.low, p.low % 1 ? 2 : 0)) : t('euros', kit.num(p.full, p.full % 1 ? 2 : 0)));
@@ -300,91 +405,129 @@
       var a = c.ages || {}, only = (a.who || []).join();
       return a.min >= 3 && a.max && a.max < 18 ? a.min + '–' + t('age_n', a.max) : a.max && a.max < 18 ? t('to_age', a.max) : a.min >= 3 ? t('from_age', a.min) : only === 'adultes' ? t('grown') : '';
     }
+    function tie(how, label, by) {          /* le lien, en deux mots : « un film de… », « avec… », « autour de… » */
+      var k = 'by_' + (how === 'createur' ? T.door : how);
+      return how === 'adapte' ? label + ' (' + t(k) + ')' : STR[k] && !by ? t(k, label) : label;
+    }
+    function nearTo(b) { var what = b.who ? tie(b.how, b.who) : lower(b.by); return what ? t('near_x', what, brief(b.label)) : t('near_t', brief(b.label)); }          /* ce qui rapproche cette idée de celle dont on veut plus */
+    function away(c) { return c.role === 'envie' && c.wants.length > 0 && c.wants.every(function (w) { return w.by || w.how === 'adapte'; }); }
     function reason(c) {          /* la vraie raison : celle que le serveur a vérifiée en refaisant le classement sans elle */
-      var why = c.because.map(function (b) { return b.label; });
-      if (c.role === 'envie') why = c.wants.map(function (w) { return name(w.id) + (w.by ? ' (' + lower(w.by) + ')' : ''); }).concat(why);
+      var why = c.because.map(function (b) { return b.kind === 'more' ? nearTo(b) : tie(b.how, b.label, b.by); }), far = away(c);
+      if (far) why = c.wants.map(function (w) { return w.how === 'adapte' ? t('by_adapte') : lower(w.by); }).concat(why);          /* rien ici ne porte ce nom : ce qui les rapproche */
+      else if (c.role === 'envie') why = c.wants.map(function (w) { return w.by ? '' : tie(w.how, name(w.id)); }).concat(why);
       if (c.role === 'musique' || c.role === 'opidia') why = c.lead_by ? c.lead_by.from : [];
       why = why.filter(function (x, i) { return x && why.indexOf(x) === i; }).slice(0, 2);
-      return '<b>' + t('r_' + c.role) + '</b>' + (why.length ? ' · ' + esc(why.join(', ')) : '');
+      return '<b>' + (far ? t('r_proche', esc(name(c.wants[0].id))) : t('r_' + c.role)) + '</b>' + (why.length ? ' · ' + esc(why.join(', ')) : '');
     }
+    function isHeld(c) { return D.kept.some(function (k) { return k.id === c.id; }); }
+    function mini(act, i, icon, label, on) { return '<button type="button" class="ia-mini" data-act="' + act + '" data-v="' + i + '"' + (on === undefined ? '' : ' aria-pressed="' + on + '"') + '>' + ico(icon) + '<span>' + label + '</span></button>'; }
+    function rowsOf(c) {
+      var age = !c.k && who(c);
+      return c.k ? told(c).concat(c.rating ? [['eye', t('rated', c.rating)]] : []) : [['cal', when(c)], ['pin', where(c)], ['euro', [cost(c.price), c.book === 'must' || c.book === 'should' ? t('book_' + c.book) : '', age].filter(Boolean).join(' · ')]];
+    }
+    function factList(rows) { return '<ul class="ia-facts2">' + rows.filter(function (x) { return x[1]; }).map(function (x) { return '<li>' + ico(x[0]) + '<span>' + x[1] + '</span></li>'; }).join('') + '</ul>'; }
     function card(c, i) {
-      var held = D.kept.some(function (k) { return k.id === c.id; }), age = c.when && who(c), out = !!c.when;
-      return '<li class="ia-card' + (c.fresh ? ' new' : '') + '" tabindex="-1" data-id="' + esc(c.id) + '"><div class="ia-k"><span>' + esc(A.forms[c.form] || '') + '</span>' + btn('ia-why', i, t('why'), 'lnk') + '</div><h2 dir="auto"><button type="button" data-act="ia-why" data-v="' + i + '">' + nb(c.title) + '</button></h2>' + (c.lead ? '<p class="ia-lead" dir="auto">' + nb(c.lead) + '</p>' : '') +
-        '<ul class="ia-facts2"><li>' + ico(out ? 'cal' : 'clock') + '<span>' + when(c) + '</span></li>' + (out ? '<li>' + ico('pin') + '<span>' + where(c) + '</span></li><li>' + ico('euro') + '<span>' + [cost(c.price), c.book === 'must' || c.book === 'should' ? t('book_' + c.book) : '', age].filter(Boolean).join(' · ') + '</span></li>' : '<li>' + ico('euro') + '<span>' + t('free') + ' · ' + t('in_fr') + '</span></li>') + '</ul>' +
-        (c.role === 'moment' ? '' : '<p class="ia-why">' + ico('spark') + '<span>' + reason(c) + '</span></p>') + '<div class="ia-do">' + (held ? '<a class="btn" href="' + esc(c.link || c.url) + '" target="_blank" rel="noopener noreferrer">' + t(out ? c.link && (c.book === 'must' || c.book === 'should') ? 'book' : 'see' : 'listen') + '</a>' + btn('ia-share', i, ico('send') + t('share_s'), 'btn quiet', ' aria-label="' + t('share') + '"') + btn('ia-other', i, ico('swap'), 'ia-x', ' aria-label="' + t('other') + '" title="' + t('other') + '"') : btn('ia-tempt', i, ico('heart') + t('tempt'), 'btn') + btn('ia-other', i, t('other'))) + '</div></li>';
+      var held = isHeld(c), by = c.k && byline(c), lead = c.k ? upper(c.sub) : c.lead;
+      return '<li class="ia-card' + (c.fresh ? ' new' : '') + '" tabindex="-1" data-id="' + esc(c.id) + '"><div class="ia-k"><span>' + esc(A.forms[c.form] || '') + '</span>' + btn('ia-why', i, t('why'), 'lnk') + '</div><h2 dir="auto"><button type="button" data-act="ia-why" data-v="' + i + '">' + nb(c.title) + '</button></h2>' +
+        (lead ? '<p class="ia-lead" dir="auto">' + nb(lead) + '</p>' : '') + (by ? '<p class="ia-who">' + esc(by) + '</p>' : '') + factList(rowsOf(c)) + (c.offer && c.offer.type === 'seance' && c.count ? btn('ia-times', i, t(c.count > 1 ? 'times_n' : 'times_1', kit.num(c.count)), 'lnk ia-times-b') : '') +
+        (c.role === 'moment' ? '' : '<p class="ia-why">' + ico('spark') + '<span>' + reason(c) + '</span></p>') + '<div class="ia-do">' + link(c, 'btn') + mini('ia-tempt', i, 'heart', t(held ? 'tempted' : 'tempt'), held) + mini('ia-other', i, 'swap', t('other')) + '</div></li>';
     }
     /* Sous une carte, après un geste : une ligne facultative, qui disparaît au geste suivant */
     function bar(b) {
-      var c = b.card, tastes = c.aspects.filter(function (a) { return a.id.slice(0, 2) !== 'l:'; }), list = [], back = now().back ? btn('ia-undo', '', t('undo'), 'lnk') : '', out = !!c.when;
+      var c = b.card, tastes = c.aspects.filter(function (a) { return a.id.slice(0, 2) !== 'l:'; }), list = [], back = now().back ? btn('ia-undo', '', t('undo'), 'lnk') : '', d = T.door, o = c.offer || {}, begin = c.when ? c.when.start : o.start;
       if (b.kind === 'cap') return '<p>' + t('new_cap') + back + '</p>' + chips([0, 5, 10, 15, 20, 30, 40, 60].filter(function (x) { return x < (c.price.full || c.price.low || 61); }).map(function (x) { return chip('ia-newcap', x, x ? t('upto', x) : t('free')); }));
       if (b.kind === 'far') return '<p>' + t('new_far') + back + '</p>' + kit.picker('ia-newfar', t('new_far'), '0', wards());
-      if (b.kind === 'late') return '<p>' + t('new_late') + back + '</p>' + chips([14, 16, 18, 19, 20, 21].filter(function (h) { return !c.when.start || h * 60 < c.when.start; }).slice(-4).map(function (h) { return chip('ia-newlate', h * 60, hour(h * 60)); }));
-      if (b.kind === 'long') return '<p>' + t('new_long') + back + '</p>' + chips([15, 30, 60, 120, 180, 300].filter(function (m) { return m < c.minutes; }).slice(-4).map(function (m) { return chip('ia-newlong', m, length(m)); }));
+      if (b.kind === 'late') return '<p>' + t('new_late') + back + '</p>' + chips([14, 16, 18, 19, 20, 21].filter(function (h) { return !begin || h * 60 < begin; }).slice(-4).map(function (h) { return chip('ia-newlate', h * 60, hour(h * 60)); }));
+      if (b.kind === 'long') return '<p>' + t('new_long') + back + '</p>' + chips([5, 15, 30, 60, 90, 120, 180, 300].filter(function (m) { return m < (o.minutes || c.minutes || 999); }).slice(-4).map(function (m) { return chip('ia-newlong', m, length(m)); }));
       if (b.kind === 'said') return '<p>' + esc(b.text) + back + '</p>' + (b.ask ? chips([chip('ia-keep', '', t('keep'))]) : '');
-      if (b.kind === 'tempt') return '<p>' + t('what_like') + back + '</p>' + chips(c.aspects.map(function (a) { return chip('ia-plus', a.id, esc(a.label), b.on === a.id); }));
-      list.push(chip('ia-seen', '', t(out ? 'seen' : 'heard')));
-      if (out && !c.price.free) list.push(chip('ia-dear', '', t('dear')));
-      if (out) list.push(chip('ia-far', '', t('far')));
-      if (out && c.when.start > 14 * 60) list.push(chip('ia-late', '', t('late')));
-      if (!out && c.minutes > 15) list.push(chip('ia-long', '', t('longer')));
+      if (b.kind === 'tempt') return '<p>' + t('held_ok') + back + '</p>' + chips([chip('ia-like', b.at, t('like_this')), chip('ia-share', b.at, ico('send') + t('share'))]);
+      list.push(chip('ia-seen', '', t({ lire: 'had_read', ecouter: 'heard' }[d] || 'seen')));
+      if (d === 'sortir' && !c.price.free) list.push(chip('ia-dear', '', t('dear')));
+      if (d === 'sortir' || d === 'cinema') list.push(chip('ia-far', '', t('far')));
+      if (begin > 14 * 60) list.push(chip('ia-late', '', t('late')));
+      if ((d === 'maison' || d === 'ecouter') && (o.minutes || 0) > 5) list.push(chip('ia-long', '', t('longer')));
       tastes.slice(0, 2).forEach(function (a) { list.push(chip('ia-minus', a.id, t('less_of', esc(a.label)))); });
       return '<p><span>' + t('why_not', esc(brief(c.title))) + '</span>' + back + '</p>' + chips(list);
     }
 
-    /* ---------------------------------------------------------- « Ça vous tente » : la liste, et le retour d'après */
-    function past() {          /* une sortie dont le jour est passé : une question, une fois */
+    /* ---------------------------------------------------------- les idées gardées, et le retour d'après */
+    function past() {          /* une sortie ou une séance dont le jour est passé : une question, une fois */
       var k = D.kept.filter(function (x) { return x.day && x.day < paris(0) && !x.said; })[0];
-      return k ? line('<b>' + nb(k.title) + '</b><br>' + t('ask_went'), [btn('ia-went', k.id, t('yes'), 'btn'), btn('ia-notgone', k.id, t('no'))]) : '';
+      return k ? line('<b>' + nb(k.title) + '</b><br>' + t(k.door === 'cinema' ? 'ask_cinema' : 'ask_sortir'), [btn('ia-went', k.id, t('yes'), 'btn'), btn('ia-notgone', k.id, t('no'))]) : '';
     }
     function kept() {
-      var list = D.kept.filter(function (x) { return !x.said && (!x.day || x.day >= paris(0)); }).slice().reverse();
-      return list.length ? '<h2 class="h">' + t('list_t') + '</h2><ul class="ia-kept">' + list.map(function (k) {
-        return '<li><a href="' + esc(k.link || k.url) + '" target="_blank" rel="noopener noreferrer"><b>' + nb(k.title) + '</b><small>' + (k.day ? dayName(k.day) + (k.place ? ', ' + esc(k.place) : '') : esc(k.author || '')) + '</small></a>' + (k.day > paris(0) ? btn('ia-send', k.id, ico('send') + t('share_s'), 'btn quiet', ' aria-label="' + esc(t('share')) + '"') : btn('ia-went', k.id, t(k.day ? 'went' : 'listened'), 'btn quiet')) + btn('ia-drop', k.id, ico('x'), 'ia-x', ' aria-label="' + esc(t('remove', k.title)) + '"') + '</li>';
-      }).join('') + '</ul>' : '';
+      var list = D.kept.filter(function (x) { return !x.said && (!x.day || x.day >= paris(0)); }).slice().reverse(), some = T.all ? list : list.slice(0, SHOW);
+      return list.length ? '<h2 class="h">' + t('list_t') + '</h2><ul class="ia-kept">' + some.map(function (k) {
+        var gone = k.until && k.until < paris(0), small = k.day ? dayName(k.day) + (k.start ? ', ' + hour(k.start) : '') + (k.place ? ', ' + esc(k.place) : '') : gone ? t('over', esc(k.by)) : [esc(k.author), k.until ? t('until', dateName(k.until)) : ''].filter(Boolean).join(' · ');
+        return '<li><a href="' + esc(gone ? sought(k) : k.link || k.url) + '" target="_blank" rel="noopener noreferrer" data-act="ia-open" data-v="' + k.door + '"><b>' + nb(k.title) + '</b><small>' + small + '</small></a>' + (k.day > paris(0) ? btn('ia-send', k.id, ico('send') + t('share_s'), 'btn quiet', ' aria-label="' + esc(t('share')) + '"') : btn('ia-went', k.id, t('did_' + (k.door || 'sortir')), 'btn quiet')) + btn('ia-drop', k.id, ico('x'), 'ia-x', ' aria-label="' + esc(t('remove', k.title)) + '"') + '</li>';
+      }).join('') + '</ul>' + (some.length < list.length ? btn('ia-all', '', t('list_all', list.length), 'lnk') : '') : '';
     }
     function hold(c) {
-      if (D.kept.some(function (k) { return k.id === c.id; })) return;
-      D.kept.push({ id: c.id, door: D.door, title: c.title, day: c.when ? c.when.day : '', place: c.when ? c.place.name || c.place.street : '', author: c.author || '', url: c.url, link: c.link || '', price: c.when ? (c.price.free ? 0 : c.price.full || c.price.low || 0) : 0, aspects: c.aspects });
+      var o = c.offer || {}, out = !c.k;
+      if (isHeld(c)) return;
+      D.kept.push({ id: c.id, door: T.door, title: c.title, day: out ? c.when.day : o.day || '', start: o.start || 0, place: out ? c.place.name || c.place.street : o.room || '', author: c.author || c.show || '', by: o.by || '', until: o.until ? o.until.day : '', url: c.url || main(c)[1], link: main(c)[1], price: out ? (c.price.free ? 0 : c.price.full || c.price.low || 0) : 0, aspects: c.aspects });
       save();
     }
     function askTried() {          /* « J'ai essayé » : cela valait-il la peine, l'aurait-on trouvée seul, ce qui a plu */
       var a = asking, head = '<h2 id="pop-t">' + nb(a.title) + '</h2>';
       if (!a.v) return kit.popup(head + '<p>' + t('worth') + '</p><div class="ia-3">' + [['yes', t('yes')], ['mid', t('mid')], ['no', t('no')]].map(function (x) { return btn('ia-worth', x[0], x[1]); }).join('') + '</div>', true);
-      if (!a.alone) return kit.popup(head + '<p>' + t('alone') + '</p><div class="ia-3">' + [['yes', t('yes')], ['no', t('no')], ['x', t('alone_x')]].map(function (x) { return btn('ia-alone', x[0], x[1]); }).join('') + '</div>', true);
+      if (!a.found) return kit.popup(head + '<p>' + t('found_t') + '</p><div class="ia-col">' + [['yes', t('found')], ['no', t('knew')], ['x', t('found_x')]].map(function (x) { return btn('ia-found-by', x[0], x[1]); }).join('') + '</div>', true);
       kit.popup(head + (a.v === 'no' ? '' : '<p>' + t('liked_what') + '</p>' + chips(a.aspects.map(function (x) { return chip('ia-liked', x.id, esc(x.label), a.on === x.id); }))) + '<p class="mut small">' + t('thanks') + '</p><div class="pop-go">' + btn('ia-tried', '', t('done'), 'btn') + '</div>', true);
     }
 
     /* ---------------------------------------------------------- « Pourquoi ? » */
     function whySheet() {
-      var c = sheet.card, out = !!c.when, why = [], more = [], age;
-      if (c.role === 'envie') c.wants.forEach(function (w) { why.push('<li><span>' + t('b_envie', '<b>' + esc(name(w.id)) + '</b>') + (w.by ? ' <small>(' + esc(lower(w.by)) + ')</small>' : '') + '</span></li>'); });
-      c.because.forEach(function (b) { why.push('<li><span>' + t('b_' + b.kind, '<b>' + esc(b.label) + '</b>') + (b.by && b.by !== b.label ? ' <small>(' + esc(lower(b.by)) + ')</small>' : '') + '</span>' + btn('ia-off', b.id, t('ignore'), 'lnk') + '</li>'); });
+      var c = sheet.card, out = !c.k, o = c.offer || {}, why = [], more = [], chapter = (c.others || []).filter(function (x) { return x.part === 'chapitre'; })[0], d = T.door;
+      if (c.role === 'envie') c.wants.forEach(function (w) { why.push('<li><span>' + (w.by || w.how === 'adapte' ? '<b>' + esc(name(w.id)) + '</b><br>' + t('b_proche', esc(w.how === 'adapte' ? t('by_adapte') : lower(w.by))) : t('b_envie', '<b>' + esc(tie(w.how, name(w.id))) + '</b>')) + '</span></li>'); });
+      c.because.forEach(function (b) { why.push('<li><span>' + (b.kind === 'more' ? '<b>' + esc(upper(nearTo(b))) + '</b>' : t('b_' + b.kind, '<b>' + esc(tie(b.how, b.label, b.by)) + '</b>')) + (b.kind !== 'more' && b.by && b.by !== b.label ? ' <small>(' + esc(lower(b.by)) + ')</small>' : '') + '</span>' + (b.kind === 'more' ? '' : btn('ia-off', b.id, t('ignore'), 'lnk')) + '</li>'); });
       if (c.lead_by && c.lead_by.to) why.push('<li><span>' + t('b_' + c.role, '<b>' + esc(c.lead_by.from.join(', ')) + '</b>', '<b>' + esc(c.lead_by.to) + '</b>') + ' <small>' + t('b_' + c.role + '_o') + '</small></span></li>');
       if (c.role === 'decouverte') why.push('<li><span>' + t('b_new') + '</span></li>');
       if (!why.length) why.push('<li><span>' + t('b_moment') + '</span></li>');
-      if (out) {
-        age = who(c);
-        more = [[ico('cal'), when(c)], [ico('pin'), [esc(c.place.name), esc(c.place.street), esc(c.place.zip)].filter(Boolean).join(', ')], [ico('euro'), [cost(c.price), c.book ? t('book_' + c.book) : '', age, c.pmr ? t('pmr') : '', c.lsf ? t('lsf') : ''].filter(Boolean).join(' · ')]];
-      } else more = [[ico('clock'), when(c)], [ico('euro'), [t('free'), t('in_fr'), t('pd')].join(' · ')]];
-      kit.note(nb(c.title), '<div class="ia-in">' + (c.role === 'moment' ? '' : '<p class="ia-r">' + t('r_' + c.role) + '</p>') + '<ul class="ia-by">' + why.join('') + '</ul><h3>' + t('fix') + '</h3><ul class="ia-pm">' + c.aspects.map(function (a) {
-        return '<li><span>' + esc(a.label) + '</span>' + btn('ia-less', a.id, t('less'), 'btn quiet', ' aria-label="' + esc(t('less_of', a.label)) + '"') + btn('ia-more', a.id, t('plus'), 'btn quiet', ' aria-label="' + esc(t('more_of', a.label)) + '"') + '</li>';
-      }).join('') + '</ul>' + chips([chip('ia-w-seen', '', t(out ? 'seen' : 'heard')), chip('ia-w-tried', '', t('tried'))].concat(out ? [c.price.free ? '' : chip('ia-w-dear', '', t('dear')), chip('ia-w-far', '', t('far')), c.when.start > 14 * 60 ? chip('ia-w-late', '', t('late')) : ''] : [chip('ia-w-long', '', t('longer'))]).filter(Boolean)) +
-        '<h3>' + t('sheet') + '</h3>' + (c.lead ? '<p class="ia-full" dir="auto">' + nb(c.lead) + '</p>' : '') + '<ul class="ia-facts2">' + more.map(function (x) { return x[1] ? '<li>' + x[0] + '<span>' + x[1] + '</span></li>' : ''; }).join('') + '</ul>' + sourceLine(c.src) + '</div><div class="pop-go"><a class="btn" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + t(out ? 'see' : 'listen') + '</a>' + btn('ia-share', sheet.at, ico('send') + t('share_s'), 'btn quiet', ' aria-label="' + t('share') + '"') + '</div>');
+      if (out) more = [['cal', when(c)], ['pin', [esc(upper(c.place.name)), esc(c.place.street), esc(c.place.zip)].filter(Boolean).join(', ')], ['euro', [cost(c.price), c.book ? t('book_' + c.book) : '', who(c), c.pmr ? t('pmr') : '', c.lsf ? t('lsf') : ''].filter(Boolean).join(' · ')]];
+      else {
+        more = rowsOf(c);
+        if (o.type === 'seance') more[1] = ['pin', [esc(o.room), esc(o.street), t('ward', wardName(o.ward))].filter(Boolean).join(', ')];
+        if (c.minutes && o.type === 'seance') more.push(['clock', length(c.minutes)]);
+        if (c.other) more.push(['reel', t('orig', esc(c.other))]);
+      }
+      kit.note(nb(c.title), '<div class="ia-in">' + (c.role === 'moment' ? '' : '<p class="ia-r">' + (away(c) ? t('r_proche', esc(name(c.wants[0].id))) : t('r_' + c.role)) + '</p>') + '<ul class="ia-by">' + why.join('') + '</ul><h3>' + t('fix') + '</h3><ul class="ia-pm">' + c.aspects.map(function (a) {
+        return '<li><span>' + esc(upper(a.label)) + '</span>' + btn('ia-less', a.id, t('less'), 'btn quiet', ' aria-label="' + esc(t('less_of', a.label)) + '"') + btn('ia-more', a.id, t('plus'), 'btn quiet', ' aria-label="' + esc(t('more_of', a.label)) + '"') + '</li>';
+      }).join('') + '</ul>' + chips([chip('ia-like', sheet.at, t('like_this')), chip('ia-w-seen', '', t({ lire: 'had_read', ecouter: 'heard' }[d] || 'seen')), out ? chip('ia-w-tried', '', t('did_' + d)) : '', out && !c.price.free ? chip('ia-w-dear', '', t('dear')) : '', d === 'sortir' || d === 'cinema' ? chip('ia-w-far', '', t('far')) : '', (out ? c.when.start : o.start) > 14 * 60 ? chip('ia-w-late', '', t('late')) : '', (d === 'maison' || d === 'ecouter') && o.minutes > 5 ? chip('ia-w-long', '', t('longer')) : ''].filter(Boolean)) +
+        '<h3>' + t('sheet') + '</h3>' + (c.sub ? '<p class="ia-full" dir="auto">' + nb(upper(c.sub)) + '</p>' : '') + (c.k && byline(c) ? '<p class="ia-who">' + esc(byline(c)) + '</p>' : '') + (c.lead ? '<p class="ia-full" dir="auto">' + nb(c.lead) + '</p>' : '') + factList(more) +
+        (chapter ? '<p><a class="ia-imp" href="' + esc(chapter.url) + '" target="_blank" rel="noopener noreferrer" data-act="ia-open">' + t('chapter_go', length(chapter.minutes)) + '</a></p>' : '') + sourceLine(c.src) + '</div><div class="pop-go">' + link(c, 'btn') + btn('ia-share', sheet.at, ico('send') + t('share_s'), 'btn quiet', ' aria-label="' + t('share') + '"') + '</div>');
     }
-    function source(id) { return A.sources[id === 'paris' ? 0 : 1]; }
-    function sourceLine(id) { var s = source(id); return '<p class="mut small">' + '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.name) + '</a>' + (s.by !== s.name ? ', ' + esc(s.by) : '') + ' (' + esc(s.licence) + ')' + (id === 'paris' && A.at ? ', ' + t('read_on', dayName((X && X.at || A.at).slice(0, 10))) : '') + '</p>'; }
+    var CODES = { vost: 'VOST', vo: 'VO', fr: 'VO', vf: 'VF', vfst: 'VFST', sme: 'VF SME' };          /* comme sur la page du cinéma */
+    function timesSheet() {          /* les autres séances de ce film qui conviennent à la demande, jour par jour */
+      var c = sheet.card, by = {};
+      [c.offer].concat(c.others).forEach(function (s) { (by[s.day] = by[s.day] || []).push(s); });
+      kit.note(nb(c.title), '<div class="ia-in">' + Object.keys(by).sort().map(function (day) {
+        return '<h3>' + upper(dayName(day, true)) + '</h3><ul class="ia-times">' + by[day].sort(function (a, b) { return a.start - b.start; }).map(function (s) { return '<li><a href="' + esc(s.url || c.url) + '" target="_blank" rel="noopener noreferrer" data-act="ia-open"><b>' + hour(s.start) + '</b><span>' + roomOf(s) + '</span><small' + (s.version ? ' title="' + t('v_' + s.version) + '">' + CODES[s.version] : '>') + '</small></a></li>'; }).join('') + '</ul>';
+      }).join('') + '</div><div class="pop-go"><a class="btn quiet" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer" data-act="ia-open">' + t('times_all') + '</a></div>');
+    }
+    function source(id) { return A.sources.filter(function (s) { return s.id === id; })[0] || A.sources[0]; }
+    function rights(s) { return /^(?:ODbL|Licence Ouverte|Domaine public|CC)/i.test(s.licence) ? ' (' + esc(s.licence) + ')' : ''; }          /* une vraie licence se cite ; le reste se lit chez l'éditeur */
+    function cite(id) { var s = source(id); return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + (id === 'bibliotheques' ? t('c_libs') : esc(s.name)) + '</a>' + rights(s); }
+    function sourceLine(id) { var s = source(id); return '<p class="mut small">' + '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.name) + '</a>' + (s.by !== s.name ? ', ' + esc(s.by) : '') + rights(s) + (id === 'paris' && A.at ? ', ' + t('read_on', dayName((X && X.at || A.at).slice(0, 10))) : '') + '</p>'; }
+    function cover() {          /* ce que cette porte connaît, et d'où cela vient */
+      var d = T.door, s = X && X.stock || {}, n = kit.num, read = X && (X.stock && X.stock.read || X.at), from = { cinema: ['messeances'], maison: ['arte', 'bibliotheques'], lire: ['bibliotheques'] }[d];
+      var count = !s.n ? '' : d === 'cinema' ? t('c_cinema', n(s.n), n(s.rooms || 0)) : d === 'maison' ? t('c_maison', n(s.n), n(s.online || 0)) : t('c_' + d, n(s.n));
+      return '<p class="mut small">' + [count, from ? (count ? lower : upper)(t('c_from', from.length > 1 ? t('c_and', cite(from[0]), cite(from[1])) : cite(from[0]))) : count ? '' : t('c_from', t('c_pubs', A.sources.filter(function (s) { return s.audio; }).length)), read ? t('read_on', dayName(read.slice(0, 10))) : ''].filter(Boolean).join(', ') + '</p>';
+    }
     function foot() {
-      return '<div class="ia-foot">' + sourceLine(D.door === 'sortir' ? 'paris' : 'librivox') + kit.tip('ia-how', t('how'), kit.points([1, 2, 3].concat(A.channels && A.channels.musique === 'actif' ? 6 : [], 4, 5).map(function (n) { return t('how_' + n); })) + '<p>' + t('advice') + '</p>') + '</div>';
+      var d = T.door, publishers = d === 'ecouter' ? A.sources.filter(function (s) { return s.audio; }).map(function (s) { return s.name; }).join(', ') : '';
+      var about = { cinema: [1, 2, 3], maison: [1, 2, 3], lire: [1, 2], ecouter: [1, 2, 3] }[d], aside = d === 'lire' || d === 'ecouter' || d === 'maison';
+      return '<div class="ia-foot">' + (!d ? '<p class="mut small">' + t('advice') + '</p>' : d === 'sortir' ? sourceLine('paris') : cover()) + kit.tip('ia-how', t(about ? 'c_t' : 'how'), (about ? kit.points(about.map(function (n) { return t('c_' + d + '_' + n, esc(publishers)); }).concat(aside ? t('c_aside') : [])) + '<h3>' + t('how') + '</h3>' : '') +
+        kit.points([1, 2, 3, 7].concat(A.channels && A.channels.musique === 'actif' && (!d || d === 'sortir' || d === 'ecouter') ? 6 : [], 4, 5).map(function (n) { return t('how_' + n); })) + '<p>' + t('advice') + '</p>') + '</div>';
     }
 
     /* ---------------------------------------------------------- « Affiner » : les envies, douze références, une recherche, l'import */
     function askSheet() {
-      kit.popup('<h2 id="pop-t">' + t('ask_t') + '</h2>' + '<div class="ia-in">' + fields(true) + '</div><div class="pop-go">' + btn('ia-go', '', t('go'), 'btn') + '</div>', true);
+      kit.popup('<h2 id="pop-t">' + t(T.door) + '</h2>' + '<div class="ia-in">' + fields(true) + '</div><div class="pop-go">' + btn('ia-go', '', t('go'), 'btn') + '</div>', true);
     }
     function keepPlace(paint) { var p = $('pop'), y = p.open ? p.scrollTop : 0; paint(); p.scrollTop = y; }
     function refine() {
       var s = now(), forms = Object.keys(sheet.forms || {}).sort(function (a, b) { return sheet.forms[b] - sheet.forms[a]; }), picked = picks();
-      kit.popup('<h2 id="pop-t">' + t('refine') + '</h2><div class="ia-in">' + (D.door === 'sortir' && forms.length ? '<h3>' + t('wishes') + '</h3>' + chips(forms.slice(0, 10).map(function (f) { return chip('ia-form', 'f:' + f, esc(A.forms[f]) + ' <small>' + kit.num(sheet.forms[f]) + '</small>', s.wants.indexOf('f:' + f) > -1); })) : '') +
+      kit.popup('<h2 id="pop-t">' + t('refine') + '</h2><div class="ia-in">' + (T.door === 'sortir' && forms.length ? '<h3>' + t('wishes') + '</h3>' + chips(forms.slice(0, 10).map(function (f) { return chip('ia-form', 'f:' + f, esc(A.forms[f]) + ' <small>' + kit.num(sheet.forms[f]) + '</small>', s.wants.indexOf('f:' + f) > -1); })) : '') +
         '<div class="tip-h"><h3>' + t('twelve') + '</h3>' + kit.tip('ia-12', t('twelve'), '<p>' + t('twelve_i') + '</p><p>' + t('private_i') + '</p>') + '</div>' + (sheet.grid ? '<div class="ia-grid">' + sheet.grid.map(function (g) { return btn('ia-pick', g.id, '<span>' + esc(g.label) + '</span>', '', ' aria-pressed="' + (picked.indexOf(g.id) > -1) + '"'); }).join('') + '</div>' : '<p class="mut small">…</p>') +
         '<div class="ia-find">' + ico('find') + '<input type="search" id="ia-q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(t('find')) + '" aria-label="' + esc(t('find')) + '" value="' + esc(sheet.q || '') + '"></div><ul class="ia-found" id="ia-found">' + foundRows() + '</ul>' + (picked.length ? '<ul class="ia-picked">' + picked.map(pickedRow).join('') + '</ul>' : '') + starts() +
         btn('ia-import', '', t('imp'), 'lnk ia-imp') + '</div><div class="pop-go">' + btn('ia-go', '', t('go'), 'btn') + '</div>', true);
@@ -424,7 +567,7 @@
         if (text) T.names[id] = text;
         s.wants = s.wants.concat([id]);
       }
-      save();
+      s.close = false; save();
       return true;
     }
 
@@ -494,14 +637,14 @@
     /* ---------------------------------------------------------- les gestes */
     function shut() { if ($('pop').open) $('pop').close(); sheet = null; }
     function redo() { if (sheet && sheet.kind === 'ask') keepPlace(askSheet); else if (sheet && sheet.kind === 'refine') keepPlace(refine); else draw(); }
-    function setAsk(k, v) { if (sheet) sheet.more = !!$('pop').querySelector('.ia-more[open]'); D.ask[k] = v; if (k === 'when' || k === 'part') D.ask.before = null; save(); redo(); }
+    function setAsk(k, v) { if (sheet) sheet.more = !!$('pop').querySelector('.ia-more[open]'); var a = D.ask[T.door]; a[k] = v; if (k === 'when' || k === 'part') a.before = null; save(); redo(); }
     function without(i) { now().cards = now().cards.map(function (c, n) { return n === i ? null : c; }); }
     function put(kind, at, c, extra) { now().bar = Object.assign({ kind: kind, at: at, card: c }, extra); }
     function gone() { var b = now().bar, s = now(); s.acts = s.acts.filter(function (a) { return !(a.do === 'other' && a.card === b.card.id); }); return b.card; }          /* la raison remplace le simple « Autre idée » : les voisines peuvent revenir */
     function newLimit(change) {          /* une nouvelle limite : toutes les cartes sont revérifiées, le sujet n'est pas rejeté */
       var s = now(), b = s.bar, was = s.back ? s.back.was : snap();
       if (waiting) return;
-      gone(); change(D.ask); s.bar = null; save();
+      gone(); change(D.ask[T.door]); s.bar = null; save();
       ask().then(function () { s.back = { act: token(), was: was }; put('said', b.at, b.card, { text: t('ok') }); save(); draw(); }, function (err) { restore(was); draw(); kit.oops(err); });
     }
     function swap(i) { var c = now().cards[i]; if (!c) return; act({ do: 'other', card: c.id }, function () { without(i); now().bar = null; }).then(function () { put('other', Math.min(i, Math.max(0, now().cards.length - 1)), c); draw(); say(i); }, function () {}); }
@@ -510,9 +653,26 @@
     function seen(c, i) {
       var on = P.may.memory;
       if (!now().bar || now().bar.card.id !== c.id) without(i);
-      return act({ do: 'seen', card: c.id }, function () { now().acts = now().acts.filter(function (a) { return !(a.do === 'other' && a.card === c.id); }); }, on ? { keep: true } : null).then(function () { put('said', Math.min(i, Math.max(0, now().cards.length - 1)), c, { text: t(on ? 'seen_kept' : 'seen_ok'), ask: !on }); save(); draw(); }, function () {});
+      return act({ do: 'seen', card: c.id }, function () { if (c.k) T.gone = T.gone.concat(c.q ? [c.k, c.q] : [c.k]).slice(-200); now().acts = now().acts.filter(function (a) { return !(a.do === 'other' && a.card === c.id); }); }, on ? { keep: true } : null).then(function () { put('said', Math.min(i, Math.max(0, now().cards.length - 1)), c, { text: t(on ? 'seen_kept' : 'seen_ok'), ask: !on }); save(); draw(); }, function () {});
     }
+    function count(what, door) { kit.api('POST', 'myia/count', { door: door || 'sortir', what: what }).catch(function () {}); }
     function answer(change) { var q = X.question; now().asked = now().asked.concat([q.id]).slice(-20); if (change) change(q); save(); if (change) restart(); else draw(); }
+
+    function enter(door) {          /* ouvrir une porte : ses questions la première fois, ses idées ensuite */
+      T.door = door; X = null;
+      if (tab() === 'regarder') D.look = door;
+      save();
+      if (!D.ready[door]) draw(); else if (now().cards.length) { draw(); ask().catch(kit.oops); } else restart();
+      window.scrollTo(0, 0); reread(door);
+    }
+
+    /* « Approfondir ce sujet », depuis un article : Lire s'ouvre sur ces mots. Sans sujet connu, le champ attend le mot du lecteur. L'article, lui, n'est transmis à personne. */
+    function deepen(words) {
+      open();
+      var s = T.lire;
+      Object.assign(s, { words: words.replace(/\s*\([^)]*\)\s*$/, '').slice(0, 60).trim(), cards: [], close: false, bar: null });
+      T.door = 'lire'; T.focus = !s.words; D.ready.lire = !!s.words; X = null; save();
+    }
 
     /* Proposer une idée à quelqu'un : le titre, le jour, le lieu et l'adresse publique de la fiche. Rien sur soi, ni sur la raison */
     function send(title, day, place, url) {
@@ -522,14 +682,18 @@
     }
 
     var acts = {
-      'ia-door': function (el, v) { D.door = v; save(); if (!D.ready) { draw(); return; } X = null; if (now().cards.length) { draw(); ask().catch(kit.oops); } else restart(); },
-      'ia-when': function (el, v) { setAsk('when', v); }, 'ia-cap': function (el, v) { setAsk('cap', v === 'any' ? null : +v); }, 'ia-minutes': function (el, v) { setAsk('minutes', +v || null); }, 'ia-part': function (el, v) { setAsk('part', v === 'none' ? '' : v); }, 'ia-flag': function (el, v) { setAsk(v, !D.ask[v]); },
+      'ia-tab': function (el, v) { enter(v === 'regarder' ? D.look : v); }, 'ia-door': function (el, v) { enter(v); },
+      'ia-kind': function (el, v) { setAsk('form', v === 'any' ? '' : v); }, 'ia-where': function (el, v) { setAsk('where', v === 'any' ? '' : v); }, 'ia-version': function (el, v) { setAsk('version', v === 'any' ? '' : v); },
+      'ia-when': function (el, v) { setAsk('when', v); }, 'ia-cap': function (el, v) { setAsk('cap', v === 'any' ? null : +v); }, 'ia-minutes': function (el, v) { setAsk('minutes', +v || null); }, 'ia-part': function (el, v) { setAsk('part', v === 'none' ? '' : v); }, 'ia-flag': function (el, v) { setAsk(v, !D.ask[T.door][v]); },
       'ia-ask': function () { sheet = { kind: 'ask' }; askSheet(); },
-      'ia-go': function () { D.ready = true; save(); shut(); draw(); restart(); window.scrollTo(0, 0); },
+      'ia-go': function () { D.ready[T.door] = true; now().close = false; save(); shut(); restart(); window.scrollTo(0, 0); },
+      'ia-unword': function () { now().words = ''; save(); restart(); }, 'ia-close': function () { now().close = true; save(); restart(); }, 'ia-anywhere': function () { D.ask.maison.where = ''; save(); restart(); },
+      'ia-open': function (el, v) { count('opened', v || T.door); },          /* ouvrir un lien n'est pas aimer : un total par porte, sans dire lequel */
+      'ia-times': function (el, v) { var c = now().cards[+v]; if (!c) return; sheet = { kind: 'times', card: c, at: +v }; timesSheet(); }, 'ia-all': function () { T.all = true; save(); draw(); },
       'ia-refine': function () {
         var mine = sheet = { kind: 'refine', q: '' };
         FOUND = []; refine();
-        kit.api('POST', 'myia/recommend', body({ grid: true, forms: true })).then(function (d) { if (sheet !== mine) return; d.grid.forEach(function (g) { T.names[g.id] = g.label; }); mine.grid = d.grid; mine.forms = d.forms; keepPlace(refine); }, kit.oops);
+        kit.api('POST', 'myia/recommend', body({ grid: true, forms: T.door === 'sortir', close: true })).then(function (d) { if (sheet !== mine) return; d.grid.forEach(function (g) { T.names[g.id] = g.label; }); mine.grid = d.grid; mine.forms = d.forms || {}; keepPlace(refine); }, kit.oops);
       },
       'ia-form': function (el, v) { var s = now(), on = s.wants.indexOf(v) > -1; if (!on && s.wants.length >= WANTS) { kit.toast(t('six_max')); return; } s.wants = on ? s.wants.filter(function (w) { return w !== v; }) : s.wants.concat([v]); save(); keepPlace(refine); },
       'ia-pick': function (el, v) { if (pick(v)) keepPlace(refine); },
@@ -542,12 +706,22 @@
         save(); keepPlace(refine);
       },
       'ia-dunno': function (el, v) { pick(v); if (sheet.grid) sheet.grid = sheet.grid.filter(function (g) { return g.id !== v; }); keepPlace(refine); },          /* « Je ne connais pas » : aucun effet, la case s'en va */
-      'ia-want': function (el, v) { now().wants = now().wants.filter(function (w) { return w !== v; }); save(); restart(); },
+      'ia-want': function (el, v) { now().wants = now().wants.filter(function (w) { return w !== v; }); now().close = false; save(); restart(); },
       'ia-ref': function (el, v) { T.refs = T.refs.filter(function (r) { return r.id !== v; }); delete T.sides[v]; save(); restart(); },
       'ia-seek': function (el, v) { T.seeks = T.seeks.filter(function (x) { return x !== v; }); save(); restart(); },
 
-      'ia-tempt': function (el, v) { var i = +v, c = now().cards[i]; if (!c || waiting) return; act({ do: 'tempt', card: c.id }).then(function () { hold(c); put('tempt', i, c); save(); draw(); }, function () {}); },
-      'ia-plus': function (el, v) { var b = now().bar, i = b.at, c = b.card; act({ do: 'more', card: c.id, on: v }).then(function () { put('tempt', i, c, { on: v }); save(); draw(); }, function () {}); },
+      'ia-tempt': function (el, v) {          /* garder n'est pas aimer : la liste change, pas les idées */
+        var i = +v, c = now().cards[i], on = c && isHeld(c);
+        if (!c) return;
+        if (on) D.kept = D.kept.filter(function (k) { return k.id !== c.id; }); else { hold(c); count('tempt', T.door); }
+        if (!on) put('tempt', i, c); else if (now().bar && now().bar.kind === 'tempt') now().bar = null;
+        save(); draw();
+      },
+      'ia-like': function (el, v) {          /* « Plus comme ça » : cette idée reste, les autres sont refaites d'après elle */
+        var i = +v, c = sheet && sheet.card || now().cards[i];
+        shut();
+        act({ do: 'more', card: c.id }, function () { now().bar = null; now().cards = now().cards.map(function (x, n) { return n === i ? x : null; }); }).then(function () { var close = X.cards.some(function (x) { return x.id !== c.id && x.because.some(function (b) { return b.kind === 'more'; }); }); put('said', Math.min(i, Math.max(0, now().cards.length - 1)), c, { text: t(close ? 'liked_ok' : 'liked_no') }); save(); draw(); }, function () {});
+      },
       'ia-other': function (el, v) { swap(+v); },
       'ia-three': function () {
         var s = now(), was = snap(), list = s.cards.filter(Boolean);
@@ -572,8 +746,8 @@
         prefs({ may: { memory: true } }).then(function () { shut(); return a ? ask({ act: a, keep: true }) : null; }).then(function () { put('said', now().bar ? now().bar.at : 0, c, { text: t('seen_kept') }); save(); draw(); }, kit.oops);
       },
       'ia-relax': function () {
-        var x = X.relax, a = D.ask;
-        if (x.what === 'prix') a.cap = x.to; else if (x.what === 'loin') a.km = x.to; else if (x.what === 'jour') a.when = a.when === 'week' ? 'any_day' : 'week'; else if (x.what === 'heure') { a.part = ''; a.before = null; } else if (x.what === 'reservation') a.nobook = false; else if (x.what === 'duree') a.minutes = x.to; else now().wants = [];
+        var x = X.relax, a = D.ask[T.door];
+        if (x.what === 'prix') a.cap = x.to; else if (x.what === 'loin') a.km = x.to; else if (x.what === 'version') a.version = ''; else if (x.what === 'service') a.where = ''; else if (x.what === 'format') a.form = ''; else if (x.what === 'jour') a.when = T.door === 'sortir' && a.when === 'week' ? 'any_day' : 'week'; else if (x.what === 'heure') { a.part = ''; a.before = null; } else if (x.what === 'reservation') a.nobook = false; else if (x.what === 'duree') a.minutes = x.to; else now().wants = [];
         save(); now().bar = null; ask().catch(kit.oops);
       },
       'ia-hint': function (el, v) { var c = X.cards[0]; act({ do: 'less', card: 'ask:' + token(), on: v }).then(function () { if (c) put('said', 0, now().cards[0], { text: t('less_of', name(v)) }); save(); draw(); }, function () {}); }, 'ia-nohint': function (el, v) { T.hush = (T.hush || []).concat([v]); save(); draw(); },
@@ -582,32 +756,34 @@
       'ia-why': function (el, v) { var c = now().cards[+v]; if (!c) return; sheet = { kind: 'why', card: c, at: +v }; whySheet(); },
       'ia-less': function (el, v) { var c = sheet.card, i = sheet.at; shut(); act({ do: 'less', card: c.id, on: v }, function () { now().bar = null; }).then(function () { put('said', Math.min(i, Math.max(0, now().cards.length - 1)), c, { text: t('less_of', c.aspects.filter(function (a) { return a.id === v; })[0].label) }); save(); draw(); }, function () {}); },
       'ia-more': function (el, v) { var c = sheet.card, i = sheet.at; shut(); act({ do: 'more', card: c.id, on: v }, function () { now().bar = null; now().cards = now().cards.map(function (x, n) { return n === i ? x : null; }); }).then(function () { put('said', Math.min(i, Math.max(0, now().cards.length - 1)), c, { text: t('more_of', c.aspects.filter(function (a) { return a.id === v; })[0].label) }); save(); draw(); }, function () {}); },
-      'ia-w-seen': function () { var c = sheet.card, i = sheet.at; shut(); seen(c, i); }, 'ia-w-tried': function () { var c = sheet.card; shut(); asking = { id: c.id, door: D.door, title: c.title, aspects: c.aspects, price: 0, at: now().cards.indexOf(c) }; askTried(); },
+      'ia-w-seen': function () { var c = sheet.card, i = sheet.at; shut(); seen(c, i); }, 'ia-w-tried': function () { var c = sheet.card; shut(); asking = { id: c.id, door: T.door, title: c.title, aspects: c.aspects, price: 0, at: now().cards.indexOf(c) }; askTried(); },
       'ia-w-dear': function () { limitFrom('cap'); }, 'ia-w-far': function () { limitFrom('far'); }, 'ia-w-late': function () { limitFrom('late'); }, 'ia-w-long': function () { limitFrom('long'); },
       'ia-off': function (el, v) {          /* ignorer un indice, pour cette séance */
         var k = P.known.concat(sheet && sheet.card ? sheet.card.because : []).filter(function (x) { return x.id === v; })[0], was = snap(), s = now();
         T.off = T.off.concat([v]).slice(-40);
-        if (!D.ready || (sheet && sheet.kind === 'refine')) { save(); redo(); return; }
+        if (!D.ready[T.door] || (sheet && sheet.kind === 'refine')) { save(); redo(); return; }
         shut(); s.cards = []; s.bar = null; save();
         ask().then(function () { s.back = { act: token(), was: was }; put('said', 0, s.cards[0] || {}, { text: t('ignored', k ? k.label : '') }); save(); draw(); }, function (err) { restore(was); draw(); kit.oops(err); });
       },
       'ia-share': function (el, v) {
-        var c = now().cards[+v] || (sheet && sheet.card);
-        send(c.title, c.when ? c.when.day : '', c.when ? c.place.name : '', c.url);
+        var c = sheet && sheet.card || now().cards[+v], o = c.offer || {};
+        if (c.k) send(c.title + (c.author ? ', ' + c.author : ''), o.day || '', o.room || '', c.url || main(c)[1]); else send(c.title, c.when.day, c.place.name, c.url);
       },
       'ia-send': function (el, v) { var k = D.kept.filter(function (x) { return x.id === v; })[0]; if (k) send(k.title, k.day, k.place, k.url); },
 
-      'ia-went': function (el, v) { var k = D.kept.filter(function (x) { return x.id === v; })[0]; if (!k) return; asking = Object.assign({ at: -1 }, k); askTried(); },
+      'ia-went': function (el, v) { var k = D.kept.filter(function (x) { return x.id === v; })[0]; if (!k) return; asking = Object.assign({ at: -1 }, k, { door: k.door || 'sortir' }); askTried(); },
       'ia-notgone': function (el, v) { D.kept = D.kept.filter(function (x) { return x.id !== v; }); save(); draw(); }, 'ia-drop': function (el, v) { D.kept = D.kept.filter(function (x) { return x.id !== v; }); save(); draw(); },
-      'ia-worth': function (el, v) { asking.v = v; askTried(); }, 'ia-alone': function (el, v) { asking.alone = v; askTried(); }, 'ia-liked': function (el, v) { asking.on = asking.on === v ? '' : v; keepPlace(askTried); },
+      'ia-worth': function (el, v) { asking.v = v; askTried(); }, 'ia-found-by': function (el, v) { asking.found = v; askTried(); }, 'ia-liked': function (el, v) { asking.on = asking.on === v ? '' : v; keepPlace(askTried); },
       'ia-tried': function () {
-        var a = asking, door = D.door, what = { do: 'tried', card: a.id, v: a.v }, extra = {};
+        var a = asking, s = T[a.door], what = { id: token(), do: 'tried', card: a.id, v: a.v }, extra = {};
         if (a.on) what.on = a.on;
-        if (a.alone !== 'x') extra.alone = a.alone;
+        if (a.found !== 'x') extra.found = a.found === 'yes';
         if (P.may.memory) extra.keep = true;
-        shut(); D.door = a.door || door;
+        shut();
         D.kept = D.kept.filter(function (k) { return k.id !== a.id; }); if (a.price) D.spent.push([paris(0), a.price]);
-        act(what, function () { if (a.at > -1) without(a.at); now().bar = null; }, extra).then(function () { D.door = door; save(); draw(); kit.toast(t('thanks')); }, function () { D.door = door; draw(); });
+        if (a.at > -1) { act(what, function () { without(a.at); now().bar = null; }, extra).then(function () { kit.toast(t('thanks')); }, function () {}); return; }
+        s.acts = s.acts.concat([what]).slice(-80); save(); draw();          /* depuis la liste : ce retour compte pour sa porte, sans refaire l'écran */
+        kit.api('POST', 'myia/feedback', Object.assign({ door: a.door, ask: {}, s: { seed: s.seed }, act: what }, extra)).then(function () { kit.toast(t('thanks')); }, kit.oops);
       },
 
       'ia-import': function () { IMP = { rows: null }; importSheet(); index().catch(kit.oops); },
@@ -635,9 +811,9 @@
       'ia-may': function (el, v) {
         var on = !P.may[v], c = {};
         c[v] = on; el.disabled = true;
-        prefs({ may: c }).then(function () { el.disabled = false; if (!$('ia-set')) { now().cards = D.ready && !sheet ? [] : now().cards; redo(); } }, function (err) { el.disabled = false; kit.oops(err); });
+        prefs({ may: c }).then(function () { el.disabled = false; if (!$('ia-set')) { if (D.ready[T.door] && !sheet) now().cards = []; redo(); } }, function (err) { el.disabled = false; kit.oops(err); });
       },
-      'ia-tune': function (el, v) { var p = v.split(' '), c = {}; if (p[0] === 'model') c = { model: p[1] }; else { c.tune = {}; c.tune[p[0]] = +p[1]; } prefs(c).then(function () { T.sortir.cards = []; T.ecouter.cards = []; save(); }, kit.oops); },
+      'ia-tune': function (el, v) { var p = v.split(' '), c = {}; if (p[0] === 'model') c = { model: p[1] }; else { c.tune = {}; c.tune[p[0]] = +p[1]; } prefs(c).then(function () { DOORS.forEach(function (d) { T[d].cards = []; }); save(); }, kit.oops); },
       'ia-lose': function (el, v) { prefs({ remove: v }).catch(kit.oops); },
       'ia-zero': function () { D.spent = []; save(); $('ia-set').innerHTML = settings(); },
       'ia-wipe': function () { kit.popup('<h2 id="pop-t">' + t('wipe_t') + '</h2><p>' + t('wipe_s') + '</p><div class="pop-go">' + btn('ia-wipe-yes', '', t('wipe'), 'btn danger') + btn('pop-close', '', t('undo')) + '</div>'); },
@@ -647,7 +823,7 @@
     /* Les champs : une date, un menu, un budget, une recherche. Ceux de l'app ont leurs propres écouteurs (app.js). */
     document.addEventListener('change', function (e) {
       var el = e.target, k;
-      if (el.getAttribute('data-ia') === 'day' && el.value) { D.ask.day = el.value; setAsk('when', 'day'); }
+      if (el.getAttribute('data-ia') === 'day' && el.value) { D.ask[T.door].day = el.value; setAsk('when', 'day'); }
       if (el.id === 'ia-near') setAsk('near', +el.value);
       if (el.id === 'ia-km') setAsk('km', +el.value);
       if (el.id === 'ia-age') setAsk('age', el.value === 'none' ? null : +el.value);
@@ -658,9 +834,11 @@
     document.addEventListener('click', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-ia') === 'day' && e.target.showPicker) try { e.target.showPicker(); } catch (err) {} });
     document.addEventListener('input', function (e) {
       var el = e.target, i;
+      if (el.id === 'ia-words') { now().words = el.value.trim(); now().close = false; save(); }
       if (el.id === 'ia-q') { sheet.q = el.value; index().then(function () { FOUND = look(sheet ? sheet.q : ''); if ($('ia-found')) { $('ia-found').innerHTML = foundRows(); lift(el); } }, kit.oops); }
       if (el.classList.contains('ia-q2')) { i = +el.getAttribute('data-i'); IMP.rows[i].q = el.value; IMP.rows[i].found = look(el.value, 6); $('ia-f' + i).innerHTML = IMP.rows[i].found.map(function (y) { return rowOf(y, 'ia-match', i + ' ' + y.id); }).join(''); }
     });
-    return { view: view, after: after, acts: acts, forget: forget, read: readPaste };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'ia-words' && !e.isComposing) { e.preventDefault(); e.target.blur(); acts['ia-go'](); } });
+    return { view: view, after: after, acts: acts, forget: forget, read: readPaste, deepen: deepen };
   };
 })();

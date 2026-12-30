@@ -34,9 +34,15 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("fabrique.py", "la Fabrique : les questions par thème, les propositions, leurs notes, et les réponses de l'équipe"),
     ("myia.py", "MyIA : ce qu'elle lit d'une personne avec son accord, ses réponses, et ce qu'elle garde"),
     ("conseil.py", "le calcul de MyIA : les limites, le score, les trois places, et la raison de chacune"),
-    ("reperes.py", "ce qui relie un goût à une sortie, et les pages où une note n'est pas un goût"),
-    ("sorties.py", "l'agenda de la Ville de Paris : ce qui en est lu, vérifié et gardé"),
-    ("ecoute.py", "les livres lus à écouter"),
+    ("reperes.py", "ce qui relie un goût à une sortie ou à une œuvre, et les pages où une note n'est pas un goût"),
+    ("oeuvres.py", "ce qu'est une œuvre pour MyIA : ses goûts, ses auteurs, et ce qui n'est pas proposé de soi-même"),
+    ("offres.py", "les façons d'accéder à une œuvre ce soir, et les limites vérifiées sur chacune"),
+    ("sorties.py", "l'agenda de la Ville de Paris : ce qui en est lu, vérifié et gardé ; et la liste des sources de MyIA"),
+    ("cinema.py", "les films à l'affiche à Paris et leurs séances"),
+    ("ecrans.py", "ce qu'on peut regarder chez soi : ARTE, et les films des bibliothèques"),
+    ("livres.py", "les livres des bibliothèques de Paris"),
+    ("ecoute.py", "les épisodes et les livres audio à écouter"),
+    ("rayons.py", "comment un grand catalogue est tiré au sort avant d'être classé"),
     ("affinites.py", "« ceux qui aiment X aiment aussi Z » : des goûts réunis, jamais une personne"),
     ("myia_ia.py", "ce que l'IA lit dans une fiche publique de l'agenda, ce qu'on vérifie de sa réponse, et son budget"),
     ("standing.py", "le nombre de messages permis à chacun, les voix reçues, les statuts"),
@@ -70,10 +76,10 @@ CE QU'IL N'Y A PAS ICI
   /app/app.js, /app/apercu.js, /app/myia.js, /communautes.html, /app/communautes.js et /admin.html, à l'adresse du site.
 - Les valeurs secrètes : l'adresse de la base, la clé qui protège les connexions et la clé de l'équipe.
 - La liste des sujets proposés au départ, celle des thèmes (themes.json), celle des médias (l'app la montre), les
-  liens entre pages Wikipédia (clickstream.json), les fiches Wikidata des pays (wd_countries.json), les repères de MyIA (reperes.txt, musique.json et
-  ecoute.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
-- Ce qui n'est pas encore construit : la vérification d'identité, le réglage de l'onglet « Opinion », et les conseils de MyIA autres que
-  sortir à Paris et écouter. MyIA est à l'essai : elle ne répond qu'aux pionniers (is_open, dans myia.py).
+  liens entre pages Wikipédia (clickstream.json), les fiches Wikidata des pays (wd_countries.json), les repères et les catalogues de MyIA
+  (reperes.txt, musique.json, livres.json, films.json, ecoute.json et arte.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
+- Ce qui n'est pas encore construit : la vérification d'identité, et le réglage de l'onglet « Opinion ». MyIA est à l'essai : elle ne répond
+  qu'aux pionniers (is_open, dans myia.py), et ses sorties ne couvrent que Paris.
 
 OÙ CHERCHER
 - Ce qui est gardé sur une personne : db.py (la liste, en haut), new, set_identity et set_town
@@ -88,7 +94,8 @@ OÙ CHERCHER
 - Ce qui fait l'ordre de la Une : front et score dans une.py, puis links, push et _refresh_score dans posts.py.
 - Ce qui choisit les articles de « Pour vous », et ce qu'il lit de vos gestes si vous l'avez permis : order et _signals dans pour_vous.py.
 - Ce que MyIA lit de vous, si vous l'avez permis, et rien d'autre : _own dans myia.py. Ce qu'elle garde : _keep dans myia.py. Comment elle
-  choisit : le début de conseil.py, puis rank, choose et explain.
+  choisit : le début de conseil.py, puis rank, choose et explain. D'où viennent ses idées : SOURCES dans sorties.py. Ce qu'elle ne propose
+  pas d'elle-même : tender dans oeuvres.py.
 - Ce que garde la Une des communautés, et pourquoi la base ne dit pas quel compte est dans quel groupe : le début de communautes.py, puis
   code dans communautes.py.
 - Le nombre de messages permis à chacun : LEVELS dans standing.py.
@@ -105,8 +112,8 @@ LES SEPT PILIERS, ET OÙ LES LIRE
 4. Le droit à l'anonymat : accounts.py et passkey.py. Le contrôle d'identité et sa séparation des avis ne sont pas construits.
 5. La souveraineté cognitive : front dans une.py, links et _refresh_score dans posts.py, LEVELS dans standing.py. Le fil de
    presse que chacun règle : pour_vous.py. Le même réglage pour l'onglet « Opinion » n'est pas construit.
-6. Une intelligence à soi : myia.py et conseil.py, pour sortir à Paris et pour écouter. Ses autres conseils ne sont pas construits. L'IA d'un
-   fournisseur, appelée par ia.py et myia_ia.py, lit des textes publics : elle ne reçoit ni vos goûts, ni vos demandes à MyIA.
+6. Une intelligence à soi : myia.py et conseil.py, pour regarder, lire, écouter et sortir à Paris. L'IA d'un fournisseur, appelée par ia.py et
+   myia_ia.py, lit des textes publics : elle ne reçoit ni vos goûts, ni vos demandes à MyIA.
 7. Le droit de vérifier : ce fichier, version.py, et version dans app.py.
 
 LE LIEN AVEC LES TEXTES FONDATEURS

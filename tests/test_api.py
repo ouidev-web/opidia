@@ -1782,6 +1782,30 @@ class HotSpots(ApiTest):
         return [(g["group"], g["new"], [(r["id"], r["new"], r["mean"]) for r in g["rows"]])
                 for g in answer["groups"]]
 
+    def test_a_first_name_gives_its_initials_and_nothing_else_is_shortened(self):
+        """Dans une petite case, un prénom peut laisser ses initiales. Un titre, un souverain, un seul mot ou un nom de famille écrit d'abord restent entiers."""
+        from server.topics import brief_name
+        for title, group, lands, short in (
+                ("Jean-Luc Mélenchon", "p-politics", ["FR"], "J.-L. Mélenchon"), ("Édouard Philippe", "p-politics", ["FR"], "É. Philippe"),
+                ("Dominique de Villepin", "p-politics", ["FR"], "D. de Villepin"), ("Charles Leclerc (pilote automobile)", "p-sport", ["MC"], "C. Leclerc"),
+                ("Xi Jinping", "p-politics", ["CN"], ""), ("Louis XIV", "p-politics", ["FR"], ""), ("Abbé Pierre", "p-politics", ["FR"], ""),
+                ("Pelé", "p-sport", ["BR"], ""), ("Lady Gaga", "p-music", ["US"], ""), ("Marie Curie", "culture", [], "")):
+            self.assertEqual(brief_name(title, group, lands), short, title)
+
+    def test_one_file_draws_the_map_in_the_app_and_on_the_site(self):
+        """web/app/carte.js place les cases des deux cartes : aucune des deux pages n'a sa propre méthode, et la légende vient avant la carte."""
+        def text(*path):
+            with open(os.path.join(ROOT, "web", *path), encoding="utf-8") as f:
+                return f.read()
+        app, site = text("app", "app.js"), text("index.html")
+        self.assertIn('<script src="app/carte.js"></script>', text("app.html"))
+        self.assertIn('<script src="app/carte.js"></script>', site)
+        for page in (app, site):
+            self.assertIn("CARTE.lay(", page)
+            self.assertNotIn("function cut(", page)
+        self.assertLess(app.index("hm-key"), app.index('id="hm" role="group"'))
+        self.assertLess(site.index("Size: number of ratings · Colour: general opinion</p>"), site.index('<div class="hm" style='))
+
     def test_where_the_ratings_of_the_period_went(self):
         people = [self.person() for _ in range(4)]
         for who, value in zip(people, (10, 3, 3)):
@@ -1797,6 +1821,8 @@ class HotSpots(ApiTest):
                                             ("culture", 1, [("Q7889", 1, 3.0)])])
         self.assertEqual([(r["rated"], r["title"], r["n"]) for r in seen["groups"][0]["rows"]],
                          [(True, "Paris", 3), (False, "Marrakech", 1)])
+        self.assertEqual([r["brief"] for g in seen["groups"] for r in g["rows"]], ["", "", ""])             # le nom d'un sujet ne s'abrège pas
+        self.assertEqual([r["brief"] for g in self.hot(watch, "people")["groups"] for r in g["rows"]], ["K. Mbappé"])
         # La couleur d'une case : la médiane des notes de la période (10, 3, 3 : « Positif »), pas leur moyenne
         self.assertEqual([r["verdict"] for r in seen["groups"][0]["rows"]], [3, -10])
         self.assertEqual(self.boxes(self.hot(watch, "people")), [("p-sport", 1, [("Q21621995", 1, 10.0)])])
@@ -2238,10 +2264,10 @@ class Posts(ApiTest):
         self.db.links.update_one({"_id": one}, {"$set": {"hidden": True}})
         self.assertEqual(self.ana.ok("GET", "/api/links/hot")["groups"], [])
 
-    def test_following_a_page_keeps_it_for_me_alone_and_counts_for_nothing(self):
-        """« Mes suivis » : un sujet ou un article gardé pour y revenir. La liste dit l'avis général du jour où le suivi a commencé."""
+    def test_saving_a_page_keeps_it_for_me_alone_and_counts_for_nothing(self):
+        """« Mes enregistrements » : un sujet ou un article gardé pour y revenir. La liste dit l'avis général du jour de l'ajout."""
         from server import suivis
-        link = self.ana.ok("POST", "/api/links", {"url": "https://www.lemonde.fr/article/un-3000.html", "title": "Un article à suivre", "section": "sports"})["id"]
+        link = self.ana.ok("POST", "/api/links", {"url": "https://www.lemonde.fr/article/un-3000.html", "title": "Un article à garder", "section": "sports"})["id"]
         self.ana.ok("PUT", "/api/topics/Q90/rating", {"value": 3})
         before = self.db.topics.find_one({"_id": "Q90"})["stats"]
         self.assertEqual((self.bob.ok("GET", "/api/me")["saved"], self.bob.ok("GET", "/api/saved")["items"]), ([], []))
@@ -2257,7 +2283,7 @@ class Posts(ApiTest):
             who.ok("PUT", "/api/topics/Q90/rating", {"value": -10})
         page = self.bob.ok("GET", "/api/saved")["items"][1]
         self.assertEqual((page["median"], page["was"]), (-10, {"median": 3, "split": False}))
-        # suivre n'est pas noter, et personne d'autre ne le voit
+        # enregistrer n'est pas noter, et personne d'autre ne le voit
         self.assertEqual(self.db.topics.find_one({"_id": "Q90"})["stats"]["n"], before["n"] + 2)
         self.assertFalse(self.bob.ok("GET", "/api/topics/Q90")["rated"])
         self.assertEqual((self.ana.ok("GET", "/api/saved")["items"], self.ana.ok("GET", "/api/me")["saved"]), ([], []))
@@ -2273,13 +2299,66 @@ class Posts(ApiTest):
         self.error((404, "item"), self.ana.call("PUT", "/api/saved", {"kind": "link", "id": link, "on": True}))
         for bad in ({"kind": "comment", "id": "Q90", "on": True}, {"kind": "topic", "id": {"$ne": ""}, "on": True}, {"kind": "topic", "id": "Q0000404", "on": True}, {"id": "Q90"}):
             self.assertIn(self.ana.call("PUT", "/api/saved", bad)[0], (400, 404))
-        # ne plus suivre ; la dernière page retirée, rien n'en reste dans le compte
+        # retirer ; la dernière page partie, rien n'en reste dans le compte
         self.assertEqual(self.bob.ok("PUT", "/api/saved", {"kind": "topic", "id": "Q90", "on": False})["keys"], ["link|" + link])
         self.bob.ok("PUT", "/api/saved", {"kind": "link", "id": link, "on": False})
         self.assertEqual((self.db.accounts.count_documents({"saved": {"$exists": True}}), self.bob.ok("GET", "/api/me")["saved"]), (0, []))
         with mock.patch.object(suivis, "MOST", 1):
             self.bob.ok("PUT", "/api/saved", {"kind": "topic", "id": "Q90", "on": True})
             self.error((409, "saved_full"), self.bob.call("PUT", "/api/saved", {"kind": "topic", "id": "Q7889", "on": True}))
+            self.bob.ok("PUT", "/api/saved", {"kind": "topic", "id": "Q90", "on": True})          # déjà dans une liste pleine : rien à refuser
+
+    def test_a_saved_page_stays_until_it_is_taken_out(self):
+        """Noter, passer, se reconnecter ou appuyer deux fois n'y change rien. Seul un retrait l'enlève, et « Annuler » la remet à sa place."""
+        def put(kind, item, on, **more):
+            return self.bob.ok("PUT", "/api/saved", dict(more, kind=kind, id=item, on=on))
+        def mine():
+            return self.bob.ok("GET", "/api/saved")["items"]
+        notes = self.db.ratings.count_documents({})
+        stats = self.db.topics.find_one({"_id": "Q90"})["stats"]
+        put("topic", "Q90", True)
+        first = mine()[0]
+        self.assertEqual((first["id"], first["rated"], first["was"]), ("Q90", False, None))          # pas encore de résultat le jour de l'ajout
+        put("topic", "Q90", True)
+        self.assertEqual([x["since"] for x in mine()], [first["since"]])                             # un double appui : la première date reste
+        self.assertEqual((self.db.ratings.count_documents({}), self.db.topics.find_one({"_id": "Q90"})["stats"]), (notes, stats))
+        # « Pas d'avis » n'est pas une note : la page attend toujours la sienne. Une fois notée, elle reste dans la liste
+        self.bob.ok("PUT", "/api/topics/Q90/rating", {"value": "none"})
+        self.assertFalse(mine()[0]["rated"])
+        self.bob.ok("PUT", "/api/topics/Q90/rating", {"value": 3})
+        self.assertEqual([(x["id"], x["rated"], x["median"]) for x in mine()], [("Q90", True, 3)])
+        put("topic", "Q7889", True)
+        put("topic", "Q641", True)
+        self.assertEqual([x["id"] for x in mine()], ["Q641", "Q7889", "Q90"])
+        # retirer n'efface pas la note
+        gone = put("topic", "Q7889", False)
+        self.assertEqual([x["id"] for x in mine()], ["Q641", "Q90"])
+        put("topic", "Q90", False)
+        self.assertEqual(self.db.ratings.count_documents({"topic": "Q90", "value": 3}), 1)
+        # « Annuler » : la même place, la même date
+        put("topic", "Q7889", True, back=gone["back"])
+        self.assertEqual([(x["id"], x["since"]) for x in mine()][1], ("Q7889", gone["back"]["since"]))
+        self.assertIsNone(put("topic", "Q90", False)["back"])                                        # déjà retirée : rien à rendre
+        # une date à venir, un avis général inventé : la page entre comme si elle était nouvelle
+        for bad in ({"since": "2999-01-01T00:00:00+00:00"}, {"since": "hier"}, {"since": "2026-01-01"}, "x", {"since": gone["back"]["since"], "was": {"median": 7, "split": "oui"}}):
+            put("topic", "Q90", False)
+            put("topic", "Q90", True, back=bad)
+            row = next(x for x in mine() if x["id"] == "Q90")
+            self.assertEqual((row["was"] in (None, {"median": 3, "split": False}), row["since"] < "2900"), (True, True))
+        # l'aperçu du profil : trois lignes au plus, et combien il y en a en tout
+        put("topic", "Q101625", True)
+        few = self.bob.ok("GET", "/api/saved?top=3")
+        self.assertEqual((len(few["items"]), few["n"], [x["id"] for x in few["items"]]), (3, 4, [x["id"] for x in mine()][:3]))
+
+    def test_two_pages_saved_at_the_same_moment_are_both_kept(self):
+        """Deux appuis rapides, ou deux téléphones : chaque envoi n'écrit que sa ligne, même s'il a lu le compte avant l'autre."""
+        from server import suivis
+        stale = self.db.accounts.find_one({"pseudo": self.bob.pseudo})
+        for item in ("Q90", "Q7889", "Q641"):
+            suivis.keep(self.db, stale, "topic", item, True)
+        self.assertEqual(sorted(self.bob.ok("GET", "/api/me")["saved"]), ["topic|Q641", "topic|Q7889", "topic|Q90"])
+        suivis.keep(self.db, stale, "topic", "Q7889", False)
+        self.assertEqual(sorted(self.bob.ok("GET", "/api/me")["saved"]), ["topic|Q641", "topic|Q90"])
 
     def test_the_summary_of_comments_sends_their_text_and_nothing_else(self):
         from server import ia, posts
