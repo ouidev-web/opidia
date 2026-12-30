@@ -144,6 +144,14 @@ body[data-view="home"] .home-link{display:none}
 .intro h2 em{display:block;color:var(--tone)}
 .intro h2+p{margin-top:1.3em}
 .intro p{font-size:1.025rem;color:var(--body);margin:0 0 .75em;line-height:1.56;text-wrap:pretty}
+/* Last, in one sentence: what anyone can check */
+.proof{width:min(calc(100% - 2*var(--pad)),65rem);display:grid;grid-template-columns:31% minmax(0,1fr);gap:7%;align-items:end;margin:0 auto;padding:clamp(28px,3vw,38px) 0 clamp(30px,3.2vw,42px);border-top:1px solid var(--rule)}
+.proof .kicker{margin-bottom:.7em}
+.proof h2{margin:0;font:400 1.48rem/1.2 var(--serif);letter-spacing:-.02em}
+.proof h2 a{color:inherit;text-decoration:none}
+.proof h2 a:hover{color:var(--tone)}
+.proof>p{max-width:none;margin:0;font-size:1.025rem;line-height:1.7;color:var(--body);text-wrap:pretty}
+.proof>p a{color:var(--tone);text-underline-offset:.2em}
 /* Under the title, the promise in two sentences: written like an answer */
 /* a small label above a title */
 .kicker,.intro .kicker{margin:0 0 1.3em;font:600 .72rem/1.5 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--tone)}
@@ -216,6 +224,7 @@ html[lang="fr"] .en-only{display:none}
 .foot p{font-size:.8125rem;margin:.5em 0;line-height:1.6;text-wrap:pretty}
 @media (max-width:820px) {
  #questions{--question:1.48rem;grid-template-columns:minmax(0,1fr);gap:32px;width:min(calc(100% - 2*var(--pad)),40rem)}
+ .proof{grid-template-columns:minmax(0,1fr);gap:12px;width:min(calc(100% - 2*var(--pad)),40rem)}
  .intro h2{max-width:100%}
  .mast-left{gap:10px}
  .desktop{display:none}
@@ -356,6 +365,11 @@ html[lang="fr"] .en-only{display:none}
         <div class="op-how"><span class="op-label">How?</span><a href="#personal-ai">An intelligence of your own</a><a href="#open-source">The right to verify</a><a href="#anonymous">The right to anonymity</a></div></div></details>
     <a class="read after" href="#pillars"><span>Explore the seven pillars</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
   </div>
+</section>
+
+<section class="proof" aria-labelledby="proof">
+  <div><p class="kicker">Seventh pillar · Open source</p><h2 id="proof"><a href="#open-source">The right to verify</a></h2></div>
+  <p><a href="https://github.com/ouidev-web/opidia" rel="noopener" data-t="proof.code">Read the code</a><span data-raw>, </span><a href="transparence.html#calcul" hreflang="fr">redo the calculation</a> <span data-t="proof.or">or</span> <a href="#ask">ask your AI</a> <span>to examine our commitments.</span></p>
 </section>
 </main>
 
@@ -2047,7 +2061,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.22</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.23</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span></div></div>
 
@@ -3739,6 +3753,12 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Read the manifesto": "Lire le manifeste",
     "How?": "Comment ?",
     "Explore the seven pillars": "Découvrir les sept piliers",
+    "Seventh pillar · Open source": "Septième pilier · Open source",
+    "proof.code": "Lisez le code",
+    "redo the calculation": "refaites le calcul",
+    "proof.or": "ou",
+    "ask your AI": "demandez à votre IA",
+    "to examine our commitments.": "d’examiner nos engagements.",
     "Back to search": "Retour à la recherche",
     "Back": "Retour",
     "Related questions": "Questions liées",

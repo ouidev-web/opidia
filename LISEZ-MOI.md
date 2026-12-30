@@ -511,7 +511,10 @@ ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule ce
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
 
-La version 2027.01.22 (31 décembre 2026) réunit quatre choses.
+La version 2027.01.23 (31 décembre 2026) ajoute une troisième partie, toute petite, au bas de l'accueil (`web/index.html`, `.proof`) : « Le droit de vérifier », le septième
+pilier, en une phrase et trois liens (le code public, le calcul à refaire, les questions à poser à son IA). Le serveur ne change que de numéro.
+
+La version 2027.01.22 (30 décembre 2026) réunit quatre choses.
 - **MyIA** a quatre entrées : regarder (au cinéma, chez soi), lire, écouter, sortir à Paris (voir « MyIA »). Nouveaux fichiers : `server/oeuvres.py`, `offres.py`, `cinema.py`,
   `ecrans.py`, `rayons.py`, `livres.py`, et les catalogues `films.json`, `livres.json`, `arte.json`. Depuis un article, « Approfondir ce sujet » ouvre Lire sur ce sujet.
 - **Points chauds** (`web/app/carte.js`, nouveau) : un portrait ou des initiales dans chaque case, un cadenas quand le résultat est masqué, aucun nom coupé. La règle de confidentialité ne change pas.

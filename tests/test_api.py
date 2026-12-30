@@ -1792,6 +1792,23 @@ class HotSpots(ApiTest):
                 ("Pelé", "p-sport", ["BR"], ""), ("Lady Gaga", "p-music", ["US"], ""), ("Marie Curie", "culture", [], "")):
             self.assertEqual(brief_name(title, group, lands), short, title)
 
+    def test_the_home_page_ends_with_the_right_to_verify(self):
+        """Le septième pilier : « Lisez le code, refaites le calcul ou demandez à votre IA d'examiner nos engagements. » L'accueil le redit avec ces mots, et chaque lien mène quelque part."""
+        def text(*path):
+            with open(os.path.join(ROOT, *path), encoding="utf-8") as f:
+                return f.read()
+        page = text("web", "index.html")
+        last = page[page.index('<section class="proof"'):page.index("</main>")]
+        self.assertGreater(page.index('<section class="proof"'), page.index('id="q-5"'))
+        links = re.findall(r'href="([^"]+)"', last)
+        self.assertEqual(links, ["#open-source", "https://github.com/ouidev-web/opidia", "transparence.html#calcul", "#ask"])
+        for name in ("open-source", "ask"):
+            self.assertIn('<article id="%s"' % name, page)
+        self.assertIn('id="calcul"', text("web", "transparence.html"))
+        french = [re.search(r'^ +"%s": "([^"]+)"' % re.escape(k), page, re.M).group(1)
+                  for k in ("proof.code", "redo the calculation", "proof.or", "ask your AI", "to examine our commitments.")]
+        self.assertIn("%s, %s %s %s %s" % tuple(french), text("web", "piliers.html"))
+
     def test_one_file_draws_the_map_in_the_app_and_on_the_site(self):
         """web/app/carte.js place les cases des deux cartes : aucune des deux pages n'a sa propre méthode, et la légende vient avant la carte."""
         def text(*path):
