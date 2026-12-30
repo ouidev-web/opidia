@@ -357,6 +357,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `tools/roles_topics.py` | Donne leurs rôles et leurs rubriques aux pages de `server/seed.json`, à relancer après `pile_topics.py` : `lire DOSSIER` (les faits de Wikidata, puis l'IA, une réponse gardée par page), puis `ecrire DOSSIER`. La clé de l'IA se lit dans `OPIDIA_AI_KEY` ou dans `data/cle-openai.txt`, jamais dans le code |
 | `tools/seed_topics.py` | Refait les 106 sujets du simulateur, la « base » de cette liste |
 | `web/index.html` | Le site et l'inscription, en un seul fichier. Les commentaires du fichier disent comment chaque partie marche |
+| `web/fondateur.jpg` | La photo affichée à côté du nom du fondateur (accueil et « Architecture et preuves »). Elle n'est pas couverte par la licence du code |
 | `web/manifeste.html`, `web/piliers.html`, `web/charte.html`, `web/transparence.html` | Les quatre textes fondateurs, quatre pages à part qui mènent l'une à l'autre : le manifeste, les sept piliers, la charte fondatrice, « Transparence et vérification » (le calcul à cinq notes, les fonctions du code à lire, les questions à poser à son IA, les sources). Leurs sources sont dans `textes/fondateurs/`. Ne pas corriger les pages à la main : `python3 tools/manifeste.py textes/fondateurs` les réinstalle toutes les quatre après les avoir contrôlées (rien de chargé d'ailleurs, un script qui ne fait qu'animer la page, aucun lien dans le vide, y compris d'une page à l'autre). « Transparence et vérification » nomme la version du code qu'elle a examinée et mène à son étiquette : à redemander quand la version change |
 | `web/cgu.html`, `web/confidentialite.html` | Les conditions générales d'utilisation et la politique de confidentialité, en projet pour relecture. Leurs sources sont dans `textes/`. Ne pas corriger les pages à la main : modifier `textes/`, puis `python3 tools/conditions.py textes/Opidia_CGU.html textes/Opidia_Confidentialite.html` |
 | `tools/manifeste_ppt.py`, `tools/manifeste_word.py` | Sortent le manifeste installé en fichiers modifiables, dans `manifeste-modifiable/` : PowerPoint (texte court, puis texte long), Word et texte brut. Des copies : les modifier ne change pas le site. Ils lisent la forme de la version du 20 décembre (20 passages) : sur le document d'aujourd'hui ils s'arrêtent sans rien écrire, à adapter |
@@ -444,6 +445,11 @@ La version 2027.01.12 (29 décembre 2026) raccourcit l'entrée « 2021 » de « 
 
 La version 2027.01.13 (29 décembre 2026) règle les tailles et les espaces du haut de l'accueil (`web/index.html`) : le logo un peu plus petit, la
 phrase sous la devise en petit et sur une seule ligne sur un écran large, des espaces réguliers jusqu'à la recherche. Le serveur ne change que de numéro.
+
+La version 2027.01.19 (30 décembre 2026) raccourcit l'inscription (`web/index.html`) et rien d'autre : une ligne par phase, « Créer un compte », « Se connecter »
+et le bouton de la clé sans défiler sur un téléphone courant. Deux « En savoir plus » ouvrent chacun une petite fenêtre (`<dialog class="mini-w">`) : les trois
+phases en entier, et ce qu'est une clé d'accès. Les boutons du site disent « Rejoindre » (« Join »). La photo du fondateur, `web/fondateur.jpg`, est à côté de son
+nom. Le serveur ne change que de numéro.
 
 La version 2027.01.18 (30 décembre 2026) allège « Noter » et ouvre les catégories de la carte. Les réglages des cartes tiennent sur une ligne ; le pays, et
 « en vie ou disparues », sont dans la fenêtre « Filtres ». « Suggestions » commence par les cartes des centres d'intérêt, puis continue avec les autres

@@ -295,7 +295,7 @@ html[lang="fr"] .en-only{display:none}
     <div class="language" role="group" aria-label="Language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false">FR</button><span aria-hidden="true">/</span><button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button></div>
     <button type="button" id="theme" class="plain icon" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14a9.1 9.1 0 0 1-10.9-11 9.2 9.2 0 1 0 10.9 11Z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.25"/><path d="M12 1v2.5M12 20.5V23M1 12h2.5M20.5 12H23M4.2 4.2 6 6M18 18l1.8 1.8M4.2 19.8 6 18M18 6l1.8-1.8"/></svg></button>
     <span class="live" id="pilot-on" hidden>Pilot open</span>
-    <a class="join" href="#sign-up">Enter</a>
+    <a class="join" href="#sign-up">Join</a>
   </div>
   <nav id="navpanel" aria-label="Menu" hidden><a href="#home">Home</a><a href="#questions">Opidia in five questions</a><a href="#simulator">Simulator</a><a href="manifeste.html">The manifesto</a><a href="#pillars">Seven pillars</a><a href="#trends">Main trends · Demo</a><a href="#story">Our story</a></nav>
 </header>
@@ -1156,7 +1156,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
   <p class="launch-end">Before your first rating or post, we will ask for your nationality, your sex and your year of birth. Other members will see your nationality, your sex and your age group. The postal code is optional.</p>
   <p class="launch-end">We then plan a confirmation of the phone number, followed by an identity check. The dates may change. We will tell you in advance.</p>
   <p class="launch-end">At the end of each verification step, if you have not passed the check that was asked, your ratings, your comments and your other data will be deleted. Your passkey will still let you read.</p>
-  <a class="btn" href="#sign-up">Enter</a>
+  <a class="btn" href="#sign-up">Join</a>
 </section>
 </main>
 
@@ -1521,9 +1521,14 @@ html:not([lang="fr"]) .fr-only{display:none}
 html[data-phase="test"] [data-only="pilote"],html:not([data-phase="test"]) [data-only="test"]{display:none!important}
 /* Same idea for the code: code.txt is always there; data-if="code" shows once the server also gives the address of the code with its tests (GitHub). */
 html:not([data-code]) [data-if="code"]{display:none!important}
-.su-note{margin:0 0 28px;padding:18px 20px 4px;border:1.5px solid var(--ink);border-radius:16px}
-.su-note>p{margin:0 0 1em} .su-note .levels{gap:12px} .su-note .levels dt{font-size:1rem}
-.su form{display:grid;gap:18px;margin:0} .su .seg{margin:0 0 20px;padding:4px;border-radius:999px}
+.su-note{margin:0 0 20px;padding:13px 16px;border:1.5px solid var(--ink);border-radius:16px;font-size:.94rem;line-height:1.45}
+.su-note>p{margin:0} .su-ph{display:grid;gap:3px;margin:7px 0 9px} .su-ph>div{display:flex;justify-content:space-between;gap:6px} .su-ph dt{color:var(--muted)} .su-ph dd{flex:none;margin:0;font-weight:600} .su-note>.su-vow{margin:0 0 7px;color:var(--tone);font-weight:600}
+/* "Learn more": a small window over the page, closed by its button, by a tap beside it or by Escape */
+.su-more{padding:0;border:0;background:none;color:var(--tone);font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:.24em;cursor:pointer}
+.mini-w{box-sizing:border-box;width:min(31rem,calc(100% - 32px));max-height:calc(100dvh - 24px);margin:auto;padding:20px 20px 18px;overflow-y:auto;border:0;border-radius:18px;background:var(--paper);color:var(--ink);font-size:.95rem;line-height:1.42;text-align:left} .mini-w::backdrop{background:rgba(0,0,0,.45)}
+.mini-w h2{margin:0 0 10px;font:400 1.5rem/1.2 var(--serif);letter-spacing:-.017em;text-align:left;outline:none} .mini-w p{margin:0 0 .8em} .mini-w .levels{gap:9px;margin-bottom:.9em} .mini-w .levels dt{font-size:.95rem;letter-spacing:0} .mini-w .levels dd{margin:0;color:var(--body)}
+#sign-up{padding-top:clamp(20px,5vw,64px)} #sign-up .page-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;padding-bottom:14px} #sign-up .from{margin:0}
+.su form{display:grid;gap:18px;margin:0} .su .seg{margin:0 0 14px;padding:4px;border-radius:999px}
 .su .seg button{padding:.6em .5em;border-radius:999px;font:600 1rem var(--sans)} .su .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:none}
 .su label,.su legend{padding:0;font-weight:700} .su fieldset{min-width:0;margin:0;padding:0;border:0} .su .btn{justify-self:start}
 .su input:not([type="radio"]),.su select{width:100%;min-width:0;height:48px;padding:0 14px;border:1.5px solid var(--muted);border-radius:12px;background:var(--paper);color:var(--ink);font:500 1rem var(--sans)}
@@ -1535,31 +1540,56 @@ html:not([data-code]) [data-if="code"]{display:none!important}
 .su-sex label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--paper)} .su-sex label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .su-town{margin:8px 0 0;font-weight:600} .su-town:empty{display:none}
 .su-err{margin:0;color:var(--down);font-weight:600} .su-err:empty{display:none}
-.su-go{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
-/* a short answer kept folded under a question: the help near the passkey, and how a group's front page works */
+.su-go{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0} #su-key .lead{margin:0;line-height:1.45}
+/* a short answer kept folded under a question: how a group's front page works */
 .help{margin:.4em 0 0;text-align:inherit}
 .help summary{display:inline-flex;align-items:center;min-height:44px;color:var(--tone);font-size:.94rem;font-weight:500;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:.24em}
 .help summary::-webkit-details-marker{display:none}
 .help summary:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
 .help p{max-width:35rem;margin:.2em 0 .8em;font-size:.97rem;line-height:1.56;color:var(--body)}
-.su-back{margin:0 0 22px} .su-back .btn{margin:12px 0 0}
+.su-back p{margin:0 0 14px;font-size:.94rem;line-height:1.45}
+@media (max-width:380px){.su-note{padding:11px 12px;font-size:.87rem} #sign-up .page-head{margin-bottom:16px} .su .seg button{font-size:.92rem}}
+@media (max-width:340px){.su-note{padding-inline:10px;font-size:.8rem}}
 </style>
 <article id="sign-up" class="view page" hidden>
-  <header class="page-head"><h1 tabindex="-1">Enter</h1><p class="from" id="su-from" data-live></p></header>
+  <header class="page-head"><h1 tabindex="-1">Join</h1><p class="from" id="su-from" data-live></p></header>
   <div class="page-body">
-    <div class="su-back" id="su-back" hidden><p>One passkey is enough for all your communities. Then you go back to where you were.</p><button type="button" class="btn quiet" id="su-down">Go to the passkey</button></div>
+    <div class="su-back" id="su-back" hidden><p>One passkey is enough for all your communities. Then you go back to where you were.</p></div>
     <aside class="su-note" id="su-note" hidden>
-      <p data-only="test"><b>This sign-up is only for the tests.</b> A 6-digit code is enough for now. Opidia then opens in three phases:</p>
-      <p data-only="pilote"><b>Opidia opens in three phases.</b> Here is the rule, from the first day:</p>
+      <p data-only="test"><b>This sign-up is only for the tests.</b> A 6-digit code is enough for now.</p>
+      <p><b>Opidia opens in three phases.</b></p>
+      <dl class="su-ph">
+        <div><dt>To end of February</dt><dd>Anonymous passkey</dd></div>
+        <div><dt>March and April</dt><dd>Phone</dd></div>
+        <div><dt>May to August</dt><dd>ID document</dd></div>
+      </dl>
+      <p class="su-vow">Number and ID document: destroyed after the check, with no link to your account.</p>
+      <p>Without the check that is asked, your ratings and your data are erased. <button type="button" class="su-more" data-ask="ask-phases">Learn more</button></p>
+    </aside>
+    <dialog class="mini-w" id="ask-phases" aria-labelledby="ask-phases-t">
+      <h2 id="ask-phases-t" tabindex="-1" autofocus>Opidia opens in three phases.</h2>
       <dl class="levels">
         <div><dt>Phase 1, 25 December 2026 to end of February 2027</dt><dd>Your passkey is enough to rate and write.</dd></div>
-        <div><dt>Phase 2, March and April 2027</dt><dd>You confirm your phone number, once.</dd></div>
-        <div><dt>Phase 3, May to August 2027</dt><dd>You have your ID document checked, once.</dd></div>
+        <div><dt>Phase 2, March and April 2027</dt><dd>You confirm your phone number, once. It is then erased, with no link to your account.</dd></div>
+        <div><dt>Phase 3, May to August 2027</dt><dd>You have your ID document checked, once. The copy is then destroyed, with no link to your account.</dd></div>
         <div><dt>At the end of phase 2, then of phase 3</dt><dd>If you did not pass the check, your ratings, your comments and the rest of your data are erased. You keep your account, to read.</dd></div>
       </dl>
       <p>These dates may be brought forward if many people join Opidia. We will tell you in advance.</p>
       <p><a href="#launch">The three phases in detail</a></p>
-    </aside>
+      <button type="button" class="btn" data-ask-end>Got it</button>
+    </dialog>
+    <dialog class="mini-w" id="ask-key" aria-labelledby="ask-key-t">
+      <h2 id="ask-key-t" tabindex="-1" autofocus>What is a passkey?</h2>
+      <p>It is a little like an email and a password in one, with nothing to remember.</p>
+      <dl class="levels">
+        <div><dt>Where is it?</dt><dd>On your phone or your computer, encrypted.</dd></div>
+        <div><dt>How do I use it?</dt><dd>With your fingerprint, your face or your code, as when you unlock your phone.</dd></div>
+        <div><dt>What does it give Opidia?</dt><dd>What it takes to recognise your account. No name, no email, no phone number, no fingerprint, no face.</dd></div>
+        <div><dt>What if Opidia is hacked?</dt><dd>No password to steal: Opidia never receives the secret half of your passkey.</dd></div>
+        <div><dt>And then?</dt><dd>Before your first rating, Opidia asks for your nationality, your sex and your year of birth.</dd></div>
+      </dl>
+      <button type="button" class="btn" data-ask-end>Got it</button>
+    </dialog>
     <div class="su" id="su">
       <section id="su-key" hidden>
         <div class="seg" role="group" aria-label="Create an account or sign in">
@@ -1569,8 +1599,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
         <p class="lead" id="su-k1" data-live></p>
         <p class="su-err" id="su-e3" role="alert" data-live></p>
         <p class="su-go"><button class="btn" type="button" id="su-b3" data-live></button></p>
-        <p class="note" id="su-k2" data-live></p>
-        <details class="help"><summary>How do I keep access to my account?</summary><p>Before you change devices, check where your passkey is saved. If it is synced, you can use it on your other compatible devices. If you lose the only copy, Opidia currently cannot restore access to your account.</p></details>
+        <p class="note">With it, Opidia receives neither your name, nor your email, nor your fingerprint, nor your face. <button type="button" class="su-more" data-ask="ask-key">Learn more</button></p>
       </section>
       <section id="su-code" hidden>
         <div class="seg" role="group" aria-label="Create an account or sign in">
@@ -1638,6 +1667,8 @@ html:not([data-code]) [data-if="code"]{display:none!important}
 .story div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 24px;padding:18px 0;border-top:1px solid var(--rule)}
 .story dt{font-weight:800;font-size:1.05rem;letter-spacing:-.02em}
 .story dd{margin:0} .story dd p{margin:0 0 .7em} .story dd p:last-child{margin:0}
+/* The founder's photo beside the name: level with a signature, at the top of a longer text */
+.who{display:flex;align-items:center;gap:12px} .who img{flex:none;width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--rule)} .who.top{align-items:flex-start} .who.top img{margin-top:4px}
 .story-sign{margin:0;padding-top:18px;max-width:46rem;border-top:1px solid var(--rule);color:var(--muted)}
 @media (max-width:620px){.story div{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -1670,7 +1701,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
         <p>Then we will have to convince investors. They like to dream too.</p>
       </dd></div>
     </dl>
-    <p class="story-sign">Badr El Moujtahid, founder of Opidia</p>
+    <p class="story-sign who"><img src="/fondateur.jpg" alt="" width="48" height="48" loading="lazy">Badr El Moujtahid, founder of Opidia</p>
   <nav class="more" aria-label="About Opidia" data-about><h2>About Opidia</h2><ul></ul></nav>
 </article>
 
@@ -1682,7 +1713,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
 .when{display:block;margin-bottom:2px;color:var(--muted);font-size:.78rem;font-weight:600}
 .now-end{max-width:58rem;margin:0;padding-top:18px;border-top:1px solid var(--rule);font-weight:700;font-size:1.1rem;letter-spacing:-.02em}
 .lead-in{max-width:40rem;margin:0 0 24px;font-size:1.15rem}
-.now-why{max-width:40rem;margin:0 0 34px} .now-why p{margin:0 0 .7em;font-size:1.15rem} .now-why .by{margin:0;color:var(--muted);font-size:.9rem}
+.now-why{max-width:40rem;margin:0 0 34px} .now-why p{margin:0 0 .7em;font-size:1.15rem} .now-why .by{margin:16px 0 0;color:var(--muted);font-size:.9rem}
 .story.wide{max-width:58rem} .story.wide div{grid-template-columns:250px minmax(0,1fr)}
 .story.wide dt{font-weight:700;font-size:1rem;letter-spacing:-.01em}
 .story.wide dd{color:var(--muted)}
@@ -1698,7 +1729,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
     <div class="now-why">
       <p>While working on Lecy, I was helping companies understand how to appear in AI answers. A question came to me. If companies try to learn the criteria that guide recommendations, why couldn't consumers set them themselves?</p>
       <p>An AI can help me build Opidia. It cannot give your opinion for you.</p>
-      <p class="by">Badr El Moujtahid, founder of Opidia</p>
+      <p class="by who"><img src="/fondateur.jpg" alt="" width="48" height="48" loading="lazy">Badr El Moujtahid, founder of Opidia</p>
     </div>
     <div class="now">
       <div class="now-row"><h3>Bots</h3>
@@ -1774,7 +1805,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       <div><dt>Is the majority always right?</dt><dd>No. Truth, though, is not put to a vote. It is sought in a public debate where ideas are confronted and facts are checked. Opidia shows what those who rated think, not what is true.</dd></div>
       <div><dt>What happens when a headline turns out to be wrong?</dt><dd>The correction will have to follow the article everywhere it has circulated, even if nobody pushes it to the front page. It is not built yet.</dd></div>
       <div><dt>What would make you change your mind?</dt><dd>We will publish the criteria of our trials before we know their results. Everyone can then compare what we promised with what we obtained. One example: if only the regulars speak up more, we will have failed.</dd></div>
-      <div><dt>Who is behind Opidia?</dt><dd>Its founder, Badr EL MOUJTAHID, who signs the manifesto. The project is carried by the company NFGO SAS, until a separate entity is created with new partners in early 2027. The team is being formed.</dd></div>
+      <div><dt>Who is behind Opidia?</dt><dd class="who top"><img src="/fondateur.jpg" alt="" width="48" height="48" loading="lazy">Its founder, Badr EL MOUJTAHID, who signs the manifesto. The project is carried by the company NFGO SAS, until a separate entity is created with new partners in early 2027. The team is being formed.</dd></div>
     </dl>
   <nav class="more" aria-label="About Opidia" data-about><h2>About Opidia</h2><ul></ul></nav>
 </article>
@@ -1805,7 +1836,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
     <h2>What you publish</h2>
     <p>You are responsible for what you publish. You can report a comment, an article or a long post: for now, a report hides nothing. The rule will be defined and published soon.</p>
     <h2>Who carries Opidia</h2>
-    <p>Its founder is Badr EL MOUJTAHID. The project is carried by the company NFGO SAS, until a separate entity is created with new partners in early 2027.</p>
+    <p class="who top"><img src="/fondateur.jpg" alt="" width="48" height="48" loading="lazy">Its founder is Badr EL MOUJTAHID. The project is carried by the company NFGO SAS, until a separate entity is created with new partners in early 2027.</p>
     </div>
     <h2>Pages that cannot be rated</h2>
     <p>A few pages can be read but not rated or commented on: religions and their prophets, what a person is (their origin, their religion, their sexual orientation, their gender, their disability) and the royal families held as sacred in their country. The rule is the same for everyone.</p>
@@ -2027,7 +2058,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.18</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.19</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span></div></div>
 
@@ -2127,12 +2158,22 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Your account already exists. Choose \"Sign in\".": "Votre compte existe déjà. Choisissez « Se connecter ».",
     "No account matches this passkey. Try the passkey saved for Opidia.": "Aucun compte ne correspond à cette clé. Essayez la clé enregistrée pour Opidia.",
     "The request was cancelled or timed out. You can try again.": "La demande a été annulée ou a expiré. Vous pouvez réessayer.",
-    "Before you change devices, check where your passkey is saved. If it is synced, you can use it on your other compatible devices. If you lose the only copy, Opidia currently cannot restore access to your account.": "Avant de changer d’appareil, vérifiez où votre clé est enregistrée. Si elle est synchronisée, vous pourrez l’utiliser sur vos autres appareils compatibles. Si vous en perdez la seule copie, Opidia ne peut actuellement pas rétablir l’accès à votre compte.",
-    "How do I keep access to my account?": "Comment garder l’accès à mon compte ?",
-    "Your passkey lets Opidia recognise your account without asking who you are.": "Votre clé d’accès permet à Opidia de reconnaître votre compte sans vous demander votre identité.",
+    "With it, Opidia receives neither your name, nor your email, nor your fingerprint, nor your face.": "Avec elle, Opidia ne reçoit ni votre nom, ni votre e‑mail, ni votre empreinte, ni votre visage.",
+    "Learn more": "En savoir plus",
+    "It is a little like an email and a password in one, with nothing to remember.": "C’est un peu comme un e‑mail et un mot de passe réunis, sans rien à retenir.",
+    "Where is it?": "Où est-elle ?",
+    "On your phone or your computer, encrypted.": "Sur votre téléphone ou votre ordinateur, chiffrée.",
+    "How do I use it?": "Comment s’en servir ?",
+    "With your fingerprint, your face or your code, as when you unlock your phone.": "Avec votre empreinte, votre visage ou votre code, comme pour déverrouiller votre téléphone.",
+    "What does it give Opidia?": "Que donne-t-elle à Opidia ?",
+    "What it takes to recognise your account. No name, no email, no phone number, no fingerprint, no face.": "De quoi reconnaître votre compte. Ni nom, ni e‑mail, ni numéro, ni empreinte, ni visage.",
+    "What if Opidia is hacked?": "Et si Opidia est piraté ?",
+    "No password to steal: Opidia never receives the secret half of your passkey.": "Aucun mot de passe à voler : Opidia ne reçoit jamais la moitié secrète de votre clé.",
+    "And then?": "Et ensuite ?",
+    "Before your first rating, Opidia asks for your nationality, your sex and your year of birth.": "Avant votre première note, Opidia vous demande votre nationalité, votre sexe et votre année de naissance.",
     "Sign in with my passkey": "Me connecter avec ma clé",
     "Use your Opidia passkey on this device or on a device it is synced with.": "Utilisez votre clé d’accès Opidia sur cet appareil ou sur un appareil avec lequel elle est synchronisée.",
-    "Join the pilot without giving your name, email address or phone number.": "Vous pouvez rejoindre le pilote sans donner votre nom, votre adresse e-mail ou votre numéro de téléphone.",
+    "No email, no password: an encrypted passkey, kept by your device.": "Ni e‑mail, ni mot de passe : une clé d’accès chiffrée, gardée par votre appareil.",
     /* Seven pillars */
     "The right to count": "Le droit de compter",
     "Pillar 1 of 7": "Pilier 1 sur 7",
@@ -2285,7 +2326,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Diagram of the intended check to limit duplicate accounts and bots.": "Schéma du contrôle prévu pour limiter les doubles inscriptions et les robots.",
     /* Top of the page and first section */
     "Opidia, the opinion media": "Opidia, le média d'opinion",
-    "Enter": "Entrer",
+    "Join": "Rejoindre",
     "Opidia, home page": "Opidia, page d'accueil",
     "Language": "Langue",
     "Opidia emblem": "Emblème d'Opidia",
@@ -3007,7 +3048,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Photo: {0}.": "Photo : {0}.",
     "Source and licence": "Source et licence",
     "Photo from Wikipedia.": "Photo issue de Wikipédia.",
-    "Enter Opidia to rate {0}.": "Entrez pour noter {0}.",
+    "Join Opidia to rate {0}.": "Rejoignez Opidia pour noter {0}.",
     "Rating sent for {0}. It is counted and never shown again, even to you.": "Note envoyée pour {0}. Elle est comptée et n'est plus jamais affichée, même à vous.",
     "Rating sent": "Note envoyée",
     "Counted, never shown again, even to you.": "Comptée, jamais réaffichée, même à vous.",
@@ -3282,11 +3323,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Your ID document.": "Votre pièce d'identité.",
     "You confirm it once. It is then erased. This lets you see how a check works, before the one on your identity.": "Vous le confirmez une seule fois. Il est ensuite effacé. Vous voyez ainsi comment une vérification se passe, avant celle de l'identité.",
     "Opidia checks it itself, once, with a short video of your face. Both are then destroyed.": "Opidia la contrôle elle-même, une seule fois, avec une courte vidéo de votre visage. Les deux sont ensuite détruites.",
-    "A 6-digit code is enough for now. Opidia then opens in three phases:": "Un code à 6 chiffres suffit pour l'instant. Ensuite, Opidia ouvre en trois phases :",
+    "A 6-digit code is enough for now.": "Un code à 6 chiffres suffit pour l'instant.",
     "Phase 2, March and April 2027": "Phase 2, en mars et avril 2027",
-    "You confirm your phone number, once.": "Vous confirmez votre numéro de téléphone, une seule fois.",
+    "You confirm your phone number, once. It is then erased, with no link to your account.": "Vous confirmez votre numéro de téléphone, une seule fois. Il est ensuite effacé, sans lien avec votre compte.",
     "Phase 3, May to August 2027": "Phase 3, de mai à août 2027",
-    "You have your ID document checked, once.": "Vous faites vérifier votre pièce d'identité, une seule fois.",
+    "You have your ID document checked, once. The copy is then destroyed, with no link to your account.": "Vous faites vérifier votre pièce d'identité, une seule fois. La copie est ensuite détruite, sans lien avec votre compte.",
     "At the end of phase 2, then of phase 3": "À la fin de la phase 2, puis de la phase 3",
     "If you did not pass the check, your ratings, your comments and the rest of your data are erased. You keep your account, to read.": "Sans la vérification demandée, vos notes, vos commentaires et le reste de vos données sont effacés. Vous gardez votre compte, pour lire.",
     "The three phases in detail": "Les trois phases en détail",
@@ -3303,10 +3344,16 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "25 December 2026 to end of February 2027": "Du 25 décembre 2026 à fin février 2027",
     "Phase 1, 25 December 2026 to end of February 2027": "Phase 1, du 25 décembre 2026 à fin février 2027",
     "Your passkey is enough to rate and write.": "Votre clé d'accès suffit pour noter et écrire.",
-    "Here is the rule, from the first day:": "Voici la règle, dès le premier jour :",
+    "To end of February": "Jusqu'à fin février",
+    "Anonymous passkey": "Clé d'accès anonyme",
+    "Number and ID document: destroyed after the check, with no link to your account.": "Numéro et pièce d'identité : détruits après vérification, sans lien avec votre compte.",
+    "March and April": "Mars et avril",
+    "May to August": "Mai à août",
+    "Phone": "Téléphone",
+    "ID document": "Pièce d'identité",
+    "Without the check that is asked, your ratings and your data are erased.": "Sans la vérification demandée, vos notes et vos données sont effacées.",
     "Create my passkey": "Créer ma clé d'accès",
     "One passkey is enough for all your communities. Then you go back to where you were.": "Une seule clé suffit pour toutes vos communautés. Ensuite, vous revenez là où vous étiez.",
-    "Go to the passkey": "Aller à la clé",
     "Without an e-mail, Opidia cannot give a lost account back. If you lose the device that keeps your passkey and the passkey is not backed up, you will have to create a new account.": "Sans e-mail, Opidia ne peut pas vous rendre un compte perdu. Si vous perdez l'appareil qui garde votre clé d'accès et qu'elle n'est pas sauvegardée, il faudra créer un nouveau compte.",
     "Not now, I keep reading": "Pas maintenant, je continue à lire",
     "Passkeys do not work at this address.": "Les clés d'accès ne marchent pas à cette adresse.",
@@ -4133,9 +4180,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     $('su-hello').textContent = tr('Hello {0}.', SU.name);
     $('su-e1').textContent = $('su-e2').textContent = $('su-e3').textContent = '';
     $('su-from').textContent = tr(SU.phase === 'test' ? 'Test version' : 'Pilot');
-    $('su-k1').textContent = tr(isNew ? 'Join the pilot without giving your name, email address or phone number.' : 'Use your Opidia passkey on this device or on a device it is synced with.');
+    $('su-k1').textContent = tr(isNew ? 'No email, no password: an encrypted passkey, kept by your device.' : 'Use your Opidia passkey on this device or on a device it is synced with.');
     $('su-b3').textContent = tr(isNew ? 'Create my passkey' : 'Sign in with my passkey');
-    $('su-k2').textContent = isNew ? tr('Your passkey lets Opidia recognise your account without asking who you are.') : '';
     keep = $('su-country').value;
     try { names = new Intl.DisplayNames([LANG], { type: 'region' }); } catch (err) { names = { of: function (c) { return c; } }; }
     list = SU.countries.map(function (c) { return [c, names.of(c)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], LANG); });
@@ -4163,7 +4209,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     suMark('opidia-back', ''); suMark('opidia-ask', '');
     location.href = back === '#groupes' ? 'communautes.html' : 'app.html' + (/^#[\w\/.%-]*$/.test(back) ? back : '');
   }
-  $('su-down').addEventListener('click', function () { $('su').scrollIntoView({ block: 'start' }); $(SU.phase === 'test' ? 'su-digits' : 'su-b3').focus({ preventScroll: true }); });
+  $('sign-up').addEventListener('click', function (e) {   /* the two small windows: the phases, the passkey */
+    var b = e.target.closest('[data-ask]'), box = e.target.closest('dialog');
+    if (b) $(b.getAttribute('data-ask')).showModal();
+    else if (box && (e.target === box || e.target.closest('[data-ask-end],a'))) box.close();
+  });
   $('su-later').addEventListener('click', function (e) { e.preventDefault(); suEnter(); });
   $('su-go').addEventListener('click', function (e) { e.preventDefault(); suEnter(); });
   function suAfter(account) {   /* signed in: the three questions now (test version, or sent by the app), or straight into the app */
@@ -5851,7 +5901,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function rateCard(t) {
     var w = t.web;
     return '<section class="rate" role="group" aria-label="Your rating"><h5 class="h5">Your rating</h5>' + rateButtons(w ? 'wrate' : 'rate', t.id) + noneButton(w ? 'wrate' : 'rate', t.id) +
-      (w && S.wsign ? '<div class="signup" role="status"><b data-raw>' + tr('Enter Opidia to rate {0}.', esc(w.title)) + '</b><a class="btn" href="#sign-up">Enter</a></div>' :
+      (w && S.wsign ? '<div class="signup" role="status"><b data-raw>' + tr('Join Opidia to rate {0}.', esc(w.title)) + '</b><a class="btn" href="#sign-up">Join</a></div>' :
         '<p class="secret">' + ico('lock') + "<span>No other member sees your rating. It is counted with everyone else's.</span></p>") + '</section>';
   }
   /* The face is shown just after the rating only: opened again later, the page says that it was rated, never how */
