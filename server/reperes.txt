@@ -1,0 +1,464 @@
+# Les repères de MyIA : ce qui relie un goût à une sortie. Lu par server/reperes.py.
+#
+# Première partie, « goûts ». Une ligne par goût, les colonnes séparées par une barre :
+#   nom court | français | anglais | centre d'intérêt (themes.json) | étiquettes de l'agenda de la Ville | mots qui le disent | pages Wikipédia
+# Un mot se cherche entier, sans accent. « peintre* » : tous les mots qui commencent ainsi. « !pop up » : si ces mots sont là, ils ne comptent pas. « ~chinois » : ne compte que dans le titre d'une fiche.
+# Une page Wikipédia notée ou choisie vaut pour ce goût. Son numéro Wikidata est écrit à côté par tools/reperes.py.
+#
+# Un goût n'est jamais une opinion : ni politique, ni religion, ni santé, ni origine, ni orientation. Ces sujets ne sont pas ici.
+
+== goûts
+photo | Photographie | Photography | arts | Photo | photo, photos, photograph*, argentique, polaroid*, photojournalis*, !photo d identite, !photos d identite, !credit photo, !credits photo | Photographie=Q11633, Photographe=Q33231, Photojournalisme=Q506858, Portrait photographique=Q182956
+peinture | Peinture | Painting | arts | Peinture | peintur*, peintre*, aquarelle*, huile sur toile, pastels, !peinture au sol | Peinture (art)=Q11629, Artiste peintre=Q1028181, Aquarelle=Q50030, Portrait=Q134307, La Joconde=Q12418, Guernica (Picasso)=Q175036
+dessin | Dessin et gravure | Drawing and prints | arts |  | dessin, dessins, dessiner, dessinat*, illustrateur*, illustratrice*, illustration, illustrations, croquis, gravure*, graveur*, estampe*, lithographi*, serigraphi*, linogravure*, !dessin anime, !dessins animes | Dessin=Q93184, Illustration=Q178659, Gravure=Q139106, Estampe=Q11060274, Lithographie=Q133036
+sculpture | Sculpture | Sculpture | arts |  | sculpt*, modelage | Sculpture=Q11634, Sculpteur=Q1281618
+contemporain | Art contemporain | Contemporary art | arts | Art contemporain | art contemporain, arts contemporains, plasticien*, art video, performance artistique | Art contemporain=Q186030, Performance (art)=Q213156, Art vidéo=Q682010, Installation (art)=Q20437094, Palais de Tokyo=Q1535247, Centre national d'art et de culture Georges-Pompidou=Q178065
+moderne | Art moderne | Modern art | arts |  | impressionnis*, postimpressionnis*, cubis*, surrealis*, fauvis*, art moderne, expressionnis*, art abstrait, avant gardes, !musee d art moderne | Impressionnisme=Q40415, Cubisme=Q42934, Surréalisme=Q39427, Art moderne=Q38166, Fauvisme=Q166593, Expressionnisme=Q80113, Art abstrait=Q128115, Pop art=Q134147, Musée d'Orsay=Q23402, Centre national d'art et de culture Georges-Pompidou=Q178065
+anciens | Art ancien | Old masters | arts |  | maitres anciens, renaissance italienne, peinture flamande, peinture hollandaise, art medieval, primitifs flamands | Renaissance (période historique)=Q4692, Peinture baroque=Q808561, Siècle d'or néerlandais=Q661566, Caravagisme=Q62506, Musée du Louvre=Q19675
+rue | Street art | Street art | arts | Street-art | street art, graffiti*, graffeu*, art urbain, pochoir*, fresque murale, fresques murales, muralis* | Art urbain=Q17516, Graffiti=Q17514, Fresque=Q134194
+design | Design et décoration | Design | arts |  | design, designer, designers, arts decoratifs, art deco, art nouveau, ~mobilier, !graphic design, !musee des arts decoratifs | Design=Q82604, Arts décoratifs=Q631931, Art déco=Q173782, Art nouveau=Q34636, Design graphique=Q185925
+mode | Mode | Fashion | arts |  | haute couture, histoire de la mode, createur de mode, createurs de mode, creatrice de mode, photographe de mode, photographie de mode, styliste*, couturier*, ~vetement*, defile de mode, silhouettes couture | Mode (habillement)=Q12684, Haute couture=Q216053, Styliste=Q3610436, Vêtement=Q11460
+architecture | Architecture et monuments | Architecture and landmarks | arts |  | architect*, patrimoine bati, monument historique, monuments historiques, urbanisme | Architecture=Q12271, Monument historique=Q2065736, Architecture gothique=Q176483, Tour Eiffel=Q243, Cathédrale Notre-Dame de Paris=Q2981, Château de Versailles=Q2946, Palais Garnier=Q187840
+artisanat | Fait main | Crafts | arts |  | ceramique*, ceramiste*, poterie*, potier*, broderie*, broder, atelier couture, couture, tricot*, macrame, vannerie, metiers d art, artisanat, artisan d art, artisans d art, bijou, bijoux, joaillerie, origami, reliure, calligraphi*, vitrail, vitraux, ebenist*, mosaique*, !haute couture | Artisanat d'art=Q15974692, Céramique=Q45621, Poterie=Q11642, Broderie=Q18281, Couture=Q652122, Tricot=Q193188, Origami=Q83357, Calligraphie=Q12681, Vitrail=Q1473346, Bijou=Q3575260, Mosaïque=Q133067
+theatre | Théâtre | Theatre | arts | Théâtre | piece de theatre, pieces de theatre, theatre contemporain, theatre classique, theatre musical, dramaturg*, tragedie, tragedies, vaudeville* | Théâtre=Q11635, Comédie=Q40831, Tragédie=Q80930, Mise en scène=Q2607241, Comédie-Française=Q61460498, Festival d'Avignon=Q473423
+impro | Improvisation | Improv | arts |  | improvisation theatrale, theatre d improvisation, match d impro, matchs d impro, spectacle d impro, impro | Improvisation théâtrale=Q1140700
+humour | Humour et stand-up | Comedy | arts | Humour | stand up, standup, one man show, one woman show, humoriste*, sketch*, cafe theatre, comedy club, plateau d humoristes, !sketch machine | Humour=Q35874, Stand-up=Q145806, Humoriste=Q245068, One-man-show=Q2319401, Sketch=Q55760865
+musical | Comédie musicale | Musicals | arts | Spectacle musical | comedie musicale, comedies musicales, broadway | Comédie musicale=Q2743, Broadway (théâtre)=Q235065, Notre-Dame de Paris (comédie musicale)=Q769086, Le Roi lion (comédie musicale)=Q1195106
+danse | Danse | Dance | arts | Danse | danse, danses, danser, danseur*, danseuse*, choregraph*, ballet, ballets, bal, bals, hip hop danse, breakdance, breaking | Danse=Q11639, Ballet=Q41425, Danse contemporaine=Q186035, Chorégraphie=Q180856, Danse hip-hop=Q2071053, Le Lac des cygnes=Q199786, Casse-noisette=Q193705, Breakdance=Q169737
+latines | Salsa, tango, flamenco | Salsa, tango, flamenco | arts |  | salsa, tango, flamenco, bachata, kizomba, milonga, forro, rumba, zouk | Salsa=Q208239, Tango (danse)=Q338450, Flamenco=Q9764, Bachata=Q40461, Kizomba=Q1597549
+cirque | Cirque | Circus | arts | Cirque | cirque, circassien*, acrobat*, jonglage, jongleu*, trapez*, clown*, !patchwork de cirque, !cirque electrique | Cirque=Q47928, Cirque contemporain=Q194662, Clown=Q7358, Acrobatie=Q193036, Cirque du Soleil=Q504715
+magie | Magie | Magic | arts |  | magicien*, spectacle de magie, tours de magie, tour de magie, mentalis*, illusionnis*, prestidigitat*, hypnose | Prestidigitation=Q148442, Mentalisme (illusionnisme)=Q828524, Hypnose=Q8609
+marionnettes | Marionnettes | Puppets | arts |  | marionnett*, theatre d ombres, guignol, theatre d objets, kamishibai | Marionnette=Q1913135, Guignol=Q4179, Théâtre d'ombres=Q854836
+cabaret | Cabaret | Cabaret | arts |  | cabaret, cabarets, burlesque, transformiste*, music hall | Cabaret=Q131183, Moulin Rouge=Q151030, Music-hall=Q940462, Crazy Horse (cabaret)=Q1139243
+cinema | Cinéma | Cinema | cinema | Ecrans | cinema, cinemas, projection, projections, court metrage, courts metrages, long metrage, longs metrages, cine club, !projections lumineuses, !projection lumineuse, !projections monumentales, cineaste*, avant premiere du film, septieme art, 7e art, !ancien cinema, !musique de film, !musiques de film, !musiques de films | Cinéma=Q590870, Court métrage=Q24862, Festival de Cannes=Q42369, Nouvelle Vague=Q193541, Cinéma français=Q242080, Réalisateur=Q2526255, Cinémathèque française=Q174274, Oscars du cinéma=Q19020, César du cinéma=Q174389, Palme d'or=Q179808
+documentaire | Documentaire | Documentaries | cinema |  | documentaire, documentaires, film documentaire | Documentaire=Q93204, Film documentaire=Q93204
+animation | Films d'animation | Animated films | cinema |  | film d animation, films d animation, cinema d animation, dessin anime, dessins animes, pixar, stop motion | Animation (audiovisuel)=Q11425, Film d'animation=Q11425, Dessin animé=Q28968511, Pixar Animation Studios=Q127552, Walt Disney Animation Studios=Q1047410
+bandes | Musiques de films | Film music | musique |  | musique de film, musique de films, musiques de film, musiques de films, bande originale, bandes originales, cine concert, cine concerts, musiques du cinema | Musique de film=Q492264, Bande originale=Q492264, Ciné-concert=Q2973054
+imaginaire | Science-fiction et fantastique | Science fiction and fantasy | cinema |  | science fiction, heroic fantasy, fantasy, litteratures de l imaginaire, star wars, harry potter, seigneur des anneaux, dystopi*, super heros, steampunk | Science-fiction=Q24925, Fantasy=Q132311, Fantastique=Q116213606, Star Wars=Q462, Harry Potter=Q8337, Le Seigneur des anneaux=Q15228, Dystopie=Q180774, Super-héros=Q188784, Univers cinématographique Marvel=Q642878
+series | Séries | TV series | series |  | serie televisee, series televisees, serie tele, festival de series | Série télévisée=Q5398426
+jazz | Jazz | Jazz | musique |  | jazz, jazzy, bebop, be bop, hard bop, big band, swing manouche, jazz manouche, !jazz roc | Jazz=Q8341, Bebop=Q105513, Jazz manouche=Q844245, Swing (musique)=Q203775, Big band=Q207378, Free jazz=Q211781, Jazz fusion=Q105527
+blues | Blues | Blues | musique |  | blues, boogie woogie, delta blues, !blues brothers, !rhythm and blues | Blues=Q9759, Boogie-woogie (musique)=Q212952
+classique | Musique classique | Classical music | musique |  | musique classique, symphoni*, concerto*, sonate*, quatuor a cordes, quatuors a cordes, quatuor, quintette a cordes, musique de chambre, orchestre de chambre, philharmonique*, recital*, melodie francaise, adagio*, nocturnes de chopin, les grands compositeurs, grands airs | Musique classique=Q9730, Symphonie=Q9734, Concerto=Q9748, Sonate=Q131269, Quatuor à cordes=Q207338, Musique de chambre=Q189201, Orchestre symphonique=Q239582, Musique romantique=Q207591
+baroque | Musique baroque | Baroque music | musique |  | musique baroque, musiques baroques, clavecin*, viole de gambe, madrigal, madrigaux, ensemble baroque, orchestre baroque, flute baroque, violon baroque, theorbe | Musique baroque=Q8361, Clavecin=Q81982, Viole de gambe=Q40125, Madrigal=Q193217
+opera | Opéra et chant lyrique | Opera | musique |  | opera, operas, opera comique, lyrique, lyriques, chant lyrique, bel canto, operette*, airs d opera, soprano, tenor, mezzo soprano, baryton, !metro opera, !quartier opera, !place de l opera, !avenue de l opera, !saxophone tenor, !sax tenor, !saxophone baryton, !saxophone soprano, !sax baryton, !sax soprano, !tenor sax, !gaite lyrique | Opéra (musique)=Q1344, Opéra national de Paris=Q283339, Opérette=Q170384, Bel canto=Q212112, Opéra-comique=Q785479, Chant lyrique=Q2956237
+piano | Piano | Piano | musique |  | recital de piano, piano solo, piano seul, pour piano, au piano solo, concerto pour piano, deux pianos, a quatre mains, piano a quatre mains | Piano=Q5994, Pianiste=Q486748
+choeurs | Chœurs et chorales | Choirs | musique |  | chorale, chorales, choeur, choeurs, chant choral, ensemble vocal, polyphoni*, !par choeur, !coup de choeur | Chœur (musique)=Q2972150, Chant choral=Q131186, Polyphonie=Q179465
+gospel | Gospel | Gospel | musique |  | gospel, gospels, negro spiritual*, spirituals | Gospel=Q180268, Negro spiritual=Q212024
+soul | Soul et funk | Soul and funk | musique |  | soul, neo soul, funk, funky, motown, rnb, r n b, rhythm and blues, new jack swing, disco, !soul food | Soul=Q131272, Funk=Q164444, Rhythm and blues=Q45981, Disco=Q58339, Motown=Q43327
+rock | Rock | Rock | musique |  | rock, rock n roll, new wave, punk, post punk, grunge, shoegaze, garage rock, britpop, rockabilly, rock psychedelique, pop psychedelique, folk psychedelique, musique psychedelique, psych rock | Rock=Q11399, Punk rock=Q3071, Rock alternatif=Q11366, Grunge=Q11365, Rock progressif=Q49451, Rock and roll=Q7749, New wave=Q187760, Britpop=Q189045, Post-punk=Q598929
+metal | Metal | Metal | musique |  | heavy metal, death metal, black metal, metalcore, hard rock, thrash, doom, concert metal, groupe de metal, nuit metal, metal extreme, metal alternatif, nu metal | Heavy metal=Q38848, Hard rock=Q83270, Hellfest=Q247500, Black metal=Q132438, Death metal=Q483251
+pop | Pop | Pop | musique |  | pop, electropop, europop, hyperpop, indie pop, synth pop, synthpop, dream pop, electro pop, city pop, pop rock, pop folk, !pop up, !pop art, !pop culture, !culture pop, !pop corn, !k pop | Pop (musique)=Q37073, Synthpop=Q1298934, Indie pop=Q842324, Dream pop=Q592330
+kpop | K-pop | K-pop | musique |  | k pop, kpop | K-pop=Q213665
+folk | Folk et country | Folk and country | musique |  | folk, folks, country, bluegrass, americana, !country club | Musique folk=Q43343, Musique country=Q83440, Folk rock=Q186472, Bluegrass=Q213714
+chanson | Chanson française | French chanson | musique |  | chanson francaise, chansons francaises, chanson a texte, chansons a texte, variete francaise, varietes francaises, musique de variete, musique de varietes, chanson realiste, yeye, nouvelle scene francaise, tour de chant, chansonnier*, recital de chansons, chansons d amour | Chanson française=Q1062400, Variété française=Q7915876, Auteur-compositeur-interprète=Q488205, Chanson=Q7366, Concours Eurovision de la chanson=Q276
+rap | Rap et hip-hop | Rap and hip-hop | musique |  | rap, rappeur*, rappeuse*, hip hop, beatbox, beatmaker*, freestyle rap, !danse hip hop, !danses hip hop, !hip hop danse, !hip hop dance | Rap=Q6010, Hip-hop=Q11401, Rap français=Q138020, Musique hip-hop=Q11401, Beatbox=Q213608
+electro | Musique électronique | Electronic music | musique |  | electro, electropop, techno, house, electronic dance music, eurodance, french touch, dj set, dj sets, house music, deep house, acid house, musique electronique, musiques electroniques, synthwave, ambient, trance, drum and bass, clubbing, electronica, !guest house, !open house, !full house, !white house, !house of | Musique électronique=Q9778, Techno=Q170611, House music=Q20502, French touch (musique)=Q1455292, Ambient=Q193207, Disc jockey=Q130857, Trance=Q170435, Tomorrowland (festival)=Q606649
+reggae | Reggae et dub | Reggae and dub | musique |  | reggae, dub, ska, dancehall, dance hall, shatta, ragga | Reggae=Q9794, Ska=Q54365, Dub=Q212688, Dancehall=Q474027
+bresil | Musiques latines | Latin music | musique |  | bossa nova, bossa, samba, choro, musique bresilienne, musique cubaine, musiques latines, latin jazz, son cubain, cumbia, reggaeton, mambo, fado, bolero cubain | Bossa nova=Q486263, Samba (danse)=Q11403, Musique cubaine=Q1544863, Fado=Q185676, Cumbia=Q723418, Salsa=Q208239
+monde | Musiques du monde | World music | musique |  | musiques du monde, musique du monde, world music, musique traditionnelle, musiques traditionnelles, musiques nomades, klezmer, musique celtique, musique irlandaise, tzigane*, fest noz | Musiques du monde=Q205049, Musique traditionnelle=Q235858, Musique klezmer=Q212944, Musique celtique=Q854451, Musique tzigane=Q1268283
+orient | Musiques d'Orient et du Maghreb | Music of the Middle East and Maghreb | musique |  | musique arabe, musiques arabes, oud, rai, gnawa, gnaoua, arabo andalou*, arabo andalouse, chaabi, melhoun, aita, khaliji, musique marocaine, musique egyptienne, musique orientale, musiques orientales, musique persane, musique turque, ney | Raï=Q839029, Gnaoua=Q1533184, Musique arabo-andalouse=Q623904, Oud=Q191000, Musique arabe=Q624044, Chaâbi algérien=Q2961766
+afrique | Musiques d'Afrique | African music | musique |  | afrobeat, afrobeats, afro jazz, afro soul, kora, balafon, musique africaine, musiques africaines, mandingue, djembe, amapiano, rumba congolaise | Afrobeat=Q388296, Kora=Q585969, Musique africaine=Q369820, Rumba congolaise=Q3453150, Djembé=Q537750
+recherche | Musiques nouvelles | New music | musique |  | musique contemporaine, musiques contemporaines, musique experimentale, musiques experimentales, musiques improvisees, musique improvisee, electroacoustique*, musique minimaliste, ircam | Musique contemporaine=Q612024, Musique expérimentale=Q1640319, Musique minimaliste=Q572901, Musique électroacoustique=Q1326777, Institut de recherche et coordination acoustique/musique=Q579314
+karaoke | Chanter ensemble | Singing together | musique |  | karaoke, karaokes, blind test, blind tests, venez chanter, atelier chant | Karaoké=Q229345
+litterature | Littérature | Literature | livres | Littérature | litterat*, romancier*, romanciere*, ecrivain*, ecrivaine*, rentree litteraire, club de lecture, cafe litteraire, prix litteraire, lecture publique, lecture musicale, dedicace, dedicaces, salon du livre, fete du livre, festival du livre | Littérature=Q8242, Roman (littérature)=Q8261, Écrivain=Q36180, Prix Goncourt=Q187300, Littérature française=Q6689, Nouvelle=Q49084
+poesie | Poésie | Poetry | livres |  | poesie, poesies, poete, poetes, poetesse*, poeme, poemes, slam, scene ouverte poesie, haiku*, !avec poesie | Poésie=Q482, Slam (poésie)=Q20852, Haïku=Q37707, Poème=Q5185279
+polar | Polar et enquêtes | Crime and mystery | livres |  | roman policier, romans policiers, polar, polars, thriller, enquete policiere, murder party, sherlock holmes, arsene lupin, agatha christie, hercule poirot, roman noir | Roman policier=Q208505, Sherlock Holmes=Q4653, Arsène Lupin=Q461606, Hercule Poirot=Q170534, Roman noir=Q1940294, Thriller (genre)=Q182015
+contes | Contes | Tales | livres |  | conte, contes, conteur, conteurs, conteuse, conteuses, mille et une nuits, legendes, mythologie* | Conte=Q17991521, Conte de fées=Q699, Les Mille et Une Nuits=Q8258, Mythologie grecque=Q34726, Légende=Q44342
+ecriture | Écrire | Writing | livres |  | atelier d ecriture, ateliers d ecriture, ecriture creative, journal intime | Atelier d'écriture=Q1730485, Journal intime=Q185598
+bd | Bande dessinée | Comics | livres | BD | bande dessinee, bandes dessinees, roman graphique, romans graphiques, comics, bulles, auteur de bd, autrice de bd, festival bd | Bande dessinée=Q1004, Roman graphique=Q725377, Comics=Q1114502, Astérix=Q42490, Les Aventures de Tintin=Q744536, Persepolis (bande dessinée)=Q756604, Festival international de la bande dessinée d'Angoulême=Q939826
+manga | Manga et animés | Manga and anime | livres |  | manga, mangas, mangaka*, anime japonais, animes japonais, studio ghibli, miyazaki, cosplay* | Manga=Q8274, Anime=Q1107, Studio Ghibli=Q182950, One Piece=Q28667972, Naruto=Q26971382, Dragon Ball=Q2020, Cosplay=Q142554
+philosophie | Philosophie | Philosophy | livres |  | philosoph*, cafe philo, cafes philo, atelier philo, stoicisme | Philosophie=Q5891, Stoïcisme=Q48235, Existentialisme=Q38066
+histoire | Histoire | History | histoire | Histoire | histoire de france, historien, historienne, historiens, reconstitution historique, archives historiques, ~memoire collective | Histoire=Q309, Histoire de France=Q7778, Historien=Q201788
+paris | Paris d'autrefois | Old Paris | histoire |  | histoire de paris, vieux paris, paris d autrefois, haussmann*, belle epoque, catacombes, passages couverts, paris insolite, paris secret, montmartre secret, histoire du quartier, paris medieval, secrets de paris | Histoire de Paris=Q845625, Montmartre=Q186115, Catacombes de Paris=Q28924, Transformations de Paris sous le Second Empire=Q1117470, Belle Époque=Q466887, Le Marais (quartier parisien)=Q749573, Passages couverts de Paris=Q2900244
+antique | Antiquité et archéologie | Ancient worlds | histoire |  | antiquite, antiquites, archeolog*, egypte antique, egyptolog*, pharaon*, grece antique, rome antique, mesopotami*, hieroglyph*, gallo romain* | Antiquité=Q41493, Archéologie=Q23498, Égypte antique=Q11768, Rome antique=Q1747689, Grèce antique=Q11772, Toutânkhamon=Q12154, Mésopotamie=Q11767, Pyramide de Khéops=Q37200, Musée du Louvre=Q19675
+medieval | Moyen Âge | Middle Ages | histoire |  | moyen age, medieva*, chevalerie, enluminure*, tapisserie de bayeux | Moyen Âge=Q12554, Tapisserie de Bayeux=Q187483, Chevalerie=Q1056721, Enluminure=Q48498
+empire | Révolution et Empire | Revolution and Empire | histoire |  | revolution francaise, napoleon, napoleonien*, second empire, premier empire, marie antoinette, louis xiv, louis xvi, versailles sous | Révolution française=Q6534, Napoléon Ier=Q517, Marie-Antoinette d'Autriche=Q47365, Louis XIV=Q7742, Second Empire=Q71092
+guerres | Guerres mondiales | World wars | histoire |  | seconde guerre mondiale, premiere guerre mondiale, grande guerre, resistants, liberation de paris, occupation allemande | Seconde Guerre mondiale=Q362, Première Guerre mondiale=Q361, Résistance intérieure française=Q157146, Libération de Paris=Q696835
+industrie | Histoire industrielle | Industrial history | histoire |  | industri*, usine, usines, ouvrier*, ouvriere*, desindustriali*, manufactur*, friche industrielle, friches industrielles, !industrie musicale, !industrie du disque, !industrie culturelle, !industrie du cinema, !sciences et de l industrie, !strategie industrielle, !sciences et industrie | Industrie=Q8148, Révolution industrielle=Q2269, Usine=Q83405, Friche industrielle=Q896586, Désindustrialisation=Q5909102, Industrie automobile=Q190117
+sciences | Sciences | Science | sciences | Sciences | ~scientifique*, culture scientifique, mediation scientifique, physique quantique, mathematique*, biologie, neuroscien*, experience scientifique, experiences scientifiques, vulgarisation, fete de la science | Science=Q336, Mathématiques=Q395, Physique=Q413, Biologie=Q420, Neurosciences=Q207011, Chimie=Q2329, Mécanique quantique=Q944, Tableau périodique des éléments=Q10693
+espace | Espace et astronomie | Space and astronomy | sciences |  | astronom*, planetarium, galaxie*, cosmos, telescope*, exploration spatiale, conquete spatiale, systeme solaire, astronaute*, voute celeste | Astronomie=Q333, Exploration spatiale=Q180046, Lune=Q405, Programme Apollo=Q46611, James Webb (télescope spatial)=Q186447, Système solaire=Q544, Planétarium=Q148319, Station spatiale internationale=Q25271, Trou noir=Q589
+prehistoire | Dinosaures et préhistoire | Dinosaurs and prehistory | sciences |  | dinosaure*, fossile*, paleontolog*, prehistoire, prehistorique*, neandertal* | Dinosaure=Q430, Préhistoire=Q11756, Paléontologie=Q7205, Homme de Néandertal=Q40171, Grotte de Lascaux=Q172125
+animaux | Animaux | Animals | nature |  | animaux, oiseaux, ornitholog*, abeille*, apicult*, insecte*, papillon*, poissons, zoo, menagerie, chauve souris, herisson*, !animaux acceptes, !animaux interdits, !animaux non admis | Animal=Q729, Oiseau=Q5113, Abeille=Q7391, Chat=Q146, Chien=Q144, Cheval=Q726, Ornithologie=Q44703, Insecte=Q1390, Panda géant=Q33602, Éléphant=Q7378, Lion=Q140
+nature | Nature et jardins | Nature and gardens | nature | Nature | jardinage, jardiner, botanique, botaniste*, biodiversite, compost*, plantes sauvages, fleurs, flore, champignons, bois de vincennes, !valse des fleurs, !fleurs du mal, !fleurs du beton, !champignons hallucinogenes, bois de boulogne, vegetal*, semis, potager*, mycolog*, !centre botanique, !cartoucherie dans le bois de vincennes | Nature=Q7860, Jardinage=Q124946, Botanique=Q441, Permaculture=Q4572, Forêt=Q4421, Jardin botanique=Q167346, Compostage (biologie)=Q13222335, Champignon=Q83093, Biodiversité=Q47041
+numerique | Numérique et robots | Digital and robots | tech | Numérique, Innovation | intelligence artificielle, robot, robots, robotique, impression 3d, imprimante 3d, fablab, programmation informatique, code informatique, realite virtuelle, casque vr, en vr, arts numeriques, art numerique | Intelligence artificielle=Q11660, Robot=Q11012, Réalité virtuelle=Q170519, Impression 3D=Q229367, Informatique=Q21198, Art numérique=Q860372, Logiciel libre=Q341, Robotique=Q170978
+gaming | Jeux vidéo | Video games | jeux |  | jeu video, jeux video, jeux videos, gaming, retrogaming, esport, e sport, nintendo, playstation, mario kart, super smash | Jeu vidéo=Q7889, Esport=Q300920, The Legend of Zelda=Q12393, Super Mario=Q4802838, Pokémon=Q864, Fortnite=Q349375, Tetris=Q71910, Nintendo=Q8093, Minecraft=Q49740
+jeux | Jeux de société | Board games | jeux |  | jeux de societe, jeu de societe, club d echecs, tournoi d echecs, jeu d echecs, jeux d echecs, partie d echecs, echecs pour, scrabble, belote, tarot, jeux de role, jeu de role, escape game, escape games, ludotheque, loto, quiz, jeux de plateau, jeux de cartes, jeu libre, animations jeux, apres midi jeux, soiree jeux | Jeu de société=Q131436, Échecs=Q718, Scrabble=Q170436, Monopoly=Q17243, Jeu de rôle=Q1361181, Jeu d'évasion=Q17015069, Belote=Q6433358, Les Loups-garous de Thiercelieux=Q15720587, Dixit (jeu)=Q906623
+cuisine | Cuisine | Cooking and food | cuisine | Gourmand | cuisine, cuisiner, cuisinier*, cuisiniere*, gastronom*, culinaire*, patisser*, recettes, gourmand, gourmande, gourmandise*, degustation, degustations, chocolat, chocolats, chocolatier*, fromage*, street food, food truck*, brunch, !cuisine equipee | Cuisine=Q1778821, Gastronomie=Q171141, Pâtisserie=Q477248, Chocolat=Q195, Fromage=Q10943, Cuisine française=Q6661, Cuisine italienne=Q192786, Cuisine japonaise=Q234138, Cuisine marocaine=Q1150262, Cuisine libanaise=Q929239, Pain=Q7802, Street food=Q1316209
+vin | Vin et cocktails | Wine and cocktails | cuisine |  | vins, oenolog*, vigneron*, ~cocktail, ~cocktails, ~biere, ~bieres, degustation de vin, maison de champagne, maisons de champagne, vigne, vignes, vignoble*, brasserie artisanale, caviste*, mixolog*, sommelier* | Vin=Q282, Œnologie=Q297672, Champagne (AOC)=Q134862, Bière=Q44, Cocktail=Q134768, Sommelier=Q191493
+cafe | Café et thé | Coffee and tea | cuisine |  | ceremonie du the, degustation de the, salon de the, atelier the, barista*, torrefact*, histoire du cafe, matcha | Café=Q8486, Thé=Q6097, Cérémonie du thé japonaise=Q202298, Matcha=Q822331
+sport | Faire du sport | Doing sport | sport | Sport | activite sportive, activites sportives, renforcement musculaire, fitness, gymnastique, multisport*, sport en plein air, cardio | Sport=Q349, Gymnastique=Q43450, Musculation=Q1425378, Fitness=Q219067, Jeux olympiques=Q5389
+yoga | Yoga et détente | Yoga and unwinding | sport |  | yoga, pilates, relaxation, meditation, sophrolog*, qi gong, tai chi, bain sonore, bains sonores | Yoga=Q9350, Pilates=Q272460, Méditation=Q108458, Qi gong=Q204368, Tai-chi-chuan=Q167987
+course | Course à pied | Running | sport |  | course a pied, running, marathon, semi marathon, marathonien*, footing, jogging, 10 km, corrida, !corrida de toros | Course à pied=Q105674, Marathon (sport)=Q40244, Marathon de Paris=Q1071285, Semi-marathon=Q215677
+foot | Football | Football | foot |  | football, futsal, foot a 5, match de foot, baby foot, coupe du monde de football | Football=Q2736, Futsal=Q171401, Ligue 1=Q13394, Coupe du monde de football=Q19317, Ligue des champions de l'UEFA=Q18756
+ballons | Rugby, basket, hand, volley | Rugby, basketball, handball, volleyball | sport |  | rugby, basket, basketball, basket ball, handball, volley, volley ball, volleyball | Rugby à XV=Q5849, Basket-ball=Q5372, Handball=Q8418, Volley-ball=Q1734, National Basketball Association=Q155223, Top 14=Q5798
+raquettes | Tennis et raquettes | Tennis and rackets | sport |  | tennis, badminton, ping pong, tennis de table, padel, squash | Tennis=Q847, Badminton=Q7291, Tennis de table=Q3930, Padel=Q1582389, Internationaux de France de tennis=Q43605, Squash=Q133201
+combat | Arts martiaux et boxe | Martial arts and boxing | sport |  | arts martiaux, judo, karate, boxe, boxe anglaise, boxe francaise, aikido, capoeira, escrime, taekwondo, kendo, mma, ju jitsu, self defense | Judo=Q11420, Boxe anglaise=Q2922870, Arts martiaux mixtes=Q114466, Karaté=Q11419, Escrime=Q12100, Aïkido=Q43114, Capoeira=Q159452, Sumo=Q40561
+glisse | Patin, roller, skate | Skating | sport |  | patinoire*, patin a glace, patins a glace, patinage, roller, rollers, skate, skateboard, skatepark, trottinette freestyle, !skate punk | Patinage artistique=Q38108, Skateboard=Q842284, Patinage à roulettes=Q1707432, Patinage sur glace=Q779272, Snowboard=Q178131, Ski alpin=Q186222
+plein | Marche et escalade | Hiking and climbing | sport |  | randonnee, randonnees, randonneur*, marche nordique, escalade, mur d escalade, alpinis* | Randonnée pédestre=Q12014035, Escalade=Q22857, Alpinisme=Q36908, Marche nordique=Q667692, Sentier de grande randonnée=Q1486662
+nage | Natation | Swimming | sport |  | natation, piscine, aquagym, nageur*, nageuse*, apnee, water polo | Natation=Q6388, Plongée sous-marine=Q179643, Water-polo=Q7707, Surf=Q159992
+velo | Vélo | Cycling | sport |  | velo, velos, a velo, cyclis*, cycliste*, velodrome, bmx, vtt | Vélo=Q11442, Cyclisme=Q53121, Tour de France=Q33881, BMX=Q215184
+japon | Culture japonaise | Japanese culture | voyage |  | japon, japonais, japonaise, japonaises, ikebana, kimono*, furoshiki, kintsugi, sake | Japon=Q17, Tokyo=Q1490, Kyoto=Q34600, Cuisine japonaise=Q234138, Ikebana=Q178459, Kintsugi=Q2740942, Sushi=Q46383
+asie | Cultures d'Asie | Asian cultures | voyage |  | ~chine, ~chinois, ~chinoise, ~coree, ~coreen, ~coreenne, ~inde, ~indien, ~indienne, ~vietnam*, tibet*, calligraphie chinoise, coree du sud, nouvel an lunaire, nouvel an chinois, asiatique*, mah jong, thailand* | Asie=Q48, Chine=Q148, Inde=Q668, Corée du Sud=Q884, Nouvel An chinois=Q131772, Viêt Nam=Q881, Taj Mahal=Q9141, Grande Muraille=Q12501
+mediterranee | Cultures de Méditerranée | Mediterranean cultures | voyage |  | mediterranee, mediterraneen*, ~maroc, ~marocain*, ~algerie, ~algerien*, ~tunisie, ~tunisien*, ~liban, ~libanais*, monde arabe, andalou*, maghreb, ~turquie, ~istanbul, ~grece, ~grecque, ~grecques, ~italie, ~italien, ~italienne, ~italiens, ~italiennes, ~naples, ~venise, ~sicile, !club mediterranee | Maroc=Q1028, Algérie=Q262, Tunisie=Q948, Liban=Q822, Méditerranée=Q4918, Institut du monde arabe=Q860166, Italie=Q38, Venise=Q641, Grèce=Q41, Istanbul=Q406
+afriques | Cultures d'Afrique | African cultures | voyage |  | ~afrique, ~africain, africaine, ~africains, africaines, ~senegal*, ~mali, ~malien*, ~ethiopi*, ~congo*, ~cameroun*, ~cote d ivoire, afro descendant* | Afrique=Q15, Sénégal=Q1041, Côte d'Ivoire=Q1008, Art africain traditionnel=Q386302, Mali=Q912
+ameriques | Cultures d'Amérique | Cultures of the Americas | voyage |  | ~bresil*, ~mexique, ~mexicain*, ~argentin*, ~colombi*, ~perou, ~peruvien*, ~cuba, ~cubain*, amerique latine, ~latino, caraibe*, antilles, antillais*, ~haiti, ~haitien*, ~guadeloupe, ~martinique, amerindien* | Amérique latine=Q12585, Brésil=Q155, Mexique=Q96, Cuba=Q241, Argentine=Q414, Antilles=Q166131, Haïti=Q790
+mer | Mer et océans | Sea and oceans | nature |  | oceans, ocean, fonds marins, sous marin*, sous marine*, ~marin, ~marins, marine nationale, voilier*, navigateur*, navigatrice*, !marin marais, !ocean indien, !pilotes navigateurs | Océan=Q9430, Mer=Q165, Voile (navigation)=Q25999, Baleine=Q1865281, Titanic=Q25173, Vendée Globe=Q1137923
+humains | Vies et portraits | Lives and portraits | histoire |  | biographie, biographique, recit de vie, recits de vie, destin de, la vie d un, la vie d une, portrait de femme, portraits de femmes, ~temoignage, ~temoignages, autobiographi* | Biographie=Q36279, Autobiographie=Q4184
+
+# Deuxième partie, « noms » : des créateurs et des œuvres. Une ligne :
+#   page Wikipédia | sorte | goûts | autres façons de l'écrire (« - » devant : trop ambigu pour compter seul)
+# Sortes : compositeur, musicien, peintre, photographe, sculpteur, auteur, cineaste, createur (mode, design), savant, oeuvre.
+# « musicien vivant » et « auteur vivant » : la personne peut être là elle-même.
+
+== noms
+Antonio Vivaldi=Q1340 | compositeur | classique, baroque | vivaldi
+Jean-Sébastien Bach=Q1339 | compositeur | classique, baroque | bach, j s bach, johann sebastian bach
+Wolfgang Amadeus Mozart=Q254 | compositeur | classique, opera | mozart
+Ludwig van Beethoven=Q255 | compositeur | classique | beethoven
+Frédéric Chopin=Q1268 | compositeur | classique, piano | chopin
+Claude Debussy=Q4700 | compositeur | classique, piano | debussy
+Maurice Ravel=Q1178 | compositeur | classique | ravel
+Franz Schubert=Q7312 | compositeur | classique | schubert
+Robert Schumann=Q7351 | compositeur | classique, piano | schumann
+Clara Schumann=Q132232 | compositeur | classique, piano |
+Johannes Brahms=Q7294 | compositeur | classique | brahms
+Franz Liszt=Q41309 | compositeur | classique, piano | liszt
+Gabriel Fauré=Q104919 | compositeur | classique | faure
+Erik Satie=Q187192 | compositeur | classique, piano | satie
+Georg Friedrich Haendel=Q7302 | compositeur | classique, baroque | haendel, handel
+Joseph Haydn=Q7349 | compositeur | classique | haydn
+Felix Mendelssohn=Q46096 | compositeur | classique | mendelssohn
+Giuseppe Verdi=Q7317 | compositeur | opera | verdi
+Giacomo Puccini=Q7311 | compositeur | opera | puccini
+Gioachino Rossini=Q9726 | compositeur | opera | rossini
+Georges Bizet=Q56158 | compositeur | opera | bizet
+Jacques Offenbach=Q41555 | compositeur | opera | offenbach
+Richard Wagner=Q1511 | compositeur | opera, classique | wagner
+Piotr Ilitch Tchaïkovski=Q7315 | compositeur | classique, danse | tchaikovski, tchaikovsky
+Igor Stravinsky=Q7314 | compositeur | classique | stravinsky, stravinski
+Sergueï Rachmaninov=Q131861 | compositeur | classique, piano | rachmaninov, rachmaninoff
+Sergueï Prokofiev=Q49481 | compositeur | classique | prokofiev
+Dmitri Chostakovitch=Q80135 | compositeur | classique | chostakovitch, shostakovich
+Gustav Mahler=Q7304 | compositeur | classique | mahler
+Hector Berlioz=Q1151 | compositeur | classique | berlioz
+Camille Saint-Saëns=Q150445 | compositeur | classique | saint saens
+Antonín Dvořák=Q7298 | compositeur | classique | dvorak
+Edvard Grieg=Q80621 | compositeur | classique | grieg
+Henry Purcell=Q9695 | compositeur | baroque | purcell
+Claudio Monteverdi=Q53068 | compositeur | baroque, opera | monteverdi
+Jean-Baptiste Lully=Q1192 | compositeur | baroque | lully
+Jean-Philippe Rameau=Q1145 | compositeur | baroque, opera | rameau
+François Couperin=Q50186 | compositeur | baroque | couperin
+George Gershwin=Q123829 | compositeur | classique, jazz | gershwin
+Philip Glass=Q189729 | compositeur | recherche |
+Steve Reich=Q262791 | compositeur | recherche |
+Arvo Pärt=Q189534 | compositeur | recherche, classique |
+Astor Piazzolla=Q172505 | compositeur | latines, classique | piazzolla
+Heitor Villa-Lobos=Q203514 | compositeur | classique | villa lobos
+Ennio Morricone=Q23848 | compositeur | bandes | morricone
+Hans Zimmer=Q76364 | musicien vivant | bandes |
+John Williams (compositeur)=Q131285 | compositeur | bandes |
+Michel Legrand=Q313281 | compositeur | bandes, jazz |
+Miles Davis=Q93341 | musicien | jazz |
+John Coltrane=Q7346 | musicien | jazz | coltrane
+Duke Ellington=Q4030 | musicien | jazz | ellington
+Django Reinhardt=Q44122 | musicien | jazz | django
+Ella Fitzgerald=Q1768 | musicien | jazz |
+Billie Holiday=Q104358 | musicien | jazz |
+Nina Simone=Q174957 | musicien | jazz, soul |
+Louis Armstrong=Q1779 | musicien | jazz |
+Thelonious Monk=Q109612 | musicien | jazz | -monk
+Bill Evans (pianiste)=Q208205 | musicien | jazz |
+Chet Baker=Q2274 | musicien | jazz |
+Charlie Parker=Q103767 | musicien | jazz |
+Charles Mingus=Q107432 | musicien | jazz | mingus
+Herbie Hancock=Q105875 | musicien vivant | jazz, soul |
+Keith Jarrett=Q207034 | musicien vivant | jazz, piano |
+Michel Petrucciani=Q317155 | musicien | jazz, piano | petrucciani
+Stan Getz=Q30587 | musicien | jazz, bresil |
+Sonny Rollins=Q299208 | musicien vivant | jazz |
+Wayne Shorter=Q317161 | musicien | jazz |
+Frank Sinatra=Q40912 | musicien | jazz, chanson | sinatra
+Stéphane Grappelli=Q206244 | musicien | jazz | grappelli
+Sidney Bechet=Q313519 | musicien | jazz | bechet
+Les Beatles=Q1299 | musicien | rock, pop | beatles, the beatles
+Les Rolling Stones=Q11036 | musicien vivant | rock | rolling stones, the rolling stones
+Queen=Q15862 | musicien | rock | freddie mercury, groupe queen, -queen
+Pink Floyd=Q2306 | musicien | rock |
+David Bowie=Q5383 | musicien | rock, pop | bowie
+Led Zeppelin=Q2331 | musicien | rock |
+Nirvana (groupe)=Q11649 | musicien | rock | kurt cobain, -nirvana
+Radiohead=Q44190 | musicien vivant | rock |
+Bob Dylan=Q392 | musicien vivant | folk, rock |
+Elvis Presley=Q303 | musicien | rock | elvis
+ABBA=Q18233 | musicien | pop, soul | abba
+Michael Jackson=Q2831 | musicien | pop, soul |
+Prince (musicien)=Q7542 | musicien | soul, pop | -prince
+Stevie Wonder=Q714 | musicien vivant | soul |
+Aretha Franklin=Q125121 | musicien | soul |
+Ray Charles=Q544387 | musicien | soul, jazz |
+James Brown=Q5950 | musicien | soul |
+Bob Marley=Q409 | musicien | reggae | marley
+Fela Kuti=Q313868 | musicien | afrique |
+Jimi Hendrix=Q5928 | musicien | rock | hendrix
+The Doors=Q45354 | musicien | rock |
+The Cure=Q484427 | musicien vivant | rock |
+Depeche Mode=Q482964 | musicien vivant | electro, rock |
+Daft Punk=Q185828 | musicien | electro |
+Kraftwerk=Q44892 | musicien vivant | electro |
+Amy Winehouse=Q15897 | musicien | soul, jazz |
+Leonard Cohen=Q1276 | musicien | folk, rock |
+Joni Mitchell=Q205721 | musicien vivant | folk |
+Édith Piaf=Q1631 | musicien | chanson | piaf
+Jacques Brel=Q1666 | musicien | chanson | brel
+Georges Brassens=Q449 | musicien | chanson | brassens
+Charles Aznavour=Q1785 | musicien | chanson | aznavour
+Barbara (chanteuse)=Q1804 | musicien | chanson | -barbara
+Serge Gainsbourg=Q1698 | musicien | chanson | gainsbourg
+Léo Ferré=Q320146 | musicien | chanson |
+Jean Ferrat=Q54885 | musicien | chanson |
+Juliette Gréco=Q156485 | musicien | chanson |
+Claude Nougaro=Q719314 | musicien | chanson, jazz | nougaro
+Françoise Hardy=Q53939 | musicien | chanson, pop |
+Jean-Jacques Goldman=Q44709 | musicien vivant | chanson, pop | goldman
+Johnny Hallyday=Q212015 | musicien | rock, chanson |
+Dalida=Q539171 | musicien | chanson | dalida
+Charles Trenet=Q212549 | musicien | chanson | trenet
+Yves Montand=Q106057 | musicien | chanson |
+Michel Berger=Q543613 | musicien | chanson, pop |
+Anne Sylvestre=Q547034 | musicien | chanson |
+Boris Vian=Q7833 | auteur | chanson, litterature, jazz |
+Cesária Évora=Q103759 | musicien | monde, afrique | cesaria evora
+Oum Kalthoum=Q1110560 | musicien | orient | oum kalsoum, umm kulthum
+Fairouz=Q3247658 | musicien vivant | orient | fairouz
+Miriam Makeba=Q146256 | musicien | afrique |
+Vincent van Gogh=Q5582 | peintre | peinture, moderne | van gogh
+Claude Monet=Q296 | peintre | peinture, moderne | monet
+Pablo Picasso=Q5593 | peintre | peinture, moderne | picasso
+Henri Matisse=Q5589 | peintre | peinture, moderne | matisse
+Pierre-Auguste Renoir=Q39931 | peintre | peinture, moderne | auguste renoir
+Paul Cézanne=Q35548 | peintre | peinture, moderne | cezanne
+Edgar Degas=Q46373 | peintre | peinture, moderne | degas
+Édouard Manet=Q40599 | peintre | peinture, moderne | manet
+Paul Gauguin=Q37693 | peintre | peinture, moderne | gauguin
+Gustave Courbet=Q34618 | peintre | peinture | courbet
+Gustave Caillebotte=Q295144 | peintre | peinture, moderne | caillebotte
+Berthe Morisot=Q105320 | peintre | peinture, moderne |
+Suzanne Valadon=Q156889 | peintre | peinture, moderne | valadon
+Henri de Toulouse-Lautrec=Q82445 | peintre | peinture, moderne | toulouse lautrec
+Georges Seurat=Q34013 | peintre | peinture, moderne | seurat
+Paul Signac=Q151573 | peintre | peinture, moderne | signac
+Henri Rousseau=Q156386 | peintre | peinture, moderne | douanier rousseau
+Salvador Dalí=Q5577 | peintre | peinture, moderne | salvador dali, dali
+René Magritte=Q7836 | peintre | peinture, moderne | magritte
+Joan Miró=Q152384 | peintre | peinture, moderne | joan miro
+Marc Chagall=Q93284 | peintre | peinture, moderne | chagall
+Frida Kahlo=Q5588 | peintre | peinture, moderne |
+Andy Warhol=Q5603 | peintre | moderne, contemporain | warhol
+Jean-Michel Basquiat=Q155407 | peintre | contemporain, rue | basquiat
+Vassily Kandinsky=Q61064 | peintre | peinture, moderne | kandinsky
+Paul Klee=Q44007 | peintre | peinture, moderne |
+Pierre Soulages=Q708631 | peintre | peinture, contemporain | soulages
+Gustav Klimt=Q34661 | peintre | peinture, moderne | klimt
+Egon Schiele=Q44032 | peintre | peinture, moderne |
+Edvard Munch=Q41406 | peintre | peinture, moderne | munch
+Edward Hopper=Q203401 | peintre | peinture, moderne |
+David Hockney=Q159907 | peintre | peinture, contemporain | hockney
+Gerhard Richter=Q164351 | peintre | peinture, contemporain |
+Léonard de Vinci=Q762 | peintre | peinture, anciens |
+Michel-Ange=Q5592 | peintre | sculpture, peinture, anciens | michel ange
+Le Caravage=Q42207 | peintre | peinture, anciens | caravage
+Rembrandt=Q5598 | peintre | peinture, anciens | rembrandt
+Johannes Vermeer=Q41264 | peintre | peinture, anciens | vermeer
+Pierre Paul Rubens=Q5599 | peintre | peinture, anciens | rubens
+Eugène Delacroix=Q33477 | peintre | peinture | delacroix
+Jacques-Louis David=Q83155 | peintre | peinture, empire |
+Georges de La Tour=Q203371 | peintre | peinture, anciens |
+Katsushika Hokusai=Q5586 | peintre | dessin, japon | hokusai
+Sonia Delaunay=Q232972 | peintre | peinture, moderne, design |
+Banksy=Q133600 | peintre | rue | banksy
+Auguste Rodin=Q30755 | sculpteur | sculpture | rodin
+Camille Claudel=Q120582 | sculpteur | sculpture |
+Alberto Giacometti=Q157194 | sculpteur | sculpture, moderne | giacometti
+Constantin Brâncuși=Q153048 | sculpteur | sculpture, moderne | brancusi
+Ossip Zadkine=Q160172 | sculpteur | sculpture, moderne | zadkine
+Antoine Bourdelle=Q314350 | sculpteur | sculpture | bourdelle
+Aristide Maillol=Q153920 | sculpteur | sculpture | maillol
+Alexander Calder=Q151580 | sculpteur | sculpture, moderne | calder
+Niki de Saint Phalle=Q168704 | sculpteur | sculpture, contemporain |
+Louise Bourgeois (plasticienne)=Q159409 | sculpteur | sculpture, contemporain |
+Annette Messager=Q2665553 | sculpteur | contemporain |
+Henri Cartier-Bresson=Q156567 | photographe | photo | cartier bresson
+Robert Doisneau=Q154599 | photographe | photo | doisneau
+Vivian Maier=Q200890 | photographe | photo |
+Dora Maar=Q236161 | photographe | photo, moderne |
+Man Ray=Q46139 | photographe | photo, moderne |
+Lee Miller=Q265131 | photographe | photo |
+Diane Arbus=Q234608 | photographe | photo |
+Robert Capa=Q152524 | photographe | photo |
+Sebastião Salgado=Q358158 | photographe | photo | salgado
+Raymond Depardon=Q2033788 | photographe | photo, documentaire | depardon
+Willy Ronis=Q536620 | photographe | photo |
+Brassaï=Q354804 | photographe | photo | brassai
+Martin Parr=Q962442 | photographe | photo |
+Nan Goldin=Q234279 | photographe | photo, contemporain |
+Helmut Newton=Q57395 | photographe | photo, mode |
+Annie Leibovitz=Q225283 | photographe | photo |
+Nadar=Q40116 | photographe | photo | nadar
+Eugène Atget=Q322030 | photographe | photo, paris | atget
+Irving Penn=Q318604 | photographe | photo, mode |
+Molière=Q687 | auteur | theatre | moliere
+William Shakespeare=Q692 | auteur | theatre | shakespeare
+Jean Racine=Q742 | auteur | theatre |
+Pierre Corneille=Q747 | auteur | theatre | corneille
+Pierre de Marivaux=Q49478 | auteur | theatre | marivaux
+Georges Feydeau=Q49465 | auteur | theatre, humour | feydeau
+Pierre-Augustin Caron de Beaumarchais=Q70326 | auteur | theatre | beaumarchais
+Edmond Rostand=Q202749 | auteur | theatre | rostand
+Alfred de Musset=Q179680 | auteur | theatre, poesie | musset
+Eugène Labiche=Q379929 | auteur | theatre, humour | labiche
+Sacha Guitry=Q337276 | auteur | theatre | guitry
+Anton Tchekhov=Q5685 | auteur | theatre, litterature | tchekhov
+Bertolt Brecht=Q38757 | auteur | theatre | brecht
+Samuel Beckett=Q37327 | auteur | theatre, litterature | beckett
+Eugène Ionesco=Q46706 | auteur | theatre | ionesco
+Jean Anouilh=Q179025 | auteur | theatre | anouilh
+Jean Genet=Q184622 | auteur | theatre, litterature |
+Jean Cocteau=Q83158 | auteur | theatre, poesie, cinema | cocteau
+Tennessee Williams=Q134262 | auteur | theatre |
+Federico García Lorca=Q41408 | auteur | theatre, poesie | garcia lorca
+Victor Hugo=Q535 | auteur | litterature, poesie |
+Émile Zola=Q504 | auteur | litterature | zola
+Honoré de Balzac=Q9711 | auteur | litterature | balzac
+Gustave Flaubert=Q43444 | auteur | litterature | flaubert
+Guy de Maupassant=Q9327 | auteur | litterature | maupassant
+Charles Baudelaire=Q501 | auteur | poesie | baudelaire
+Arthur Rimbaud=Q493 | auteur | poesie | rimbaud
+Paul Verlaine=Q755 | auteur | poesie | verlaine
+Guillaume Apollinaire=Q133855 | auteur | poesie | apollinaire
+Paul Éluard=Q152176 | auteur | poesie | eluard
+Louis Aragon=Q4128 | auteur | poesie, litterature | -aragon
+Jacques Prévert=Q165274 | auteur | poesie | prevert
+Raymond Queneau=Q218690 | auteur | litterature | queneau
+Marcel Proust=Q7199 | auteur | litterature | proust
+Colette=Q218679 | auteur | litterature | -colette
+George Sand=Q3816 | auteur | litterature |
+Albert Camus=Q34670 | auteur | litterature, philosophie |
+Jean-Paul Sartre=Q9364 | auteur | philosophie, theatre | sartre
+Simone de Beauvoir=Q7197 | auteur | philosophie, litterature |
+Marguerite Duras=Q153248 | auteur | litterature, theatre |
+Antoine de Saint-Exupéry=Q2908 | auteur | litterature | saint exupery
+Alexandre Dumas=Q38337 | auteur | litterature |
+Jules Verne=Q33977 | auteur | litterature, imaginaire |
+Stendhal=Q502 | auteur | litterature | stendhal
+Voltaire=Q9068 | auteur | philosophie, litterature | voltaire
+Jean-Jacques Rousseau=Q6527 | auteur | philosophie |
+Denis Diderot=Q448 | auteur | philosophie, litterature | diderot
+Michel de Montaigne=Q41568 | auteur | philosophie | montaigne
+Jean de La Fontaine=Q49496 | auteur | contes, poesie | fables de la fontaine, -la fontaine
+Charles Perrault=Q128460 | auteur | contes |
+Frères Grimm=Q2793 | auteur | contes | freres grimm
+Hans Christian Andersen=Q5673 | auteur | contes | andersen
+Lewis Carroll=Q38082 | auteur | contes, imaginaire |
+Franz Kafka=Q905 | auteur | litterature | kafka
+Virginia Woolf=Q40909 | auteur | litterature |
+Jane Austen=Q36322 | auteur | litterature |
+Oscar Wilde=Q30875 | auteur | litterature, theatre |
+Charles Dickens=Q5686 | auteur | litterature | dickens
+Fiodor Dostoïevski=Q991 | auteur | litterature | dostoievski, dostoievsky
+Léon Tolstoï=Q7243 | auteur | litterature | tolstoi
+Stefan Zweig=Q78491 | auteur | litterature | zweig
+Romain Gary=Q157322 | auteur | litterature |
+Georges Perec=Q157303 | auteur | litterature | perec
+Marcel Pagnol=Q236630 | auteur | litterature, cinema | pagnol
+Georges Simenon=Q128790 | auteur | polar | simenon, maigret
+Toni Morrison=Q72334 | auteur | litterature |
+James Baldwin (écrivain)=Q273210 | auteur | litterature |
+Aimé Césaire=Q223955 | auteur | poesie, litterature | aime cesaire
+Annie Ernaux=Q1153825 | auteur vivant | litterature |
+Homère=Q6691 | auteur | contes, antique | homere
+Dante Alighieri=Q1067 | auteur | poesie |
+Miguel de Cervantes=Q5682 | auteur | litterature | cervantes
+Agatha Christie=Q35064 | auteur | polar |
+Arthur Conan Doyle=Q35610 | auteur | polar | conan doyle
+Edgar Allan Poe=Q16867 | auteur | litterature, polar |
+Friedrich Nietzsche=Q9358 | auteur | philosophie | nietzsche
+Charlie Chaplin=Q882 | cineaste | cinema | chaplin
+Buster Keaton=Q103949 | cineaste | cinema |
+Alfred Hitchcock=Q7374 | cineaste | cinema | hitchcock
+Stanley Kubrick=Q2001 | cineaste | cinema | kubrick
+Jean-Luc Godard=Q53001 | cineaste | cinema | godard
+François Truffaut=Q53002 | cineaste | cinema | truffaut
+Agnès Varda=Q229990 | cineaste | cinema, photo |
+Jacques Demy=Q312258 | cineaste | cinema, bandes |
+Jacques Tati=Q51549 | cineaste | cinema |
+Federico Fellini=Q7371 | cineaste | cinema | fellini
+Ingmar Bergman=Q7546 | cineaste | cinema |
+Akira Kurosawa=Q8006 | cineaste | cinema, japon | kurosawa
+Hayao Miyazaki=Q55400 | cineaste | animation, manga | hayao miyazaki
+Quentin Tarantino=Q3772 | cineaste | cinema | tarantino
+Martin Scorsese=Q41148 | cineaste | cinema | scorsese
+David Lynch=Q2071 | cineaste | cinema |
+Wes Anderson=Q223687 | cineaste | cinema |
+Tim Burton=Q56008 | cineaste | cinema, imaginaire |
+Georges Méliès=Q152272 | cineaste | cinema | melies
+Orson Welles=Q24829 | cineaste | cinema |
+Alice Guy=Q263367 | cineaste | cinema | alice guy
+Coco Chanel=Q45661 | createur | mode | coco chanel, gabrielle chanel
+Christian Dior=Q159694 | createur | mode |
+Yves Saint Laurent=Q171556 | createur | mode | yves saint laurent
+Jean Paul Gaultier=Q3173870 | createur | mode | jean paul gaultier
+Azzedine Alaïa=Q2553832 | createur | mode | alaia
+Paul Poiret=Q631884 | createur | mode | poiret
+Le Corbusier=Q4724 | createur | architecture, design | le corbusier
+Charlotte Perriand=Q446451 | createur | design | perriand
+Gustave Eiffel=Q20882 | createur | architecture |
+Hector Guimard=Q316422 | createur | architecture, design | guimard
+Marie Curie=Q7186 | savant | sciences |
+Albert Einstein=Q937 | savant | sciences | einstein
+Charles Darwin=Q1035 | savant | sciences, animaux | darwin
+Galilée (savant)=Q307 | savant | espace, sciences | galilee
+Les Quatre Saisons=Q12016 | oeuvre | classique, baroque | les 4 saisons de vivaldi, les quatre saisons de vivaldi, quatre saisons de vivaldi, 4 saisons de vivaldi
+La Flûte enchantée=Q5064 | oeuvre | opera |
+Carmen (opéra)=Q185968 | oeuvre | opera | carmen de bizet, opera carmen
+La traviata=Q186162 | oeuvre | opera | la traviata, traviata
+Don Giovanni=Q192039 | oeuvre | opera | don giovanni
+Le Lac des cygnes=Q199786 | oeuvre | danse, classique |
+Casse-noisette=Q193705 | oeuvre | danse, classique | casse noisette
+Boléro (Ravel)=Q327331 | oeuvre | classique | bolero de ravel, le bolero de ravel
+Requiem (Mozart)=Q207875 | oeuvre | classique, choeurs | requiem de mozart
+Le Misanthrope=Q1053387 | oeuvre | theatre |
+Le Malade imaginaire=Q588161 | oeuvre | theatre | malade imaginaire
+Le Tartuffe ou l'Imposteur=Q205875 | oeuvre | theatre | tartuffe
+L'Avare=Q389933 | oeuvre | theatre | l avare de moliere
+Dom Juan ou le Festin de pierre=Q179485 | oeuvre | theatre | dom juan
+Les Fourberies de Scapin=Q2469735 | oeuvre | theatre | fourberies de scapin
+Le Bourgeois gentilhomme=Q1054372 | oeuvre | theatre | bourgeois gentilhomme
+Le Médecin malgré lui=Q663716 | oeuvre | theatre | medecin malgre lui
+Les Femmes savantes=Q1218375 | oeuvre | theatre | femmes savantes
+Cyrano de Bergerac (Rostand)=Q1048916 | oeuvre | theatre | cyrano de bergerac, cyrano
+Roméo et Juliette=Q83186 | oeuvre | theatre | romeo et juliette
+Hamlet=Q41567 | oeuvre | theatre | hamlet
+Macbeth (Shakespeare)=Q130283 | oeuvre | theatre | macbeth
+Le Songe d'une nuit d'été=Q104871 | oeuvre | theatre | songe d une nuit d ete
+Huis clos (Sartre)=Q670637 | oeuvre | theatre | -huis clos, huis clos de sartre
+En attendant Godot=Q19871 | oeuvre | theatre | en attendant godot
+La Cantatrice chauve=Q1218731 | oeuvre | theatre | cantatrice chauve
+Ubu roi=Q1215852 | oeuvre | theatre | ubu roi
+Phèdre (Racine)=Q969098 | oeuvre | theatre | phedre
+Andromaque=Q19376 | oeuvre | theatre | andromaque
+Le Cid (Corneille)=Q637787 | oeuvre | theatre | le cid de corneille
+Les Misérables=Q180736 | oeuvre | litterature, musical | les miserables
+Notre-Dame de Paris (roman)=Q191380 | oeuvre | litterature | notre dame de paris de victor hugo, -notre dame de paris
+Le Petit Prince=Q25338 | oeuvre | litterature, contes | le petit prince
+Le Comte de Monte-Cristo=Q191838 | oeuvre | litterature | comte de monte cristo, monte cristo
+Les Trois Mousquetaires=Q140527 | oeuvre | litterature | trois mousquetaires
+Don Quichotte=Q480 | oeuvre | litterature | don quichotte, don quixote, don quijote
+L'Étranger=Q163297 | oeuvre | litterature | l etranger de camus, l etranger d albert camus, -l etranger
+Alice au pays des merveilles=Q92640 | oeuvre | contes, imaginaire | alice au pays des merveilles
+Le Tour du monde en quatre-vingts jours=Q1219561 | oeuvre | litterature | tour du monde en 80 jours, tour du monde en quatre vingts jours
+Vingt Mille Lieues sous les mers=Q183565 | oeuvre | litterature, mer | 20 000 lieues sous les mers, vingt mille lieues sous les mers
+Peter Pan=Q107190 | oeuvre | contes | peter pan
+Pinocchio=Q6502703 | oeuvre | contes | pinocchio
+La Belle au bois dormant=Q11824 | oeuvre | contes, danse | belle au bois dormant
+Odyssée=Q35160 | oeuvre | contes, antique | l odyssee, -odyssee

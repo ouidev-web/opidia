@@ -1,4 +1,4 @@
-"""L'IA d'Opidia. Elle fait trois choses, et rien d'autre.
+"""L'IA d'Opidia. Elle fait trois choses ici, et une quatrième pour MyIA : lire des fiches publiques de sorties (server/myia_ia.py). Rien d'autre.
 
 1. Elle lit la fiche Wikipédia d'une page et propose, pour une personnalité, son rôle et son pays ; pour un sujet, sa
 rubrique (server/roles.py).
@@ -18,7 +18,7 @@ texte de l'article. Jamais le pseudonyme de leurs auteurs, ni un compte, ni une 
 3. Elle dit de quels thèmes parle un article de presse (themes, et brief au passage). Ce qui part : le titre que le journal publie et les mots de
 rubrique de son adresse. Jamais qui l'a partagé ou lu, ni ce qu'on en a pensé. Ce qu'on fait de la réponse : server/themes.py.
 
-Elle ne donne aucune note et n'en lit aucune. Ce n'est pas MyIA, qui n'est pas encore construite : son écran est un exemple.
+Elle ne donne aucune note et n'en lit aucune. Elle ne choisit pas les idées de MyIA : ce calcul se fait sur le serveur d'Opidia (server/conseil.py).
 Charte : « MyIA ne donnera jamais une note à votre place. »
 
 Sans clé (variable OPIDIA_AI_KEY), ou si le fournisseur ne répond pas, ask() rend None : la page garde sa grande

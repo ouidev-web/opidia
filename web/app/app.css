@@ -19,7 +19,7 @@ h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0} ul,ol{list-style:none}
 h1,h2,h3{letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
 a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
 button,input,select,textarea{font:inherit;color:inherit} input,select,textarea{font-size:max(1rem,1em)}          /* jamais moins de 16 pixels : l'iPhone agrandirait la page */
-button{cursor:pointer}
+button{margin:0;cursor:pointer}          /* Safari en met une de 2 pixels : sans elle, un bouton s'aligne sur le texte et sur les liens voisins */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px} main:focus,h1:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mut{color:var(--muted)} .small{font-size:.84rem}
@@ -374,7 +374,7 @@ button{cursor:pointer}
 .pop-ico{display:grid;place-items:center;width:44px;height:44px;margin:0 0 12px;border-radius:50%;background:var(--panel)} .pop-ico .ico{width:22px;height:22px}
 .pop-l{margin:12px 0 0} .pop-l li{position:relative;padding:0 0 7px 18px;font-size:.92rem;line-height:1.4} .pop-l li::before{content:"";position:absolute;left:3px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--up)}
 .pop .pop-q{margin:10px 0 8px;font-weight:700} .pop .pop-n{margin:12px 0 0;padding:10px 13px;border-radius:12px;background:var(--panel);font-size:.9rem} .pop .err{margin-top:8px}
-.pop-go{position:sticky;bottom:-20px;display:flex;flex-wrap:wrap;gap:10px;margin:6px -20px -20px;padding:12px 20px 20px;background:var(--paper)} .pop-go .btn{flex:1 1 auto}
+.pop-go{position:sticky;bottom:-20px;z-index:2;display:flex;flex-wrap:wrap;gap:10px;margin:6px -20px -20px;padding:12px 20px 20px;background:var(--paper)} .pop-go .btn{flex:1 1 auto}
 .chips.wrap{flex-wrap:wrap;margin:0 0 4px;padding:0;overflow:visible} .chips.wrap>*{max-width:100%}
 /* L'accueil d'après l'inscription : le « O » d'Opidia arrive en tournant, une coche se trace, et cinq points aux couleurs des cinq notes s'envolent.
    Puis une question à cases. Sans animation (réglage du téléphone), le dessin est simplement là. */

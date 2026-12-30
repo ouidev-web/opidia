@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote
 
 from pymongo.errors import PyMongoError
 
-from . import accounts, admin, communautes, fabrique, ia, medias, passkey, pile, posts, press, standing, suivis, themes, topics, towns, wiki
+from . import accounts, admin, communautes, fabrique, ia, medias, myia, passkey, pile, posts, press, standing, suivis, themes, topics, towns, wiki
 from .version import CODE, VERSION
 from .countries import COUNTRIES
 from .db import ApiError, database, ensure_indexes
@@ -105,16 +105,16 @@ def me(r):
     return {"account": accounts.private_view(r.account) if r.account else None,
             "balance": standing.balance(r.db, r.account) if r.account else None,
             "countries": list(COUNTRIES), "min_age": accounts.MIN_AGE,
-            "phase": accounts.PHASE, "version": VERSION, **communities(),
+            "phase": accounts.PHASE, "version": VERSION, **communities(r.account),
             "saved": suivis.keys(r.account) if r.account else [],                # « Mes suivis » : de quoi dessiner le bouton
             "fabrique": fabrique.news(r.db, r.account) if r.account else 0,      # ce qui a bougé dans la Fabrique
             # « En bref » : à partir de combien de commentaires le bouton s'affiche ; 0 si l'IA n'est pas branchée
             "ai": posts.SUMMARY_MIN if ia.available() else 0}
 
 
-def communities() -> dict:
-    """La Une des communautés (communautes.py). Fermée, rien n'en est dit."""
-    return {"communautes": True} if communautes.is_open() else {}
+def communities(account=None) -> dict:
+    """La Une des communautés (communautes.py) et MyIA (myia.py). Fermées, rien n'en est dit. MyIA peut ne s'ouvrir d'abord qu'aux pionniers."""
+    return {**({"communautes": True} if communautes.is_open() else {}), **({"myia": True} if myia.is_open(account) else {})}
 
 
 def pioneers(r):
@@ -614,7 +614,7 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("DELETE", r"/api/admin/fabrique/" + ID, TEAM, admin_remove),
     ("GET", r"/api/admin/communautes", TEAM, admin_communities),
     ("PUT", r"/api/admin/communautes/" + ID, TEAM, admin_community),
-) + communautes.ROUTES]
+) + communautes.ROUTES + myia.ROUTES]
 
 _ready = set()
 
@@ -631,6 +631,8 @@ def prepare(db) -> None:
         fabrique.migrate(db)
         if communautes.is_open():
             communautes.prepare(db)
+        if myia.is_on():
+            myia.prepare(db)
         _ready.add(db.name)
 
 
@@ -653,6 +655,15 @@ def _run(r: Request):
     raise ApiError(404, "address", "Adresse inconnue.")
 
 
+def _trace(r: Request) -> None:
+    """Une panne, dans le journal du serveur : de quelle sorte, et où dans le code. Pour MyIA, sans le message de l'erreur : il pourrait citer un goût."""
+    if r.path.startswith("/api/myia"):
+        kind, _, where = sys.exc_info()
+        print("".join(traceback.format_tb(where)) + kind.__name__, file=sys.stderr)
+    else:
+        traceback.print_exc(file=sys.stderr)
+
+
 def handle(r: Request):
     """Renvoie (statut, [(en-tête, valeur)], corps)."""
     try:
@@ -665,10 +676,10 @@ def handle(r: Request):
     except wiki.WikiUnavailable:
         status, payload = 502, {"error": "wiki_down", "message": "Wikipédia est injoignable."}
     except PyMongoError:
-        traceback.print_exc(file=sys.stderr)
+        _trace(r)
         status, payload = 503, {"error": "database", "message": "Base de données injoignable."}
     except Exception:
-        traceback.print_exc(file=sys.stderr)
+        _trace(r)
         status, payload = 500, {"error": "server", "message": "Erreur interne du serveur."}
     if isinstance(payload, press.Picture):          # une photo : le navigateur la garde un jour
         return status, [("Content-Type", payload.kind), ("Cache-Control", "private, max-age=86400")] + list(HEADERS[2:]), payload.data

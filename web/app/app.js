@@ -24,7 +24,7 @@
     none_one_p: ['{0} compte a répondu «\u00a0Pas d\'avis\u00a0».', '{0} account answered "No opinion".'], none_many_p: ['{0} comptes ont répondu «\u00a0Pas d\'avis\u00a0».', '{0} accounts answered "No opinion".'],
     unverified: ['Pendant le pilote, les notes viennent de comptes qui ne sont pas encore vérifiés.', 'During the pilot, ratings come from accounts that are not verified yet.'],
     v_3_p: ["Avec {0} voix (pendant le pilote) et plus de ▲ que de ▼, on devient Voice : un badge, et plus de place pour écrire.", 'With {0} voices (during the pilot) and more ▲ than ▼, you become a Voice: a badge, and more room to write.'],
-    l_reco_p: ["MyIA n'est pas encore ouverte : cet écran en donne un aperçu.", 'MyIA is not open yet: this screen is a preview.'], l_polls_p: ["Les sondages ne sont pas encore ouverts : cet écran en donne un aperçu.", 'Surveys are not open yet: this screen is a preview.'], l_town_p: ["Les décisions de la commune ne sont pas encore ouvertes : cet écran en donne un aperçu.", 'Town decisions are not open yet: this screen is a preview.'],
+    l_title_p: ['Bientôt', 'Coming soon'], l_reco_p: ["MyIA est à l'essai chez les pionniers, les 100 premiers inscrits. Cet écran en donne un aperçu.", 'MyAI is being tested by the pioneers, the first 100 members. This screen is a preview.'], l_polls_p: ["Les sondages ne sont pas encore ouverts : cet écran en donne un aperçu.", 'Surveys are not open yet: this screen is a preview.'], l_town_p: ["Les décisions de la commune ne sont pas encore ouvertes : cet écran en donne un aperçu.", 'Town decisions are not open yet: this screen is a preview.'],
     l_settings_p: ["Les réglages ne sont pas encore ouverts : cet écran en donne un aperçu.", 'The settings are not open yet: this screen is a preview.'],
     /* Le mode lecteur : avec la clé d'accès seule on lit tout ; les trois questions viennent au moment de noter ou d'écrire */
     r_mode: ['Mode lecteur', 'Reader mode'], r_title: ['Vous pouvez tout lire.', 'You can read everything.'],
@@ -172,6 +172,8 @@
     info_pile: ["Ce réglage choisit les cartes que l'écran « Noter » vous propose, et leur ordre. Les filtres au-dessus des cartes sont les mêmes. Il ne change aucun résultat, et personne d'autre ne le voit.", 'This setting chooses the cards the "Rate" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.'],
     info_papers: ["Choisissez un ou plusieurs journaux : leurs articles sont réunis sous « Pour vous », à côté de la Une. Vous y réglez aussi vos thèmes, avec « Mes choix ». La Une reste la même pour tout le monde. Personne d'autre ne voit ce réglage.", 'Pick one or more newspapers: their articles are gathered under "For you", beside the front page. You set your themes there too, with "My choices". The front page stays the same for everyone. Nobody else sees this setting.'],
     info_feed_t: ['Mon fil', 'My feed'], info_feed: ["Vous réglerez ici ce que l'onglet « Opinion » vous montre : la part d'opinions opposées aux vôtres, et la part de publications hors de vos catégories. Ce réglage n'est pas encore ouvert.", 'Here you will set what the "Opinion" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
+    mi_sub: ['Ce que MyIA peut lire, sa façon de choisir, votre budget de sorties.', 'What MyAI may read, how it chooses, your outings budget.'], mi_go: ['Régler MyIA', 'Set up MyAI'],
+    info_reco2_t: ['Mes recommandations', 'My recommendations'], info_reco2: ["MyIA s'appuiera aussi sur ces choix : vos écrans, pour les films et les séries, et qui vous aimeriez croiser. Ces réglages ne sont pas encore ouverts.", 'MyAI will also rely on these choices: your screens, for films and series, and who you would like to meet. These settings are not open yet.'],
     info_reco_t: ['Mes recommandations', 'My recommendations'], info_reco: ["Votre IA s'appuiera sur ces choix pour ses conseils : votre ville, vos écrans, votre budget, vos sorties. Ce réglage n'est pas encore ouvert.", 'Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.'],
     brief_wait: ["L'IA lit l'article…", 'The AI is reading the article…'], brief_by: ["Résumé écrit par une IA à partir de l'article de {0}. Elle peut se tromper : c'est l'article qui fait foi.", 'Summary written by an AI from the article of {0}. It can be wrong: the article is what counts.'],
     brief_th: ['Thèmes : {0}', 'Themes: {0}'],
@@ -310,7 +312,8 @@
     fab_check: ["C'est en place. Est-ce bien ce qui avait été décidé ?", 'It is in place. Is it what had been decided?'], fab_ok: ['Oui', 'Yes'], fab_ko: ['Non', 'No'], fab_ck_n: ['{0} personnes sur {1} disent oui.', '{0} people out of {1} say yes.'], fab_ck_one: ['Encore {0} réponse avant de montrer le résultat.', '{0} more answer before showing the result.'], fab_ck_more: ['Encore {0} réponses avant de montrer le résultat.', '{0} more answers before showing the result.'], fab_ck_ok: ['Merci, votre réponse compte.', 'Thank you, your answer counts.'],
     fab_fix: ['Proposer une version corrigée', 'Propose a corrected version'], fab_fix_s: ["La discussion a fait avancer l'idée ? Une version corrigée se note à nouveau : les notes de celle-ci ne la suivent pas.", 'Has the discussion moved the idea forward? A corrected version is rated afresh: the ratings of this one do not follow it.'], fab_fix_of: ['Version corrigée de :', 'Corrected version of:'], fab_fix_to: ['Une version corrigée existe :', 'A corrected version exists:'],
     fab_d_none: ["Aucune réponse pour le moment. Chaque proposition retenue, reportée ou écartée s'affichera ici, avec la raison.", 'No answer for now. Every proposal kept, postponed or dropped will appear here, with the reason.'], fab_l_none: ['Rien pour le moment.', 'Nothing for now.'], fab_waiting: ["En attente de l'équipe", 'Waiting for the team'], fab_answers: ["Les réponses de l'équipe", "The team's answers"], fab_follow_1: ["L'équipe a suivi l'avis collectif {0} fois sur {1}.", 'The team followed the collective opinion {0} out of {1} times.'],
-    fab_lab_1: ["Rien à essayer pour l'instant.", 'Nothing to try for now.'], fab_lab_2: ['La prochaine fonctionnalité prévue est MyIA, votre IA personnelle. Les pionniers seront les premiers à l\'essayer. En attendant, vous pouvez en voir un aperçu et décider avec nous de ses règles.', 'The next feature planned is MyIA, your personal AI. Pioneers will be the first to try it. Meanwhile, you can see a preview and decide on its rules with us.'], fab_lab_go: ["Voir l'aperçu de MyIA", 'See the MyIA preview'], fab_lab_q: ['Décider de ses règles', 'Decide on its rules'], fab_lab_new: ['En place : à vous de vérifier', 'In place: yours to check'],
+    fab_lab_3: ['MyIA est ouverte à l\'essai.', 'MyAI is open for testing.'], fab_lab_4: ["Elle vous propose jusqu'à trois idées pour sortir à Paris ou écouter un livre, et vous dit pourquoi. Essayez-la, puis décidez avec nous de ses règles.", 'It suggests up to three ideas for going out in Paris or listening to a book, and tells you why. Try it, then decide its rules with us.'], fab_lab_try: ['Essayer MyIA', 'Try MyAI'],
+    fab_lab_1: ["MyIA est à l'essai chez les pionniers.", 'MyAI is being tested by the pioneers.'], fab_lab_2: ['Vous pouvez en voir un aperçu, et décider avec nous de ses règles.', 'You can see a preview, and decide on its rules with us.'], fab_lab_go: ["Voir l'aperçu de MyIA", 'See the MyAI preview'], fab_lab_q: ['Décider de ses règles', 'Decide on its rules'], fab_lab_new: ['En place : à vous de vérifier', 'In place: yours to check'],
     fab_badge: ['Montrer mon badge « Pionnier »', 'Show my "Pioneer" badge'], fab_badge_s: ["Vous êtes le pionnier n° {0}, un numéro que vous seul voyez. Le badge ne donne aucun poids de plus à vos avis.", 'You are pioneer no. {0}, a number only you can see. The badge gives your opinions no extra weight.'],
     e_pioneers: ['Seuls les pionniers écrivent ici.', 'Only pioneers write here.'], e_idea_closed: ["L'équipe a déjà répondu à cette proposition.", 'The team has already answered this proposal.'], e_theme: ['Choisissez un axe.', 'Choose an area.'], e_heading_empty: ["Écrivez d'abord le sujet.", 'Write the topic first.'], e_heading_long: ['Le sujet est trop long.', 'The topic is too long.'], e_not_done: ["Cette proposition n'est pas encore en place.", 'This proposal is not in place yet.'], e_item: ["Cet élément n'existe plus.", 'This item no longer exists.'],
     fb: ['Votre avis sur Opidia', 'Your feedback on Opidia'], m_feedback: ['Une idée, un problème : dites-le-nous.', 'An idea, a problem: tell us.'],
@@ -466,9 +469,9 @@
 
   /* ------------------------------------------------------------ parler au serveur */
   /* Le mode lecteur. Un compte qui n'a pas encore dit sa nationalité, son sexe et son année de naissance lit tout, et n'envoie rien d'autre que ce
-     que READS laisse passer : se déconnecter, son compte (pseudo, suppression), les cartes passées, ouvrir un sujet, son avis sur Opidia. Dès qu'il veut noter ou écrire,
+     que READS laisse passer : se déconnecter, son compte (pseudo, suppression), les cartes passées, ouvrir un sujet, son avis sur Opidia, demander une idée à MyIA. Dès qu'il veut noter ou écrire,
      il part répondre aux trois questions sur la page d'inscription du site, qui le ramène à l'écran d'où il vient. */
-  var READS = /^(session|me|deck|news|pile|pile\/fit|papers|saved|summary|links\/[0-9a-f]{24}\/brief|welcome|topics|feedback)(\?|$)/;
+  var READS = /^(session|me|deck|news|pile|pile\/fit|papers|saved|summary|links\/[0-9a-f]{24}\/brief|welcome|topics|feedback|myia\/[a-z]+)(\?|$)/;
   function askWho() {
     try { sessionStorage.setItem('opidia-ask', '1'); sessionStorage.setItem('opidia-back', location.hash); } catch (err) {}
     location.href = 'index.html#sign-up';
@@ -491,6 +494,12 @@
 
   /* La Une des communautés (server/communautes.py) a sa page, communautes.html. COMM dit si elle est ouverte ; sinon, rien n'en parle ici. */
   var COMM = false;
+  /* MyIA (server/myia.py) a son écran dans myia.js. MYIA reste vide tant qu'elle n'est pas ouverte : l'onglet montre alors l'aperçu (apercu.js). */
+  var MYIA = null;
+  function myiaStart() {
+    MYIA = OpidiaMyIA({ lang: function () { return LANG; }, shelf: function () { return ME.shelf; }, api: api, esc: esc, num: num, pct: pct, ago: ago, popup: popup, note: note, toast: toast, oops: oops, tip: tipButton, points: points, picker: picker, icon: icon, theme: function (k) { return t('th-' + k); } });
+    Object.assign(ACTS, MYIA.acts);
+  }
   function quit(next) { try { sessionStorage.removeItem('opidia-groupe'); } catch (err) {} location.href = next; }          /* en sortant du compte, l'invitation gardée par l'onglet s'efface */
 
   var toastTimer;
@@ -935,7 +944,7 @@
     } catch (err) { SKIP_OK = false; }
   }
   function skipStart() { SKIP = skipRead(); skipKeep(); }
-  function skipForget(leaving) { SKIP = {}; try { localStorage.removeItem(skipKey()); if (leaving) localStorage.removeItem(flowKey()); } catch (err) {} }          /* leaving : on se déconnecte, ou le compte est supprimé */
+  function skipForget(leaving) { SKIP = {}; if (leaving && MYIA) MYIA.forget(); try { localStorage.removeItem(skipKey()); if (leaving) localStorage.removeItem(flowKey()); } catch (err) {} }          /* leaving : on se déconnecte, ou le compte est supprimé */
   function skipCount() { return Object.keys(SKIP).length; }
   /* Où en est la suite de « Mes centres d'intérêt ». Comme les cartes passées : dans ce navigateur, pour ce compte, et effacé avec elles.
      draw : un nombre tiré au hasard ici, qui sert à tirer les découvertes. at : pour chaque vue, l'état reçu avec la dernière carte notée ou passée ; le serveur
@@ -1966,7 +1975,7 @@
   function viewSettings() {
     return Promise.all([api('GET', 'pile'), api('GET', 'papers')]).then(function (d) {
       PILE = d[0]; PAPERS = d[1];
-      return toMore() + '<h1 class="h" tabindex="-1">' + t('settings') + '</h1><section class="card set" id="pile">' + pileHTML() + '</section><section class="card set" id="papers">' + papersHTML() + '</section>' + OpidiaPreview.settings(LANG, ME.town && ME.town.name, infoButton);
+      return toMore() + '<h1 class="h" tabindex="-1">' + t('settings') + '</h1><section class="card set" id="pile">' + pileHTML() + '</section><section class="card set" id="papers">' + papersHTML() + '</section>' + (MYIA ? '<section class="card set"><div class="set-h"><h2>' + t('ai') + '</h2></div><p class="mut small">' + t('mi_sub') + '</p><div class="go"><a class="btn quiet" href="#reco/reglages">' + t('mi_go') + '</a></div></section>' : '') + OpidiaPreview.settings(LANG, ME.town && ME.town.name, infoButton, !!MYIA);
     });
   }
   /* Ce que fait chaque ordre des cartes. Ce qu'aucun ne regarde (pl_how) est derrière le « i » du réglage entier. */
@@ -2308,7 +2317,7 @@
     lab: function (d) {
       var fresh = d.decisions.filter(function (x) { return x.state === 'done'; }), ai = d.themes.filter(function (x) { return x.id === 'ai'; })[0].questions[0];
       return '<p class="mut small">' + t('fab_lab_s') + '</p>' + (fresh.length ? '<h2 class="h">' + t('fab_lab_new') + '</h2><ul class="fab-l">' + fresh.map(fabRow).join('') + '</ul>' : '') +
-        '<div class="card fab-c">' + (fresh.length ? '' : '<p><b>' + t('fab_lab_1') + '</b></p>') + '<p>' + t('fab_lab_2') + '</p><div class="go"><a class="btn quiet" href="#reco">' + t('fab_lab_go') + '</a>' + (ai ? '<a class="btn quiet" href="#fabrique/' + ai.id + '">' + t('fab_lab_q') + '</a>' : '') + '</div></div>';
+        '<div class="card fab-c">' + '<p><b>' + t(MYIA ? 'fab_lab_3' : 'fab_lab_1') + '</b></p>' + '<p>' + t(MYIA ? 'fab_lab_4' : 'fab_lab_2') + '</p><div class="go"><a class="btn' + (MYIA ? '' : ' quiet') + '" href="#reco">' + t(MYIA ? 'fab_lab_try' : 'fab_lab_go') + '</a>' + (ai ? '<a class="btn quiet" href="#fabrique/' + ai.id + '">' + t('fab_lab_q') + '</a>' : '') + '</div></div>';
     },
     decisions: function (d) {
       return '<p class="mut small">' + t('fab_decisions_s') + '</p>' + (d.follows.n ? '<p class="fab-f"><b>' + t('fab_follow_1', num(d.follows.yes), num(d.follows.n)) + '</b><span class="fab-fb" aria-hidden="true">' + Array(d.follows.n).fill(0).slice(0, 40).map(function (x, i) { return '<i' + (i < d.follows.yes ? ' class="yes"' : '') + '></i>'; }).join('') + '</span></p>' : '') +
@@ -2411,7 +2420,7 @@
     if (name === 'news' && arg) { if (FEED[arg]) S.news = arg; history.replaceState(null, '', '#news'); hash = name; arg = ''; }          /* « #news/mine » : un lien de la page des communautés, qui ouvre ce fil */
     views = {
       rate: viewRate, rank: (!arg || STR[arg]) && (!parts[2] || ROLE_HOME[parts[2]] === arg) && viewRank, hot: (!arg || STR[arg]) && viewHot, feed: viewFeed, news: viewNews, blog: arg ? /^[0-9a-f]{24}$/.test(arg) && viewBlog : viewBlogs, me: function () { return ME.complete ? viewProfile(ME.pseudo) : viewReader(); }, search: viewSearch, more: viewMore, saved: viewSaved, heat: viewHeat,
-      reco: function () { return Promise.resolve(OpidiaPreview.reco(LANG)); },
+      reco: MYIA ? MYIA.view : !arg && function () { return Promise.resolve(OpidiaPreview.reco(LANG)); },
       polls: function () { return Promise.resolve(toMore() + OpidiaPreview.asks(LANG, 'polls')); }, town: function () { return Promise.resolve(toMore() + OpidiaPreview.asks(LANG, 'town', townBox())); },
       settings: viewSettings, feedback: viewFeedback, fabrique: arg ? (THEMES.hasOwnProperty(arg) ? viewFabTheme : /^[0-9a-f]{24}$/.test(arg) && viewFabItem) : viewFab,
       topic: /^Q\d+$/.test(arg) && viewTopic, link: /^[0-9a-f]{24}$/.test(arg) && viewLink, u: arg && function (p) { return viewProfile(decodeURIComponent(p)); }
@@ -2444,6 +2453,7 @@
       if (name === 'search') find();
       if (name === 'rate') drawDeck();
       if (name === 'hot' || name === 'heat') drawHot();
+      if (name === 'reco' && MYIA) MYIA.after();
       document.title = (name === 'topic' ? topic.title : ((main.querySelector('h1') || {}).textContent || 'Opidia').replace('\u2060', '')) + ' · Opidia';
       if (moved) { window.scrollTo(0, /^(rank|hot|feed|news|reco|search)$/.test(name) || hash === 'blog' ? top : 0); if (started) (name === 'search' && !S.q ? $('q') : main).focus({ preventScroll: true }); }
       started = true;
@@ -3235,6 +3245,7 @@
       PHASE = d.phase || 'test'; COMM = !!d.communautes;
       if (!d.account || (!d.account.complete && PHASE === 'test')) { location.replace('index.html#sign-up'); return; }
       ME = d.account;
+      if (d.myia && window.OpidiaMyIA) myiaStart();
       skipStart(); flowStart(); FAB = d.fabrique || 0; AI = +d.ai || 0; savedSet(d.saved || []); tabs(); setBalance(d.balance);
       ACTS.retry = function () { render(); };
       render();

@@ -126,18 +126,18 @@
     }).join('') + '</ul><p class="pv-foot">' + L(['Votre réponse reste secrète. Seul le résultat de tous est partagé.', 'Your answer stays secret. Only the overall result is shared.']) + '</p>';
   }
   /* Sous les vrais réglages (app.js : les cartes à noter, les journaux) : ce qui viendra ensuite. Chaque réglage a son cadre, son titre et son « i »
-     (info : le bouton que dessine app.js). */
-  function settings(lang, town, info) {
+     (info : le bouton que dessine app.js). open : MyIA est ouverte ; la ville, le budget et les sorties se règlent alors chez elle (myia.js). */
+  function settings(lang, town, info, open) {
     var m = maker(lang === 'fr' ? 0 : 1, 'settings'), L = m.L;
     function card(key, title, body) { return '<section class="card set soon"><div class="set-h"><h2>' + L(title) + '</h2>' + info(key) + '</div>' + body + '</section>'; }
     return '<div class="pv-h"><h2 class="h">' + L(['Bientôt', 'Coming soon']) + '</h2><span class="tag">' + L(['Aperçu', 'Preview']) + '</span></div><p class="sub">' + L(['Voici ce que vous pourrez régler ensuite. Ici, rien ne change encore.', 'This is what you will be able to set next. Nothing changes here yet.']) + '</p>' +
       card('feed', ['Mon fil', 'My feed'], m.slide(['Opinions opposées aux miennes', 'Opinions opposite to mine'], 20) + m.slide(['Publications hors de mes catégories', 'Posts outside my categories'], 10)) +
-      card('reco', ['Mes recommandations', 'My recommendations'], '<p class="sub">' + L(['Ma ville', 'My city']) + '</p>' + m.chips(town ? [town] : ['Paris', 'Lyon', 'Marseille'], [0]) +
+      card(open ? 'reco2' : 'reco', ['Mes recommandations', 'My recommendations'], (open ? '' : '<p class="sub">' + L(['Ma ville', 'My city']) + '</p>' + m.chips(town ? [town] : ['Paris', 'Lyon', 'Marseille'], [0])) +
         '<p class="sub">' + L(['Où je regarde films et séries', 'Where I watch films and series']) + '</p>' + m.chips(SCREENS, [0, 1]) +
-        '<p class="sub">' + L(['Mon budget', 'My budget']) + '</p>' + m.chips(BUDGETS, [0, 1, 2]) +
+        (open ? '' : '<p class="sub">' + L(['Mon budget', 'My budget']) + '</p>' + m.chips(BUDGETS, [0, 1, 2])) +
         '<p class="sub">' + L(["Qui j'aimerais croiser", 'The people I would like to meet']) + '</p>' + m.chips(CROWD, [0]) +
         '<p class="sub">' + L(['Votre IA se sert de vos opinions pour cela seulement si vous le demandez. Personne ne voit qui pense quoi.', 'Your AI uses your opinions for this only if you ask it to. Nobody sees who thinks what.']) + '</p>' +
-        '<p class="sub">' + L(['Mes sorties', 'My outings']) + '</p>' + m.chips(GO, [0, 1, 2]) + m.slide(['Différent de mes goûts habituels', 'Different from my usual tastes'], 15));
+        (open ? '' : '<p class="sub">' + L(['Mes sorties', 'My outings']) + '</p>' + m.chips(GO, [0, 1, 2]) + m.slide(['Différent de mes goûts habituels', 'Different from my usual tastes'], 15)));
   }
   window.OpidiaPreview = { reco: reco, asks: asks, settings: settings };
 })();

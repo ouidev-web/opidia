@@ -44,6 +44,13 @@ Collections :
   fabrique_checks  pour une proposition mise en place, la réponse d'un compte : est-ce bien ce qui avait été décidé ?
   groupes, groupes_…  la Une des communautés, si elle est ouverte. Un membre y a un code par groupe, jamais son compte
              (server/communautes.py)
+  myia_memory  pour un membre qui a donné un accord à MyIA ou changé un réglage : ses accords et leur date, son réglage, et, s'il l'a
+             demandé, ce que MyIA doit retenir (ce qu'il a déjà vu, ce qu'il a aimé). Tout éteindre efface la ligne (server/myia.py)
+  myia_offers, myia_edges, myia_vectors, myia_state  les fiches publiques de l'agenda de Paris, ce que l'IA y a lu, et l'état des
+             relectures. Personne n'y figure
+  myia_models  « ceux qui aiment X aiment aussi Z » : une liste par goût, tirée des goûts réunis des membres qui l'ont accepté. Ni compte,
+             ni pseudonyme, ni combien de personnes
+  myia_counts  combien de demandes, d'idées montrées et de retours par jour, en tout. Pas de qui
   limits     compteurs contre les abus, effacés tout seuls
 
 Le champ `turn`, sur un sujet, un article, un commentaire, un texte long ou une ligne de standings : le numéro

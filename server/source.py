@@ -32,6 +32,13 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("medias.py", "les médias dont on peut partager un article"),
     ("communautes.py", "la Une des communautés : ce qui est gardé, et ce qui ne relie pas un compte à un groupe"),
     ("fabrique.py", "la Fabrique : les questions par thème, les propositions, leurs notes, et les réponses de l'équipe"),
+    ("myia.py", "MyIA : ce qu'elle lit d'une personne avec son accord, ses réponses, et ce qu'elle garde"),
+    ("conseil.py", "le calcul de MyIA : les limites, le score, les trois places, et la raison de chacune"),
+    ("reperes.py", "ce qui relie un goût à une sortie, et les pages où une note n'est pas un goût"),
+    ("sorties.py", "l'agenda de la Ville de Paris : ce qui en est lu, vérifié et gardé"),
+    ("ecoute.py", "les livres lus à écouter"),
+    ("affinites.py", "« ceux qui aiment X aiment aussi Z » : des goûts réunis, jamais une personne"),
+    ("myia_ia.py", "ce que l'IA lit dans une fiche publique de l'agenda, ce qu'on vérifie de sa réponse, et son budget"),
     ("standing.py", "le nombre de messages permis à chacun, les voix reçues, les statuts"),
     ("app.py", "toutes les demandes que le serveur accepte (la liste est à la fin)"),
     ("passkey.py", "la clé d'accès"),
@@ -60,11 +67,13 @@ des fichiers du serveur, chaque fois qu'une version est préparée. Personne ne 
 
 CE QU'IL N'Y A PAS ICI
 - Le code des pages. Le navigateur le reçoit tel quel, et chacun peut l'ouvrir : /index.html, /app.html,
-  /app/app.js, /app/apercu.js, /communautes.html, /app/communautes.js et /admin.html, à l'adresse du site.
+  /app/app.js, /app/apercu.js, /app/myia.js, /communautes.html, /app/communautes.js et /admin.html, à l'adresse du site.
 - Les valeurs secrètes : l'adresse de la base, la clé qui protège les connexions et la clé de l'équipe.
 - La liste des sujets proposés au départ, celle des thèmes (themes.json), celle des médias (l'app la montre), les
-  liens entre pages Wikipédia (clickstream.json), les fiches Wikidata des pays (wd_countries.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
-- Ce qui n'est pas encore construit : la vérification d'identité, le réglage de l'onglet « Opinion », et MyIA.
+  liens entre pages Wikipédia (clickstream.json), les fiches Wikidata des pays (wd_countries.json), les repères de MyIA (reperes.txt, musique.json et
+  ecoute.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
+- Ce qui n'est pas encore construit : la vérification d'identité, le réglage de l'onglet « Opinion », et les conseils de MyIA autres que
+  sortir à Paris et écouter. MyIA est à l'essai : elle ne répond qu'aux pionniers (is_open, dans myia.py).
 
 OÙ CHERCHER
 - Ce qui est gardé sur une personne : db.py (la liste, en haut), new, set_identity et set_town
@@ -78,6 +87,8 @@ OÙ CHERCHER
 - Ce qui choisit les cartes à noter : deck dans pile.py, propose dans priorites.py pour les centres d'intérêt, et near dans clickstream.py.
 - Ce qui fait l'ordre de la Une : front et score dans une.py, puis links, push et _refresh_score dans posts.py.
 - Ce qui choisit les articles de « Pour vous », et ce qu'il lit de vos gestes si vous l'avez permis : order et _signals dans pour_vous.py.
+- Ce que MyIA lit de vous, si vous l'avez permis, et rien d'autre : _own dans myia.py. Ce qu'elle garde : _keep dans myia.py. Comment elle
+  choisit : le début de conseil.py, puis rank, choose et explain.
 - Ce que garde la Une des communautés, et pourquoi la base ne dit pas quel compte est dans quel groupe : le début de communautes.py, puis
   code dans communautes.py.
 - Le nombre de messages permis à chacun : LEVELS dans standing.py.
@@ -94,7 +105,8 @@ LES SEPT PILIERS, ET OÙ LES LIRE
 4. Le droit à l'anonymat : accounts.py et passkey.py. Le contrôle d'identité et sa séparation des avis ne sont pas construits.
 5. La souveraineté cognitive : front dans une.py, links et _refresh_score dans posts.py, LEVELS dans standing.py. Le fil de
    presse que chacun règle : pour_vous.py. Le même réglage pour l'onglet « Opinion » n'est pas construit.
-6. Une intelligence à soi : MyIA n'est pas construite. L'IA appelée par ia.py range les pages et résume des commentaires.
+6. Une intelligence à soi : myia.py et conseil.py, pour sortir à Paris et pour écouter. Ses autres conseils ne sont pas construits. L'IA d'un
+   fournisseur, appelée par ia.py et myia_ia.py, lit des textes publics : elle ne reçoit ni vos goûts, ni vos demandes à MyIA.
 7. Le droit de vérifier : ce fichier, version.py, et version dans app.py.
 
 LE LIEN AVEC LES TEXTES FONDATEURS

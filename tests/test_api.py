@@ -55,7 +55,7 @@ def setUpModule():
 def empty_base(db):
     """Une base vide pour chaque test. Refaire tous les index à chaque fois est long : on vide les collections.
     Si le test d'avant a touché aux index, la base entière est refaite."""
-    from server import communautes
+    from server import communautes, myia
     base = db.database()
     assert base.name == "opidia_tests", base.name
 
@@ -67,6 +67,7 @@ def empty_base(db):
         db.client().drop_database("opidia_tests")
         db.ensure_indexes(base)
         communautes.prepare(base)
+        myia.prepare(base)
         MONGO["indexes"] = indexes()
         return
     for name in now:
@@ -77,9 +78,11 @@ def tearDownModule():
     if MONGO:
         from server import db
         db.client().close()
+        db._client = None               # le fichier de tests suivant a sa propre base
         MONGO["process"].terminate()
         MONGO["process"].wait(20)
         shutil.rmtree(MONGO["dir"], ignore_errors=True)
+        MONGO.clear()
 
 
 # ------------------------------------------------------- un faux Wikipédia
@@ -3668,7 +3671,8 @@ class Delivery(unittest.TestCase):
                 if path.endswith((".py", ".js", ".css", ".html", ".md", ".txt")):
                     with open(path, encoding="utf-8") as handle:
                         found += ["%s:%d" % (os.path.relpath(path, publier.ROOT), n) for n, line in enumerate(handle, 1)
-                                  if said.search(line) or told.search(line) and not path.endswith(".html")]
+                                  if said.search(line) or told.search(line) and not path.endswith(".html")
+                                  and not line.startswith("  var PROMPT = ")]            # la demande à copier dans son assistant (myia.js) parle à la première personne
         self.assertEqual(found, [])
 
     def test_the_code_quotes_the_founding_texts_word_for_word(self):

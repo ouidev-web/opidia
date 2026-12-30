@@ -85,8 +85,8 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    écrit dans l'onglet, et on les commente sur leur page.
 6. **Donner ma voix** : sur le profil de quelqu'un, ou dans le menu « ⋯ » d'un commentaire. Un
    message explique, puis on confirme ou on annule.
-7. **MyIA** : un aperçu, avec des exemples de sorties (« Réserver » quand la sortie se
-   réserve, « Proposer » à ses amis).
+7. **MyIA** : à l'essai chez les pionniers, elle propose jusqu'à trois vraies idées, pour sortir à Paris ou écouter un
+   livre : voir « MyIA », plus bas. Pour les autres, l'écran est un aperçu avec des exemples de sorties.
 8. **Autre**, l'icône « ⋯ » en haut à droite : votre **profil** (votre compte et votre solde),
    la **langue**, et trois aperçus : **Sondages** (une entreprise ou une institution demande un
    avis), **Ma commune** (une commune décide avec ses habitants) et **Réglages**. Tout ce qu'on
@@ -106,7 +106,7 @@ compte. On ne peut pas pousser ▲ ce qu'on a publié soi-même.
 | Oui | Pas encore |
 |---|---|
 | Compte par code à 6 chiffres (version de test) ou par clé d'accès (pilote) | Vérification d'identité |
-| Noter de −10 à +10 presque toute page Wikipédia, en 21 langues (voir « Les pages fermées ») | IA personnelle et recommandations (aperçu seulement) |
+| Noter de −10 à +10 presque toute page Wikipédia, en 21 langues (voir « Les pages fermées ») | MyIA ouverte à tous (à l'essai chez les pionniers) |
 | Résultats : l'avis général en un mot (la médiane), le détail des notes, score pop, moyenne, par sexe, âge et nationalité | Réglages (aperçu seulement) |
 | Commentaires, réponses, ▲ et ▼, signalements | Suivre quelqu'un |
 | Solde de commentaires, d'articles et de textes longs, « Donner ma voix », statuts Membre, Voice et Big Voice | Les autres règles de `PROPOSITION-REGLES.md` |
@@ -303,6 +303,36 @@ L'écran « La Fabrique d'Opidia » est dans « Autre » (`app.html#fabrique`). 
 - Un point vert sur la pastille « Autre » et une ligne au-dessus des cartes disent ce qui a bougé depuis la dernière visite.
 - Sur le site, la page de la Fabrique (`#pioneers`) dit combien de places de pionnier il reste.
 
+## MyIA
+
+Jusqu'à trois idées pour sortir à Paris ou écouter un livre, une raison pour chacune, et une correction immédiate.
+**Ouverte aux pionniers.** `OPIDIA_MYIA=oui` l'ouvre à tout le monde, `OPIDIA_MYIA=non` la ferme. Pour les autres, l'écran montre
+des exemples et l'API répond « Adresse inconnue », sauf `GET /api/myia` : d'où viennent les idées, et où en est la lecture de l'agenda.
+
+L'essayer sur un Mac : `OPIDIA_MYIA=oui python3 run.py`, puis « MyIA ». La première demande lit l'agenda de Paris : une quinzaine de secondes.
+
+- **D'où viennent les idées.** L'agenda « Que faire à Paris ? » de la Ville de Paris (licence ODbL), relu toutes les six heures, et les livres
+  audio en français de LibriVox (domaine public). Les droits de chaque source sont écrits dans `sorties.SOURCES`, et le code les lit : un droit
+  absent coupe l'usage. Aucune image n'est prise.
+- **Ce que MyIA lit d'une personne.** Rien sans son accord. Quatre accords séparés, éteints au départ : ses notes de culture, ses ▲ sur des
+  articles de culture, ses retours, l'ajout de ses goûts à des totaux communs. Jamais la politique, la société, la religion ni la santé.
+- **Ce que MyIA n'écrit jamais.** Une note, un ▲, un commentaire. Rien ici ne change un résultat d'Opidia ni la Une.
+- **Comment elle choisit.** Le barème est en tête de `server/conseil.py`, avec sa version. Les limites (jour, prix, âge, distance) écartent ; les
+  goûts et les envies classent. Deux façons de choisir, au choix de chacun : « Simple » (le barème seul) et « Renforcé » (dix règles de plus).
+  Une raison n'est donnée que si, sans elle, l'idée n'aurait pas été là : le calcul est refait sans elle.
+- **Ce que d'autres ont aimé** (`server/affinites.py`). Deux canaux, jamais additionnés, qui ne peuvent proposer que la troisième idée :
+  - la musique, pour qui aime un artiste : « Souvent écoutés par les mêmes personnes : Miles Davis et Bill Evans ». Elle vient d'écoutes publiques,
+    ListenBrainz (licence CC0). `server/musique.json` ne garde que des listes d'artistes, dans l'ordre : aucun nombre, rien sur un auditeur ;
+  - les goûts réunis des membres qui l'ont accepté, à l'essai : ils sont calculés, ils ne changent aucune idée.
+- **L'IA** (`server/myia_ia.py`) ne lit que des fiches publiques de sorties, avec un plafond de 1 dollar par mois réservé avant chaque envoi.
+  Coupée, MyIA continue. Aucun goût, aucune demande ne sort des serveurs d'Opidia.
+- **La séance vit dans le navigateur.** Il renvoie à chaque demande les gestes de la séance ; le serveur refait le calcul et n'en garde rien. Rien de
+  personnel dans une adresse. Le journal d'une panne dit où, jamais avec quoi (`app._trace`).
+- **Mesurer** : `python3 tools/myia_mesure.py` compare les façons de choisir sur le vrai agenda et 300 personnes inventées. Cela dit si une idée
+  convenait et si les goûts sont servis, pas si quelqu'un en a été content. Pour cela, `myia_counts` garde des totaux par jour, sans compte.
+  Pour la musique, `tools/musique.py --mesure` compare sur 1 709 vrais auditeurs, dont on cache une partie des favoris : à partir de trois artistes
+  aimés, un autre de leurs favoris est dans les trois premiers proposés 58 fois sur 100, contre 47 en proposant les plus aimés de tous.
+
 ## Le suivi (portail admin)
 
 L'adresse : `/admin.html` (sur ton Mac : http://localhost:8787/admin.html). On y entre avec la clé de l'équipe :
@@ -339,6 +369,14 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/communautes.py`, `web/communautes.html`, `web/app/communautes.js` | La Une des communautés : le serveur et sa page. `tools/communautes.py` : les signalements, pour l'équipe |
 | `server/medias.py`, `server/medias.txt` | Les médias dont on peut partager un article, et ce qui distingue un article d'un accueil. La liste est fabriquée par `tools/medias.py` à partir d'un tableau `.xlsx` et de `tools/medias_ajouts.txt` |
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
+| `server/myia.py`, `web/app/myia.js`, `web/app/myia.css` | MyIA : les accords, les adresses `/api/myia…`, ce qui est gardé ; et l'écran |
+| `server/conseil.py` | Le calcul de MyIA : d'un catalogue et de quelques goûts à trois idées. Ni base, ni réseau, ni compte |
+| `server/sorties.py`, `server/ecoute.py`, `server/ecoute.json` | Ses deux catalogues : l'agenda de la Ville de Paris, et les livres audio (fabriqué par `tools/ecoute.py`) |
+| `server/reperes.py`, `server/reperes.txt` | Le lexique des goûts : par quels mots, quels noms et quelles pages une sortie touche un goût. `tools/reperes.py` écrit les numéros Wikidata |
+| `server/affinites.py`, `server/musique.json` | Les associations entre goûts : EASE et la ressemblance, réunis par leurs rangs, et le retrait |
+| `tools/musique.py`, `tools/parquet.py` | Fabrique `server/musique.json` : le genre des artistes et leurs proches. Le second lit le format des fichiers de ListenBrainz |
+| `server/myia_ia.py` | Ce que l'IA lit dans les fiches publiques, la preuve exigée, le budget |
+| `tools/myia_mesure.py` | Compare les façons de choisir de MyIA |
 | `server/fabrique.py` | La Fabrique : les cinq axes, les questions, les discussions, les propositions et leurs notes, les décisions et les coulisses |
 | `server/admin.py` | Le suivi de l'équipe (`/admin.html`) : la clé, les totaux, les messages de « Votre avis sur Opidia » |
 | `server/press.py`, `server/vignettes.py` | Titre et photo d'un article, lus chez le journal, sans jamais ouvrir une machine du réseau privé ; `vignettes.py` : toutes les façons dont un journal les annonce (`og:`, `twitter:`, `image_src`, JSON-LD) |
@@ -363,7 +401,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `tools/manifeste_ppt.py`, `tools/manifeste_word.py` | Sortent le manifeste installé en fichiers modifiables, dans `manifeste-modifiable/` : PowerPoint (texte court, puis texte long), Word et texte brut. Des copies : les modifier ne change pas le site. Ils lisent la forme de la version du 20 décembre (20 passages) : sur le document d'aujourd'hui ils s'arrêtent sans rien écrire, à adapter |
 | `web/preuves.html` | « Architecture et preuves » : où en est Opidia, pilier par pilier (la phrase de chaque pilier est celle de `piliers.html`, un essai le vérifie). Une page simple, en français, écrite à la main pour être lue par tous, IA comprises. À tenir à jour à chaque étape, avec la date sous le titre |
 | `web/admin.html` | Le portail de suivi. Aucun lien n'y mène : on tape l'adresse. Sans la clé, il est vide |
-| `web/app.html`, `web/app/` | La web app. `fil.css` : les onglets de la Une et la carte d'un article, communs à l'app et à la page des communautés. `apercu.js` : les aperçus, MyIA et une partie d'Autre (Sondages, Ma commune, Réglages), sans aucune donnée réelle |
+| `web/app.html`, `web/app/` | La web app. `fil.css` : les onglets de la Une et la carte d'un article, communs à l'app et à la page des communautés. `apercu.js` : les aperçus, MyIA tant qu'elle est fermée et une partie d'Autre (Sondages, Ma commune, Réglages), sans aucune donnée réelle |
 | `tools/sim_photos.py`, `tools/site_schemas.py` | Photos du simulateur, schémas des pages de pilier |
 | `tools/ouvrir_pilote.py` | Le jour où le pilote ouvre : montre, puis efface sur confirmation, tout ce que la version de test a laissé. Les sujets restent, à zéro note |
 | `tests/` | `python3 -m unittest discover tests` : une vraie base MongoDB, un faux Wikipédia |
@@ -451,6 +489,11 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.01.21 (30 décembre 2026) ouvre MyIA aux pionniers : sortir à Paris et écouter un livre (voir « MyIA » ; `server/myia.py`, `conseil.py`, `sorties.py`,
+`ecoute.py`, `reperes.py`, `affinites.py`, `myia_ia.py`, `web/app/myia.js` et `myia.css`). Elle ne lit rien sans accord, n'écrit dans aucun résultat, et dit la raison de
+chaque idée. La base gagne six collections `myia_…`, décrites en haut de `server/db.py` ; aucune autre ne change. L'accueil, les preuves, les conditions et la
+confidentialité disent où elle en est. Dans Safari, les boutons perdent la marge de 2 pixels qui les décalait du texte (`web/app/app.css`).
 
 La version 2027.01.19 (30 décembre 2026) raccourcit l'inscription (`web/index.html`) et rien d'autre : une ligne par phase, « Créer un compte », « Se connecter »
 et le bouton de la clé sans défiler sur un téléphone courant. Deux « En savoir plus » ouvrent chacun une petite fenêtre (`<dialog class="mini-w">`) : les trois
@@ -560,6 +603,7 @@ comptées. Quand la règle change, monter `categories.VERSION` : les pages déj�
 | Variable | Rôle |
 |---|---|
 | `OPIDIA_AI_KEY` | Facultatif. La clé de l'IA (OpenAI), pour ranger les nouvelles pages (personnalités et sujets) pour « En bref » et pour les thèmes des articles. Sans elle, rien n'est envoyé et le bouton « En bref » ne paraît pas : les pages du catalogue de départ sont déjà rangées (`server/seed.json`), les nouvelles gardent leur grande catégorie. Sur ce Mac : le fichier `data/cle-openai.txt` |
+| `OPIDIA_MYIA` | Facultatif. `oui` ouvre MyIA à tout le monde, `non` la ferme. Sans réglage, elle répond aux pionniers |
 | `OPIDIA_AI_MODEL` | Facultatif. Le modèle : `gpt-6-luna` sans réglage |
 | `OPIDIA_AI_PER_DAY` | Facultatif. Le nombre de demandes à l'IA en un jour, au plus (pages, résumés, titres) : `2000` sans réglage. Au-delà, les nouvelles pages sont rangées sans elle jusqu'au lendemain |
 
