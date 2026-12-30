@@ -34,7 +34,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&amp;family=Libre+Bodoni:wght@700&amp;display=swap" rel="stylesheet">
 <style>
 :root{
-  /* Layout: the home page opens on the name, the signature and a search among the sample topics and on Wikipedia. Under it, five questions that unfold, then the simulator: a phone frame holding a preview of the app, with the four tabs of the app after sign-up and a search on Wikipedia. The seven pillars have a page that lists them, and each pillar opens an article page with an infobox. A sample topic has a page too. The main trends (a board of tables by category), the story, the team, the questions and the terms each open as a page, from the footer. The page exists in English and in French, in light and in dark. Ink on paper, and one quiet green for the links and the answers; green and red are kept for up and down. */
+  /* Layout: the home page opens on the name, the signature and a search among the sample topics and on Wikipedia. Under it, five questions that unfold, and nothing else. The simulator is a page: a phone frame holding a preview of the app. The seven pillars have a page that lists them, and each pillar opens an article page with an infobox. A sample topic has a page too. A group's front page, the Workshop, the pilot, the main trends (a board of tables by category), the story, the team, the questions and the terms each open as a page, from the footer. The page exists in English and in French, in light and in dark. Ink on paper, and one quiet green for the links and the answers; green and red are kept for up and down. */
   --paper:#fbfaf7; --ink:#1d211e; --body:#393e39; --muted:#656b65; --rule:#dedfd9; --panel:#f1f1ec; --field:#fff; --edge:#d1d4ce; --tone:#345e50; --hover:#eef1ec; --bezel:#1f1c18;
   --up:#12784a; --down:#c0271c; --flash:#fff1bf;
   --s1:#b0aba2; --s2:#8b867d; --s3:#68635b; --s4:#46423c; --s5:#1f1c18; /* chart tones, light to dark */
@@ -148,12 +148,6 @@ body[data-view="home"] .home-link{display:none}
 /* a small label above a title */
 .kicker,.intro .kicker{margin:0 0 1.3em;font:600 .72rem/1.5 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--tone)}
 /* one question on the left, what to do about it on the right; one column on a phone, the button always in sight */
-.starter{width:min(calc(100% - 2*var(--pad)),65rem);display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:7%;align-items:start;margin:0 auto;padding:clamp(56px,6vw,92px) 0;border-top:1px solid var(--rule)}
-.starter h2{font:400 clamp(1.85rem,3.1vw,2.6rem)/1.12 var(--serif);letter-spacing:-.03em;text-wrap:balance;outline:none}
-.starter-do>p{margin:0 0 1.3em;font-size:1.05rem;line-height:1.56;color:var(--body);text-wrap:pretty}
-.starter .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.5em 1.45em}
-.starter .help{margin-top:.7em}
-@media (max-width:820px){.starter{grid-template-columns:minmax(0,1fr);gap:20px;width:min(calc(100% - 2*var(--pad)),40rem)}}
 .read,.return{display:inline-flex;min-height:44px;color:var(--tone);gap:9px;font-size:.94rem;font-weight:500}
 .read:hover,.return:hover{text-decoration:underline}
 .read small{font-size:.86em;font-weight:400;color:var(--muted)}
@@ -214,11 +208,12 @@ html[lang="fr"] .en-only{display:none}
 .tp-photo img{display:block;width:auto;height:auto;max-width:210px;max-height:230px;border-radius:3px}
 #entry .tp-src{margin:26px 0 0;color:var(--muted);font-size:.88rem}
 .entry-actions{justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:30px}
-.foot{max-width:65rem;margin:auto;text-align:center;border-top:1px solid var(--rule);padding:36px 22px 42px;color:var(--muted)}
-.foot-nav{display:flex;justify-content:center;gap:6px 24px;flex-wrap:wrap;margin-bottom:22px}
-.foot-nav a{text-decoration:none;min-height:36px;display:flex;align-items:center}
+.foot{width:min(calc(100% - 2*var(--pad)),65rem);margin:auto;border-top:1px solid var(--rule);padding:36px 0 42px;color:var(--muted)}
+.foot-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px;margin-bottom:30px}
+.foot-nav h2{margin:0 0 6px;color:var(--ink);font:600 .875rem/1.4 var(--sans)}
+.foot-nav a{text-decoration:none;min-height:36px;display:flex;align-items:center;line-height:1.35}
 .foot-nav a:hover{text-decoration:underline}
-.foot p{font-size:.8125rem;margin:.5em auto;line-height:1.6;text-wrap:balance}
+.foot p{font-size:.8125rem;margin:.5em 0;line-height:1.6;text-wrap:pretty}
 @media (max-width:820px) {
  #questions{--question:1.48rem;grid-template-columns:minmax(0,1fr);gap:32px;width:min(calc(100% - 2*var(--pad)),40rem)}
  .intro h2{max-width:100%}
@@ -260,9 +255,8 @@ html[lang="fr"] .en-only{display:none}
  .hints{font-size:.82rem;gap:0 9px;margin-top:9px}
  .hints .brk{flex-basis:100%;height:0;overflow:hidden}      /* four examples: two lines of two on a phone */
  .further{padding:14px 0 26px;font-size:.86rem}
- .foot-nav{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
- .foot,.foot p{text-align:left;text-wrap:pretty}
- .foot-nav a{min-height:44px}
+ .foot-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}
+ .foot-nav a{min-height:42px}
  .page .page-body>.lead{margin-bottom:24px}
  .page .infobox{margin-bottom:20px}
  .page .page-head h1,#entry h1{font-size:2.25rem}
@@ -297,7 +291,7 @@ html[lang="fr"] .en-only{display:none}
     <span class="live" id="pilot-on" hidden>Pilot open</span>
     <a class="join" href="#sign-up">Join</a>
   </div>
-  <nav id="navpanel" aria-label="Menu" hidden><a href="#home">Home</a><a href="#questions">Opidia in five questions</a><a href="#simulator">Simulator</a><a href="manifeste.html">The manifesto</a><a href="#pillars">Seven pillars</a><a href="#trends">Main trends · Demo</a><a href="#story">Our story</a></nav>
+  <nav id="navpanel" aria-label="Menu" hidden><a href="#home">Home</a><a href="#questions">Opidia in five questions</a><a href="#group-front" data-groups hidden>Your group's front page</a><a href="#simulator">Simulator</a><a href="manifeste.html">The manifesto</a><a href="#pillars">Seven pillars</a><a href="#trends">Main trends · Demo</a><a href="#story">Our story</a></nav>
 </header>
 
 <main id="home" class="view">
@@ -318,19 +312,6 @@ html[lang="fr"] .en-only{display:none}
     <nav class="hints" aria-label="Example searches"><a href="#topic-w.en.Parcoursup">Parcoursup</a><i aria-hidden="true">·</i><a href="#topic-np" data-t="hint.np">Nuclear power</a><i aria-hidden="true" class="brk">·</i><a href="#topic-bf" data-t="hint.bf">Bullfighting</a><i aria-hidden="true">·</i><a href="#topic-w.fr.Olivier_Truchot">Olivier Truchot</a></nav>
   </div>
   <a class="further" href="#questions"><span>Opidia in five questions</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></a>
-</section>
-
-<!-- A group's front page, right after the search: one article is enough to start. Shown when the communities are open (/api/version says so). -->
-<section id="group-front" class="starter" aria-labelledby="gf-t" hidden>
-  <div class="starter-ask">
-    <p class="kicker">Your group's front page</p>
-    <h2 id="gf-t">Your group shared ten articles. You only have time to read one. Which one?</h2>
-  </div>
-  <div class="starter-do">
-    <p>Paste the link to a first article and invite your friends, your classmates or your colleagues. Everyone can suggest other reads and push up the ones that deserve the front page.</p>
-    <a class="btn" href="communautes.html">Create my group's front page</a>
-    <details class="help"><summary>How does it work?</summary><p>Your guests can open the first link without an Opidia account. A single passkey is enough to take part in all your communities.</p><p>Your group's reactions only shape its own front page. They do not change the general front page.</p></details>
-  </div>
 </section>
 
 <section id="questions" aria-labelledby="why">
@@ -376,6 +357,7 @@ html[lang="fr"] .en-only{display:none}
     <a class="read after" href="#pillars"><span>Explore the seven pillars</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
   </div>
 </section>
+</main>
 
 <style>
 .band{border-top:1px solid var(--rule);padding:52px 0 60px}
@@ -409,8 +391,8 @@ tbody tr.flash>*{background:var(--flash);transition:none}
 /* The motto runs across the whole width, above the phone and the list of screens */
 /* The slogan, then the promise in one or two short sentences */
 .motto{margin:0 auto 60px;text-align:center}
-.motto h2{font-weight:600;font-size:clamp(2rem,4.8vw,3.4rem);line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
-.motto h2 span{display:block}
+.motto h1{font-weight:600;font-size:clamp(2rem,4.8vw,3.4rem);line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
+.motto h1 span{display:block}
 .motto p{max-width:48rem;margin:.9em auto 0;color:var(--muted);font-size:clamp(1.08rem,1.7vw,1.3rem);line-height:1.45;text-wrap:balance}
 .motto .motto-2{margin-top:.5em;font-size:1rem}
 @media (min-width:721px){.motto p span{display:block}}
@@ -431,7 +413,7 @@ tbody tr.flash>*{background:var(--flash);transition:none}
 .app-more{display:grid;place-items:center;width:34px;height:34px;margin-right:-6px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
 .app-more svg{width:22px;height:22px} .app-more:hover,.app-more[aria-current]{background:var(--panel)}
 .app-search{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--rule)}
-.app-search input{flex:1;min-width:0;padding:8px 13px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);font-family:inherit;font-size:.86rem}
+.app-search input{flex:1;min-width:0;padding:8px 13px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);font-family:inherit;font-size:1rem}
 .app-top .logo{font-size:1.25rem} 
 .app-body{flex:1;overflow-y:auto;padding:12px 14px 18px}
 .app-nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--rule)}
@@ -447,11 +429,6 @@ tbody tr.flash>*{background:var(--flash);transition:none}
 .seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
 .seg.fit{grid-auto-columns:auto} .seg.fit button{padding:6px 5px}
     /* five choices: each takes the width of its word, the rest is shared */
-.fsort{position:relative;flex:none;display:inline-flex;align-items:center}
-.fsort svg{position:absolute;left:9px;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.fsort select{appearance:none;-webkit-appearance:none;margin:0;padding:5px 25px 5px 27px;border:1px solid var(--rule);border-radius:999px;background:none;color:var(--ink);font:600 .8rem var(--sans);cursor:pointer}
-.fsort select:hover{border-color:var(--ink)}
-.fsort::after{content:"";position:absolute;right:11px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);pointer-events:none}
 .hint{margin:0 0 4px;color:var(--muted);font-size:.76rem;line-height:1.35}
 .lnk{padding:0;border:0;background:none;color:var(--ink);font-size:.84rem;font-weight:600;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;cursor:pointer}
 .h5{margin:16px 0 8px;font-size:.86rem;font-weight:700;letter-spacing:-.01em} .h5:first-child{margin-top:0}
@@ -481,7 +458,7 @@ tbody tr.flash>*{background:var(--flash);transition:none}
 .meter i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1.5px var(--paper)}
 @keyframes m-in{from{opacity:0;transform:translateY(4px)}}
 /* A vote sent: the colour under the finger fills the row, a check is drawn, then it leaves on the other side */
-.row-done{position:absolute;inset:0;z-index:3;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--z);color:var(--ink);pointer-events:none;animation:rd-in-up .24s cubic-bezier(.2,.8,.3,1) both,rd-out-up .34s ease-in 1.5s forwards}
+.row-done{position:absolute;inset:0;z-index:3;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--z);color:var(--ink);pointer-events:none;animation:rd-in-up .24s cubic-bezier(.2,.8,.3,1) both,rd-out-up .28s ease-in .9s forwards}
 .row-done[data-dir="down"]{animation-name:rd-in-down,rd-out-down}
 .row-done[data-lv="2"],.row-done[data-lv="-2"]{color:var(--paper)}
 @keyframes rd-in-up{from{clip-path:inset(0 calc(100% - var(--from)) 0 0)}to{clip-path:inset(0)}}
@@ -494,7 +471,6 @@ tbody tr.flash>*{background:var(--flash);transition:none}
 @keyframes rd-draw{to{stroke-dashoffset:0}}
 .rd-t{display:flex;flex-direction:column;min-width:0;line-height:1.25}
 .rd-t b{font-size:.95rem;font-weight:800}
-.rd-t small{margin-top:1px;font-size:.7rem;font-weight:500;line-height:1.2;opacity:.9;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
 .rd-v{margin-left:auto;font-size:1.55rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;animation:rr-bump .32s ease .18s}
 @media (prefers-reduced-motion:reduce){.rd-ic circle,.rd-ic path{stroke-dashoffset:0}}
 .row-main{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 2px;border:0;background:var(--paper);color:var(--ink);font-size:inherit;text-align:left;cursor:pointer;touch-action:pan-y;transition:transform .3s cubic-bezier(.2,.9,.3,1.15)}
@@ -709,7 +685,7 @@ tbody tr.flash>*{background:var(--flash);transition:none}
 .rnote{margin:2px 0 0} .rmore{margin:0 0 4px;font-size:.8rem}
 .rfoot{margin:16px 0 0;font-size:.72rem} .rfoot+.rfoot{margin-top:4px}
 .ai-ask{display:flex;gap:6px;margin-top:11px}
-.ai-ask input{flex:1;min-width:0;height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-size:.8rem}
+.ai-ask input{flex:1;min-width:0;height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-size:1rem}
 .ai-ask input::placeholder{color:var(--muted)}
 .ai-ask button{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--paper);cursor:pointer}
 .ai-ask svg{width:16px;height:16px}
@@ -784,7 +760,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 /* Settings of the assistant */
 .set-l{display:block;margin:0 0 7px;font-weight:500}
 .set .chips{flex-wrap:wrap}
-.set select{display:block;width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);font-size:.86rem}
+.set select{display:block;width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);font-size:1rem}
 .score .big{font-size:1.45rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .avs{display:flex;margin-top:5px}
 .avs i{display:grid;place-items:center;width:22px;height:22px;margin-right:-6px;border:2px solid var(--paper);border-radius:50%;background:var(--ink);color:var(--paper);font-size:.6rem;font-weight:700;font-style:normal}
@@ -912,7 +888,8 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app .app-more:hover,.app .app-more[aria-current]{border-color:var(--muted)} .app-more .plus{display:grid;place-items:center;width:28px;height:28px} .app .app-more .plus svg{width:20px;height:20px;stroke-width:2.8} .app-left{display:inline-flex;align-items:center;gap:4px} .app .app-left svg{width:15px;height:15px}
 .app-top.has-sub .app-left{display:none} .app-top.has-sub .app-more{padding:3px}
 .app .bar{display:flex;align-items:center;gap:8px;margin:0 0 11px} .app .bar .seg{flex:none;grid-auto-columns:auto;margin:0} .app .bar .seg button{padding:7px 11px}
-.app .pick{min-width:0;max-width:100%;height:34px;margin-left:auto;padding:0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);font-size:.8rem;font-weight:600;text-overflow:ellipsis} .app .pick~.pick{margin-left:0}
+.app .pick{min-width:0;max-width:100%;height:34px;margin-left:auto;padding:0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);font-size:.8rem;font-weight:600;text-overflow:ellipsis} .app .pick~.pick{margin-left:0} .app select.pick{font-size:1rem}
+.app .pick.over{position:relative;display:inline-flex;align-items:center;justify-content:space-between} .app .over>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .app .over .chev{flex:none;width:.95em;height:.95em;margin-left:.2em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round} .app .over select{position:absolute;inset:0;overflow:hidden;width:100%;height:100%;margin:0;opacity:0;-webkit-appearance:none;appearance:none;font-size:1rem;cursor:pointer} .app .over:has(select:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .app .note-l{margin:-4px 0 9px;color:var(--muted);font-size:.76rem;line-height:1.4} .app .note-l .lnk{margin-left:3px;font-size:inherit}
 .app .back{display:inline-block;margin:0 0 9px;padding:3px 0;text-decoration:none} .app .back:hover{text-decoration:underline}
 .app .h4{margin:0 0 10px;font-size:1.15rem;font-weight:800;line-height:1.2;letter-spacing:-.02em}
@@ -922,7 +899,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 /* The ranking */
 /* The filters of the cards and of the rankings: one line that slides when it is too long */
 .app .pf-row{display:flex;gap:6px;margin:0 -14px 9px;padding:0 14px;overflow-x:auto;scrollbar-width:none} .app .pf-row::-webkit-scrollbar{display:none} .app .pf-row>*{flex:none} .app .pf-row.one{align-items:center;margin:0 -14px 9px} .app .pf-row.one .seg{grid-auto-columns:auto;margin:0} .app .pf-row.one .seg button{padding:7px 9px} .app .pf-row.one .fil-b{min-width:38px;min-height:34px;justify-content:center;padding:3px 8px} .app .pf-row.one .pick,.app .pf-row.one .pf-on{height:34px}
-.app .pf-row .pick{height:32px;max-width:9.6rem;margin:0;padding:0 5px 0 8px;border-radius:999px;font-size:.76rem;field-sizing:content} .app .pf-on{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:3px 8px 3px 11px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font-size:.76rem;font-weight:600;white-space:nowrap;cursor:pointer} .app .pf-on svg{width:13px;height:13px}
+.app .pf-row .pick{height:32px;max-width:12rem;margin:0;padding:0 5px 0 8px;border-radius:999px;font-size:.76rem} .app .pf-on{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:3px 8px 3px 11px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font-size:.76rem;font-weight:600;white-space:nowrap;cursor:pointer} .app .pf-on svg{width:13px;height:13px}
 .app .dk-go{display:flex;flex-wrap:wrap;justify-content:center;gap:7px} .app .dk-go .btn{margin:0} .app .rk-g h6{margin:8px 0 0;color:var(--muted);font-size:.76rem;font-weight:700} .app .rk-g .chips{margin:6px 0 2px} .app .rk-g .chips small{color:var(--muted);font-weight:600}
 .app .grp-sec .h5{margin:18px 0 2px;font-size:.98rem;font-weight:800} .app .grp-sec .h5 button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .app .grp-sec .h5 small{color:var(--muted);font-size:.74rem;font-weight:600;white-space:nowrap} .app .grp-sec button:hover small{color:var(--ink)}
@@ -997,7 +974,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app .rules b{display:block;font-size:.86rem;font-weight:700} .app .rules small{display:block;margin-top:1px;color:var(--muted);font-size:.74rem;line-height:1.35} .app .rules em{font-size:.76rem;font-style:normal;font-weight:700;white-space:nowrap} .app .rules+.hint{margin-top:9px}
 .app .pv-h{margin:22px 0 4px} .app .pv-h small{margin-left:4px;padding:2px 8px;border:1px solid var(--rule);border-radius:999px;color:var(--muted);font-size:.66rem;font-weight:600;letter-spacing:0;vertical-align:2px}
 .app .bal4{gap:11px 8px;margin:10px 0} .app .bal-t{width:100%;margin-top:8px} .app .bal-t th,.app .bal-t td{font-size:.72rem} .app .bal-t td{text-align:center;font-variant-numeric:tabular-nums} .app .me-k{margin:0 0 8px;padding:11px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.app .fb-t{margin:0;font-size:.88rem;line-height:1.45} .app .set-c label.h5{display:block;margin:12px 0 6px} .app .set-c textarea{display:block;width:100%;padding:9px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink);font:400 .86rem/1.4 var(--sans);resize:vertical} .app .set-c textarea+.hint{margin-top:8px}
+.app .fb-t{margin:0;font-size:.88rem;line-height:1.45} .app .set-c label.h5{display:block;margin:12px 0 6px} .app .set-c textarea{display:block;width:100%;padding:9px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink);font:400 1rem/1.4 var(--sans);resize:vertical} .app .set-c textarea+.hint{margin-top:8px}
 /* The windows, inside the phone */
 .app .app-pop{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:14px;background:rgb(0 0 0/.55)} .app .app-pop[hidden]{display:none}
 .app .pop{width:100%;max-height:100%;overflow:auto;padding:18px 17px 17px;border-radius:20px;background:var(--paper);color:var(--ink);font-size:.86rem;box-shadow:0 14px 44px rgb(0 0 0/.35);animation:sim-pop .22s cubic-bezier(.2,.8,.3,1)} .app .pop:focus{outline:none} .app .pop.still{animation:none} @keyframes sim-pop{from{opacity:0;transform:translateY(14px)}}
@@ -1016,10 +993,10 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 @media (max-width:400px){.app-top .sub-nav button{padding:7px 2px;font-size:.78rem}}
 @media (max-width:350px){.app-top .sub-nav button{padding:7px 2px;font-size:.74rem} .app .bar .seg button{padding:7px 8px} .app .poll li{grid-template-columns:4.9rem minmax(0,1fr) 2.5rem 2.1rem;gap:5px}}
 </style>
-<section id="simulator" class="band" aria-label="Simulator">
+<section id="simulator" class="view band" aria-label="Simulator" hidden>
   <div class="band-in">
     <div class="motto">
-      <h2><span>So that humans keep the last word,</span> <span>even without saying one.</span></h2>
+      <h1 tabindex="-1"><span>So that humans keep the last word,</span> <span>even without saying one.</span></h1>
       <p>Try it without an account. The topics come from Wikipedia. The figures, the comments and the news headlines are fictional. Nothing you try here changes the results of the pilot.</p>
       <p class="motto-2">MyAI is in preparation. The answers shown here are examples.</p>
     </div>
@@ -1062,39 +1039,50 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
      button opens ChatGPT with the questions in its address: that service receives them as soon as its page opens. They are the same for everyone:
      no account, no rating, no session, nothing typed here is added. For any other AI: copy, then paste. The code is code.txt, built by server/source.py. -->
 <style>
-.ask{max-width:65rem;width:calc(100% - 2*var(--pad));margin:0 auto;padding:clamp(56px,6vw,88px) 0 clamp(50px,5vw,76px);border-top:1px solid var(--rule);text-align:center}
-.ask h2{font:400 clamp(2.05rem,3.8vw,3.12rem)/1.1 var(--serif);letter-spacing:-.034em;text-wrap:balance;outline:none}
-.ask h2 span{display:block}
-.ask p{max-width:35rem;margin:1em auto 0;font-size:1.05rem;line-height:1.56;color:var(--body);text-wrap:pretty}
-.ask .ask-go{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:1.5em}
-.ask .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.5em 1.45em;font-size:1rem}
+.page-body .ask-go,.page-body .go{display:flex;flex-wrap:wrap;gap:10px;margin:1.5em 0}
+.page-body .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.5em 1.45em;font-size:1rem}
 .ask .ask-said:empty{margin:0}
-.ask .ask-said{margin-top:.7em;color:var(--tone);font-size:.94rem;font-weight:600}
-.ask details{max-width:35rem;margin:.2em auto 0}
+.ask .ask-said{color:var(--tone);font-size:.94rem;font-weight:600}
 .ask summary{display:inline-flex;align-items:center;min-height:44px;color:var(--tone);font-size:.94rem;font-weight:500;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:.24em}
 .ask summary::-webkit-details-marker{display:none}
 .ask summary:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
 .ask-text{margin-top:6px;padding:18px 20px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);text-align:left;overflow-wrap:anywhere}
 .ask .ask-text p{margin:0;font-size:.97rem}
 .ask-text ol{display:grid;gap:.35em;margin:.7em 0;padding-left:1.35em;font-size:.97rem;line-height:1.5;color:var(--body)}
-.ask .ask-limit{max-width:33rem;margin-top:1.1em;color:var(--muted);font-size:.88rem}
+.ask .page-body .ask-limit{margin-top:1.1em;color:var(--muted);font-size:.88rem}
 .ask-limit a{color:var(--tone)}
-@media (max-width:420px){.ask .ask-go{display:grid} .ask .btn{width:100%}}
 </style>
+<!-- A group's front page: one article is enough to start. The links to this page show when the communities are open (/api/version says so). -->
+<article id="group-front" class="view page" hidden>
+  <header class="page-head"><h1 tabindex="-1">Your group's front page</h1></header>
+  <div class="page-body">
+    <p class="lead">Your group shared ten articles. You only have time to read one. Which one?</p>
+    <p>Paste the link to a first article and invite your friends, your classmates or your colleagues. Everyone can suggest other reads and push up the ones that deserve the front page.</p>
+    <p class="go"><a class="btn" href="communautes.html">Create my group's front page</a></p>
+    <h2>How does it work?</h2>
+    <p>Your guests can open the first link without an Opidia account. A single passkey is enough to take part in all your communities.</p>
+    <p>Your group's reactions only shape its own front page. They do not change the general front page.</p>
+  </div>
+</article>
+
 <!-- The pioneer places (accounts.py, _pioneer and pass_on). Their number and how many are left come from the server. With no place left, the section stays:
      a place can come free. Someone already signed in is led to the Workshop, in the app. -->
-<section id="pioneers" class="ask" aria-labelledby="pio-t">
-  <h2 id="pio-t"><span>Which feature would make you want</span> <span>to come back to Opidia tomorrow?</span></h2>
+<article id="pioneers" class="view page ask" hidden>
+  <header class="page-head"><h1 tabindex="-1">The Opidia Workshop</h1></header>
+  <div class="page-body">
+  <p class="lead"><span>Which feature would make you want</span> <span>to come back to Opidia tomorrow?</span></p>
   <p>In the Opidia Workshop, pioneers put forward ideas and debate them. Every member can read and rate the proposals. The team then explains its decisions.</p>
   <p>Who will choose the settings of MyAI for those who never touch them? This is one of the questions we would like to look into with you.</p>
   <p><span id="pio-n" data-live></span> The badge gives your rating no extra weight.</p>
   <p><strong>Promise: you will stay anonymous. And we will do the work. 😉</strong></p>
   <div class="ask-go"><a class="btn" id="pio-go" href="#sign-up" data-live></a></div>
   <p class="ask-limit"><span id="pio-left" data-live></span> After 14 days without taking part, your place may go to a member who is waiting.</p>
-</section>
+  </div>
+</article>
 
-<section id="ask" class="ask" aria-labelledby="ask-t">
-  <h2 id="ask-t">Who can see your rating?</h2>
+<article id="ask" class="view page ask" hidden>
+  <header class="page-head"><h1 tabindex="-1">Who can see your rating?</h1></header>
+  <div class="page-body">
   <p>Other members do not see your individual rating. During the pilot, it is linked to your account under a pseudonym. A person with access to the database can read it.</p>
   <p>The code is public. You can read it, or ask your AI to check how Opidia counts the ratings and ranks the articles.</p>
   <p>An AI can be wrong. The published code does not prove on its own what is running on the servers.</p>
@@ -1128,37 +1116,35 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
   </div>
   <p class="ask-limit">Can your AI not open the links? Give it the files: <a href="code.txt" download="opidia-code.txt">the code</a> <a href="manifeste.html" download="opidia-manifeste.html">the full manifesto</a> <a href="piliers.html" download="opidia-piliers.html">the seven pillars</a> <a href="charte.html" download="opidia-charte.html">the charter</a> <a href="transparence.html" download="opidia-transparence.html">the transparency page</a></p></details>
   <p class="ask-limit"><a href="code.txt">Read the code</a> · <a href="preuves.html#verifier" hreflang="fr">Every way to check</a></p>
-</section>
+  </div>
+</article>
 
 <!-- The three phases of the launch (no check, then the phone number, then the ID; the data of accounts that did not pass is erased after each check). A shorter version is in #sign-up; the dates are also in #faq,
      #terms, #privacy, preuves.html and textes/ (terms and privacy policy). A change of date is made in all of them. -->
 <style>
-.launch{max-width:65rem;width:calc(100% - 2*var(--pad));margin:0 auto;padding:clamp(56px,6vw,88px) 0 clamp(50px,5vw,76px);text-align:center}
-.launch h2{font:400 clamp(2.05rem,3.8vw,3.12rem)/1.1 var(--serif);letter-spacing:-.034em;text-wrap:balance;outline:none}
-.launch>p{text-wrap:balance;margin:.9em auto 0;font-size:1.05rem;color:var(--body)}
-.launch ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:2.6em 0 2.4em;padding:0;list-style:none;text-align:left}
+.launch .page-body>ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;max-width:none;margin:2.2em 0;padding:0;list-style:none}
 .launch li{padding-top:16px;border-top:1px solid var(--ink)}
 .launch small{display:block;color:var(--muted);font-size:.9rem}
-.launch h3{margin:.25em 0 .5em;font-size:1.2rem;font-weight:700;letter-spacing:-.02em}
-.launch li p{margin:0;line-height:1.56;color:var(--body);text-wrap:pretty}
-.launch>.launch-end{max-width:44rem;margin:0 auto 1em;font-size:1rem;line-height:1.56} .launch>.launch-end:last-of-type{margin-bottom:2em}
-.launch .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.5em 1.45em;font-size:1rem}
-@media (max-width:760px){.launch ol{grid-template-columns:minmax(0,1fr);gap:26px;margin:2em 0}}
+.launch li h2{margin:.25em 0 .5em;font-size:1.2rem;font-weight:700;letter-spacing:-.02em}
+.launch li p{margin:0;font-size:1rem;line-height:1.56;color:var(--body);text-wrap:pretty}
+.launch .btn{margin-top:1em}
+@media (max-width:760px){.launch .page-body>ol{grid-template-columns:minmax(0,1fr);gap:26px;margin:1.8em 0}}
 </style>
-<section id="launch" class="launch" aria-labelledby="launch-t">
-  <h2 id="launch-t">The pilot is open.</h2>
-  <p>Your passkey is all it takes to open an account under a pseudonym, with no e-mail address and no phone number.</p>
+<article id="launch" class="view page wide launch" hidden>
+  <header class="page-head"><h1 tabindex="-1">The pilot is open.</h1></header>
+  <div class="page-body">
+  <p class="lead">Your passkey is all it takes to open an account under a pseudonym, with no e-mail address and no phone number.</p>
   <ol>
-    <li><small>Phase 1</small><h3>25 December 2026 to end of February 2027</h3><p><b>The pilot, with no check.</b> A passkey is enough to read, rate and write: your fingerprint, your face or the code of your phone.</p></li>
-    <li><small>Phase 2</small><h3>In March and April 2027</h3><p><b>Your phone number.</b> You confirm it once. It is then erased. This lets you see how a check works, before the one on your identity.</p></li>
-    <li><small>Phase 3</small><h3>From May to August 2027</h3><p><b>Your ID document.</b> Opidia checks it itself, once, with a short video of your face. Both are then destroyed.</p></li>
+    <li><small>Phase 1</small><h2>25 December 2026 to end of February 2027</h2><p><b>The pilot, with no check.</b> A passkey is enough to read, rate and write: your fingerprint, your face or the code of your phone.</p></li>
+    <li><small>Phase 2</small><h2>In March and April 2027</h2><p><b>Your phone number.</b> You confirm it once. It is then erased. This lets you see how a check works, before the one on your identity.</p></li>
+    <li><small>Phase 3</small><h2>From May to August 2027</h2><p><b>Your ID document.</b> Opidia checks it itself, once, with a short video of your face. Both are then destroyed.</p></li>
   </ol>
   <p class="launch-end">Before your first rating or post, we will ask for your nationality, your sex and your year of birth. Other members will see your nationality, your sex and your age group. The postal code is optional.</p>
   <p class="launch-end">We then plan a confirmation of the phone number, followed by an identity check. The dates may change. We will tell you in advance.</p>
   <p class="launch-end">At the end of each verification step, if you have not passed the check that was asked, your ratings, your comments and your other data will be deleted. Your passkey will still let you read.</p>
   <a class="btn" href="#sign-up">Join</a>
-</section>
-</main>
+  </div>
+</article>
 
 <style>
 .page{max-width:900px;margin-inline:auto;padding:clamp(40px,6vw,80px) 20px clamp(70px,9vw,131px);overflow-wrap:anywhere}
@@ -2041,24 +2027,38 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
 </style>
 <footer class="foot">
   <nav class="foot-nav" aria-label="About Opidia">
-    <a href="#story">Our story</a>
-    <a href="#why-now">Why now</a>
-    <a href="#team">Team</a>
-    <a href="#faq">Questions and answers</a>
-    <a href="#trends">Main trends · Demo</a>
-    <a href="manifeste.html">Manifesto</a>
-    <a href="charte.html" hreflang="fr">Founding charter</a>
-    <a href="transparence.html" hreflang="fr">Transparency and verification</a>
-    <a href="preuves.html" hreflang="fr">Architecture and proofs</a>
-    <a href="#method">Calculation method</a>
-    <a href="#rules">Rules</a>
-    <a href="#terms">Terms of use</a>
-    <a href="#privacy">Privacy</a>
+    <div><h2>Discover</h2>
+      <a href="#group-front" data-groups hidden>Your group's front page</a>
+      <a href="#simulator">Simulator</a>
+      <a href="#trends">Main trends · Demo</a>
+      <a href="#pioneers">The Workshop</a>
+      <a href="#launch">The pilot</a>
+    </div>
+    <div><h2>The project</h2>
+      <a href="#story">Our story</a>
+      <a href="#why-now">Why now</a>
+      <a href="#team">Team</a>
+      <a href="#faq">Questions and answers</a>
+    </div>
+    <div><h2>Founding texts</h2>
+      <a href="manifeste.html">Manifesto</a>
+      <a href="#pillars">Seven pillars</a>
+      <a href="charte.html" hreflang="fr">Founding charter</a>
+      <a href="transparence.html" hreflang="fr">Transparency and verification</a>
+    </div>
+    <div><h2>Rules and privacy</h2>
+      <a href="#ask">Who can see your rating?</a>
+      <a href="preuves.html" hreflang="fr">Architecture and proofs</a>
+      <a href="#method">Calculation method</a>
+      <a href="#rules">Rules</a>
+      <a href="#terms">Terms of use</a>
+      <a href="#privacy">Privacy</a>
+    </div>
   </nav>
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.19</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.20</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span></div></div>
 
@@ -2088,7 +2088,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "At the end of each verification step, if you have not passed the check that was asked, your ratings, your comments and your other data will be deleted. Your passkey will still let you read.": "À la fin de chaque étape de vérification, si vous n’avez pas passé le contrôle demandé, vos notes, vos commentaires et vos autres données seront supprimés. Votre clé vous permettra toujours de lire.",
     "We then plan a confirmation of the phone number, followed by an identity check. The dates may change. We will tell you in advance.": "Nous prévoyons ensuite une confirmation du numéro de téléphone, puis une vérification d’identité. Les dates peuvent évoluer. Nous vous préviendrons à l’avance.",
     "Before your first rating or post, we will ask for your nationality, your sex and your year of birth. Other members will see your nationality, your sex and your age group. The postal code is optional.": "Avant votre première note ou publication, nous vous demanderons votre nationalité, votre sexe et votre année de naissance. Les autres membres verront votre nationalité, votre sexe et votre tranche d’âge. Le code postal est facultatif.",
-    "Your passkey is all it takes to open an account under a pseudonym, with no e-mail address and no phone number.": "Votre clé d’accès suffit pour ouvrir un compte sous pseudonyme, sans adresse e-mail ni numéro de téléphone.",
+    "Your passkey is all it takes to open an account under a pseudonym, with no e-mail address and no phone number.": "Votre clé d’accès suffit pour ouvrir un compte sous pseudonyme, sans adresse e‑mail ni numéro de téléphone.",
     "The pilot is open.": "Le pilote est ouvert.",
     "What does Opidia keep about my membership of a group? What do the other members see, and what could they work out in a small group?": "Que garde Opidia sur mon appartenance à un groupe ? Que voient les autres membres et que pourraient-ils déduire dans un petit groupe ?",
     "Start with these six questions. Give one or two sentences per answer, with no preamble.": "Commence par ces questions, en français simple. Deux phrases au plus par réponse.",
@@ -2096,6 +2096,13 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "The code is public. You can read it, or ask your AI to check how Opidia counts the ratings and ranks the articles.": "Le code est public. Vous pouvez le lire ou demander à votre IA de vérifier comment Opidia compte les notes et classe les articles.",
     "Other members do not see your individual rating. During the pilot, it is linked to your account under a pseudonym. A person with access to the database can read it.": "Les autres membres ne voient pas votre note individuelle. Pendant le pilote, elle est liée à votre compte sous pseudonyme. Une personne ayant accès à la base peut la lire.",
     "Who can see your rating?": "Qui peut voir votre note ?",
+    "The Opidia Workshop": "La Fabrique d’Opidia",
+    "The Workshop": "La Fabrique",
+    "The pilot": "Le pilote",
+    "Discover": "Découvrir",
+    "The project": "Le projet",
+    "Founding texts": "Textes fondateurs",
+    "Rules and privacy": "Règles et vie privée",
     "All {0} places are taken. One can come free.": "Les {0} places sont prises. Une place peut se libérer.",
     "After 14 days without taking part, your place may go to a member who is waiting.": "Après 14 jours sans participation, votre place peut revenir à un membre en attente.",
     "Open the Workshop": "Ouvrir la Fabrique",
@@ -3049,9 +3056,9 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Source and licence": "Source et licence",
     "Photo from Wikipedia.": "Photo issue de Wikipédia.",
     "Join Opidia to rate {0}.": "Rejoignez Opidia pour noter {0}.",
-    "Rating sent for {0}. It is counted and never shown again, even to you.": "Note envoyée pour {0}. Elle est comptée et n'est plus jamais affichée, même à vous.",
+    "Rating sent for {0}. It counts once.": "Note envoyée pour {0}. Elle compte une fois.",
     "Rating sent": "Note envoyée",
-    "Counted, never shown again, even to you.": "Comptée, jamais réaffichée, même à vous.",
+    "My rating: {0}": "Ma note : {0}",
     "The preview is back to its starting point.": "L'aperçu est revenu à son point de départ.",
 
     /* Our story */
@@ -4038,17 +4045,16 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     else byHand();
   });
 
-  /* ---------- Pages: one plain #name per view. #simulator and #questions are sections of the home page, #question-3 opens the third question,
+  /* ---------- Pages: one plain #name per view. #questions is the second part of the home page, #question-3 opens the third question,
      #topic-paris is the page of a sample topic, #topic-w.fr.Tour_de_France the page of any other Wikipedia page. ---------- */
   var PILLARS = [["wikipedia", "The right to count"], ["structured-data", "Majority judgment"], ["no-bots", "One person, one voice"], ["anonymous", "The right to anonymity"], ["custom-feed", "Cognitive sovereignty"], ["personal-ai", "An intelligence of your own"], ["open-source", "The right to verify"]];
-  var VIEWS = PILLARS.map(function (p) { return p[0]; }).concat(['sign-up', 'trends', 'story', 'why-now', 'team', 'faq', 'method', 'rules', 'terms', 'privacy', 'pillars']);
-  var ANCHORS = ['simulator', 'pioneers', 'ask', 'launch'];
+  var VIEWS = PILLARS.map(function (p) { return p[0]; }).concat(['sign-up', 'group-front', 'simulator', 'pioneers', 'ask', 'launch', 'trends', 'story', 'why-now', 'team', 'faq', 'method', 'rules', 'terms', 'privacy', 'pillars']);
   var views = document.querySelectorAll('.view');
   function hashName() { return (location.hash || '').slice(1); }
   function unhash(s) { try { return decodeURIComponent(s); } catch (err) { return s; } }
-  /* The title of the tab: the heading of the page, then the name of the site */
+  /* The title of the tab: the name of the page, or else its heading, then the name of the site */
   function titleOf(page) {
-    var h = page !== 'home' && document.querySelector('#' + page + ' h1'), text = h && h.textContent.replace(/\s+/g, ' ').trim();
+    var h = page !== 'home' && document.querySelector('#' + page + ' h1'), text = h && ($(page).getAttribute('aria-label') || h.textContent).replace(/\s+/g, ' ').trim();
     document.title = text ? text + ' · Opidia' : 'Opidia — The Opinion Media';
   }
   function show(name, fromClick) {
@@ -4067,7 +4073,6 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     var links = document.querySelectorAll('.mast nav a, .foot-nav a');
     for (i = 0; i < links.length; i++) { if (links[i].getAttribute('href') === '#' + (name || 'home')) links[i].setAttribute('aria-current', 'page'); else links[i].removeAttribute('aria-current'); }
     titleOf(page);
-    if (ANCHORS.indexOf(name) > -1) { $(name).scrollIntoView(); return; }
     var target = document.querySelector('#' + page + ' h1');
     if (q || name === 'questions') {
       var el = q ? $('q-' + q[1]) : $('questions');
@@ -4126,7 +4131,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     if (!d) return;
     stage(d.phase);
     $('pilot-on').hidden = d.phase !== 'pilote';
-    $('group-front').hidden = !d.communautes;
+    document.querySelectorAll('[data-groups]').forEach(function (a) { a.hidden = !d.communautes; });
     if (typeof d.code === 'string' && /^https:\/\//.test(d.code)) {   /* the code is published: the links marked data-code-link lead to it */
       document.documentElement.setAttribute('data-code', '');
       document.querySelectorAll('a[data-code-link]').forEach(function (a) { a.href = d.code; });
@@ -4930,7 +4935,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function voxOf(u, k) { return (u.vox[k] || 0) + (S.voice[k] === u.id ? 1 : 0); }   /* the visitor's own voice counts too */
   function voxTier(n) { return n >= VOX_BIG ? 'Big Voice' : n >= VOX_MIN ? 'Voice' : ''; }
 
-  /* ---------- State, kept in the page only. `my` holds the votes of a sample profile: they feed the statistics and the mix of the feed and are never displayed. ---------- */
+  /* ---------- State, kept in the page only. `my` holds the votes of a sample profile: they feed the statistics and the mix of the feed; a ranking shows the vote just given, on its own row. ---------- */
   function freshState() {
     return { tab: 'topics', home: { popularity: 'rate', opinion: 'posts' }, stack: [], user: null, detail: null, wiki: null, art: null, pop: null, mfrom: '',
       kind: 'people', grp: '', none: {}, skip: {}, dlast: null, rgrp: '', hgrp: '', role: '', life: '', sort: 'median', gback: 0, hot: 'w',
@@ -5393,7 +5398,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     setTimeout(function () { row.classList.remove('flash'); }, 700);
   }
 
-  /* ---------- App preview (the simulator of the home page) ---------- */
+  /* ---------- App preview (the simulator) ---------- */
   var app = $('app'), body = $('app-body');
   /* The same structure and the same words as the app after sign-up (web/app/app.js), brought up to its version of 23 December 2026. Five tabs at the bottom.
      At the top, one line: the "O" of the logo, the screens of the tab (Popularity and Opinion have several), and "⋯", which opens "More".
@@ -5489,9 +5494,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function groupsOf(kind) { return kind === 'people' ? PGROUPS : TGROUPS; }
   function cname(cc) { try { return new Intl.DisplayNames([LANG], { type: 'region' }).of(cc); } catch (err) { return cc; } }
   function kindSeg() { return seg('kind', [['people', 'People'], ['topics', 'Topics']], S.kind); }
-  /* A menu of the phone. The label is in English (localize translates it), the choices are already in the language of the page. */
+  /* A menu of the phone. The label is in English (localize translates it), the choices are already in the language of the page. What is read is a text;
+     the menu lies over it, unseen and written in 16 pixels: under that size, an iPhone zooms the page when a field is touched and leaves it shifted. */
   function picker(id, label, cur, opts) {
-    return '<label class="sr" for="' + id + '">' + label + '</label><select id="' + id + '" class="pick" data-raw>' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    var on = opts.filter(function (o) { return o[0] === cur; })[0] || opts[0];
+    return '<label class="sr" for="' + id + '">' + label + '</label><span class="pick over"><span data-raw>' + esc(on[1]) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg><select id="' + id + '" data-raw>' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o === on ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></span>';
   }
   function nrat(n) { return tr(n === 1 ? '{0} rating' : '{0} ratings', num(n)); }
 
@@ -5514,7 +5521,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   function rankRow(o, place) {
     var t = o.t, side = place === -1 ? nrat(o.s.total) : S.sort === 'score' ? tr('Pop score {0}', sgi(o.s.score)) : S.sort === 'new' ? tr('+{0} this week', num(o.s.nwW)) : nrat(o.s.total);
     return '<li class="row"><div class="row-rate" aria-hidden="true"></div><button type="button" class="row-main' + (place === -1 ? '' : ' ranked') + '" data-act="open" data-id="' + t.id + '">' + (place === -1 ? '' : '<span class="row-rank" data-raw>' + (place < 0 ? '·' : place + 1) + '</span>') + thumb(t.wiki, t.person ? 'people' : t.sec, t.person ? 'person' : '') +
-      '<span class="row-txt" data-raw><b>' + esc(L(t, 'name')) + '</b><small>' + esc(L(t, 'blurb')) + '</small></span><span class="row-num" data-raw>' + wordChip(o.s.lv) + '<small>' + esc(side) + '</small>' + (S.sent[t.id] ? '<small>' + tr('✓ Rated') + '</small>' : '') + '</span></button></li>';
+      '<span class="row-txt" data-raw><b>' + esc(L(t, 'name')) + '</b><small>' + esc(L(t, 'blurb')) + '</small></span><span class="row-num" data-raw>' + rowNum(o, side) + '</span></button></li>';
+  }
+  function rowNum(o, side) {
+    var my = S.my[o.t.id];
+    return wordChip(o.s.lv) + '<small>' + esc(side) + '</small>' + (S.sent[o.t.id] ? '<small>' + (my === undefined ? tr('✓ Rated') : tr('My rating: {0}', sgi(VAL[my + 2]))) + '</small>' : '');
   }
   function trendRows(list) { return '<ol class="rows">' + list.map(function (o) { return rankRow(o, -1); }).join('') + '</ol>'; }
   function figures(list) { return list.map(function (t) { return { t: t, s: stats(t, 'world') }; }).sort(function (a, b) { return b.s.total - a.s.total; }); }
@@ -5838,7 +5849,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     deckKeep(t);
     S.dlast.was = !!S.skip[t.id]; delete S.skip[t.id];   /* rated: it is no longer a card to see again */
     if (lv === 'none') { S.none[t.id] = true; delete S.my[t.id]; }
-    else { S.my[t.id] = lv; S.sent[t.id] = true; toast(tr('Rating sent for {0}. It is counted and never shown again, even to you.', L(t, 'name')), true); }
+    else { S.my[t.id] = lv; S.sent[t.id] = true; toast(tr('Rating sent for {0}. It counts once.', L(t, 'name')), true); }
     flashRow(t);
     wrap = card.parentNode;
     sealCard(card, lv);
@@ -6930,16 +6941,17 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     var t = T[id], el;
     if (level === 'none') { S.none[id] = true; delete S.my[id]; delete S.sent[id]; } else { S.my[id] = level; S.sent[id] = true; delete S.none[id]; }
     S.again = null; S.just = id;
-    toast(tr('Rating sent for {0}. It is counted and never shown again, even to you.', L(t, 'name')), true);
+    toast(tr('Rating sent for {0}. It counts once.', L(t, 'name')), true);
     flashRow(t);
     if (S.detail === id) {
       S.fresh = true; render(true);
       el = body.querySelector('[data-act="again"]'); if (el) el.focus({ preventScroll: true });
       return;
     }
-    render(true);
     el = body.querySelector('.row-main[data-id="' + id + '"]');
-    if (el) voteDone(el, level, dx || 0);
+    if (!el) { render(true); return; }
+    el.querySelector('.row-num').innerHTML = rowNum({ t: t, s: stats(t, 'world') }, nrat(stats(t, 'world').total));   /* only this row changes: the others keep what they are showing */
+    voteDone(el, level, dx || 0);
   }
   function voteDone(el, level, dx) {
     var row = el.parentNode, box = document.createElement('div');
@@ -6949,7 +6961,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     box.setAttribute('data-dir', dx < 0 ? 'down' : 'up');
     box.style.setProperty('--from', Math.abs(dx) + 'px');
     box.innerHTML = '<svg class="rd-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>' +
-      '<span class="rd-t"><b>' + esc(tr('Rating sent')) + '</b><small>' + esc(tr('Counted, never shown again, even to you.')) + '</small></span>' +
+      '<span class="rd-t"><b>' + esc(tr('Rating sent')) + '</b></span>' +
       '<span class="rd-v">' + sgi(VAL[level + 2]) + '</span>';
     row.appendChild(box);
     if (dx) {   /* the row was still where the finger left it: it springs back under the colour */
@@ -6957,7 +6969,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       void el.offsetWidth;
       el.classList.remove('drag'); el.style.transform = '';
     }
-    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2000);
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1200);
   }
   function goTab(v) {
     if (UNDER[v] && !UNDER[S.tab]) S.mfrom = S.tab;   /* the link back of a screen opened from "More" returns to where the person was */
@@ -7211,11 +7223,12 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   body.addEventListener('pointerdown', function (e) {
     var el = e.target.closest('.row-main, .face');
     stopDemo();
-    if (!el || e.button || el.getAttribute('data-act') !== 'open' || DK.busy) return;
-    drag = { el: el, card: el.classList.contains('face'), row: el.parentNode, id: el.getAttribute('data-id'), x: e.clientX, y: e.clientY, dx: 0, on: false, rate: el.previousElementSibling, touch: e.pointerType !== 'mouse' };
+    endDrag(true);   /* a gesture whose end never came, or a second finger: the row goes back to its place */
+    if (!el || e.isPrimary === false || e.button || el.getAttribute('data-act') !== 'open' || DK.busy) return;
+    drag = { el: el, card: el.classList.contains('face'), row: el.parentNode, id: el.getAttribute('data-id'), finger: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, rate: el.previousElementSibling, touch: e.pointerType !== 'mouse' };
   });
   body.addEventListener('pointermove', function (e) {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.finger) return;
     if (e.pointerType === 'mouse' && e.buttons === 0) { endDrag(true); return; }
     var dx = e.clientX - drag.x, dy = e.clientY - drag.y, a;
     if (!drag.on) {   /* which way does it go? As long as it is not clear, nothing moves; a page being scrolled is no longer a rating */
@@ -7235,6 +7248,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     var d = drag, level;
     drag = null;
     if (!d.on) return;
+    if (!d.el.isConnected) cancelled = true;
     lastDrag = Date.now();
     d.el.classList.remove('drag');
     if (d.card) {   /* the card: let go before the first limit and it comes back; further, the rating is given */
@@ -7244,10 +7258,15 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     }
     level = cancelled ? null : swipeLevel(d.dx);
     if (level === null) { d.el.style.transform = ''; setTimeout(function () { clearSwipe(d); }, 320); return; }   /* the row springs back */
+    clearSwipe(d);
     rate(d.id, level, Math.max(-SW.max, Math.min(SW.max, d.dx)));
   }
-  body.addEventListener('pointerup', function () { endDrag(false); });
-  body.addEventListener('pointercancel', function () { endDrag(true); });
+  body.addEventListener('pointerup', function (e) { if (drag && e.pointerId === drag.finger) endDrag(false); });
+  body.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.finger) endDrag(true); });
+  ['touchend', 'touchcancel'].forEach(function (k) {   /* no finger left on the screen, and the gesture is still not over a moment later */
+    document.addEventListener(k, function (e) { var d = drag; if (d && !e.touches.length) setTimeout(function () { if (drag === d) endDrag(true); }, 120); }, { passive: true });
+  });
+  window.addEventListener('blur', function () { endDrag(true); });
   body.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('.row, .face') || drag) e.preventDefault(); });   /* a selected text must not be carried away instead of the row */
 
   /* Once, on the ranking (the screen with rows to swipe), when the phone comes into view or when that screen is opened: the first row shows how a swipe works, then comes back. Any touch stops it. */

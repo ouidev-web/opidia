@@ -331,7 +331,7 @@
     economy: ['Économie', 'Economy'], environment: ['Environnement', 'Environment'], science: ['Sciences et techno', 'Science and tech'], health: ['Santé', 'Health'], places: ['Lieux', 'Places'],
     sort: ['Trier par', 'Sort by'],
     recent: ['Récents', 'Recent'], top: ['Les plus poussés ▲', 'Most pushed ▲'],
-    n_rating: ['{0} note', '{0} rating'], n_ratings: ['{0} notes', '{0} ratings'], rated: ['✓ Noté', '✓ Rated'],
+    n_rating: ['{0} note', '{0} rating'], n_ratings: ['{0} notes', '{0} ratings'], rated: ['✓ Noté', '✓ Rated'], given: ['Ma note : <b>{0}</b>', 'My rating: <b>{0}</b>'], sending: ['Envoi…', 'Sending…'], unsaved: ['Pas enregistré', 'Not saved'],
     lv0: ['Très négatif', 'Very negative'], lv1: ['Négatif', 'Negative'], lv2: ['Neutre', 'Neutral'], none: ["Pas d'avis", 'No opinion'],
     none_one: ['{0} personne a répondu «\u00a0Pas d\'avis\u00a0».', '{0} person answered "No opinion".'], none_many: ['{0} personnes ont répondu «\u00a0Pas d\'avis\u00a0».', '{0} people answered "No opinion".'],
     none_how: ["Cette réponse ne compte pas dans l'avis général.", 'This answer does not count in the general opinion.'], lv3: ['Positif', 'Positive'], lv4: ['Très positif', 'Very positive'],
@@ -602,8 +602,11 @@
   function arrowsButton() { return '<button type="button" class="info" data-act="une" aria-label="' + esc(t('ar_info')) + '" title="' + esc(t('ar_info')) + '">i</button>'; }
   function infoButton(key, title) { var name = esc(title || t(key === 'rank' ? 'info_rank_t' : 'info')); return '<button type="button" class="info" data-act="info" data-v="' + key + '" aria-label="' + name + '" title="' + name + '">i</button>'; }
   function kindSeg() { return seg('kind', t('popularity'), S.kind, KINDS.map(function (k) { return [k, t(k)]; })); }
+  /* Un menu de choix : ce qu'on lit est un texte, le menu de l'appareil est posé dessus, invisible et écrit en 16 pixels (.over, dans fil.css).
+     En dessous de cette taille, l'iPhone agrandit la page dès qu'on touche un champ, et elle reste décalée ensuite. */
   function picker(id, label, current, options) {
-    return '<label class="sr" for="' + id + '">' + esc(label) + '</label><select id="' + id + '" class="pick">' + options.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === current ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    var on = options.filter(function (o) { return o[0] === current; })[0] || options[0];
+    return '<span class="pick over" data-for="' + id + '"><span>' + esc(on[1]) + '</span>' + CHEV + '<select id="' + id + '" aria-label="' + esc(label) + '">' + options.map(function (o) { return '<option value="' + o[0] + '"' + (o === on ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></span>';
   }
   /* L'avis général : la médiane, dite avec un mot et jamais avec un chiffre */
   function verdict(median) { return t('lv' + VAL.indexOf(median)); }
@@ -619,9 +622,14 @@
   function lvOf(x) { return x.split ? 'split' : VAL.indexOf(x.median); }
   function wordOf(x) { return x.split ? t('split') : verdict(x.median); }
   function row(x, i, bare) {          /* bare : une page qui a son résultat, dans un ensemble trop petit ou trop mêlé pour donner des rangs */
-    var side = !x.open ? many('n_rating', 'n_ratings', x.n) : S.sort === 'score' ? t('w_score', sign(x.score)) : S.sort === 'new' && x.new ? t('w_new', num(x.new)) : many('n_rating', 'n_ratings', x.n);
     return '<li class="row"><div class="row-rate"></div><button type="button" class="row-main ranked" data-act="open" data-id="' + x.id + '"><span class="row-rank">' + (x.open && !bare ? i + 1 : '·') + '</span>' + thumb(x) +
-      '<span class="row-txt"><b>' + esc(x.title) + '</b><small>' + esc(x.desc) + '</small></span><span class="row-num">' + opinionChip(x) + '<small>' + side + '</small>' + (x.rated ? '<small>' + t('rated') + '</small>' : '') + '</span></button></li>';
+      '<span class="row-txt"><b>' + esc(x.title) + '</b><small>' + esc(x.desc) + '</small></span><span class="row-num">' + rowNum(x) + '</span></button></li>';
+  }
+  /* À droite d'une ligne : l'avis général, le nombre de notes, puis où en est la note de la personne */
+  function rowNum(x) {
+    var side = !x.open ? many('n_rating', 'n_ratings', x.n) : S.sort === 'score' ? t('w_score', sign(x.score)) : S.sort === 'new' && x.new ? t('w_new', num(x.new)) : many('n_rating', 'n_ratings', x.n), lv = GIVEN[x.id];
+    return opinionChip(x) + '<small>' + side + '</small>' + (SENT[x.id] ? '<small>' + t('sending') + '</small>' : UNSAVED[x.id] ? '<small class="bad">' + t('unsaved') + '</small>' :
+      lv !== undefined ? '<small class="given">' + (lv === 'none' ? t('none') : t('given', sign(VAL[lv]))) + '</small>' : x.rated ? '<small>' + t('rated') + '</small>' : '');
   }
   /* Noter : cinq visages, du plus fâché au plus content. « Pas d'avis » est une réponse à part, qui n'est pas une note. */
   var DOTS = '<circle cx="8.4" cy="9.7" r="1.55"/><circle cx="15.6" cy="9.7" r="1.55"/>';
@@ -1300,12 +1308,23 @@
     var mine = ++seq;
     api('GET', rankUrl()).then(function (d) {
       if (mine !== seq || !$('board')) return;
-      if (drag) { later(); return; }
+      if (drag && drag.on && drag.el.isConnected) { setTimeout(refreshBoard, 400); return; }          /* une ligne suit le doigt : la liste attend qu'il se lève */
+      drag = null;
       $('board').innerHTML = board(d);
     }, oops);
   }
-  var laterTimer;
-  function later() { clearTimeout(laterTimer); laterTimer = setTimeout(function () { if (!BOARD || !BOARD.rows || BOARD.rows.length <= 50) refreshBoard(); }, 1000); }          /* une longue liste dépliée ne se replie pas toute seule */
+  /* Une note est partie, est arrivée ou a été retirée : seule sa ligne change, avec ce que le serveur a répondu (d). La liste ne se recharge pas,
+     donc rien ne bouge sous le doigt pendant qu'on note. Les rangs sont recalculés à la prochaine ouverture du classement. */
+  function rowNew(id, d) {
+    var x = null;
+    if (!BOARD || !$('board')) return;
+    (BOARD.rows ? [{ sets: [{ rows: BOARD.rows }] }] : BOARD.sets || []).forEach(function (g) { g.sets.forEach(function (s) { (s.rows || []).forEach(function (y) {
+      if (y.id !== id) return;
+      if (d) ['n', 'score', 'avg', 'median', 'open', 'need', 'split', 'half', 'rated'].forEach(function (k) { y[k] = d[k]; });
+      x = y;
+    }); }); });
+    if (x) $('board').querySelectorAll('.row-main[data-id="' + id + '"] .row-num').forEach(function (el) { el.innerHTML = rowNum(x); });
+  }
 
   /* ------------------------------------------------------------ Popularité, écran 3 : les points chauds
      Une carte : une case par sujet, rangée par catégorie. La taille d'une case est le nombre de notes reçues pendant la période ;
@@ -2486,26 +2505,29 @@
   /* ------------------------------------------------------------ noter
      Manifeste : « vous pouvez noter en un geste des sujets et des personnalités qui ont une page Wikipédia » Un visage touché, ou une carte glissée : rien à écrire. Sans ce geste, aucune note ne part. */
   var SENT = {};          /* les notes en route : tant que le serveur n'a pas répondu, un second geste sur la même page n'envoie rien */
+  var UNSAVED = {};       /* celles que le serveur n'a pas enregistrées : la ligne le dit */
+  var GIVEN = {};         /* celles données depuis l'ouverture de l'app : cet écran seul s'en souvient, le serveur ne rend jamais une note (server/topics.py) */
   function rate(id, lv) {          /* lv est un rang dans VAL (2 vaut 0, 0 vaut −10) ou « none » : jamais une valeur qu'on teste par vrai ou faux */
     if (SENT[id]) return SENT[id];
+    delete UNSAVED[id];
     return (SENT[id] = api('PUT', 'topics/' + id + '/rating', { value: lv === 'none' ? lv : VAL[lv] }).then(function (d) {
-      delete SENT[id];
+      delete SENT[id]; GIVEN[id] = lv;
       if (SKIP[id]) skipKeep(id, false);          /* notée : elle n'est plus à revoir */
       if (KEPT) KEPT.cards = KEPT.cards.filter(function (x) { return x.id !== id || (KEPT.left--, false); });          /* notée ailleurs : elle quitte la pile */
       return d;
-    }, function (err) { delete SENT[id]; throw err; }));
+    }, function (err) { delete SENT[id]; UNSAVED[id] = true; throw err; }));
   }
   /* Ce qui vient d'être enregistré, une fois que le serveur l'a dit : « Neutre · 0 enregistré », puis le nombre d'avis ou ce qu'il en manque */
   function savedAs(lv) { return lv === 'none' ? t('sv_none') : t('sv', t('lv' + lv), sign(VAL[lv])); }
   function countOf(d) { return d.open ? many('op_one', 'op_many', d.n) : many('op_need_one', 'op_need_many', d.need); }
-  function unrate(id) { return api('DELETE', 'topics/' + id + '/rating').then(function (d) { showTopic(d); refreshBoard(); toast(t('removed')); }, oops); }
+  function unrate(id) { return api('DELETE', 'topics/' + id + '/rating').then(function (d) { delete GIVEN[id]; showTopic(d); rowNew(id, d); toast(t('removed')); }, oops); }
   function saved(id, lv, d) { toast(savedAs(lv) + ' · ' + countOf(d), t('undo'), function () { unrate(id); }); }
 
   /* Glisser : une seule règle, pour une carte, une ligne de classement et le simulateur du site (web/index.html). On mesure en pixels depuis
      l'endroit où le doigt s'est posé. Moins de `dead` : rien ne part, c'est aussi ainsi qu'on annule. Puis Neutre (0), puis ±3 à partir de `z1`,
      puis ±10 à partir de `z2`. Avant `lock` pixels, on ne sait pas encore si c'est un geste, un défilement ou un simple appui.
      « Rien » s'écrit null. Le rang 2 est la note 0, le rang 0 est la note −10. */
-  var SW = { lock: 10, dead: 16, z1: 56, z2: 112, max: 150 }, drag = null, dragged = 0;
+  var SW = { lock: 10, dead: 16, z1: 56, z2: 112, max: 150 }, drag = null, dragged = 0, BAND = { show: 1000, done: 700, wait: 1500, bad: 2000 };
   function level(dx) { var a = Math.abs(dx); return a < SW.dead ? null : a < SW.z1 ? 2 : 2 + (a < SW.z2 ? 1 : 2) * (dx > 0 ? 1 : -1); }
   function paint(d, dx) {
     var lv = level(dx), box = d.rate, at = (Math.max(-SW.max, Math.min(SW.max, dx)) + SW.max) / (2 * SW.max) * 100;
@@ -2547,6 +2569,7 @@
     drag = null;
     if (d.moved) dragged = Date.now();          /* un doigt qui a bougé n'ouvre pas la page */
     if (!d.on) return;
+    if (!d.el.isConnected) cancelled = true;          /* la ligne n'est plus à l'écran : rien ne part */
     d.el.classList.remove('drag');
     if (d.card) {
       lv = cancelled || d.lv === undefined ? null : d.lv;
@@ -2560,21 +2583,32 @@
     if (lv === null) return;
     rowRate(d.row, d.id, lv);
   }
-  function rowRate(row, id, lv) {          /* le ✓ n'arrive qu'avec la réponse du serveur ; sans réponse, la ligne revient et on peut réessayer */
-    var done = document.createElement('div');
-    done.className = 'row-done'; done.setAttribute('data-lv', lv);
-    done.innerHTML = '<span>' + t('lv' + lv) + '</span><b>' + sign(VAL[lv]) + '</b>';
-    row.appendChild(done);
-    rate(id, lv).then(function (d) { done.firstChild.textContent = '✓ ' + savedAs(lv); done.lastChild.textContent = ''; saved(id, lv, d); later(); },
-      function (err) { done.remove(); toast(message(err), t('retry'), function () { if (row.isConnected && !SENT[id]) rowRate(row, id, lv); }); });
+  /* Le bandeau d'une ligne notée. Chaque ligne a le sien, avec sa propre minuterie : noter la suivante, faire défiler ou perdre le réseau n'y change rien.
+     Il reste une seconde (BAND.show). Le ✓ n'arrive qu'avec la réponse du serveur, et se lit au moins BAND.done. Sans réponse, le bandeau s'en va
+     quand même (BAND.wait) et la ligne dit « Envoi… ». En cas d'échec, il le dit (BAND.bad), la ligne garde « Pas enregistré », et on peut réessayer. */
+  function rowRate(row, id, lv) {
+    var band = document.createElement('div'), timer, from = Date.now(), sent = rate(id, lv);
+    function leave(ms) { clearTimeout(timer); timer = setTimeout(function () { band.remove(); }, ms); }
+    band.className = 'row-done'; band.setAttribute('data-lv', lv);
+    band.innerHTML = '<span>' + t('lv' + lv) + '</span><b>' + sign(VAL[lv]) + '</b>';
+    row.querySelectorAll('.row-done').forEach(function (old) { old.remove(); });
+    row.appendChild(band); rowNew(id); leave(BAND.wait);
+    sent.then(function (d) {
+      band.innerHTML = '<span>✓ ' + savedAs(lv) + '</span>'; leave(Math.max(BAND.done, BAND.show - (Date.now() - from)));
+      rowNew(id, d); saved(id, lv, d);
+    }, function (err) {
+      band.removeAttribute('data-lv'); band.classList.add('bad'); band.innerHTML = '<span>' + t('unsaved') + '</span>'; leave(BAND.bad);
+      rowNew(id); toast(message(err), t('retry'), function () { if (row.isConnected && !SENT[id]) rowRate(row, id, lv); });
+    });
   }
   main.addEventListener('pointerdown', function (e) {
     var el = e.target.closest('.row-main[data-act="open"], .face');
+    drop(true);          /* un geste dont on n'a jamais vu la fin, ou un deuxième doigt : la ligne revient */
     if (!el || e.button || e.isPrimary === false || (DECK && DECK.busy) || SENT[el.getAttribute('data-id')]) return;
-    drag = { el: el, card: el.classList.contains('face'), row: el.parentNode, rate: el.previousElementSibling, id: el.getAttribute('data-id'), x: e.clientX, y: e.clientY, dx: 0, on: false, touch: e.pointerType !== 'mouse' };
+    drag = { el: el, card: el.classList.contains('face'), row: el.parentNode, rate: el.previousElementSibling, id: el.getAttribute('data-id'), finger: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, touch: e.pointerType !== 'mouse' };
   });
   main.addEventListener('pointermove', function (e) {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.finger) return;
     if (e.pointerType === 'mouse' && !e.buttons) { drop(true); return; }
     var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.on) {          /* de quel côté va ce geste ? Tant que ce n'est pas net, rien ne bouge ; une ligne qu'on fait défiler n'est plus un geste pour noter */
@@ -2590,8 +2624,15 @@
     drag.dx = dx;
     paint(drag, dx);
   });
-  main.addEventListener('pointerup', function () { drop(false); });
-  main.addEventListener('pointercancel', function () { drop(true); });
+  /* La fin d'un geste, d'où qu'elle vienne : le doigt se lève, le téléphone reprend la main pour faire défiler, un appel arrive, on change
+     d'app. Seul le premier cas donne une note ; dans tous les autres, la ligne revient à sa place. */
+  main.addEventListener('pointerup', function (e) { if (drag && e.pointerId === drag.finger) drop(false); });
+  main.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.finger) drop(true); });
+  ['touchend', 'touchcancel'].forEach(function (k) {          /* plus aucun doigt sur l'écran, et le geste n'est toujours pas fini un instant après */
+    document.addEventListener(k, function (e) { var d = drag; if (d && !e.touches.length) setTimeout(function () { if (drag === d) drop(true); }, 120); }, { passive: true });
+  });
+  window.addEventListener('blur', function () { drop(true); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) drop(true); });
   main.addEventListener('dragstart', function (e) { if (e.target.closest('.row, .face')) e.preventDefault(); });
 
   /* ------------------------------------------------------------ ce que fait chaque bouton */
@@ -3166,6 +3207,7 @@
     (img.closest('.n-pic') || img).remove();
   }, true);
   document.addEventListener('change', function (e) {
+    if (e.target.nodeName === 'SELECT' && e.target.closest('.pick')) e.target.closest('.pick').firstChild.textContent = e.target.options[e.target.selectedIndex].text;
     if (e.target.name === 'section') { if (e.target.form.getAttribute('data-form') === 'blog') { keepDraft(e.target.form); blogsLeft(e.target.form); } else articlesLeft(e.target.form); }
     if (e.target.id === 'wl') { S.wiki = e.target.value; store('opidia-wiki', S.wiki); $('found-list').innerHTML = ''; find(); }
     if ((e.target.id === 'pl-land' || e.target.id === 'pf-first') && e.target.value) pileSet({ country: e.target.value });

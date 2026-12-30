@@ -8,12 +8,14 @@
 @media (prefers-color-scheme:dark){:root{--paper:#121110;--ink:#f4f2ee;--muted:#a8a39b;--rule:#34312d;--panel:#1b1a18;--up:#4fc38d;--down:#f2877d;color-scheme:dark}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+/* Rien ne dépasse de l'écran, même le temps d'une animation : sinon la page glisse de côté et y reste */
+@media (max-width:700px){body{overflow-x:hidden} @supports (overflow:clip){html,body{overflow-x:clip}}}
 body{max-width:660px;margin:0 auto;padding:0 16px 48px;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans)}
 [hidden]{display:none!important}
 h1,h2,h3,p,ul,ol{margin:0;padding:0} ul,ol{list-style:none}
 h1,h2,h3{letter-spacing:-.02em;line-height:1.18;text-wrap:balance}
 a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
-button,input{font:inherit;color:inherit} button{cursor:pointer}
+button,input{font:inherit;color:inherit} input{font-size:max(1rem,1em)} button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px} main:focus,h1:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mut{color:var(--muted)} .small{font-size:.86rem;line-height:1.45}

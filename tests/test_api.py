@@ -3796,6 +3796,16 @@ class Delivery(unittest.TestCase):
         foot = foot[:foot.index("</nav>")]
         for name in ("manifeste", "charte", "transparence"):                             # le pied de page ; les sept piliers ont leur partie sur le site
             self.assertIn('href="%s.html"' % name, foot)
+        home = site[site.index('<main id="home"'):site.index("</main>")]                 # l'accueil : la recherche, puis les cinq questions
+        self.assertEqual(re.findall(r'<section [^>]*?(?:id="([^"]+)"|class="entrance")', home), ["", "questions"])
+        views = set(re.findall(r'<(?:main|article|section) id="([^"]+)" class="view\b', site))
+        for name in ("group-front", "simulator", "pioneers", "ask", "launch", "pillars", "trends", "story", "why-now", "team", "faq", "method", "rules", "terms", "privacy"):
+            self.assertIn('<a href="#%s"' % name, foot)                                   # chaque page s'ouvre depuis le pied de page
+        for name in views - {"home", "topic"}:
+            self.assertRegex(site[site.index("var VIEWS = "):][:400] + site[site.index("var PILLARS = "):][:500], r"['\"]%s['\"]" % name)
+        ids_site = set(re.findall(r'\bid="([^"]+)"', site))
+        for name in set(re.findall(r'<a [^>]*href="#([^"$+]+)"', site)):                  # aucun lien dans le vide
+            self.assertTrue(name in ids_site or name.startswith(("topic-", "question-")), name)
         for name in names:                                                               # ce que « Demandez à votre IA » donne à lire
             self.assertIn("<p data-raw>https://opidia.org/%s.html</p>" % name, site)
         ids = {name: set(re.findall(r'\bid="([^"]+)"', page)) for name, page in pages.items()}
@@ -4376,6 +4386,24 @@ class Version(unittest.TestCase):
             if kept is not None:
                 os.environ["OPIDIA_CODE"] = kept
             importlib.reload(version)
+
+    def test_no_field_makes_a_phone_zoom_and_no_menu_widens_the_page(self):
+        """Sous 16 pixels, l'iPhone agrandit la page dès qu'on touche un champ, et la laisse décalée. Un menu posé sur un texte se coupe à ses bords."""
+        styles = {}
+        for path in (("app", "app.css"), ("app", "fil.css"), ("app", "communautes.css"), ("index.html",)):
+            with open(os.path.join(ROOT, "web", *path), encoding="utf-8") as handle:
+                text = handle.read()
+            text = "".join(re.findall(r"<style>(.*?)</style>", text, re.S)) if path[-1] == "index.html" else text
+            styles[path[-1]] = re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
+            self.assertGreater(len(styles[path[-1]]), 20, path)
+        for name, rules in styles.items():
+            for where, rule in rules:
+                size = re.search(r"font(?:-size)?:[^;]*?(\d*\.?\d+)(rem|px)", rule)
+                if size and re.search(r"(?<![\w.#-])(input|select|textarea)(?![\w-])(?!::)[^\s,>+~]*\s*(,|$)", where.strip()):
+                    self.assertGreaterEqual(float(size.group(1)) * (16 if size.group(2) == "rem" else 1), 16, "%s : %s" % (name, where.strip()))
+                if where.strip().endswith(".over select"):
+                    self.assertIn("overflow:hidden", rule, name)
+        self.assertTrue(any(w.strip().endswith(".over select") for w, _ in styles["fil.css"]) and any(w.strip().endswith(".over select") for w, _ in styles["index.html"]))
 
 
 class Signatures(unittest.TestCase):

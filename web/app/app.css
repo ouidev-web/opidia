@@ -11,12 +11,14 @@
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+/* Rien ne dépasse de l'écran, même le temps d'une animation : sinon la page glisse de côté et y reste */
+@media (max-width:700px){body{overflow-x:hidden} @supports (overflow:clip){html,body{overflow-x:clip}}}
 body{max-width:660px;margin:0 auto;padding:0 16px 96px;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans)}
 [hidden]{display:none!important}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0} ul,ol{list-style:none}
 h1,h2,h3{letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
 a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
-button,input,select,textarea{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit} input,select,textarea{font-size:max(1rem,1em)}          /* jamais moins de 16 pixels : l'iPhone agrandirait la page */
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px} main:focus,h1:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -99,7 +101,7 @@ button{cursor:pointer}
 .find input{flex:1;min-width:0;height:46px;padding:0 14px}
 .scopes{margin:0 0 14px} #found .lnk{margin-top:4px} @media (max-width:480px){.scopes .seg{display:flex;flex:1 1 100%} .scopes .seg button{flex:1 1 auto;padding-inline:2px}}   /* cinq choix : sur un téléphone ils se partagent la largeur */
 /* Les réponses, rayon par rayon : les sujets de Wikipédia, puis ce qui est dans Opidia */
-.found-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px} .found-h .h{margin:0;font-size:1rem} .found-h select{flex:none;height:32px;padding:0 6px;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--muted);font-size:.84rem} #f-wiki{margin:0 0 20px} .none-too{padding-top:2px}
+.found-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px} .found-h .h{margin:0;font-size:1rem} .found-h select{flex:none;height:32px;padding:0 6px;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--muted)} #f-wiki{margin:0 0 20px} .none-too{padding-top:2px}
 .ofound{margin:0 0 20px} .ofound .h{margin:20px 0 8px;font-size:1rem} .ofound section:first-child .h{margin-top:2px}
 .o-people{list-style:none;margin:0;padding:0} .o-people a{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--rule);text-decoration:none} .o-people b{flex:1;min-width:0;overflow:hidden;font-weight:700;text-overflow:ellipsis;white-space:nowrap} .o-people a>span:last-child{color:var(--muted)}
 
@@ -116,7 +118,7 @@ button{cursor:pointer}
 .row-main.drag{transition:none}
 .thumb{display:grid;flex:none;place-items:center;width:46px;height:46px;overflow:hidden;border-radius:11px;background:var(--panel);color:var(--muted);font-weight:800} .thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%;background:#fff}
 .row-txt{min-width:0} .row-txt b{display:block;font-weight:650;line-height:1.25} .row-txt small{display:-webkit-box;overflow:hidden;margin-top:2px;color:var(--muted);font-size:.8rem;line-height:1.3;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.row-num{text-align:right;font-variant-numeric:tabular-nums;line-height:1.25} .row-num small{display:block;margin-top:3px;color:var(--muted);font-size:.74rem;white-space:nowrap}
+.row-num{text-align:right;font-variant-numeric:tabular-nums;line-height:1.25} .row-num small{display:block;margin-top:3px;color:var(--muted);font-size:.74rem;white-space:nowrap} .row-num .given{color:var(--ink)} .row-num .bad{color:var(--down);font-weight:700}
 .row-main.ranked{grid-template-columns:18px auto minmax(0,1fr) auto;gap:10px} .row-rank{color:var(--muted);font-size:.9rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
 .vd.wait{background:none;box-shadow:inset 0 0 0 1px var(--rule);color:var(--muted);font-weight:700} .vd[data-lv="split"],.res-v[data-lv="split"]{background:linear-gradient(105deg,var(--z-2) 0 50%,var(--z2) 50% 100%);color:var(--paper)}
 .wait-h{padding:14px 0 2px;color:var(--muted);font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
@@ -132,7 +134,7 @@ button{cursor:pointer}
 .row .meter span{background:color-mix(in srgb,var(--z) 30%,var(--paper));color:var(--muted)} .row .meter span.on{background:var(--z);color:var(--on)}
 .row .meter i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1.5px var(--paper)}
 .row-say{position:absolute;top:6px;z-index:3;padding:5px 13px;border-radius:999px;background:var(--z);color:var(--on);box-shadow:0 2px 10px rgb(0 0 0/.24);font-size:.9rem;font-weight:700;white-space:nowrap;transform:translateX(-50%);pointer-events:none} .row-say b{font-variant-numeric:tabular-nums}
-.row-done{position:absolute;inset:0;z-index:3;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--z);color:var(--on);font-weight:800;animation:done .22s ease} .row-done b{margin-left:auto;font-size:1.5rem}
+.row-done{position:absolute;inset:0;z-index:3;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--z);color:var(--on);font-weight:800;animation:done .22s ease} .row-done b{margin-left:auto;font-size:1.5rem} .row-done.bad{background:var(--down);color:var(--paper)}
 @keyframes done{from{opacity:0}}
 
 /* Page d'un sujet */
@@ -215,11 +217,11 @@ button{cursor:pointer}
 .nw-l{margin:10px 0 0;padding:0;list-style:none} .nw-l li{border-bottom:1px solid var(--rule)} .nw-l li:last-child{border:0} .nw-l a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:62px;padding:8px 0;color:inherit;text-decoration:none} .nw-l b{font-weight:700;line-height:1.3;overflow-wrap:anywhere} .nw-l a:hover b{text-decoration:underline;text-underline-offset:.18em} .nw-l a>span:last-child{text-align:right} .nw-l small{display:block;margin-top:3px;color:var(--muted);font-size:.78rem}
 /* Les classements : d'abord ce qui est comparé, puis ses rangs */
 .chips a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:5px 13px;border:1px solid var(--rule);border-radius:999px;font-size:.86rem;font-weight:600;text-decoration:none} .rk-g h3{margin:10px 0 0;color:var(--muted);font-size:.84rem;font-weight:700} .rk-g .chips{margin:6px -16px 4px} .rk-g:first-of-type .h,#board .grp-sec:first-of-type .h{margin-top:16px} .rk-g .chips small{margin-left:6px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums} .rk-none{margin:6px 0 16px} .rk-more{margin:16px 0 0;text-align:center}
-.pf-row #rk-land{max-width:9.4rem} .pf-row #role{max-width:11.5rem} .pf-row #so{max-width:11rem}
+.pf-row [data-for="rk-land"]{max-width:9.4rem} .pf-row [data-for="role"]{max-width:11.5rem} .pf-row [data-for="so"]{max-width:13rem}
 /* Les filtres des cartes : une seule ligne, la famille, « Filtres » et ce qu'on y a choisi, l'ordre */
-.bar.one{gap:6px;margin-bottom:10px} .bar.one .seg button{padding-inline:12px} .bar.one .fil-b{min-width:42px;min-height:40px;justify-content:center;gap:5px;padding:4px 9px} .bar.one .pick{flex:0 1 auto;height:40px;margin:0;padding:0 6px 0 11px;border-radius:999px;font-size:.84rem;field-sizing:content} .bar.one .pf-on{max-width:8.6rem} .bar.one .pf-on{min-height:40px}
+.bar.one{gap:6px;margin-bottom:10px} .bar.one .seg button{padding-inline:12px} .bar.one .fil-b{min-width:42px;min-height:40px;justify-content:center;gap:5px;padding:4px 9px} .bar.one .pick{flex:0 1 auto;height:40px;margin:0;padding:0 6px 0 11px;border-radius:999px;font-size:.84rem} .bar.one .pf-on{max-width:8.6rem} .bar.one .pf-on{min-height:40px}
 @media (max-width:620px){.bar.one{margin:-4px -16px 6px;padding:4px 16px;overflow-x:auto;scrollbar-width:none} .bar.one::-webkit-scrollbar{display:none} .bar.one>*{flex:none!important}}
-.pf-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px} .pf-row .pick{flex:0 1 auto;height:36px;margin:0;padding:0 6px 0 9px;border-radius:999px;font-size:.84rem;field-sizing:content}
+.pf-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px} .pf-row .pick{flex:0 1 auto;height:36px;margin:0;padding:0 6px 0 9px;border-radius:999px;font-size:.84rem}
 .pf-on{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;min-height:36px;padding:4px 9px 4px 13px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font-size:.84rem;font-weight:600} .pf-on span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pf-on .ico{flex:none;width:15px;height:15px}
 .pf-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px} .pf-h h2{margin:0} .pf-q{width:100%;height:40px;margin:0 0 9px;padding:0 14px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink);font-size:1rem} .pop.low .chips .pf-more{border-style:dashed} .pop.low h3+.small,.pop.low .chips+.small{margin:7px 0 0;font-size:.84rem;line-height:1.4}
 /* La liste des médias acceptés : elle se cherche, sous un champ qui reste en haut */
@@ -228,7 +230,7 @@ button{cursor:pointer}
 .sk-go,.dk-go{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0} .dk-go{justify-content:center;margin-top:16px} .note-l .lnk{display:inline;margin-left:4px;padding:0}
 .land-ask{gap:8px;padding:11px 13px} .land-ask p{color:var(--ink);font-weight:600} .land-ask .pick{flex:1 1 9rem;margin:0} .land-ask .btn{padding:.5em 1.1em;font-size:.88rem}
 #deck.wait{opacity:.45;pointer-events:none;transition:opacity .15s .12s}
-.pick{min-width:0;max-width:100%;height:40px;margin-left:auto;padding:0 10px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);font-size:.86rem;font-weight:600;text-overflow:ellipsis}
+.pick{position:relative;display:inline-flex;align-items:center;justify-content:space-between;min-width:0;max-width:100%;height:40px;margin-left:auto;padding:0 10px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);font-size:.86rem;font-weight:600;line-height:1.2} .pick>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .pick .chev{flex:none} .pick select{inset:0;height:100%}
 .lead-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px 14px;margin:0 0 12px;padding:13px 15px;border-radius:16px;background:var(--panel);font-size:.9rem;line-height:1.4} .lead-in p{flex:1 1 15rem;color:var(--muted)} .lead-in b{display:block;color:var(--ink);font-size:1rem} .lead-in .btn{flex:none;background:var(--ink);color:var(--paper)}
 .opts>.btn{margin-left:auto} #share-slot:not(:empty){margin:0 0 14px}
 
@@ -288,7 +290,7 @@ button{cursor:pointer}
 .roles{margin-top:6px;font-size:.84rem;font-weight:700} .cover .roles{color:var(--ink)} .roles a{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px} .roles a:hover{text-decoration-color:currentColor}
 .shut{display:flex;gap:14px;margin-top:4px;padding:18px 16px;background:var(--panel)} .shut svg{flex:none;width:24px;height:24px;margin-top:1px;color:var(--muted)} .shut h2{margin:0 0 6px} .shut p+p{margin-top:8px} .shut .shut-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px} .shut span a{color:inherit}
 .why{margin:-10px 0 16px} .why a{color:inherit}
-.bar:has(#role){flex-wrap:wrap} .bar #role{flex:1 1 8.5rem;max-width:22rem;margin-left:0} .bar #role ~ #so{margin-left:auto}
+.bar:has(#role){flex-wrap:wrap} .bar [data-for="role"]{flex:1 1 8.5rem;max-width:22rem;margin-left:0} .bar [data-for="role"] ~ [data-for="so"]{margin-left:auto}
 .pick ~ .pick{margin-left:0}      /* deux choix dans la barre : côte à côte, à droite */
 .kind{display:inline-block;margin:0 0 4px;color:var(--muted);font-size:.78rem;font-weight:700;text-decoration:none} .kind:hover{color:var(--ink);text-decoration:underline}
 
@@ -373,7 +375,7 @@ button{cursor:pointer}
 .pop-l{margin:12px 0 0} .pop-l li{position:relative;padding:0 0 7px 18px;font-size:.92rem;line-height:1.4} .pop-l li::before{content:"";position:absolute;left:3px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--up)}
 .pop .pop-q{margin:10px 0 8px;font-weight:700} .pop .pop-n{margin:12px 0 0;padding:10px 13px;border-radius:12px;background:var(--panel);font-size:.9rem} .pop .err{margin-top:8px}
 .pop-go{position:sticky;bottom:-20px;display:flex;flex-wrap:wrap;gap:10px;margin:6px -20px -20px;padding:12px 20px 20px;background:var(--paper)} .pop-go .btn{flex:1 1 auto}
-.chips.wrap{flex-wrap:wrap;margin:0 0 4px;padding:0;overflow:visible}
+.chips.wrap{flex-wrap:wrap;margin:0 0 4px;padding:0;overflow:visible} .chips.wrap>*{max-width:100%}
 /* L'accueil d'après l'inscription : le « O » d'Opidia arrive en tournant, une coche se trace, et cinq points aux couleurs des cinq notes s'envolent.
    Puis une question à cases. Sans animation (réglage du téléphone), le dessin est simplement là. */
 .wl{text-align:center} .wl-art{display:block;width:132px;height:132px;margin:0 auto 12px;overflow:visible;color:var(--ink)}
@@ -441,7 +443,7 @@ button{cursor:pointer}
 @media (max-width:620px){.toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;border-radius:18px}}
 @media (max-width:345px){.nums{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:620px){.card-rate{height:clamp(240px,calc(100dvh - 418px),520px)}}
-@media (max-width:360px){.rate5 [data-lv]{--d:48px} .none{gap:7px;padding-right:12px;font-size:.82rem} .none i{width:28px;height:28px} .deck-row{gap:6px} .skip{padding:0 0 0 4px;font-size:.82rem} .poll li{grid-template-columns:5.6rem minmax(0,1fr) 2.9rem 1.4rem;gap:6px;font-size:.8rem} .bar .seg button{padding:5px 10px} .bar.one{gap:4px} .bar.one .seg button{padding-inline:6px;font-size:.77rem} .bar.one .fil-b{min-width:36px;padding-inline:5px} .bar.one .pick{padding:0 2px 0 8px;font-size:.77rem}}
+@media (max-width:360px){.set-row .seg{display:flex;flex:1 1 100%} .set-row .seg button{flex:1 1 auto;padding-inline:4px} .rate5 [data-lv]{--d:48px} .none{gap:7px;padding-right:12px;font-size:.82rem} .none i{width:28px;height:28px} .deck-row{gap:6px} .skip{padding:0 0 0 4px;font-size:.82rem} .poll li{grid-template-columns:5.6rem minmax(0,1fr) 2.9rem 1.4rem;gap:6px;font-size:.8rem} .bar .seg button{padding:5px 10px} .bar.one{gap:4px} .bar.one .seg button{padding-inline:6px;font-size:.77rem} .bar.one .fil-b{min-width:36px;padding-inline:5px} .bar.one .pick{padding:0 2px 0 8px;font-size:.77rem}}
 @media (max-width:400px){.nums dd{font-size:1.15rem} .cover .thumb{width:74px;height:74px} .cover h1{font-size:1.4rem} .tag{padding:2px 7px;font-size:.66rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:480px){.tag .wide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .tag .narrow{display:inline}}

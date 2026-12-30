@@ -301,7 +301,7 @@ L'écran « La Fabrique d'Opidia » est dans « Autre » (`app.html#fabrique`). 
   collectif et garde toutes les dates annoncées. L'équipe peut s'engager d'avance à suivre le résultat d'une question.
   Une fois la proposition en place, chacun dit si c'est bien ce qui avait été décidé.
 - Un point vert sur la pastille « Autre » et une ligne au-dessus des cartes disent ce qui a bougé depuis la dernière visite.
-- Sur la page d'accueil, l'invitation (`#pioneers`) disparaît quand il ne reste plus de place.
+- Sur le site, la page de la Fabrique (`#pioneers`) dit combien de places de pionnier il reste.
 
 ## Le suivi (portail admin)
 
@@ -445,6 +445,12 @@ La version 2027.01.12 (29 décembre 2026) raccourcit l'entrée « 2021 » de « 
 
 La version 2027.01.13 (29 décembre 2026) règle les tailles et les espaces du haut de l'accueil (`web/index.html`) : le logo un peu plus petit, la
 phrase sous la devise en petit et sur une seule ligne sur un écran large, des espaces réguliers jusqu'à la recherche. Le serveur ne change que de numéro.
+
+La version 2027.01.20 (30 décembre 2026) allège l'accueil du site (`web/index.html`) : le haut, les cinq questions, et le pied de page en quatre colonnes. « La Une de
+votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre note ? » ont chacun leur page. Dans les classements (`web/app/app.js`), chaque ligne notée
+ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
+« Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
+n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
 
 La version 2027.01.19 (30 décembre 2026) raccourcit l'inscription (`web/index.html`) et rien d'autre : une ligne par phase, « Créer un compte », « Se connecter »
 et le bouton de la clé sans défiler sur un téléphone courant. Deux « En savoir plus » ouvrent chacun une petite fenêtre (`<dialog class="mini-w">`) : les trois

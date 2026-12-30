@@ -30,7 +30,8 @@
 @media (max-height:620px){.pop:has(>.pop-hd)>p,.pop:has(>.pop-hd) dd,.pop:has(>.pop-hd) li{font-size:.88rem;line-height:1.36}}          /* un petit écran : le texte se serre pour tenir en entier */
 
 /* Le menu de choix de l'appareil, posé sans se voir sur un bouton qui dit ce qui est choisi */
-.over select{position:absolute;inset:-4px 0;z-index:1;width:100%;height:calc(100% + 8px);opacity:0;font-size:16px;cursor:pointer} .over:has(select:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+/* Le menu posé sur le texte est coupé à ses bords : le nom d'un choix, plus long que le cadre, élargirait la page dans Safari */
+.over select{position:absolute;inset:-4px 0;z-index:1;overflow:hidden;width:100%;height:calc(100% + 8px);opacity:0;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer} .over:has(select:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .fh-end{display:flex;flex-wrap:wrap;gap:2px 20px;margin:0;padding:18px 0 4px} .fh-end>*{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:.92rem;font-weight:600;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25em} .fh-end>:hover{text-decoration-color:currentColor}
 
 /* La carte d'un article : le journal, la catégorie et la date ; le titre entier ; la photo du journal à droite, s'il en donne une ; les gestes, toujours aux mêmes places */
