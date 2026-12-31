@@ -58,8 +58,8 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    **Popularité › Points chauds** : une carte des sujets les plus notés sur 24 h, 7 jours ou
    30 jours, rangés par catégorie. Plus une case est grande, plus le sujet a reçu de notes ;
    sa couleur et son mot donnent l'avis général de ces notes (la médiane). La moyenne est sur la page du sujet.
-   Chaque case a un portrait rond en bas à droite, ou des initiales si l'image manque. Fond bleu et cadenas : le
-   résultat est masqué, parce qu'il laisserait deviner la note de quelqu'un. Toucher une case ouvre le sujet.
+   Chaque case a un portrait rond en bas à droite, ou des initiales si l'image manque. Sans
+   couleur : moins de 5 notes sur la période. Toucher une case ouvre le sujet.
 4. Dans un sujet : noter, voir les résultats, commenter, ajouter un article de presse. Le
    résumé de Wikipédia tient en deux lignes ; « Voir plus » montre la suite. Tant qu'on n'a pas
    noté, la carte pour noter vient d'abord, les résultats juste après. Une fois la note donnée,
@@ -69,8 +69,8 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    médiane, le score pop et la moyenne sont rangés derrière « Voir le calcul ».
    Sous le titre de la carte, le bouton **Tout le monde** ouvre le filtre : on choisit un sexe,
    un âge, une nationalité, seuls ou combinés, et « Valider » met la carte à jour. Un trait sur
-   chaque barre rappelle alors l'avis de tout le monde. Un groupe de moins de 5 notes n'est
-   jamais montré, et on ne peut pas le retrouver par soustraction.
+   chaque barre rappelle alors l'avis de tout le monde. Un groupe se montre à partir de
+   5 notes.
    **Pour voir un résultat, il faut au moins 2 notes sur le sujet** : en local, créez un
    deuxième compte de test (un autre code) et notez le même sujet.
 5. **La Une** : les articles de presse, rangés par les ▲ et les ▼ des lecteurs (`server/une.py`).
@@ -124,13 +124,9 @@ Les règles appliquées :
   du sujet dit la médiane juste en dessous ;
 - personne ne voit la note de quelqu'un d'autre : le serveur ne la donne jamais, même à son
   auteur (il dit seulement s'il a noté) ;
-- points chauds : la moyenne des notes d'une période n'est donnée que si la période compte au
-  moins 2 notes (`OPIDIA_MIN_NOTES`) et si aucune soustraction entre deux chiffres publiés (le
-  total du sujet, la semaine, les 24 heures, le mois) ne peut isoler une seule note (`_clear`
-  dans `server/topics.py`). Sinon la case porte un cadenas et son nombre de notes, sans aucun résultat. Limite
-  acceptée pour le test : quelqu'un qui relève les chiffres jour après jour peut encore déduire
-  une note quand elle sort de la période, comme avec le score du classement. À revoir avant le
-  lancement public ;
+- points chauds : une case dit l'avis général de la période dès que celle-ci compte `OPIDIA_MIN_NOTES` notes
+  (2 dans la version de test, 5 au pilote), quels que soient les chiffres des autres périodes. En dessous, elle
+  n'a pas de couleur et donne seulement son nombre de notes (`hot` dans `server/topics.py`) ;
 - le classement ne donne plus les points gagnés dans la semaine (`delta`) : aucun écran ne les
   affichait, et avec une seule note nouvelle dans la semaine, ce chiffre était cette note ;
 - « Passer » n'enregistre rien sur le serveur. Le navigateur garde la liste des pages passées, pour ce compte
@@ -517,6 +513,9 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.01.26 (31 décembre 2026) garde une seule règle pour montrer un résultat : 5 notes. Elle vaut pour une case des « Points chauds »
+(`server/topics.py`, `hot`), pour un groupe du filtre (`breakdown`) et pour la courbe d'un sujet (`_remember`). La base ne change pas.
 
 La version 2027.01.25 (31 décembre 2026) porte la liste des médias à 1 544 sites (`server/medias.txt`, `tools/medias.py`), reconnaît les liens courts
 (`server/medias.py`, `CODE`) et laisse le fondateur supprimer les articles qu'il a partagés depuis `/admin.html`, même commentés (`server/posts.py`,

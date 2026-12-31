@@ -84,10 +84,10 @@ window.CARTE = (function () {
     return out;
   }
   /* r : { id, title, brief, person, n, word, neutral, count, image, logo }. n : les notes de la période ; word : le mot de l'avis général, vide quand le résultat
-     est masqué ; count : le nombre, écrit ; brief : le même nom, prénom en initiales. */
+     attend encore des notes ; count : le nombre, écrit ; brief : le même nom, prénom en initiales. */
   function cell(r) {
     r.told = !!r.word;
-    r.wc = em(r.count, 600) + (r.told ? 0 : 1.35); r.ww = r.told ? em(r.word, 700) : 0;
+    r.wc = em(r.count, 600); r.ww = r.told ? em(r.word, 700) : 0;
     r.names = [words(short(r.title))].concat(r.brief ? [words(r.brief)] : []);
     r.key = [r.id, r.word, r.count, r.names[0].reduce(function (acc, w) { return acc + w[1]; }, r.wc).toFixed(2)].join();          /* la largeur du nom en fait partie : la police de la page peut arriver après la première carte */
     return r;
@@ -183,10 +183,10 @@ window.CARTE = (function () {
     return '<span class="hm-f" style="width:' + d + 'px;height:' + d + 'px;font-size:' + Math.round(d * 0.36) + 'px"><i>' + esc(marks.toUpperCase()) + '</i>' +
       (o.image ? '<img' + (o.logo ? ' class="logo"' : '') + ' src="' + esc(o.image) + '" alt="" referrerpolicy="no-referrer"' + (photo || '') + '>' : '') + '</span>';
   }
-  function inside(o, lock, photo) {
+  function inside(o, photo) {
     var see = o.see;
     return (see.names.length ? '<b style="font-size:' + see.size.toFixed(1) + 'px">' + see.names.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</b>' : '') +
-      (see.told ? '<em>' + esc(o.word) + '</em>' : '') + (see.count ? '<small>' + (o.told ? '' : lock) + esc(o.count) + '</small>' : '') + (see.pic ? face(o, see.pic, photo) : '');
+      (see.told ? '<em>' + esc(o.word) + '</em>' : '') + (see.count ? '<small>' + esc(o.count) + '</small>' : '') + (see.pic ? face(o, see.pic, photo) : '');
   }
   return { cut: cut, rows: rows, place: place, box: box, shape: shape, cell: cell, lay: lay, inside: inside };
 })();

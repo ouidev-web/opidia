@@ -19,8 +19,8 @@ from .db import ApiError, iso, now, recount
 
 VALUES = (-10, -3, 0, 3, 10)
 
-# En dessous de ce nombre de notes, le détail d'un groupe (sexe, âge, nationalité)
-# n'est pas montré : il permettrait de deviner la note de quelqu'un.
+# En dessous de ce nombre de notes, un groupe (sexe, âge, nationalité) ne donne que son effectif : le sexe, l'âge et la
+# nationalité s'affichent à côté du pseudonyme, et l'app dit « Aucun autre membre ne voit votre note ».
 # Transparence : « Le résultat public ne signe pas votre note. »
 MIN_GROUP = 5
 # Avant MIN_NOTES notes, on dit combien il y en a, jamais ce qu'elles disent : une seule note n'est pas
@@ -565,20 +565,12 @@ HOURS = datetime.timedelta(days=8)                              # combien de tem
 
 
 def _remember(db, qid: str, stats: dict) -> None:
-    """Garde le résultat de l'heure et celui du jour ; le dernier de l'heure, et du jour, est celui qui reste.
-
-    Deux résultats qui se suivent se soustraient : si une seule personne a noté entre les deux, leur écart est sa
-    note. Un point ne s'ajoute donc que si au moins MIN_NOTES personnes ont donné ou changé leur note depuis le
-    point de l'heure d'avant (la même règle que _clear). Sinon rien n'est gardé, même en attente : ces notes
-    entreront dans le point suivant."""
+    """Garde le résultat de l'heure et celui du jour, à partir de MIN_NOTES notes ; le dernier de l'heure, et du jour, est
+    celui qui reste."""
     if stats["n"] < MIN_NOTES:
         return
     moment = now()
     hour = moment.replace(minute=0, second=0, microsecond=0)
-    last = db.history.find_one({"topic": qid, "at": {"$lt": hour}}, {"at": 1}, sort=[("at", DESCENDING)])
-    if last and db.ratings.count_documents({"topic": qid, "value": {"$ne": None}, "at": {"$gt": last["at"]}},
-                                           limit=MIN_NOTES) < MIN_NOTES:
-        return
     point = {"topic": qid, "at": moment, "dist": stats["dist"]}
     for name, more in ((hour.strftime("%Y-%m-%d"), {"span": "day"}),
                        (hour.strftime("%Y-%m-%dT%H"), {"span": "hour", "expires_at": moment + HOURS})):
@@ -697,7 +689,6 @@ def compare(a, b) -> int:
 
 
 FIELDS = ("sex", "age", "country")       # les trois critères d'un filtre
-REST = "*"                               # les valeurs masquées d'un critère, comptées ensemble
 
 
 def _split(dist) -> bool:
@@ -730,103 +721,35 @@ def _atoms(db, qid: str) -> dict:
     return found
 
 
-def _fold(atoms: dict, fields, visible=None) -> dict:
-    """Les mêmes notes, regroupées selon quelques critères seulement : {(valeurs): répartition}.
-    Avec visible, les valeurs masquées d'un critère sont comptées ensemble, sous REST."""
-    out = {}
-    for key, dist in atoms.items():
-        short = tuple(key[FIELDS.index(f)] if not visible or key[FIELDS.index(f)] in visible[f] else REST
-                      for f in fields)
-        have = out.setdefault(short, [0, 0, 0, 0, 0])
-        for i, number in enumerate(dist):
-            have[i] += number
-    return out
-
-
-def _grid(cells: dict) -> tuple:
-    """Croisement de deux critères : les lignes et les colonnes dont les cases communes restent masquées.
-
-    Une case de moins de MIN_GROUP notes est masquée. Cela ne suffit pas : le total de sa ligne et celui de sa
-    colonne sont publics, et une soustraction la retrouverait. On masque donc un rectangle entier : toutes les
-    cases communes à certaines lignes et à certaines colonnes. De ce rectangle, on ne peut alors connaître que
-    la somme de chaque ligne et celle de chaque colonne. Il est élargi (par la plus petite ligne, ou la plus
-    petite colonne) tant qu'une de ces sommes compte moins de MIN_GROUP notes, ou qu'il n'a qu'une ligne ou
-    qu'une colonne (une case seule dans sa colonne se retrouverait par soustraction).
-
-    Exemple : 3 femmes et 6 hommes de 18-24 ans, 2 femmes et 7 hommes de 25-34 ans, 6 femmes et 6 hommes de
-    35-49 ans. Les deux petites cases font masquer les femmes et les hommes de 18-24 et de 25-34 ans : on sait
-    seulement ce que pensent ces 5 femmes ensemble et ces 13 hommes ensemble. Les 35-49 ans se croisent."""
-    n = {key: sum(dist) for key, dist in cells.items()}
-
-    def line(axis, key, among):          # dans une ligne (ou une colonne), les notes des cases du rectangle
-        return sum(number for cell, number in n.items() if cell[axis] == key and cell[1 - axis] in among)
-    every = [sorted({cell[axis] for cell in n}, key=lambda k: (line(axis, k, {c[1 - axis] for c in n}), k))
-             for axis in (0, 1)]
-    held = [{cell[axis] for cell, number in n.items() if number < MIN_GROUP} for axis in (0, 1)]
-    while held[0]:
-        for axis in (0, 1):              # 0 : il faut une ligne de plus ; 1 : une colonne de plus
-            thin = len(held[axis]) < 2 or any(0 < line(1 - axis, k, held[axis]) < MIN_GROUP for k in held[1 - axis])
-            more = [k for k in every[axis] if k not in held[axis]]
-            if thin and more:
-                held[axis].add(more[0])
-                break
-            if thin:                     # plus rien à ajouter : tout le croisement est masqué
-                return set(every[0]), set(every[1])
-        else:
-            break
-    return held[0], held[1]
-
-
 def breakdown(db, qid: str) -> tuple:
-    """Les résultats par sexe, âge et nationalité, puis les croisements de ces critères (le filtre de l'écran).
+    """Les résultats par sexe, âge et nationalité, puis tous les croisements de ces critères (le filtre de l'écran).
 
-    Un seul critère : un groupe de moins de MIN_GROUP notes ne donne que son effectif ; si l'on pouvait
-    encore le déduire par soustraction, le plus petit groupe visible est masqué avec lui.
-    Deux critères (femmes de 25-34 ans) : voir _grid. Trois critères : le croisement n'est donné que si
-    aucun de ses groupes n'a moins de MIN_GROUP notes. Dans les deux cas, les valeurs déjà masquées d'un
-    critère comptent ensemble, comme un seul groupe.
-    L'âge et la nationalité ne se croisent, eux, que si le croisement des trois critères est donné. Sinon,
-    trois tableaux à deux critères se combineraient. Avec deux âges et deux nationalités : les femmes de
-    18-24 ans, moins les Marocaines, plus les Marocains de 25-34 ans (hommes et femmes), il reste les
-    Françaises de 18-24 ans et les Marocains hommes de 25-34 ans, peut-être trois personnes. Deux tableaux
-    qui partagent un critère (ici le sexe) ne le permettent pas.
-    Ainsi rien de ce qui est publié, même combiné, ne donne les notes d'un groupe de moins de MIN_GROUP
-    personnes : un test le cherche par force brute (test_a_filter_never_gives_a_small_group).
+    Une seule règle : un groupe donne son résultat à partir de MIN_GROUP notes. En dessous, un groupe d'un seul critère
+    donne son effectif, un croisement n'est pas donné.
     Rend (groupes, croisements) ; un croisement se lit à la clé « sexe|âge|nationalité », vide pour « tous »."""
     return _published(_atoms(db, qid))
 
 
 def _published(atoms: dict) -> tuple:
-    out, visible, cross = {}, {}, {}
+    def fold(fields):          # les mêmes notes, regroupées selon quelques critères seulement
+        out = {}
+        for key, dist in atoms.items():
+            have = out.setdefault(tuple(key[FIELDS.index(f)] for f in fields), [0, 0, 0, 0, 0])
+            for i, number in enumerate(dist):
+                have[i] += number
+        return out
+    groups, cross = {}, {}
     for field in FIELDS:
-        found = {key[0]: dist for key, dist in _fold(atoms, (field,)).items()}
-        hidden = {k for k, d in found.items() if sum(d) < MIN_GROUP}
-        seen = sorted((k for k in found if k not in hidden), key=lambda k: (sum(found[k]), k))
-        while hidden and seen and sum(sum(found[k]) for k in hidden) < MIN_GROUP:
-            hidden.add(seen.pop(0))
+        found = {key[0]: dist for key, dist in fold((field,)).items()}
         order = {"sex": accounts.SEXES_KNOWN, "age": [label for _, label in accounts.AGES]}.get(field)
-        keys = [k for k in order if k in found] if order \
-            else sorted(found, key=lambda k: (-sum(found[k]), k))
-        out[field] = [{"key": k, "n": sum(found[k])} if k in hidden
-                      else dict(_view(found[k]), key=k) for k in keys]
-        visible[field] = set(seen)
-
-    def give(fields, cells, masked=lambda cell: False):
-        for cell, dist in cells.items():
-            if REST not in cell and not masked(cell):
+        keys = [k for k in order if k in found] if order else sorted(found, key=lambda k: (-sum(found[k]), k))
+        groups[field] = [dict(_view(found[k]), key=k) if sum(found[k]) >= MIN_GROUP else {"key": k, "n": sum(found[k])} for k in keys]
+    for fields in (FIELDS[:2], FIELDS[::2], FIELDS[1:], FIELDS):
+        for cell, dist in fold(fields).items():
+            if sum(dist) >= MIN_GROUP:
                 chosen = dict(zip(fields, cell))
                 cross["|".join(chosen.get(f, "") for f in FIELDS)] = _view(dist)
-    whole = all(visible.values()) and _fold(atoms, FIELDS, visible)
-    clean = bool(whole) and all(sum(dist) >= MIN_GROUP for dist in whole.values())
-    if clean:
-        give(FIELDS, whole)
-    for i, first in enumerate(FIELDS):
-        for second in FIELDS[i + 1:]:
-            if visible[first] and visible[second] and (clean or first == FIELDS[0]):
-                cells = _fold(atoms, (first, second), visible)
-                rows, columns = _grid(cells)
-                give((first, second), cells, lambda cell: cell[0] in rows and cell[1] in columns)
-    return out, cross
+    return groups, cross
 
 
 def page_lang(topic: dict, lang: str) -> str:
@@ -879,7 +802,7 @@ def rated_ids(db, account: dict, ids) -> set:
 def _moved(db) -> dict:
     """Ce qui a bougé pendant la semaine : le nombre de nouvelles notes, par sujet.
     Le score gagné ou perdu dans la semaine n'est pas donné : avec une seule nouvelle note, ce serait
-    la note de quelqu'un. Ce que disent les notes d'une période se lit dans hot(), sous la règle de _clear."""
+    la note de quelqu'un. Ce que disent les notes d'une période se lit dans hot(), à partir de MIN_NOTES notes."""
     since = now() - datetime.timedelta(days=WEEK)
     return {row["_id"]: row["new"] for row in db.events.aggregate([
         {"$match": {"at": {"$gte": since}}},
@@ -987,27 +910,6 @@ def ranking(db, account: dict, lang: str, kind: str = "people", group: str = "",
     return dict(out, group=group, role="", sets=[{"group": g, "sets": blocks[g]} for g in GROUPS[kind] if g in blocks])
 
 
-def _clear(n: int, counts: dict) -> set:
-    """Les périodes dont on peut donner la moyenne sans donner la note de quelqu'un.
-
-    counts : le nombre de notes du sujet données depuis un jour, une semaine, un mois ; n : toutes ses notes.
-    Ces ensembles sont emboîtés : les notes du jour sont dans celles de la semaine, celles de la semaine
-    dans celles du mois, et toutes dans le total, dont la somme est déjà publiée. Deux résultats publiés
-    se soustraient : si leur écart tient en moins de MIN_NOTES notes, on vient de publier ces notes-là.
-    Une période n'est donc donnée que si elle compte au moins MIN_NOTES notes, et si son écart avec
-    chaque résultat déjà donné est nul ou d'au moins MIN_NOTES notes. La semaine passe d'abord : c'est
-    la période affichée à l'ouverture. La règle ne dépend pas de la période demandée."""
-    if n < MIN_NOTES:
-        return set()
-    known, out = [n], set()
-    for period in ("week", "day", "month"):
-        k = counts[period]
-        if k >= MIN_NOTES and all(k == q or abs(k - q) >= MIN_NOTES for q in known):
-            known.append(k)
-            out.add(period)
-    return out
-
-
 # Une petite case de la carte n'a pas toujours la place d'un nom entier : le prénom y passe en initiales, « J.-L. Mélenchon ». Seulement dans les
 # catégories où l'on est connu sous un prénom et un nom : en musique ou au cinéma, beaucoup de noms sont des noms de scène.
 BRIEF = ("p-politics", "p-sport", "p-media", "p-business", "p-science")
@@ -1032,7 +934,7 @@ def hot(db, account: dict, lang: str, kind: str = "people", period: str = "week"
     mois, avec leur nombre (« new »), leur nom court (« brief »), leur médiane (« verdict » : l'avis général de la période, une des
     cinq notes, c'est elle qui donne la couleur) et leur moyenne (« mean », de -10 à +10). Une note
     changée pendant la période compte comme une note de la période, avec sa nouvelle valeur ; « Aucun
-    intérêt » n'est pas une note. Médiane et moyenne valent None tant que _clear ne permet pas de les donner.
+    intérêt » n'est pas une note. Médiane et moyenne valent None tant que la période compte moins de MIN_NOTES notes.
     Personnalités et sujets à part ; au plus HOT_GROUPS catégories, les plus notées d'abord. Avec group :
     cette catégorie seule, et ses HOT_MORE sujets les plus notés, sous les mêmes règles."""
     kind = kind if kind in KINDS else "people"
@@ -1056,7 +958,7 @@ def hot(db, account: dict, lang: str, kind: str = "people", period: str = "week"
     for topic in db.topics.find(dict(scope(kind), _id={"$in": list(moved)})):
         row, move = row_view(topic, lang, topic["_id"] in done), moved[topic["_id"]]
         said_now = summary([move["v%d" % i] for i in range(len(VALUES))])
-        told = period in _clear(topic["stats"]["n"], move)
+        told = row["open"] and move[period] >= MIN_NOTES
         row["new"], row["brief"] = move[period], brief_name(row["title"], row["group"], topic.get("countries") or ())
         row["verdict"] = said_now["median"] if told else None
         row["mean"] = round(said_now["score"] / said_now["n"], 1) if told else None

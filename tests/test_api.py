@@ -1006,14 +1006,13 @@ class Ratings(ApiTest):
             want = (x[:short] > y[:short]) - (x[:short] < y[:short])
             self.assertEqual(compare(a, b), want, (a, b))
 
-    def test_small_groups_stay_hidden(self):
+    def test_a_group_shows_its_result_from_five_ratings(self):
         for _ in range(6):
             self.rate(self.person("F", "FR"), 10)
         for _ in range(2):
-            last = self.person("M", "MA")
-            seen = self.rate(last, -10)
-        # 8 notes : 2 hommes masqués ; les 6 femmes le sont aussi, sinon une soustraction suffit.
-        self.assertEqual(seen["groups"]["sex"], [{"key": "F", "n": 6}, {"key": "M", "n": 2}])
+            seen = self.rate(self.person("M", "MA"), -10)
+        women, men = seen["groups"]["sex"]
+        self.assertEqual((women["n"], women["avg"], men), (6, 10.0, {"key": "M", "n": 2}))      # 2 notes : leur nombre, sans résultat
         for _ in range(3):
             seen = self.rate(self.person("M", "MA"), -10)
         women, men = seen["groups"]["sex"]
@@ -1021,7 +1020,7 @@ class Ratings(ApiTest):
         self.assertEqual([c["key"] for c in seen["groups"]["country"]], ["FR", "MA"])
 
     def test_a_filter_crosses_sex_and_age(self):
-        """Le filtre de la page d'un sujet : « femmes de 35-49 ans ». Un petit groupe fait masquer son rectangle."""
+        """Le filtre de la page d'un sujet : « femmes de 35-49 ans », à partir de 5 notes."""
         year = datetime.date.today().year
         young, middle, older = str(year - 21), str(year - 30), str(year - 40)
         seen = None
@@ -1029,9 +1028,9 @@ class Ratings(ApiTest):
                                           ("F", older, 6, 10), ("M", older, 6, -10)):
             for _ in range(number):
                 seen = self.rate(self.person(sex, "FR", birth), value)
-        # 3 femmes de 18-24 ans et 2 de 25-34 ans : ces deux âges restent masqués pour les deux sexes, sinon le total
-        # des femmes et celui de chaque âge les donneraient par soustraction. Les 35-49 ans se croisent.
-        self.assertEqual(set(seen["cross"]), {"F|35-49|", "M|35-49|", "F||FR", "M||FR"})
+        # 3 femmes de 18-24 ans et 2 de 25-34 ans : pas de résultat pour elles. Tous les autres groupes ont le leur.
+        self.assertEqual({k for k in seen["cross"] if k.endswith("|")}, {"M|18-24|", "M|25-34|", "F|35-49|", "M|35-49|"})
+        self.assertEqual({k for k in seen["cross"] if k.count("FR") and "||" in k}, {"F||FR", "M||FR"})
         women, men = seen["cross"]["F|35-49|"], seen["cross"]["M|35-49|"]
         self.assertEqual((women["n"], women["median"], women["avg"], women["split"]), (6, 10, 10.0, False))
         self.assertEqual((men["n"], men["median"], men["dist"]), (6, -10, [6, 0, 0, 0, 0]))
@@ -1061,7 +1060,7 @@ class Ratings(ApiTest):
         for _ in range(5):
             seen = self.rate(self.person("F"), 10)
         # 6 notes : la note « X » est seule, donc masquée ; les 5 femmes le sont aussi, sinon une soustraction suffit.
-        self.assertEqual(seen["groups"]["sex"], [{"key": "F", "n": 5}, {"key": "X", "n": 1}])
+        self.assertEqual([(g["key"], g["n"], g.get("median")) for g in seen["groups"]["sex"]], [("F", 5, 10), ("X", 1, None)])
 
     def test_trends_count_new_ratings_of_the_period(self):
         people = [self.person() for _ in range(4)]
@@ -1128,98 +1127,28 @@ class Ratings(ApiTest):
 
 class Filters(unittest.TestCase):
     """Le filtre par sexe, âge et nationalité : ce que topics._published accepte de donner. Sans base."""
-    def test_a_small_group_hides_its_rectangle(self):
-        from server import topics
-        table = {("F", "18-24"): 3, ("M", "18-24"): 6, ("F", "25-34"): 2, ("M", "25-34"): 7, ("F", "35-49"): 6, ("M", "35-49"): 6}
-        groups, cross = topics._published({(sex, age, "FR"): [0, 0, n, 0, 0] for (sex, age), n in table.items()})
-        self.assertEqual({k: v["n"] for k, v in cross.items()}, {"F|35-49|": 6, "M|35-49|": 6, "F||FR": 11, "M||FR": 19})
-        # une seule petite case : elle ne peut pas rester seule dans sa ligne ni dans sa colonne
-        table = {("F", "18-24"): 4, ("M", "18-24"): 9, ("F", "25-34"): 8, ("M", "25-34"): 9, ("F", "35-49"): 6, ("M", "35-49"): 7}
-        groups, cross = topics._published({(sex, age, "FR"): [n, 0, 0, 0, 0] for (sex, age), n in table.items()})
-        self.assertEqual({k for k in cross if k.endswith("|")}, {"F|25-34|", "M|25-34|"})
-        # un critère dont tous les groupes sont masqués (ici 3 Françaises et 3 Marocaines) ne se croise avec rien
-        groups, cross = topics._published({("F", "18-24", "FR"): [0, 0, 3, 0, 0], ("F", "18-24", "MA"): [0, 0, 3, 0, 0]})
-        self.assertEqual((set(cross), [g for g in groups["country"] if "dist" in g]), ({"F|18-24|"}, []))
-
-    def test_a_filter_never_gives_a_small_group(self):
-        """Par force brute, sur des tableaux tirés au hasard : en additionnant et en soustrayant tout ce qui est publié
-        (le total, les groupes, les croisements), on ne retrouve jamais les notes d'un groupe de moins de 5 personnes."""
-        import fractions
+    def test_every_group_of_five_and_no_smaller_one(self):
+        """Sur des tableaux tirés au hasard : chaque groupe et chaque croisement d'au moins 5 notes est donné, avec ses
+        notes exactes ; en dessous, un groupe ne donne que son effectif, et un croisement n'est pas donné."""
         import itertools
-        import math
         import random
         from server import topics
-
-        def blind(rows, width):
-            """Les vecteurs entiers auxquels aucune combinaison des ensembles publiés n'est sensible."""
-            rows, pivots, r = [[fractions.Fraction(x) for x in row] for row in rows], [], 0
-            for col in range(width):
-                hit = next((i for i in range(r, len(rows)) if rows[i][col]), None)
-                if hit is None:
-                    continue
-                rows[r], rows[hit] = rows[hit], rows[r]
-                rows[r] = [x / rows[r][col] for x in rows[r]]
-                for i in range(len(rows)):
-                    if i != r and rows[i][col]:
-                        rows[i] = [a - rows[i][col] * b for a, b in zip(rows[i], rows[r])]
-                pivots.append(col)
-                r += 1
-            out = []
-            for free in (c for c in range(width) if c not in pivots):
-                vec = [fractions.Fraction(0)] * width
-                vec[free] = fractions.Fraction(1)
-                for i, col in enumerate(pivots):
-                    vec[col] = -rows[i][free]
-                scale = math.lcm(*(x.denominator for x in vec))
-                out.append([int(x * scale) for x in vec])
-            return out
-
-        def found(people, counts):
-            """Un groupe de moins de 5 notes que l'on peut reconstituer, ou None ; et le nombre de croisements publiés."""
-            groups, cross = topics._published({key: [0, n, 0, 0, 0] for key, n in zip(people, counts) if n})
-            sets = [[1] * len(people)]
-            for i, field in enumerate(topics.FIELDS):
-                sets += [[int(key[i] == g["key"]) for key in people] for g in groups[field] if "dist" in g]
-            for name, cell in cross.items():
-                want = name.split("|")
-                inside = [int(all(not w or key[i] == w for i, w in enumerate(want))) for key in people]
-                self.assertEqual(sum(n for n, yes in zip(counts, inside) if yes), cell["n"], name)
-                self.assertGreaterEqual(cell["n"], topics.MIN_GROUP, name)
-                sets.append(inside)
-            kernel = blind(sets, len(people))
-
-            def walk(i, notes, sums, chosen):
-                if i == len(people):
-                    return chosen if 0 < notes < topics.MIN_GROUP and not any(sums) else None
-                kept = walk(i + 1, notes, sums, chosen)
-                if kept is None and notes + counts[i] < topics.MIN_GROUP:
-                    kept = walk(i + 1, notes + counts[i], [s + v[i] for s, v in zip(sums, kernel)], chosen + [people[i]])
-                return kept
-            return walk(0, 0, [0] * len(kernel), []), len(cross)
-        shapes = [("FM", ("18-24", "25-34", "35-49"), ("FR", "MA")), ("FMX", ("18-24", "25-34"), ("FR", "MA")),
-                  ("FM", ("18-24", "25-34", "35-49", "50-64"), ("FR",)), ("FM", ("18-24", "25-34"), ("FR", "MA", "BE")),
-                  ("FM", ("18-24", "25-34", "35-49", "50-64", "65+"), ("FR",)), ("FMX", ("18-24", "25-34", "35-49"), ("FR",))]
-        draws = [lambda d: d.choice((0, 0, 1, 2, 3, 6, 7, 9)), lambda d: d.randrange(0, 4) + 5 * d.randrange(0, 3),
-                 lambda d: d.randrange(4, 12), lambda d: d.choice((0, 5, 5, 6, 8, 1)), lambda d: d.randrange(0, 9),
-                 lambda d: d.randrange(5, 9), lambda d: d.choice((5, 6, 7, 5, 9, 4))]
-        dice, crossed = random.Random(22), 0
-        for turn in range(420):
-            people = list(itertools.product(*shapes[turn % len(shapes)]))
-            counts = [draws[turn % len(draws)](dice) for _ in people]
-            if sum(counts) >= topics.MIN_GROUP:
-                small, number = found(people, counts)
-                self.assertIsNone(small, dict(zip(people, counts)))
-                crossed += number
-        self.assertGreater(crossed, 3000)            # l'essai porte bien sur des croisements publiés
-
-        # Et il a des dents : sans élargir le rectangle masqué, il retrouve un petit groupe.
-        def weak(cells):
-            few = [cell for cell, dist in cells.items() if sum(dist) < topics.MIN_GROUP]
-            return {cell[0] for cell in few}, {cell[1] for cell in few}
-        people = list(itertools.product("FM", ("18-24", "25-34", "35-49"), ("FR",)))
-        with mock.patch.object(topics, "_grid", weak):
-            self.assertIsNotNone(found(people, [3, 6, 6, 6, 6, 6])[0])
-        self.assertIsNone(found(people, [3, 6, 6, 6, 6, 6])[0])
+        dice = random.Random(22)
+        for _ in range(200):
+            atoms = {key: [dice.choice((0, 0, 1, 2, 5)) for _ in topics.VALUES] for key in itertools.product("FM", ("18-24", "25-34", "35-49"), ("FR", "MA"))}
+            atoms = {key: dist for key, dist in atoms.items() if sum(dist)}
+            groups, cross = topics._published(atoms)
+            want = {}
+            for key, dist in atoms.items():
+                for keep in itertools.product((0, 1), repeat=3):
+                    have = want.setdefault("|".join(k if yes else "" for k, yes in zip(key, keep)), [0] * 5)
+                    have[:] = [a + b for a, b in zip(have, dist)]
+            want.pop("||")
+            single = {name: dist for name, dist in want.items() if name.count("|") == 2 and sum(1 for x in name.split("|") if x) == 1}
+            self.assertEqual({k: v["dist"] for k, v in cross.items()}, {k: d for k, d in want.items() if k not in single and sum(d) >= topics.MIN_GROUP})
+            seen = {"|".join(g["key"] if f == field else "" for f in topics.FIELDS): g for field in topics.FIELDS for g in groups[field]}
+            self.assertEqual({k: g["n"] for k, g in seen.items()}, {k: sum(d) for k, d in single.items()})
+            self.assertEqual({k: g.get("dist") for k, g in seen.items()}, {k: d if sum(d) >= topics.MIN_GROUP else None for k, d in single.items()})
 
 
 class Interests(ApiTest):
@@ -1861,40 +1790,31 @@ class HotSpots(ApiTest):
         self.assertEqual(self.hot(watch)["groups"][0]["rows"][0]["verdict"], -3)     # la médiane de la période, pas celle du sujet
         self.assertEqual(self.hot(watch, period="month")["groups"][0]["rows"][0]["verdict"], -3)
 
-    def test_one_rating_is_never_given_away(self):
+    def test_a_period_shows_its_result_from_min_notes_ratings(self):
+        """Une seule règle : dès que la période a MIN_NOTES notes, la case dit l'avis général, quels que soient les chiffres des autres périodes."""
         from server import topics
-        topics.MIN_NOTES = 2
-        people = [self.person() for _ in range(5)]
+        topics.MIN_NOTES = 5
+        people = [self.person() for _ in range(9)]
         watch = people[0]
 
         def box(period="week"):
             rows = [r for g in self.hot(watch, period=period)["groups"] for r in g["rows"] if r["id"] == "Q90"]
             self.assertEqual(rows and rows[0]["verdict"] is None, rows and rows[0]["mean"] is None)   # jamais l'une sans l'autre
-            return (rows[0]["new"], rows[0]["mean"]) if rows else None
-        self.rate(people[0], 10)
-        self.assertEqual(box(), (1, None))               # une seule note : on dit qu'elle existe, pas ce qu'elle dit
-        self.rate(people[1], 3)
-        self.assertEqual(box(), (2, 6.5))                # deux notes : leur moyenne, comme le score du sujet
-        self.age(12, who=people[0])
-        self.rate(people[2], -3)
-        # Trois notes, dont deux cette semaine : donner leur moyenne donnerait la troisième, par soustraction.
-        self.assertEqual((box(), box("month")), ((2, None), (3, 3.3)))
-        self.rate(people[3], 10)
-        self.age(12, who=people[3])
-        self.assertEqual(box(), (2, 0.0))                # deux notes anciennes, deux nouvelles : rien ne se déduit
-        self.age(3, who=people[1])
-        self.age(3, who=people[2])
+            return (rows[0]["new"], rows[0]["verdict"]) if rows else None
+        for who in people[:4]:
+            self.rate(who, 10)
+        self.assertEqual(box(), (4, None))               # quatre notes : leur nombre, sans résultat
         self.rate(people[4], 10)
-        self.assertEqual((box("day"), box()), ((1, None), (3, 3.3)))
-        self.rate(people[0], 10)                         # la plus ancienne revient aujourd'hui
-        # Cinq notes : quatre cette semaine (la cinquième se déduirait), deux aujourd'hui, cinq ce mois-ci.
-        self.assertEqual((box(), box("day"), box("month")), ((4, None), (2, 10.0), (5, 6.0)))
-
-        clear = topics._clear
-        self.assertEqual(clear(1, {"day": 1, "week": 1, "month": 1}), set())
-        self.assertEqual(clear(3, {"day": 0, "week": 2, "month": 2}), set())
-        self.assertEqual(clear(5, {"day": 2, "week": 3, "month": 5}), {"week", "month"})     # le jour : à une note de la semaine
-        self.assertEqual(clear(9, {"day": 2, "week": 2, "month": 6}), {"day", "week", "month"})
+        self.assertEqual((box("day"), box(), box("month")), ((5, 10), (5, 10), (5, 10)))
+        self.age(12, who=people[0])
+        self.rate(people[5], 3)
+        self.assertEqual((box(), box("month")), ((5, 10), (6, 10)))       # une note d'écart entre deux périodes : les deux se montrent
+        for who in people[1:4]:
+            self.age(3, who=who)
+        self.assertEqual((box("day"), box()), ((2, None), (5, 10)))
+        for who in people[6:]:
+            self.rate(who, -10)
+        self.assertEqual((box("day"), box(), box("month")), ((5, -10), (8, 3), (9, 10)))
 
     def test_only_the_busiest_are_on_the_map(self):
         from server import topics
@@ -2049,23 +1969,19 @@ class Evolution(ApiTest):
         self.assertEqual(sorted(d["span"] for d in self.db.history.find()), ["day", "hour"])
         self.assertEqual([p["median"] for p in self.seen(who, "day")["points"]], [10])
 
-    def test_nobody_can_be_guessed(self):
-        """Un point de plus seulement quand assez de personnes ont noté depuis le point d'avant ; et jamais de compte."""
+    def test_the_curve_follows_each_new_rating(self):
+        """Un point dès que le sujet a MIN_NOTES notes, puis à chaque heure où quelqu'un note ; et jamais de compte."""
         from server import topics
-        people = [self.person() for _ in range(10)]
+        people = [self.person() for _ in range(6)]
         with mock.patch.object(topics, "MIN_NOTES", 5):
             for who in people[:4]:
                 self.rate(who, 10)
             self.assertEqual((self.db.history.count_documents({}), self.seen(people[0], "year")["points"]), (0, []))
             self.rate(people[4], 10)
             self.older(days=2)
-            for who in people[5:9]:
-                self.rate(who, -10)
-                self.rate(who, -3)                           # quatre personnes, huit gestes : toujours quatre
-            self.assertEqual([p["pos"] for p in self.seen(people[0], "week")["points"]], [100])
-            self.rate(people[9], -10)
+            self.rate(people[5], -10)
             answer = self.seen(people[0], "week")
-            self.assertEqual([(p["pos"], p["neg"]) for p in answer["points"]], [(100, 0), (50, 50)])
+            self.assertEqual([(p["pos"], p["neg"]) for p in answer["points"]], [(100, 0), (83, 17)])
             self.assertEqual(set(answer["points"][0]), {"at", "median", "split", "half", "pos", "neg"})       # pas le nombre de notes
         self.assertEqual({k for d in self.db.history.find() for k in d}, {"_id", "topic", "at", "dist", "span", "expires_at"})
 

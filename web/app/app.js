@@ -37,12 +37,10 @@
    
     hot_t: ['Lire la carte', 'Reading the map'], hot_1: ["Couleur : l'avis général sur la période, en cinq degrés (jugement majoritaire). Le gris veut dire « Neutre ».", 'Colour: the general opinion over the period, in five degrees (majority judgment). Grey means “Neutral”.'],
     hot_3: ['Taille de la case : le nombre de notes sur la période, écrit sous le nom.', 'Size of the box: the number of ratings over the period, written under the name.'],
-    hot_key: ['Taille : nombre de notes · Couleur : avis général', 'Size: number of ratings · Colour: general opinion'], hot_lock: ['Résultat masqué', 'Hidden result'], hot_4: ['Touchez une case pour voir le détail.', 'Tap a box to see the details.'],
-    hot_lock_1: ['Nous masquons certains résultats pour protéger les avis individuels.', 'We hide some results to protect individual opinions.'],
-    hot_lock_2: ["Quand il y a peu de notes, ou quand une simple soustraction entre deux périodes suffirait, on pourrait deviner celle d'une personne. Le résultat s'affichera avec plus de notes.", "When there are few ratings, or when a simple subtraction between two periods would be enough, someone's rating could be guessed. The result will show with more ratings."],
+    hot_key: ['Taille : nombre de notes · Couleur : avis général', 'Size: number of ratings · Colour: general opinion'], hot_few: ['Sans couleur : moins de {0} notes', 'No colour: fewer than {0} ratings'], hot_4: ['Touchez une case pour voir le détail.', 'Tap a box to see the details.'],
     pilot_s: ['Phase pilote : comptes non vérifiés', 'Pilot phase: accounts not verified'],
     hot_up: ['Les plus positifs', 'Most positive'], hot_down: ['Les plus négatifs', 'Most negative'], hot_no: ['Aucun sur cette période.', 'None over this period.'], hot_more: ['{0} : voir plus', '{0}: see more'], hot_rank: ['Voir tout le classement', 'See the whole ranking'],
-    hot_none: ['Aucune note ici depuis {0}.', 'No rating here in the last {0}.'], hot_box: ['{0} : {1}, {2}', '{0}: {1}, {2}'], hot_box_x: ['{0} : {1}, résultat masqué', '{0}: {1}, hidden result'],
+    hot_none: ['Aucune note ici depuis {0}.', 'No rating here in the last {0}.'], hot_box: ['{0} : {1}, {2}', '{0}: {1}, {2}'], hot_box_x: ['{0} : {1}', '{0}: {1}'],
     people: ['Personnalités', 'People'], things: ['Sujets', 'Topics'], all_groups: ['Catégories', 'Categories'],
     'p-art': ['Art et culture', 'Arts and culture'], 'p-business': ['Business', 'Business'], 'p-fashion': ['Mode', 'Fashion'], 'p-media': ['Médias', 'Media'], 'p-music': ['Musique', 'Music'],
     'p-politics': ['Politique', 'Politics'], 'p-science': ['Sciences', 'Science'], 'p-spiritual': ['Spiritualité', 'Spirituality'], 'p-sport': ['Sport', 'Sports'], 'p-other': ['Autres', 'Others'],
@@ -237,7 +235,7 @@
     evo_now: ['Maintenant', 'Now'], evo_pos: ['{0} de notes positives', '{0} positive ratings'], evo_neg: ['{0} de négatives', '{0} negative'],
     evo_that: ['Partagé le {0}', 'Shared on {0}'],
     evo_slide: ["Revoir l'avis à un instant", 'See the opinion at a given moment'], evo_tip: ["Glissez sur la courbe pour revoir l'avis à un instant T.", 'Slide along the curve to see the opinion at any moment.'],
-    evo_how: ["Un point s'ajoute quand au moins {0} personnes ont noté depuis le précédent : on ne peut donc deviner la note de personne.", "A point is added when at least {0} people have rated since the previous one, so nobody's rating can be guessed."],
+    evo_how: ['La courbe suit les nouvelles notes, à partir de {0} notes sur le sujet.', 'The curve follows new ratings, from {0} ratings on the topic.'],
     evo_none: ["Pas encore d'évolution à montrer. La courbe se dessinera à mesure que les notes arrivent.", 'No change to show yet. The curve will draw itself as ratings come in.'],
     calc: ['Voir le calcul', 'See how it is worked out'], res_even: ["S'il y a deux notes au milieu, on garde la plus basse.", 'If two ratings are in the middle, the lower one is kept.'],
     split_how: ['On dit « avis divisés » quand au moins 4 notes sur 10 sont négatives et au moins 4 sur 10 sont positives.', 'We say "divided" when at least 4 ratings in 10 are negative and at least 4 in 10 are positive.'],
@@ -359,7 +357,7 @@
     fab_pio: ['Les pionniers', 'The pioneers'], fab_keep_s: ["Votre place est gardée jusqu'au {0}.", 'Your place is kept until {0}.'], fab_not_s: ['Proposer et discuter : réservé aux {0} pionniers.', 'Proposing and discussing: for the {0} pioneers.'], fab_lost_s: ['Votre place est passée au suivant.', 'Your place went to the next person.'],
     everyone: ['Tout le monde', 'Everyone'], f_title: ['Filtrer les notes', 'Filter the ratings'], f_lead: ["La couleur annonce l'avis du groupe, le chiffre son nombre de notes.", "The colour tells the group's opinion, the figure its number of ratings."],
     f_all: ['Tous', 'All'], f_all_f: ['Toutes', 'All'], f_go: ['Valider', 'Apply'], f_clear: ['Retirer le filtre', 'Remove the filter'], f_less: ['Retirez un critère.', 'Remove one criterion.'],
-    f_none: ["Ce résultat reste masqué : avec si peu de notes, il laisserait deviner la note de quelqu'un.", 'This result stays hidden: with so few ratings, it would let someone guess a rating.'],
+    f_none: ["Le résultat s'affiche à partir de {0} notes.", 'The result shows from {0} ratings.'],
     F: ['Femme', 'Woman'], M: ['Homme', 'Man'], X: ['Autre', 'Other'], Fs: ['Femmes', 'Women'], Ms: ['Hommes', 'Men'], Xs: ['Autres', 'Others'], years: ['{0} ans', '{0} years old'],
     comments: ['Commentaires', 'Comments'], press: ['Presse', 'Press'],
     your_comment: ['Ajouter un commentaire…', 'Add a comment…'], your_reply: ['Écrire une réponse…', 'Write a reply…'], options: ["Plus d'options", 'More options'], shared_by: ['Partagé par', 'Shared by'], publish: ['Publier', 'Publish'], cancel: ['Annuler', 'Cancel'],
@@ -1375,8 +1373,7 @@
      Une carte : une case par sujet, rangée par catégorie. La taille d'une case est le nombre de notes reçues pendant la période, écrit dedans ;
      sa couleur, l'avis général de ces notes (leur médiane : cinq degrés, de « Très négatif » à « Très positif », les couleurs des notes), avec son
      mot quand il y a la place, et toujours pour « Neutre ». Personnalités et sujets à part.
-     Un résultat masqué a son fond bleu et son cadenas : le serveur ne donne ni l'avis ni la moyenne, on y lirait la note de quelqu'un
-     (server/topics.py, _clear). Le nom, le portrait et le nombre de notes restent : la case se reconnaît comme les autres.
+     Une case qui a moins de min_notes notes dans la période n'a pas de couleur : son nom, son portrait et son nombre de notes (server/topics.py, hot).
      Ce que montre chaque case, et où, est décidé dans carte.js. Le même écran, avec des chiffres d'exemple, est dans le simulateur du site
      (web/index.html, viewSpots) et se sert du même fichier. La carte des articles (viewHeat) garde ses propres cases : hotFit et hotPic. */
   var HOT = { periods: ['day', 'week', 'month'], min: 0.22, gmin: 0.12 }, hotSeen = null;   /* min, gmin : pour la carte des articles, la plus petite case dans sa catégorie, la plus petite catégorie sur la carte */
@@ -1413,10 +1410,9 @@
       d.groups.forEach(function (g) { rows = rows.concat(g.rows); });
       told = rows.filter(function (r) { return r.verdict !== null; });
       hotSeen = d; d.one = !!group;
-      TIPS['hot-lock'] = [t('hot_lock'), para(t('hot_lock_1')) + para(t('hot_lock_2'))];
       return (group ? '<div class="hd-row"><a class="hd-back" href="#hot" data-act="back" aria-label="' + esc(t('hot')) + '">' + ico('back') + '</a><h1 class="h" tabindex="-1">' + esc(name) + '</h1></div>' : '<h1 class="sr">' + name + '</h1><div class="bar">' + kindSeg() + '</div>') +
         '<div class="chips" role="group" aria-label="' + esc(t('period')) + '">' + HOT.periods.map(function (p) { return '<button type="button" data-act="hot" data-v="' + p + '" aria-pressed="' + (p === d.period) + '">' + t('p_' + p) + '</button>'; }).join('') + '</div>' +
-        (rows.length ? '<p class="hm-key"><span>' + t('hot_key') + '</span>' + (told.length < rows.length ? '<button type="button" data-act="info" data-v="hot-lock" aria-haspopup="dialog">' + ico('lock') + t('hot_lock') + '</button>' : '') + '</p>' +
+        (rows.length ? '<p class="hm-key"><span>' + t('hot_key') + '</span>' + (told.length < rows.length ? '<span>' + t('hot_few', num(d.min_notes)) + '</span>' : '') + '</p>' +
           '<div class="hm" id="hm" role="group" aria-label="' + esc(name) + '"></div>' +
           '<div class="tips">' + tip('hot', hotScale(t('lv0'), t('lv4')), t('hot_t'), points([t('hot_3'), t('hot_1'), t('hot_4')])) + (PHASE === 'test' ? '' : tip('pilot', t('pilot_s'), t('pilot_s'), para(t('unverified')))) + '</div>' +
           (told.length && !group ? '<div class="hm-two"><section><h2>' + t('hot_up') + '</h2>' + hotRows(told.filter(function (r) { return r.verdict > 0; }).sort(function (a, b) { return b.verdict - a.verdict || b.mean - a.mean || b.new - a.new; }).slice(0, 3)) + '</section>' +
@@ -1492,8 +1488,8 @@
     }).join('');
     /* une case de Popularité : carte.js a décidé de ce qu'elle montre */
     function rateBox(o) {
-      return '<a class="hm-c hm-p" href="#topic/' + o.id + '" ' + (o.told ? 'data-lv="' + VAL.indexOf(o.r.verdict) + '"' : 'data-ch="lock"') + ' style="' + CARTE.box(o, this.read.iw, this.read.ih) + '" aria-label="' + esc(t(o.told ? 'hot_box' : 'hot_box_x', o.title, o.count, o.word)) + '">' +
-        CARTE.inside(o, ico('lock')) + '</a>';
+      return '<a class="hm-c hm-p" href="#topic/' + o.id + '" ' + (o.told ? 'data-lv="' + VAL.indexOf(o.r.verdict) + '"' : 'data-ch="x"') + ' style="' + CARTE.box(o, this.read.iw, this.read.ih) + '" aria-label="' + esc(t(o.told ? 'hot_box' : 'hot_box_x', o.title, o.count, o.word)) + '">' +
+        CARTE.inside(o) + '</a>';
     }
     /* une case de la carte des articles : le titre, sur trois lignes au plus, et la part de ▲ */
     function newsBox(o) {
@@ -1597,7 +1593,7 @@
       return '<h3>' + t('by_' + k) + '</h3><div class="chips wrap" role="group" aria-label="' + t('by_' + k) + '">' + chip(k, '', t(k === 'country' ? 'f_all_f' : 'f_all')) +
         topic.groups[k].map(function (g) { return chip(k, g.key, filName(k, g.key)); }).join('') + '</div>';
     }).join('') + '<div class="pop-go"><p class="fil-now" aria-live="polite"><b>' + esc(filLabel(sel)) + '</b>' +
-      (ok ? '<span><i class="vd" data-lv="' + lvOf(now) + '">' + wordOf(now) + '</i><small>' + many('n_rating', 'n_ratings', now.n) + '</small></span>' : '<small>' + t('f_none') + (DIMS.filter(function (k) { return sel[k]; }).length > 1 ? ' ' + t('f_less') : '') + '</small>') + '</p>' +
+      (ok ? '<span><i class="vd" data-lv="' + lvOf(now) + '">' + wordOf(now) + '</i><small>' + many('n_rating', 'n_ratings', now.n) + '</small></span>' : '<small>' + t('f_none', num(topic.min_group)) + (DIMS.filter(function (k) { return sel[k]; }).length > 1 ? ' ' + t('f_less') : '') + '</small>') + '</p>' +
       '<button type="button" class="btn" data-act="f-go"' + (ok ? '' : ' disabled') + '>' + t('f_go') + '</button><button type="button" class="btn quiet" data-act="pop-close">' + t('cancel') + '</button></div>', true);
     $('pop').scrollTop = y;
   }

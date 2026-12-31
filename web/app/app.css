@@ -1,10 +1,10 @@
 /* Opidia, version de test. Mêmes couleurs et mêmes lettres que le site (web/index.html). */
 :root{
-  --paper:#ffffff; --ink:#1f1c18; --muted:#66615a; --rule:#dddad4; --panel:#f6f5f2; --up:#12784a; --down:#c0271c; --mist:#edf2fa; --mist-ink:#243853;
+  --paper:#ffffff; --ink:#1f1c18; --muted:#66615a; --rule:#dddad4; --panel:#f6f5f2; --up:#12784a; --down:#c0271c;
   --sans:Inter,"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --logo:"Libre Bodoni","Bodoni 72",Didot,Georgia,serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root{--paper:#121110;--ink:#f4f2ee;--muted:#a8a39b;--rule:#34312d;--panel:#1b1a18;--up:#4fc38d;--down:#f2877d;--mist:#1d2a3d;--mist-ink:#c8d7ee;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root{--paper:#121110;--ink:#f4f2ee;--muted:#a8a39b;--rule:#34312d;--panel:#1b1a18;--up:#4fc38d;--down:#f2877d;color-scheme:dark}}
 /* Les cinq notes : une couleur chacune, partout la même */
 :root{--z-2:var(--down);--z-1:color-mix(in srgb,var(--down) 42%,var(--paper));--z0:color-mix(in srgb,var(--ink) 20%,var(--paper));--z1:color-mix(in srgb,var(--up) 42%,var(--paper));--z2:var(--up)}
 [data-lv="0"]{--z:var(--z-2);--on:var(--paper)} [data-lv="1"]{--z:var(--z-1);--on:var(--ink)} [data-lv="2"]{--z:var(--z0);--on:var(--ink)} [data-lv="3"]{--z:var(--z1);--on:var(--ink)} [data-lv="4"]{--z:var(--z2);--on:var(--paper)}
@@ -497,13 +497,12 @@ button{margin:0;cursor:pointer}          /* Safari en met une de 2 pixels : sans
 .hm-h span{min-width:0;overflow:hidden;text-overflow:ellipsis} .hm-h small{flex:none;font-size:inherit;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .hm-in{position:relative;flex:1;min-height:0}
 .hm-c{position:absolute;container-type:size;border:1px solid var(--paper);border-radius:5px;background:var(--hc);color:var(--ht);line-height:1.12;text-decoration:none;overflow:hidden}
-.hm-c[data-ch="x"]{background:none;box-shadow:inset 0 0 0 1px var(--rule);color:var(--muted)}      /* un article qui a trop peu de participants : pas de couleur */
+.hm-c[data-ch="x"]{background:none;box-shadow:inset 0 0 0 1px var(--rule);color:var(--muted)}      /* un article qui a trop peu de participants, une page trop peu de notes : pas de couleur */
 /* Une case de Popularité. Ses lignes sont déjà coupées et mesurées (carte.js) : ici, rien ne se replie ni ne se cache. Le portrait garde sa place, en bas à droite. */
 .hm-p{padding:4px 5px 3px;container-type:normal} .hm-p>b,.hm-p>em,.hm-p>small{display:block;font-family:var(--sans);letter-spacing:0;white-space:nowrap} .hm-p>b{margin-bottom:2px;font-weight:700;line-height:1.14} .hm-p>b span{display:block}
 .hm-p>em,.hm-p>small{font-size:.6875rem;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;line-height:.84375rem} .hm-p>em{font-weight:700} .hm-p>small .ico{width:1em;height:1em;margin-right:.3em;stroke-width:2.4;vertical-align:-.1em}
 .hm-f{position:absolute;right:4px;bottom:3px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:color-mix(in srgb,var(--ht) 16%,transparent);font-weight:800} .hm-f i{grid-area:1/1;font-style:normal;line-height:1} .hm-f img{grid-area:1/1;display:block;width:100%;height:100%;background:var(--hc);object-fit:cover;object-position:50% 15%} .hm-f .logo{padding:14%;background:#fff;object-fit:contain;object-position:50%}      /* un logo : entier, au milieu d'un rond blanc */
-.hm-c[data-ch="lock"]{--hc:var(--mist);--ht:var(--mist-ink)}      /* un résultat masqué : la même case, en bleu brume, avec un cadenas */
-.hm-key{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:2px 0 6px;color:var(--muted);font-size:.78rem;line-height:1.4} .hm-key button{display:inline-flex;align-items:center;gap:5px;min-height:44px;margin:-8px 0;padding:0;border:0;background:none;color:inherit;font-size:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.25em} .hm-key .ico{width:14px;height:14px;padding:4px;box-sizing:content-box;border-radius:5px;background:var(--mist);color:var(--mist-ink);stroke-width:2.4}
+.hm-key{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:2px 0 6px;color:var(--muted);font-size:.78rem;line-height:1.4}
 .hm-c:hover{filter:brightness(.95)} .hm-c:focus-visible{z-index:1;outline-offset:-3px}
 .hm-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:100%;padding:4px 5px}
 .hm-t b{display:-webkit-box;flex:none;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-width:100%;overflow:hidden;font-size:.72rem;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
