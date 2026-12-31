@@ -56,14 +56,14 @@ def user_agent() -> str:
     return "OpidiaMVP/1.0 (local development)"
 
 
-def get_json(url: str, params: dict):
+def get_json(url: str, params: dict, wait: float = TIMEOUT):
     global _blocked_until
     if time.time() < _blocked_until:
         raise WikiBusy(_blocked_until - time.time())
     request = urllib.request.Request(url + "?" + urllib.parse.urlencode(params), headers={
         "User-Agent": user_agent(), "Accept": "application/json", "Accept-Encoding": "gzip"})
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with urllib.request.urlopen(request, timeout=wait) as response:
             raw = response.read()
             if response.headers.get("Content-Encoding") == "gzip":
                 raw = gzip.decompress(raw)

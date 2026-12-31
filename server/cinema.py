@@ -5,7 +5,8 @@ Un film est une fiche, quel que soit le nombre de ses séances : projeté 176 fo
 nulle part dans le classement.
 
 Les goûts d'un film viennent de Wikidata, par son numéro : ses genres, qui l'a réalisé, qui y joue, le livre dont il est tiré. On demande une fois par film.
-Les affiches et les résumés ne sont pas repris : leurs droits ne sont pas les nôtres. L'image d'un film vient de Wikimedia Commons (photos.py).
+L'image d'un film est celle de sa bande-annonce, que MesSeances indique et qu'on vérifie sur YouTube (trailers) ; à défaut, une image de Wikimedia Commons (photos.py).
+L'histoire vient de Wikipédia (histoires.py). Les affiches et les résumés de MesSeances ne sont pas repris.
 
 Ce qui n'est pas dit reste inconnu : ni prix, ni places restantes. Un lien de réservation ne prouve pas qu'il reste une place.
 MesSeances donne les heures en temps universel : elles sont converties ici, une fois.
@@ -22,10 +23,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
-from pymongo import ReplaceOne
+from pymongo import UpdateOne
 
-from . import oeuvres, photos, reperes, sorties, wiki
+from . import histoires, oeuvres, photos, reperes, sorties, wiki
 from .db import now
 
 API = "https://messeances.fr/api/v1/"
@@ -41,11 +43,11 @@ FORMATS = {"nouveau": ("Nouveauté", "New release"), "affiche": ("À l'affiche",
 VERSIONS = {"VOSTFR": "vost", "VO": "vo", "VF": "vf", "VFSTF": "vfst", "VF_SME": "sme"}
 
 
-def _ask(path: str, **params) -> dict:
+def _ask(path: str, wait: float = TIMEOUT, **params) -> dict:
     request = urllib.request.Request(API + path + "?" + urllib.parse.urlencode(params, safe=","), headers={
         "User-Agent": wiki.user_agent(), "Accept": "application/json", "Accept-Encoding": "gzip"})
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:
+        with urllib.request.urlopen(request, timeout=wait) as answer:
             raw = answer.read()
             return json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
     except (OSError, ValueError, urllib.error.URLError) as error:
@@ -143,25 +145,73 @@ def read_day(db, on: str) -> int:
     return len(row["films"])
 
 
-def know(db, seconds: float = 6.0) -> int:
-    """Demande à Wikidata les films qu'on ne connaît pas encore : quarante numéros par recherche, cinquante fiches par lecture. Rend ce qu'il reste à demander."""
+def _clip(movie: dict):
+    """La bande-annonce qu'indique MesSeances, vérifiée : [sa clé sur YouTube, son image existe-t-elle en grand]. [] : aucune, ou elle a été retirée. None : pas de réponse."""
+    key = movie.get("trailer_vf_youtube_key") or movie.get("trailer_vo_youtube_key") or ""
+    if not re.fullmatch(r"[\w-]{11}", key):
+        return []
+    for big in (True, False):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(photos.frame(key, big), method="HEAD", headers={"User-Agent": wiki.user_agent()}), timeout=3):
+                return [key, big]
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                return None
+        except (OSError, urllib.error.URLError):
+            return None
+    return []
+
+
+def trailers(db, ids, seconds: float, wait: float = TIMEOUT) -> int:
+    """Demande à MesSeances la bande-annonce des films, et leur numéro IMDb. Rend ce qu'il reste à demander."""
     begun, t = time.monotonic(), now()
-    ids = {f["tmdb"] for row in db.myia_seances.find({"_id": {"$in": _wanted()}}, {"films.tmdb": 1}) for f in row["films"] if f.get("tmdb")}
-    known = {r["_id"][5:] for r in db.myia_films.find({"$or": [{"q": {"$ne": ""}}, {"at": {"$gte": t - datetime.timedelta(days=ASK_AGAIN)}}]}, {"_id": 1})}
-    todo = sorted(ids - known)
+    known = {r["_id"][5:] for r in db.myia_films.find({"_id": {"$in": ["tmdb:" + i for i in ids]}, "seen": {"$gte": t - datetime.timedelta(days=ASK_AGAIN)}}, {"_id": 1})}
+    todo = sorted(set(ids) - known)
     while todo and time.monotonic() - begun < seconds:
         lot, todo = todo[:40], todo[40:]
-        found = wiki.get_json("https://www.wikidata.org/w/api.php", {"action": "query", "list": "search", "srsearch": "haswbstatement:" + "|".join("P4947=" + i for i in lot), "srlimit": 50, "srprop": "", "format": "json"})
-        qids = [x["title"] for x in (found.get("query") or {}).get("search") or () if wiki.is_qid(x.get("title"))]
-        entities = wiki.get_json("https://www.wikidata.org/w/api.php", {"action": "wbgetentities", "ids": "|".join(qids[:50]), "props": "claims", "format": "json"}).get("entities") or {} if qids else {}
-        by = {}
-        for e in entities.values():
-            facts = oeuvres.film_facts(e)
-            if facts.get("tmdb") in lot:
-                by.setdefault(facts["tmdb"], facts)
-        db.myia_films.bulk_write([ReplaceOne({"_id": "tmdb:" + i}, {"q": by.get(i, {}).get("id") or "", "facts": by.get(i) or {}, "at": t}, upsert=True) for i in lot])
+        movies = {str(m.get("tmdb_id")): m for m in _ask("movies", wait, tmdb_id=",".join(lot), page_size=100).get("items") or ()}
+        with ThreadPoolExecutor(4) as pool:
+            clips = dict(zip(lot, pool.map(lambda i: _clip(movies.get(i) or {}), lot)))
+        db.myia_films.bulk_write([UpdateOne({"_id": "tmdb:" + i}, {"$set": {"clip": clips[i], "imdb": (movies.get(i) or {}).get("imdb_id") or "", "seen": t}, "$setOnInsert": {"q": "", "facts": {}}}, upsert=True) for i in lot if clips[i] is not None])
         db.myia_state.update_one({"_id": "cinema"}, {"$inc": {"turn": 1}})
-    if not todo:                                             # tous les films sont reconnus : au tour de leurs photos
+    return len(todo)
+
+
+def _find(prop: str, values: dict) -> dict:
+    """{numéro TMDB: faits} : les films que Wikidata connaît sous ces numéros. values : {numéro chez prop: numéro TMDB}."""
+    found = wiki.get_json("https://www.wikidata.org/w/api.php", {"action": "query", "list": "search", "srsearch": "haswbstatement:" + "|".join("%s=%s" % (prop, v) for v in values), "srlimit": 50, "srprop": "", "format": "json"})
+    qids = [x["title"] for x in (found.get("query") or {}).get("search") or () if wiki.is_qid(x.get("title"))]
+    entities = wiki.get_json("https://www.wikidata.org/w/api.php", {"action": "wbgetentities", "ids": "|".join(qids[:50]), "props": "claims", "format": "json"}).get("entities") or {} if qids else {}
+    by = {}
+    for e in entities.values():
+        facts = oeuvres.film_facts(e)
+        ours = values.get(facts.get("tmdb" if prop == "P4947" else "imdb"))
+        if ours:
+            by.setdefault(ours, facts)
+    return by
+
+
+def know(db, seconds: float = 6.0) -> int:
+    """Ce qu'on ne sait pas encore des films : leur bande-annonce, puis ce qu'en dit Wikidata (quarante numéros par recherche, cinquante fiches par lecture), puis leur
+    histoire et leurs photos. Rend ce qu'il reste à demander."""
+    begun, t = time.monotonic(), now()
+    ids = {f["tmdb"] for row in db.myia_seances.find({"_id": {"$in": _wanted()}}, {"films.tmdb": 1}) for f in row["films"] if f.get("tmdb")}
+    left = trailers(db, ids, seconds)
+    if left:
+        return left
+    rows = {r["_id"][5:]: r for r in db.myia_films.find({"_id": {"$in": ["tmdb:" + i for i in ids]}}, {"q": 1, "imdb": 1, "at": 1, "both": 1})}
+    todo = sorted(i for i, r in rows.items() if not r.get("q") and not (r.get("both") and r.get("at") and r["at"] >= t - datetime.timedelta(days=ASK_AGAIN)))
+    while todo and time.monotonic() - begun < seconds:
+        lot, todo = todo[:40], todo[40:]
+        by = _find("P4947", {i: i for i in lot})
+        rest = {rows[i]["imdb"]: i for i in lot if i not in by and re.fullmatch(r"tt\d{7,9}", rows[i].get("imdb") or "")}
+        if rest:                                             # un film peut n'être rangé que sous son numéro IMDb
+            by.update(_find("P345", rest))
+        db.myia_films.bulk_write([UpdateOne({"_id": "tmdb:" + i}, {"$set": {"q": by.get(i, {}).get("id") or "", "facts": by.get(i) or {}, "at": t, "both": True}}) for i in lot])
+        db.myia_state.update_one({"_id": "cinema"}, {"$inc": {"turn": 1}})
+    if not todo:
+        todo = [None] * histoires.learn(db, [r["q"] for r in db.myia_films.find({"_id": {"$in": ["tmdb:" + i for i in ids]}, "q": {"$ne": ""}}, {"q": 1}) if r["q"] not in histoires.ready()], seconds - (time.monotonic() - begun))
+    if not todo:                                             # au tour de leurs photos
         before = db.myia_photos.estimated_document_count()
         films = [r["facts"] for r in db.myia_films.find({"_id": {"$in": ["tmdb:" + i for i in ids]}, "q": {"$ne": ""}}, {"facts": 1})]
         left = photos.learn(db, films, seconds - (time.monotonic() - begun))
@@ -191,7 +241,7 @@ def refresh(db, seconds: float = 6.0) -> dict:
         more = 0
         try:
             more = know(db, seconds)
-        except wiki.WikiUnavailable:                         # sans Wikidata, l'affiche reste ; les goûts viendront à la prochaine relecture
+        except (wiki.WikiUnavailable, sorties.Unavailable):  # sans eux, l'affiche reste ; les goûts et les bandes-annonces viendront à la prochaine relecture
             pass
         return {"left": len(late) + (more > 0), "read": read}
     except sorties.Unavailable:
@@ -216,6 +266,22 @@ def ensure(db, days) -> None:
             db.myia_state.update_one({"_id": "cinema"}, {"$set": {"lease": now()}})
 
 
+_paused = {"until": 0.0}
+
+
+def complete(db, offers: list) -> dict:
+    """Avant de montrer ces films : la bande-annonce de ceux qu'on n'a pas encore demandés. {fiche: son image}. En panne, l'écran s'en passe et l'on n'insiste pas pendant une minute."""
+    lack = {o["tmdb"]: o["_id"] for o in offers if o.get("tmdb")}
+    if not lack or not sorties.allowed("messeances", "cache") or time.monotonic() < _paused["until"]:
+        return {}
+    try:
+        trailers(db, list(lack), 2.0, 3.0)
+    except sorties.Unavailable:
+        _paused["until"] = time.monotonic() + 60
+        return {}
+    return {lack[r["_id"][5:]]: photos.of_clip(r["clip"]) for r in db.myia_films.find({"_id": {"$in": ["tmdb:" + i for i in lack]}, "clip.0": {"$exists": True}}, {"clip": 1})}
+
+
 # ---------------------------------------------------------------- le catalogue en mémoire
 
 _kept, _lock = {"turn": None}, threading.Lock()
@@ -227,7 +293,7 @@ def load(db) -> dict:
     with _lock:
         if _kept["turn"] != turn:
             rows = [r for r in db.myia_seances.find({"_id": {"$gte": sorties.today().isoformat()}, "at": {"$gte": now() - datetime.timedelta(hours=STALE)}}).sort("_id", 1)]
-            facts = {r["_id"][5:]: r for r in db.myia_films.find({}, {"q": 1, "facts": 1})}
+            facts = {r["_id"][5:]: r for r in db.myia_films.find({}, {"q": 1, "facts": 1, "clip": 1})}
             _kept.update(turn=turn, at=min((r["at"] for r in rows), default=None), days=[r["_id"] for r in rows], offers=_films(rows, facts, photos.known(db)),
                          seances=sum(len(f["seances"]) for r in rows[:1] for f in r["films"]), rooms=len({room for r in rows[:1] for f in r["films"] for room in [s[3] for s in f["seances"]]}))
         return {"offers": _kept["offers"], "at": _kept["at"], "n": len(_kept["offers"]), "left": 0, "days": _kept["days"], "seances": _kept["seances"], "rooms": _kept["rooms"]}
@@ -240,10 +306,10 @@ def _films(rows: list, facts: dict, pictures: dict) -> list:
         for f in r["films"]:
             known = (facts.get(f["tmdb"]) or {}) if f["tmdb"] else {}
             tkey = oeuvres.identity("film", f["title"], f["real"][0] if f["real"] else "")
-            mine = films.setdefault(tkey, {"film": f, "facts": known.get("facts") or {}, "shows": {}})
+            mine = films.setdefault(tkey, {"film": f, "facts": known.get("facts") or {}, "clip": known.get("clip"), "shows": {}})
             spots = mine["shows"].setdefault(r["_id"], [])
             spots += [(s[0], s[1], s[2], tuple(r["rooms"][s[3]]), s[4], s[5]) for s in f["seances"]]
-    out = [{**_sheet(key, x["film"], x["facts"], x["shows"]), "photo": photos.of_facts(x["facts"], pictures, x["film"]["real"])} for key, x in films.items()]
+    out = [{**_sheet(key, x["film"], x["facts"], x["shows"]), "photo": photos.of_clip(x["clip"]) or photos.of_facts(x["facts"], pictures, x["film"]["real"]), "tmdb": x["film"]["tmdb"] if x["clip"] is None else ""} for key, x in films.items()]
     rare = oeuvres.rarity(Counter(to for o in out for to in o["near"]), len(out))
     return [{**o, "rare": rare} for o in out]
 

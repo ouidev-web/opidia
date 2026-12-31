@@ -5,12 +5,12 @@ Opidia ne copie aucune image. Elle donne l'adresse que la source publie, et l'é
   podcasts      l'image que l'émission met dans son flux, faite pour les applications d'écoute ;
   ARTE          l'image de la page du programme, avec le lien vers elle, comme une photo d'article à la Une ;
   livres        la couverture, servie par Open Library ; à défaut, le portrait de l'auteur ;
-  films         une photo libre du film ; à défaut, le portrait d'une personne du générique (Wikimedia Commons). Son nom est écrit dessous. Les affiches n'y sont
+  films         à l'affiche, l'image de la bande-annonce, servie par YouTube, avec le lien pour la regarder ; sinon une photo libre du film ; à défaut, le portrait d'une personne du générique (Wikimedia Commons). Son nom est écrit dessous. Les affiches n'y sont
                 pas : elles demandent l'accord de leur éditeur.
 Sans image, l'écran montre un fond uni.
 
 La source de l'image reçoit la demande du navigateur, comme pour toute photo d'une page. Elle ne reçoit ni le compte, ni la demande faite à MyIA, ni l'adresse de la
-page (« no-referrer »). Le classement ne sait pas si une fiche a une image : cela ne l'avance ni ne la recule.
+page (« no-referrer »). Une fiche qui a sa propre image est plus facile à reconnaître : offres.quality en tient compte.
 
 photos.json est fabriqué par tools/photos.py. Les films à l'affiche changent chaque semaine : leurs photos se demandent au fil des relectures (learn) et se gardent dans
 myia_photos, qui ne parle de personne.
@@ -91,6 +91,16 @@ def of_source(src: str, url: str) -> dict:
     return {"url": url, "shows": "", "by": sorties.SOURCES[src]["name"], "page": ""} if url and sorties.allowed(src, "media") else {}
 
 
+def frame(key: str, big: bool) -> str:
+    """L'image qu'un distributeur a choisie pour sa vidéo, à l'adresse où YouTube la publie."""
+    return "https://i.ytimg.com/vi/%s/%s.jpg" % (key, "maxresdefault" if big else "hqdefault")
+
+
+def of_clip(clip) -> dict:
+    """Une bande-annonce : son image, et l'adresse où la regarder."""
+    return {"url": frame(*clip), "shows": "", "by": "YouTube", "page": "https://www.youtube.com/watch?v=" + clip[0], "clip": True} if clip else {}
+
+
 def of_outing(offer: dict) -> dict:
     cover = offer.get("cover") or {}
     return {**of_source("paris", cover["url"]), "credit": cover.get("credit") or "", "page": offer.get("url") or ""} if cover and sorties.allowed("paris", "media") else {}
@@ -104,6 +114,12 @@ def portrait(people) -> dict:
 def of_book(ref: str, author: str) -> dict:
     cover = _data()["book"].get(ref)
     return {"url": "https://covers.openlibrary.org/b/id/%d-L.jpg" % cover[0], "shows": "", "by": "Open Library", "page": "https://openlibrary.org/books/" + cover[1], "tall": True} if cover else portrait(names(author)[:1])
+
+
+def about_book(ref: str) -> dict:
+    """Ce que dit Open Library d'un livre : {"lead", "told"}, ou {}."""
+    cover = _data()["book"].get(ref) or ()
+    return {"lead": cover[2], "told": {"by": "Open Library", "page": "https://openlibrary.org/books/" + cover[1]}} if len(cover) > 2 and cover[2] else {}
 
 
 def of_work(q: str, cast: str, real: str) -> dict:

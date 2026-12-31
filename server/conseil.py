@@ -522,7 +522,7 @@ class Desk:
         self.chosen = [c for c in self.clues if c["kind"] == "choice" and c["ref"] not in self.less and not self.works]
         self.picked = bool(self.chosen or [w for w in self.wants if w not in self.less])
         self.new = not (self.clues or self.wants or self.seeks)
-        self.named = self.new and len({o["group"] for o in self.offers if _named(o) and quality(o, self.hours) >= 0.8}) >= CROWD
+        self.named = self.new and len({o["group"] for o in self.offers if _named(o) and quality(o, self.hours) >= 0.64}) >= CROWD
         self.said = frozenset(self.wants + self.seeks) | {to for c in self.clues if "bad" not in c for to in c["paths"]} | self.common if self.works else frozenset()
         self._base, self._found, self._alone, self._order = {}, {}, {}, {}
 

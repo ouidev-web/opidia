@@ -100,7 +100,7 @@ class FakeWiki:
     def __init__(self):
         self.calls, self.down = [], False
 
-    def __call__(self, url, params):
+    def __call__(self, url, params, wait=8):
         from server import wiki
         self.calls.append((url, dict(params)))
         if self.down:

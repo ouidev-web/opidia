@@ -327,9 +327,14 @@ L'essayer sur un Mac : `OPIDIA_MYIA=oui python3 run.py`, puis « MyIA ». La pre
 
 - **Les images** (`server/photos.py`). Aucune n'est copiée : on garde son adresse, et l'écran la montre avec son origine et un lien. Une sortie a la photo de sa fiche,
   un épisode celle de son flux, un programme d'ARTE celle de sa page, un livre sa couverture chez Open Library ou le portrait de l'auteur, un film une photo
-  libre ou le portrait d'une personne du générique, avec son nom. Les affiches de cinéma n'y sont pas : elles demandent un accord. Sans image, un fond uni ; pour un
-  livre, une couverture dessinée avec son titre. Le classement ne sait pas si une fiche a une image. `tools/photos.py` fabrique `server/photos.json` ; les photos
-  des films à l'affiche se demandent à Wikidata au fil des relectures.
+  libre ou le portrait d'une personne du générique, avec son nom. Un film à l'affiche a l'image de sa bande-annonce, avec un bouton qui l'ouvre sur YouTube. Les
+  affiches de cinéma n'y sont pas : elles demandent un accord. Sans image, un fond uni ; pour un livre, une couverture dessinée avec son titre.
+  `tools/photos.py` fabrique `server/photos.json` ; les photos des films à l'affiche se demandent à Wikidata au fil des relectures.
+- **De quoi ça parle** (`server/histoires.py`). Deux phrases au plus, reprises d'une source et jamais écrites par une IA : la fiche de la sortie, le flux du podcast,
+  la page d'ARTE, Open Library pour un livre, Wikipédia pour un film ou un roman. « Pourquoi ? » montre le texte entier et sa source. Sans texte, la carte garde
+  l'auteur, le genre et le lien ; pour un film, « Lire le résumé » mène à sa page. `tools/histoires.py` fabrique `server/histoires.json` ; ce qui
+  manque se demande à Wikipédia quand la fiche va être montrée, puis se range dans `myia_histoires`.
+- **Une fiche claire.** Avoir sa propre image et un texte compte pour un cinquième de la qualité d'une fiche (`offres.quality`), avec le prix, l'heure, le lieu et le lien.
 - **Les premières cartes** (`server/depart.py`). À la première ouverture, dix pages de culture à noter, avec la carte et le geste de « Noter ». Le tirage
   change d'une personne à l'autre. Un film ou une série y est si sa fiche dit son genre (`reperes.of_film`). Les réponses restent dans le navigateur, qui les
   envoie avec chaque demande, comme les références d'« Affiner ». Elles n'entrent dans aucun résultat d'Opidia. On peut s'arrêter quand
@@ -411,6 +416,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/oeuvres.py`, `server/offres.py`, `server/rayons.py` | Une œuvre et ses goûts ; ses offres et leurs limites ; le tirage dans un grand catalogue |
 | `server/livres.json`, `server/films.json`, `server/ecoute.json`, `server/arte.json` | Fabriqués par `tools/bibliotheques.py` (et `tools/genres.py` pour ce que Wikidata dit des films), `tools/ecoute.py` et `tools/arte.py`. À refaire quand le lexique change : un test le vérifie |
 | `server/photos.py`, `server/photos.json`, `tools/photos.py` | L'image d'une idée : son adresse, ce qu'elle montre, d'où elle vient |
+| `server/histoires.py`, `server/histoires.json`, `tools/histoires.py` | De quoi parle un film ou un livre : deux phrases de Wikipédia, avec le lien |
 | `server/depart.py` | Les premières cartes à noter de MyIA |
 | `server/reperes.py`, `server/reperes.txt` | Le lexique des goûts : par quels mots, quels noms et quelles pages une sortie touche un goût. `tools/reperes.py` écrit les numéros Wikidata |
 | `server/affinites.py`, `server/musique.json` | Les associations entre goûts : EASE et la ressemblance, réunis par leurs rangs, et le retrait |
@@ -529,6 +535,12 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.01.30 (31 décembre 2026) dit de quoi parle chaque idée de MyIA (`server/histoires.py`, `server/histoires.json`, `tools/histoires.py`) : deux phrases au
+plus, avec leur source. Un film à l'affiche a l'image de sa bande-annonce et un bouton qui l'ouvre (`cinema.trailers`). Les cinq entrées ont la même carte : l'image, le
+titre, l'auteur, le genre, le texte. À goût égal, une fiche qui a son image et un texte passe devant (`offres.quality`). La base gagne une collection, `myia_histoires`,
+qui ne parle d'aucun membre. Sur l'accueil (`web/index.html`), une page ouverte dans le navigateur d'une autre application propose de l'ouvrir dans Safari ou Chrome avant de
+créer un compte.
 
 La version 2027.01.29 (31 décembre 2026) met une image sur les idées de MyIA (`server/photos.py`, `server/photos.json`, `tools/photos.py`) : on garde son
 adresse, jamais une copie, et le classement ne sait pas si une fiche en a une. À la première ouverture, dix cartes à noter (`server/depart.py`,

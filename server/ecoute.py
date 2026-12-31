@@ -1,6 +1,7 @@
 """Écouter : des épisodes d'émissions, d'entretiens et de conférences, et des livres audio en français (ecoute.json, fabriqué par tools/ecoute.py).
 
-Des émissions, MyIA ne garde que des faits : le titre, l'émission, qui parle, la durée, l'année, le lien, l'adresse de l'image du flux. Le son reste chez son éditeur : le bouton « Écouter »
+Des émissions, MyIA garde le titre, l'émission, qui parle, la durée, l'année, le lien, l'adresse de l'image du flux et le début de sa présentation, montré avec le nom de
+l'éditeur ; les mots de ce texte n'entrent pas dans le classement. Le son reste chez son éditeur : le bouton « Écouter »
 ouvre sa page, ou son fichier quand il n'a pas de page. Les livres audio viennent de LibriVox et sont dans le domaine public.
 
 Le serveur ne demande rien aux éditeurs. Celui qui héberge une image reçoit la demande du navigateur quand elle s'affiche, sans le compte ni la page (photos.py).
@@ -31,13 +32,15 @@ def _episode(r: list, links: dict) -> dict:
     ref, title, sub, who, form, _, quiet, number, show, year, minutes, url, src, group, chapter, there, lead, pic = r
     offers = [{"type": "episode_audio", "minutes": minutes, "url": url, "part": ""}] + ([{"type": "episode_audio", "minutes": chapter, "url": there, "part": "chapitre"}] if chapter else [])
     more = {"group": group} if "|" in group or group[:2] == "a:" else {}
-    return oeuvres.sheet("audio:" + ref, src, form, title, url, links, offers, sub=sub, author=who, show=show or sorties.SOURCES[src]["name"], by=sorties.SOURCES[src]["name"], year=year, minutes=minutes, lead=lead, lang="fr", first=number, photo=_photo(src, who, pic),
+    return oeuvres.sheet("audio:" + ref, src, form, title, url, links, offers, sub=sub, author=who, show=show or sorties.SOURCES[src]["name"], by=sorties.SOURCES[src]["name"], year=year, minutes=minutes, lead=lead if src == "librivox" or sorties.allowed(src, "text") else "", lang="fr", first=number, photo=_photo(src, who, pic),
                          names={oeuvres.flat(n): "createur" for n in who.replace(" & ", ", ").split(", ") if n}, quiet=bool(quiet), tkey=oeuvres.identity("livre" if form == "audio" else "audio", title, who), **more)
 
 
 def _photo(src: str, who: str, pic: int) -> dict:
     """L'image du flux ; pour un livre audio, le portrait de son auteur."""
-    images = _kept.setdefault("images", rayons.read("ecoute.json").get("images") or [])
+    if "images" not in _kept:
+        _kept["images"] = rayons.read("ecoute.json").get("images") or []
+    images = _kept["images"]
     return photos.of_source(src, images[pic - 1]) if 0 < pic <= len(images) else photos.portrait(photos.names(who)[:1])
 
 

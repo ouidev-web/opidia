@@ -3,7 +3,7 @@ relit ces pages lui-même, une à la fois (server/ecrans.py).
 
     python3 tools/arte.py DOSSIER     garde dans ce dossier ce qui a été lu ; relancé le même jour, il reprend où il en était
 
-ARTE demande 42 secondes entre deux pages : compter une demi-heure. On n'en garde que des faits : le titre, la durée, les dates, le lien. L'adresse de l'image vient plus tard, quand le serveur relit la page (ecrans.py).
+ARTE demande 42 secondes entre deux pages : compter une demi-heure. On en garde le titre, la durée, les dates, le lien, l'adresse de l'image et la phrase qui présente le programme.
 """
 import json
 import os
@@ -37,6 +37,16 @@ def search(title: str, minutes: int) -> dict:
     return fine[0] if len(fine) == 1 else {}
 
 
+def patient(ask, *said):
+    """La même demande, après l'attente que Wikimedia impose."""
+    for _ in range(6):
+        try:
+            return ask(*said)
+        except wiki.WikiBusy as busy:
+            time.sleep(busy.retry_after + SLOW)
+    raise SystemExit("Wikimedia ne répond pas : relancer plus tard, les pages d'ARTE du jour sont gardées.")
+
+
 def main(folder: str) -> None:
     path = os.path.join(folder, "arte-pages.json")
     done = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
@@ -65,11 +75,11 @@ def main(folder: str) -> None:
     films = {k: f for k, f in films.items() if k in titles and ecrans.same_length(f, titles[k][1])}
     keys = [k for k in titles if k not in films]
     for i in range(0, len(keys), 25):
-        films.update({k: facts for k, facts in zip(keys[i:i + 25], ecrans.recognise([titles[k] for k in keys[i:i + 25]])) if facts})
+        films.update({k: facts for k, facts in zip(keys[i:i + 25], patient(ecrans.recognise, [titles[k] for k in keys[i:i + 25]])) if facts})
         time.sleep(SLOW)
     for k in keys:
         if k not in films:
-            facts = search(*titles[k])
+            facts = patient(search, *titles[k])
             films.update({k: facts} if facts else {})
             time.sleep(SLOW)
     with open(OUT + ".tmp", "w", encoding="utf-8") as file:

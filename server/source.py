@@ -38,6 +38,7 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("reperes.py", "ce qui relie un goût à une sortie ou à une œuvre, et les pages où une note n'est pas un goût"),
     ("oeuvres.py", "ce qu'est une œuvre pour MyIA : ses goûts, ses auteurs, et ce qui n'est pas proposé de soi-même"),
     ("depart.py", "les premières cartes à noter de MyIA"),
+    ("histoires.py", "de quoi parle un film : deux phrases de sa page Wikipédia"),
     ("photos.py", "l'image d'une idée : son adresse, ce qu'elle montre, d'où elle vient"),
     ("offres.py", "les façons d'accéder à une œuvre ce soir, et les limites vérifiées sur chacune"),
     ("sorties.py", "l'agenda de la Ville de Paris : ce qui en est lu, vérifié et gardé ; et la liste des sources de MyIA"),
@@ -80,7 +81,7 @@ CE QU'IL N'Y A PAS ICI
 - Les valeurs secrètes : l'adresse de la base, la clé qui protège les connexions et la clé de l'équipe.
 - La liste des sujets proposés au départ, celle des thèmes (themes.json), celle des médias (l'app la montre), les
   liens entre pages Wikipédia (clickstream.json), les fiches Wikidata des pays (wd_countries.json), les repères et les catalogues de MyIA
-  (reperes.txt, musique.json, livres.json, films.json, ecoute.json, arte.json et photos.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
+  (reperes.txt, musique.json, livres.json, films.json, ecoute.json, arte.json, photos.json et histoires.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
 - Ce qui n'est pas encore construit : la vérification d'identité, et le réglage de l'onglet « Opinion ». MyIA est à l'essai : elle ne répond
   qu'aux pionniers (is_open, dans myia.py), et ses sorties ne couvrent que Paris.
 

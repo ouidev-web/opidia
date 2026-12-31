@@ -3,7 +3,8 @@
     python3 tools/photos.py DOSSIER     garde dans ce dossier ce que chaque source a répondu ; relancé, il reprend où il en était
 
 Trois sources, et rien d'autre :
-  - la couverture d'un livre, par son ISBN : Open Library, qui les sert aux pages publiques. On ne garde que son numéro ;
+  - la couverture d'un livre, par son ISBN : Open Library, qui les sert aux pages publiques. On ne garde que son numéro, avec les premières phrases de la présentation
+    du livre quand Open Library en a une en français (blurb) ;
   - la photo d'un film, quand Wikimedia Commons en a une, par son numéro Wikidata ;
   - à défaut, le portrait libre d'une personne qui y joue, qui l'a réalisé ou qui a écrit le livre, sur Wikimedia Commons. La page trouvée doit porter ce nom et dire
     ce métier : un homonyme, un tombeau, une signature ou un logo n'entrent pas.
@@ -22,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(1, os.path.join(ROOT, "outils", "python"))
-from server import photos, rayons, sorties, wiki  # noqa: E402
+from server import histoires, photos, rayons, sorties, wiki  # noqa: E402
 
 OUT = os.path.join(ROOT, "server", "photos.json")
 CITY = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/tous-les-documents-des-bibliotheques-de-pret/records"
@@ -87,6 +88,41 @@ def books(rows: list, had: dict, save) -> None:
         print("livres", len(had), "couvertures", sum(bool(v) for v in had.values()), flush=True)
 
 
+_PRAISE = re.compile(r"\b(?:Times|Journal|Magazine|Télérama|Figaro|Express|Libération|Le Monde|Elle|Guardian|Telegraph|Lire|prix|bestseller|best-seller|exemplaires|traduit|inédit|auteure? (?:de|du|d')|r[ée][ée]dition|quatri[èe]me de couverture|collection|présentation de l'éditeur)\b", re.I)
+
+
+def blurb(text: str) -> str:
+    """Une ou deux phrases en français qui disent de quoi parle le livre. « » si le texte est abîmé ou dans une autre langue."""
+    text = re.sub(r"\*+|_{2,}|<[^>]+>|\[[^\]]*\]\([^)]*\)", "", text or "").replace("''", '"').strip()
+    text = re.sub(r"^.{0,12}4e de couverture indique\s*:\s*\"?", "", text)
+    lines = [" ".join(x.split()) for x in re.split(r"[\r\n]+| / / ", text)]
+    parts = [p.strip() for x in lines for p in re.split(r"(?<=[a-zà-ÿ»)][.!?…])\s*(?=[«\"“A-ZÀ-Þ0-9])", x) if x]
+    whole = len(parts)
+    while parts and (len(parts[0]) < 40 or _PRAISE.search(parts[0]) or parts[0][-1] not in ".!?…»\"”" or parts[0][0] in "\"“«" or parts[0].count("«") != parts[0].count("»") or parts[0].count('"') % 2 or parts[0].upper() == parts[0] or re.match(r"(?:Roman|R[ée]cit|Nouvelles?|Th[ée][âa]tre) [\w ]{0,40}[.(]", parts[0])):
+        parts.pop(0)
+    if len(parts) < whole and re.match(r"(?:Il|Elle|Ils|Elles|Ce|Cet|Cette|Ces|C'|C’|Son|Sa|Ses|Leurs?|Et|Mais|Car|Or|Donc|Pourtant|Heureusement|Comme|Alors|Aussi|Puis|Ainsi|On)\b", parts[0] if parts else "Il"):
+        return ""                                       # le début manque : la suite ne se comprend pas seule
+    kept = parts[:1] + [p for p in parts[1:2] if not _PRAISE.search(p) and p[-1] in ".!?…"]
+    said = histoires.short(" ".join(kept), 240)
+    if len(said) < 50 or not re.search(r"\b(?:le|la|les|des|une?|est|dans|qui|du)\b", said) or re.search(r"\b(?:the|and|with|der|und|della|los)\b", said) or len(said) > 110 and not re.search(r"[éèàêçôîâ]", said) or re.search(r"[ʹ�]|\w\?\w|\b[ld] [a-zé]|\bqu [a-zé]| uvre", said):
+        return ""
+    return re.sub(r"\s+([,.])", r"\1", said)
+
+
+_BARE = re.compile(r"\bnue?s?\b|[ée]roti|Helmut Newton|\bAraki\b", re.I)          # ces livres gardent la couverture dessinée par l'app
+
+
+def texts(had: dict, says: dict, save) -> None:
+    """says : {numéro d'édition: la présentation que donne Open Library, ou « »}."""
+    for lot in lots([x[1] for x in had.values() if x and x[1] not in says], 90):
+        found = get("https://openlibrary.org/api/books", {"bibkeys": ",".join("OLID:" + i for i in lot), "format": "json", "jscmd": "details"})
+        for i in lot:
+            text = ((found.get("OLID:" + i) or {}).get("details") or {}).get("description") or ""
+            says[i] = text.get("value") or "" if isinstance(text, dict) else text
+        save()
+        time.sleep(1.2)
+
+
 def films(ids: list, had: dict, save) -> None:
     for lot in lots([q for q in ids if q not in had], 50):
         found = slow("https://www.wikidata.org/w/api.php", {"action": "query", "titles": "|".join(lot), "prop": "pageimages", "piprop": "name|thumbnail", "pithumbsize": 500, "pilimit": 50, "pilicense": "free", "format": "json", "formatversion": 2})
@@ -124,6 +160,7 @@ def main(folder: str) -> None:
         os.replace(path + ".neuf", path)
     read, seen, heard = rayons.read("livres.json")["rows"], rayons.read("films.json")["rows"], rayons.read("ecoute.json")["rows"]
     books(read, book["book"], save)
+    texts(book["book"], book.setdefault("says", {}), save)
     films(dict.fromkeys(r[14] for r in seen if r[14]), book["film"], save)
     own = lambda r: photos.fits(book["film"].get(r[14]) or "", r[1], photos.names(r[8]) + photos.names(r[3]))
     bare = lambda r: not own(r) and not any(book["who"].get(n) for n in photos.of_film(r[8], r[3]))
@@ -131,7 +168,8 @@ def main(folder: str) -> None:
     for turn in range(4):                               # la première personne du générique ; pour les films encore sans image, la suivante
         people({n[turn]: PLAYS for r in seen if bare(r) for n in (photos.of_film(r[8], r[3]),) if len(n) > turn}, book["who"], save)
     used = {n for r in seen for n in photos.of_film(r[8], r[3])} | {n for r in read + heard for n in photos.names(r[3])[:1]}
-    out = {"read": sorties.today().isoformat(), "book": {k: v for k, v in book["book"].items() if v}, "film": {r[14]: book["film"][r[14]] for r in seen if r[14] and own(r)}, "who": {k: v for k, v in sorted(book["who"].items()) if v and k in used}}
+    bare_ones = {str(r[0]) for r in read if _BARE.search(r[1] + " " + r[2] + " " + r[3])}
+    out = {"read": sorties.today().isoformat(), "book": {k: v[:2] + [blurb(book["says"].get(v[1]))] for k, v in book["book"].items() if v and k not in bare_ones}, "film": {r[14]: book["film"][r[14]] for r in seen if r[14] and own(r)}, "who": {k: v for k, v in sorted(book["who"].items()) if v and k in used}}
     with open(OUT, "w", encoding="utf-8") as file:
         json.dump(out, file, ensure_ascii=False, separators=(",", ":"))
     print({k: len(v) for k, v in out.items() if k != "read"}, os.path.getsize(OUT) // 1000, "ko")

@@ -698,10 +698,15 @@ class Works(unittest.TestCase):
             self.assertEqual(reperes.VERSION, data["v"], name)
             self.assertEqual(len(data["rows"]), len({r[0] for r in data["rows"]}), name)
         audio = rayons.read("ecoute.json")["rows"]
-        self.assertEqual(set(), {r[12] for r in audio if r[16]} - {"librivox"})                                  # d'une émission, aucun texte de présentation
+        self.assertLess(max(len(r[16]) for r in audio if r[12] != "librivox"), 260)                              # d'une émission, le début de sa présentation, pas plus
         self.assertTrue(all(sorties.SOURCES[s]["audio"] for s in {r[12] for r in audio}))
         self.assertTrue(all(re.match(r"https://", r[11]) for r in audio))
         self.assertEqual(len(audio), len(ecoute.shelf().rows))
+        with mock.patch.dict(ecoute._kept, clear=True), mock.patch.object(rayons, "read", side_effect=rayons.read) as files:          # le fichier se lit deux fois, pas une fois par fiche
+            shelf = ecoute.shelf()
+            for i in range(20):
+                shelf.sheet(i)
+            self.assertLessEqual(files.call_count, 3)
         with mock.patch.dict(sorties.SOURCES["college"], {"reuse": False}), mock.patch.dict(ecoute._kept, clear=True):          # un éditeur retire son accord : ses épisodes s'en vont
             self.assertEqual(sum(r[12] != "college" for r in audio), len(ecoute.shelf().rows))
 
@@ -1490,6 +1495,89 @@ class Pictures(unittest.TestCase):
             self.assertEqual(fine, photos.fits(name, title, cast), name)
 
 
+class Stories(unittest.TestCase):
+    """De quoi parle une œuvre (histoires.py) : le début de l'histoire, tel que la source l'écrit."""
+
+    PAGE = """{{Infobox Cinéma (film)|titre=Un titre inventé}}
+'''Un titre inventé''' est un [[film français]] réalisé par [[Ana Cinéaste]].
+
+== Synopsis ==
+<!-- ne pas recopier le résumé du distributeur -->
+Christophe ([[Bo Acteur]]), un garçon de {{nobr|11 ans}}, vit dans une ferme de la [[Beauce (France)|Beauce]]<ref>{{Lien web|titre=x}}</ref>. La ferme connaît des {{unité|3|dettes}} et un secret, que {{M.|Dupont}} découvre. À la fin, il meurt.
+
+Puis tout s'arrange pour tout le monde dans le deuxième paragraphe.
+
+== Fiche technique ==
+* Titre : x
+"""
+
+    def test_the_first_two_sentences_and_no_more(self):
+        from server import histoires
+        self.assertEqual("Christophe, un garçon de 11 ans, vit dans une ferme de la Beauce. La ferme connaît des 3 dettes et un secret, que M. Dupont découvre.", histoires.begin(self.PAGE))
+
+    def test_a_text_with_a_hole_is_not_shown(self):
+        from server import histoires
+        self.assertEqual("", histoires.begin(self.PAGE.replace("{{nobr|11 ans}}", "{{modèle inconnu|x}}")))
+        self.assertEqual("", histoires.begin("== Synopsis ==\n{{...}}\n== Suite ==\nUne phrase assez longue pour être prise si l'on ne s'arrêtait pas là."))
+        self.assertEqual("", histoires.begin("Une page sans histoire."))
+
+    def test_a_long_text_stops_between_two_sentences(self):
+        from server import histoires
+        one = "Une phrase de longueur moyenne qui raconte quelque chose de simple et de clair à tous."
+        self.assertEqual(one + " " + one, histoires.short(" ".join([one] * 5)))
+        self.assertTrue(histoires.short("mot " * 200).endswith("mot…"))
+        self.assertEqual("M. Dupont part en voyage au bout du monde. Il revient.", histoires.short("M. Dupont part en voyage au bout du monde. Il revient. Il repart."))
+
+    def test_the_page_must_be_about_this_work(self):
+        """Un roman et le film qu'on en a tiré portent le même titre : l'auteur et le genre doivent être ceux de la fiche."""
+        from server import histoires
+        sheet = lambda form, who: {"form": form, "author": who, "title": "Un titre inventé"}
+        self.assertTrue(histoires.its(self.PAGE, sheet("film", "Ana Cinéaste")))
+        self.assertFalse(histoires.its(self.PAGE, sheet("film", "Cy Autre")))
+        self.assertFalse(histoires.its(self.PAGE, sheet("roman", "Ana Cinéaste")))
+        self.assertFalse(histoires.its(self.PAGE, sheet("film", "")))
+        self.assertIn("Un titre inventé (film, 2026)", histoires.names({"form": "film", "title": "Un titre inventé", "year": 2026}))
+
+    def test_a_trailer_that_was_removed_is_not_offered(self):
+        from server import cinema, photos
+        import urllib.error
+        def head(gone):
+            def answer(request, timeout):
+                if any(g in request.full_url for g in gone):
+                    raise urllib.error.HTTPError(request.full_url, 404, "", {}, None)
+                return mock.MagicMock()
+            return mock.patch("urllib.request.urlopen", answer)
+        movie = {"trailer_vf_youtube_key": "abcdefghijk"}
+        with head([]):
+            self.assertEqual(["abcdefghijk", True], cinema._clip(movie))
+            self.assertEqual([], cinema._clip({"trailer_vf_youtube_key": "../../autre"}))
+        with head(["maxres"]):
+            self.assertEqual(["abcdefghijk", False], cinema._clip(movie))
+        with head(["i.ytimg.com"]):
+            self.assertEqual([], cinema._clip(movie))
+        self.assertEqual(("https://www.youtube.com/watch?v=abcdefghijk", True), (photos.of_clip(["abcdefghijk", True])["page"], photos.of_clip(["abcdefghijk", True])["clip"]))
+        self.assertEqual({}, photos.of_clip([]))
+
+    def test_a_work_that_can_be_shown_and_told_comes_first(self):
+        """À goût égal seulement : le livre du genre aimé passe devant, même sans image."""
+        from server import conseil, offres
+        plain, clear = work("livre:1", "roman", "Sans image", "litterature:g"), work("livre:2", "roman", "Avec image", "litterature:g", photo={"url": "https://exemple.fr/i.jpg", "shows": ""}, lead="De quoi il parle.")
+        portrait = work("livre:3", "roman", "Un portrait", "litterature:g", photo={"url": "https://exemple.fr/i.jpg", "shows": "Ana Inventée"})
+        a, b, c = (offres.quality(dict(o), 1.0, 1.0) for o in (plain, clear, portrait))
+        self.assertAlmostEqual(0.2, b - a)
+        self.assertEqual(a, c)
+        self.assertLess(conseil.Q * (b - a), conseil.ONE)
+
+    def test_a_story_that_comes_with_the_app_is_not_asked(self):
+        from server import histoires
+        sheet = {"_id": "film:1", "q": "Q1", "form": "film", "title": "Un titre inventé", "author": "Ana Cinéaste"}
+        with mock.patch.dict(histoires._kept, {"fr": {"Q1": ["Ana retrouve la maison de son enfance et ne la reconnaît pas.", "Un titre inventé"]}}), mock.patch.object(histoires, "learn") as asked:
+            told = histoires.tell(mock.MagicMock(), [sheet], "fr")["film:1"]
+            asked.assert_not_called()
+        self.assertTrue(told["text"].startswith("Ana retrouve"))
+        self.assertEqual("https://fr.wikipedia.org/wiki/Un_titre_invent%C3%A9", told["page"])
+
+
 class FirstCards(Members):
     """Les premières cartes à noter (depart.py) : ce qui est montré, et ce que deviennent les réponses."""
 
@@ -1595,7 +1683,7 @@ class Doors(Members):
                 [1080, 1180, "vost", 0, "https://exemple.fr/resa/%d" % i, ""], [1200, 1300, "vf", 1, "", ""], [1260, -1360, "vost", 0, "", ""]]} for i, (title, who, lang, _, _) in enumerate(self.FILMS)]
             self.db.myia_seances.replace_one({"_id": day(n)}, {"_id": day(n), "rooms": rooms, "films": films, "at": now()}, upsert=True)
         for i, (title, who, lang, genres, more) in enumerate(self.FILMS):
-            self.db.myia_films.replace_one({"_id": "tmdb:%d" % i}, {"_id": "tmdb:%d" % i, "q": "Q80%d" % i, "at": now(), "facts": {"id": "Q80%d" % i, "kind": "film", "year": 2026, "minutes": 100, "genres": list(genres), "real": [], "cast": [], "land": [],
+            self.db.myia_films.replace_one({"_id": "tmdb:%d" % i}, {"_id": "tmdb:%d" % i, "q": "Q80%d" % i, "at": now(), "clip": [], "seen": now(), "facts": {"id": "Q80%d" % i, "kind": "film", "year": 2026, "minutes": 100, "genres": list(genres), "real": [], "cast": [], "land": [],
                                                                                                                             "from": [], "about": [], **more}}, upsert=True)
         self.db.myia_state.replace_one({"_id": "cinema"}, {"_id": "cinema", "turn": turn * 1000, "checked": now(), "n": len(self.FILMS)}, upsert=True)
 
@@ -1762,6 +1850,30 @@ class Doors(Members):
                 self.assertEqual(0, self.me.ok("POST", "/api/myia/refresh", {"door": "maison"})["left"])
         self.assertEqual(1, len(read))
         self.assertGreaterEqual(ecrans.PAUSE, 42)
+
+    def test_a_film_says_what_it_is_about(self):
+        """Une carte de film : sa bande-annonce, son histoire et d'où elle vient. Ce qui manque est demandé une fois, en panne la carte sort quand même."""
+        from server import cinema, histoires, wiki
+        from server.db import now
+        story = "Un marin revient au port après dix ans d'absence, et personne ne le reconnaît."
+        self.db.myia_histoires.insert_many([{"_id": "Q80%d" % i, "at": now(), "found": True, "fr": [story, "Le film %d" % i]} for i in range(len(self.FILMS))])
+        self.db.myia_films.update_many({}, {"$set": {"clip": ["abcdefghijk", True]}})
+        self.db.myia_state.update_one({"_id": "cinema"}, {"$inc": {"turn": 1}})
+        card = self.ask(door="cinema")["cards"][0]
+        self.assertEqual((story, "Wikipédia", True), (card["lead"], card["told"]["by"], card["photo"]["clip"]))
+        self.assertRegex(card["told"]["page"], r"^https://fr\.wikipedia\.org/wiki/Le_film_\d$")
+        self.assertEqual([], self.asked)
+        self.db.myia_histoires.delete_many({})
+        with mock.patch.dict(histoires._paused, {"until": 0.0}), mock.patch.object(wiki, "get_json", side_effect=wiki.WikiUnavailable("en panne")) as asked:
+            self.assertEqual(3, len(self.ask(door="cinema")["cards"]))
+            self.assertEqual(3, len(self.ask(door="cinema")["cards"]))
+            self.assertEqual(1, asked.call_count)                                                                # et l'on n'insiste pas
+        self.db.myia_films.update_many({}, {"$unset": {"seen": "", "clip": ""}})
+        self.db.myia_state.update_one({"_id": "cinema"}, {"$inc": {"turn": 1}})
+        with mock.patch.dict(cinema._paused, {"until": 0.0}):
+            self.assertEqual(3, len(self.ask(door="cinema")["cards"]))
+            self.assertEqual(3, len(self.ask(door="cinema")["cards"]))
+        self.assertEqual(1, len(self.asked))
 
     def test_a_source_that_fails_empties_nothing(self):
         before = {name: self.db[name].count_documents({}) for name in ("myia_seances", "myia_offers", "myia_films")}

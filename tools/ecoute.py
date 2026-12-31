@@ -3,9 +3,9 @@
     python3 tools/ecoute.py DOSSIER     garde dans ce dossier ce que chaque éditeur a répondu ; relancé, il part de ce que le dossier contient
 
 Deux familles :
-  - les émissions, entretiens et conférences que des institutions et ARTE Radio publient dans un flux ouvert à toute application de podcast (SHOWS). On n'en
-    garde que des faits : le titre, l'émission, qui parle, la durée, la date, le lien officiel et l'adresse de l'image du flux. Ni son, ni résumé. Le texte de
-    présentation est lu ici, une fois, pour reconnaître un sujet sensible et les noms cités ; il n'est pas gardé ;
+  - les émissions, entretiens et conférences que des institutions et ARTE Radio publient dans un flux ouvert à toute application de podcast (SHOWS). On en
+    garde le titre, l'émission, qui parle, la durée, la date, le lien officiel, l'adresse de l'image du flux et le début du texte de présentation (presents). Pas le
+    son. Ce texte sert aussi, ici, à reconnaître un sujet sensible et les noms cités ;
   - les livres audio en français de LibriVox, lus par des volontaires et versés au domaine public, avec la durée de leur premier chapitre.
 
 Un épisode entre s'il est en français, s'il dure au moins deux minutes, et si on peut commencer par lui : d'une série en plusieurs parties, seulement la première.
@@ -28,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(1, os.path.join(ROOT, "outils", "python"))
-from server import oeuvres, reperes, sorties, wiki  # noqa: E402
+from server import histoires, oeuvres, reperes, sorties, wiki  # noqa: E402
 
 OUT = os.path.join(ROOT, "server", "ecoute.json")
 ITUNES = {"i": "http://www.itunes.com/dtds/podcast-1.0.dtd"}
@@ -155,8 +155,27 @@ def items(body: bytes) -> list:
         address = text("link") or (sound.get("url") if sound is not None else "") or ""
         if text("title") and date and length and address.startswith("https://") and text("i:explicit").lower() not in ("yes", "true") and text("i:episodeType") not in ("trailer", "bonus"):
             raw = html.unescape(x.findtext("description") or "")
-            out.append({"title": text("title"), "url": address, "minutes": max(1, round(length / 60)), "seconds": length, "day": date.date().isoformat(), "head": plain(raw.split("<")[0])[:160], "says": plain(raw), "image": picture(x)})
-    return out
+            out.append({"title": text("title"), "url": address, "minutes": max(1, round(length / 60)), "seconds": length, "day": date.date().isoformat(), "head": plain(raw.split("<")[0])[:160], "says": plain(raw), "image": picture(x), "parts": phrases(raw)})
+    often = collections.Counter(p for x in out for p in set(x["parts"]))
+    return [{**x, "says_1": presents([p for p in x["parts"] if often[p] < 3], x["title"])} for x in out]
+
+
+_ASIDE = re.compile(r"https?:|www\.|@|©|\bcookies?\b|acast\.com|ausha|cr[ée]dits?\b|enregistre?ment|r[ée]alisation\s*:|mixage|abonne|newsletter|retrouvez|h[ée]berg|podcast (?:est|produit)|saison \d|#\d|^(?:bonne [ée]coute|merci|avec\b.{0,60}$|par\b)|^conf[ée]rence de\b|ann[ée]e \d{4}|^intervenant|^voix\b|^prise de son", re.I)
+
+
+def phrases(raw: str) -> list:
+    """Les phrases entières d'un texte de présentation. Un titre, une signature, une ligne de crédits n'en sont pas."""
+    lines = [plain(x) for x in re.split(r"<br\s*/?>|</?p\b[^>]*>|</div>|</li>|</h\d>|[\r\n]", re.sub("[\ufeff\u200b\u00ad]", "", raw))]
+    return [p.strip() for x in lines if len(x) > 40 for p in re.split(r"(?<=[.!?…])\s+(?=[«\"“A-ZÀ-Þ0-9])", x) if x[-1] in ".!?…»\"”:"]
+
+
+def presents(parts: list, title: str) -> str:
+    """Le début de la présentation : une ou deux phrases qui se suivent, sans celles qui reviennent d'un épisode à l'autre ni celles qui n'annoncent rien de lui."""
+    while parts and (_ASIDE.search(parts[0]) or len(parts[0]) < 25 or parts[0][-1] not in ".!?…»\"”" or not french(parts[0]) or reperes.key(parts[0]) == reperes.key(title)):
+        parts = parts[1:]
+    kept = [p for p in parts[:2] if not _ASIDE.search(p)][:2]
+    said = histoires.short(" ".join(kept), 210) if kept else ""
+    return re.sub(r"\s+([,.])", r"\1", said) if len(said) > 40 else ""
 
 
 def plain(text) -> str:
@@ -306,7 +325,7 @@ def episodes(key: str, body: bytes, there: dict) -> list:
         links = [(t, "r") for t in more] + said + [(q, "a") for q in artists(who)] + [(q, "p") for q in oeuvres.cited(x["says"][:4000])]
         aside = key not in FREE and (oeuvres.tender(title + " . " + (x.get("sub") or "") + " . " + x["head"]) or key in OPAQUE and oeuvres.tender(x["says"][:400]))
         out.append([src + "-" + sorties._id(key + "|" + x["title"] + "|" + x["day"]), title, x.get("sub") or "", who, shape, oeuvres.pack(links), int(aside), x.get("number", 0), show, int(x["day"][:4]), x["minutes"], x["url"], src,
-                    "s:" + key + ("|" + reperes.key(x.get("cycle") or "") if x.get("cycle") else ""), 0, "", (x.get("image") or cover, cover)])
+                    "s:" + key + ("|" + reperes.key(x.get("cycle") or "") if x.get("cycle") else ""), 0, "", x.get("says_1") or "", (x.get("image") or cover, cover)])
     return out
 
 
@@ -425,7 +444,7 @@ def main() -> None:
             same = (reperes.key(row[1]), row[9])
             if same not in seen:                              # une leçon inaugurale est dans la sélection et dans le flux de sa chaire
                 seen.add(same)
-                rows.append(row[:-1] + ["", row[-1]])
+                rows.append(row)
     rows += books(folder)
     heavy = weights(folder, list(dict.fromkeys(u for r in rows for u in r[-1] if u)))
     rows = [r[:-1] + [next((u for u in r[-1] if u and 0 < heavy[u] <= HEAVY), "")] for r in rows]          # l'image de l'épisode ; trop lourde, celle de l'émission

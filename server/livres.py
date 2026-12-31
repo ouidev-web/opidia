@@ -1,6 +1,7 @@
 """Lire : des livres présents dans les bibliothèques de prêt de la Ville de Paris (livres.json, licence ODbL).
 
-Un livre est proposé pour ce que son titre, son sous-titre, son auteur et son rayon disent. Rien n'est recopié d'un résumé ou d'une critique.
+Un livre est proposé pour ce que son titre, son sous-titre, son auteur et son rayon disent. Sa présentation, quand Open Library (photos.py) ou Wikipédia (histoires.py)
+en a une, est montrée avec le nom de la source ; elle n'est pas lue pour choisir.
 
 Le lien mène à la notice de la bibliothèque. Elle ne prouve pas qu'un exemplaire est en rayon ce soir, ni qu'on peut lire le livre en ligne : MyIA écrit dans
 combien de bibliothèques il est présent, à la date de la liste, et rien de plus. Ce nombre n'entre pas dans le classement.
@@ -34,7 +35,7 @@ def _book(r: list, links: dict) -> dict:
     url, author = NOTICE % ref, ", ".join(authors.split(";"))
     offers = [{"type": "edition", "by": maker, "year": year, "pages": pages, "url": url}, {"type": "pret", "by": "Bibliothèques de Paris", "access": "gratuit", "n": count, "url": url}]
     return oeuvres.sheet("livre:%d" % ref, "bibliotheques", form, title, url, links, offers, sub=sub, author=author, pages=pages, lang=lang, series=series if series != "=" else "", first=bool(series), photo=photos.of_book(str(ref), authors),
-                         names={oeuvres.flat(a): "createur" for a in authors.split(";") if a}, quiet=bool(quiet), tkey=oeuvres.identity("livre", title, authors.split(";")[0]), group="a:" + oeuvres.flat(authors.split(";")[0]))
+                         names={oeuvres.flat(a): "createur" for a in authors.split(";") if a}, quiet=bool(quiet), tkey=oeuvres.identity("livre", title, authors.split(";")[0]), group="a:" + oeuvres.flat(authors.split(";")[0]), **photos.about_book(str(ref)))
 
 
 def load(db=None) -> dict:

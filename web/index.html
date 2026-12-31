@@ -1528,7 +1528,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
 .su-sex label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--paper)} .su-sex label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .su-town{margin:8px 0 0;font-weight:600} .su-town:empty{display:none}
 .su-err{margin:0;color:var(--down);font-weight:600} .su-err:empty{display:none}
-.su-go{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0} #su-key .lead{margin:0;line-height:1.45}
+.su-go{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0} #su-key .lead{margin:0;line-height:1.45} .su-app .note{margin:8px 0 0} #su-said:empty{display:none}
 /* a short answer kept folded under a question: how a group's front page works */
 .help{margin:.4em 0 0;text-align:inherit}
 .help summary{display:inline-flex;align-items:center;min-height:44px;color:var(--tone);font-size:.94rem;font-weight:500;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:.24em}
@@ -1586,6 +1586,12 @@ html:not([data-code]) [data-if="code"]{display:none!important}
           <button type="button" data-su="old" aria-pressed="false">Sign in</button>
         </div>
         <p class="lead" id="su-k1" data-live></p>
+        <div class="su-app" id="su-app" hidden>
+          <p class="lead"><b>You are inside another app.</b> A passkey needs Safari or Chrome.</p>
+          <p class="note">Open this page in your browser from the menu of this window. Or copy the address and paste it there.</p>
+          <p class="su-go"><button class="btn" type="button" id="su-copy">Copy the address</button></p>
+          <p class="note" id="su-said" role="status" data-live></p>
+        </div>
         <p class="su-err" id="su-e3" role="alert" data-live></p>
         <p class="su-go"><button class="btn" type="button" id="su-b3" data-live></button></p>
         <p class="note">With it, Opidia receives neither your name, nor your email, nor your fingerprint, nor your face. <button type="button" class="su-more" data-ask="ask-key">Learn more</button></p>
@@ -2062,7 +2068,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.29</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.30</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span></div></div>
 
@@ -3365,6 +3371,14 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "ID document": "Pièce d'identité",
     "Without the check that is asked, your ratings and your data are erased.": "Sans la vérification demandée, vos notes et vos données sont effacées.",
     "Create my passkey": "Créer ma clé d'accès",
+    "You are inside another app.": "Vous êtes dans une autre application.",
+    "A passkey needs Safari or Chrome.": "La clé d'accès a besoin de Safari ou de Chrome.",
+    "Open this page in your browser from the menu of this window. Or copy the address and paste it there.": "Ouvrez cette page dans votre navigateur, depuis le menu de cette fenêtre. Ou copiez l'adresse pour l'ouvrir dans Safari ou Chrome.",
+    "Copy the address": "Copier l'adresse",
+    "Copied. Paste it in Safari or Chrome.": "C'est copié. Collez-la dans Safari ou Chrome.",
+    "Type opidia.org in Safari or Chrome.": "Tapez opidia.org dans Safari ou Chrome.",
+    "Try here anyway": "Essayer quand même ici",
+    "It does not work here. Open Opidia in Safari or Chrome.": "Ça ne marche pas ici. Ouvrez Opidia dans Safari ou Chrome.",
     "The discussion of this article opens right after.": "La discussion de cet article s’ouvre juste après.",
     "One passkey is enough for all your communities. Then you go back to where you were.": "Une seule clé suffit pour toutes vos communautés. Ensuite, vous revenez là où vous étiez.",
     "Without an e-mail, Opidia cannot give a lost account back. If you lose the device that keeps your passkey and the passkey is not backed up, you will have to create a new account.": "Sans e-mail, Opidia ne peut pas vous rendre un compte perdu. Si vous perdez l'appareil qui garde votre clé d'accès et qu'elle n'est pas sauvegardée, il faudra créer un nouveau compte.",
@@ -4188,8 +4202,28 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   }
   function suError(where, d) {
     if (!d || !d.error) { suShow('su-off'); return; }
+    if (INSIDE && /^key_(none|stopped)$/.test(d.error)) { $(where).textContent = tr('It does not work here. Open Opidia in Safari or Chrome.'); return; }
     $(where).textContent = tr(d.error === 'too_young' && SU.phase !== 'test' ? 'Opidia is for adults only.' : SU_ERR[d.error] || 'Something went wrong. Try again.');
   }
+  /* Some apps open links in a small browser of their own, where a passkey usually fails (WebAuthn is closed there): say it before the person tries,
+     and give the address to open in Safari or Chrome. An Opidia placed on the home screen is not one of them. */
+  function suInside(ua, alone) {
+    return !alone && (/LinkedInApp|FBAN|FBAV|FB_IAB|Instagram|BytedanceWebview|Snapchat|; wv\)/.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua)));
+  }
+  var INSIDE = suInside(navigator.userAgent, navigator.standalone === true);
+  function suAddress() {     /* where the person was going: the invitation to a community, a shared article, or this page */
+    var back = suMark('opidia-back'), kept = null;
+    if (back.indexOf('#link/') === 0) return location.origin + '/app.html' + back;
+    if (back !== '#groupes') return location.origin + '/#sign-up';
+    try { kept = JSON.parse(suMark('opidia-groupe') || '{}').invitation; } catch (err) {}
+    return location.origin + '/communautes.html' + (kept && kept.secret ? '#i=' + kept.secret : '');
+  }
+  $('su-copy').addEventListener('click', function () {
+    var said = $('su-said');
+    function done() { said.textContent = tr('Copied. Paste it in Safari or Chrome.'); }
+    function byHand() { said.textContent = tr('Type opidia.org in Safari or Chrome.'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(suAddress()).then(done, byHand); else byHand();
+  });
   function suTexts() {
     var isNew = SU.mode === 'new', names, list, keep;
     document.querySelectorAll('[data-su]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-su') === SU.mode)); });
@@ -4200,7 +4234,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     $('su-e1').textContent = $('su-e2').textContent = $('su-e3').textContent = '';
     $('su-from').textContent = tr(SU.phase === 'test' ? 'Test version' : 'Pilot');
     $('su-k1').textContent = tr(isNew ? 'No email, no password: an encrypted passkey, kept by your device.' : 'Use your Opidia passkey on this device or on a device it is synced with.');
-    $('su-b3').textContent = tr(isNew ? 'Create my passkey' : 'Sign in with my passkey');
+    $('su-b3').textContent = tr(INSIDE ? 'Try here anyway' : isNew ? 'Create my passkey' : 'Sign in with my passkey');
+    $('su-app').hidden = !INSIDE; $('su-k1').hidden = INSIDE; $('su-b3').classList.toggle('quiet', INSIDE); $('su-said').textContent = '';
     keep = $('su-country').value;
     try { names = new Intl.DisplayNames([LANG], { type: 'region' }); } catch (err) { names = { of: function (c) { return c; } }; }
     list = SU.countries.map(function (c) { return [c, names.of(c)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], LANG); });

@@ -47,7 +47,7 @@ def claims(entity: dict, prop: str) -> list:
 
 
 def film_facts(entity: dict) -> dict:
-    """Ce que Wikidata sait d'un film ou d'une série : {"id", "kind", "year", "minutes", "genres", "real", "cast", "land", "from", "about", "tmdb"}. Vide si ce n'en est pas un."""
+    """Ce que Wikidata sait d'un film ou d'une série : {"id", "kind", "year", "minutes", "genres", "real", "cast", "land", "from", "about", "tmdb", "imdb"}. Vide si ce n'en est pas un."""
     ids = lambda prop: [v["id"] for v in claims(entity, prop) if isinstance(v, dict) and v.get("id")]
     kinds = set(ids("P31"))
     kind = "serie" if kinds & _SERIES else "film" if kinds & _FILM else ""
@@ -58,7 +58,7 @@ def film_facts(entity: dict) -> dict:
     lasts = [round(float(v["amount"])) for v in claims(entity, "P2047") if isinstance(v, dict) and v.get("unit", "").endswith("Q7727")]
     return {"id": entity.get("id"), "kind": kind, "year": years[0] if years else 0, "minutes": lasts[0] if lasts else 0, "genres": genres[:12],
             "real": ids("P57")[:4], "cast": ids("P161")[:12], "land": ids("P495")[:3], "from": ids("P144")[:3], "about": ids("P921")[:4], 
-            "tmdb": next((v for v in claims(entity, "P4947") if isinstance(v, str)), "")}
+            "tmdb": next((v for v in claims(entity, "P4947") if isinstance(v, str)), ""), "imdb": next((v for v in claims(entity, "P345") if isinstance(v, str)), "")}
 
 
 def tastes(genres) -> list:

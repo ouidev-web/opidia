@@ -117,12 +117,15 @@ def fine(o: dict, ask: dict, moment: tuple) -> list:
 
 
 def quality(o: dict, fresh: float, proof: float) -> float:
-    """Q pour une œuvre : fraîche, complète, prouvée, et accessible. Ni un paiement, ni un clic, ni un nombre de séances ou d'exemplaires."""
+    """Q pour une œuvre : fraîche, complète, prouvée, accessible, et facile à reconnaître : elle a son image et de quoi dire de quoi elle parle. Ni un paiement, ni un clic,
+    ni un nombre de séances ou d'exemplaires."""
     if "_full" not in o:
         kinds = {x["type"] for x in o["offers"]}
         says = [bool(o.get("title")), bool(o.get("minutes") or o.get("pages")), any(x.get("url") for x in o["offers"])]          # ce qu'il faut pour choisir. Un auteur absent de la source ne fait pas reculer
         o["_full"], o["_access"] = sum(says) / len(says), max((ACCESS[k] for k in kinds), default=0)
-    return (fresh + o["_full"] + proof + o["_access"]) / 4
+        pic = o.get("photo") or {}
+        o["_clear"] = (bool(pic.get("url") and not pic.get("shows")) + bool(o.get("lead") or o.get("q"))) / 2          # shows : un portrait, pas l'œuvre
+    return (fresh + o["_full"] + proof + o["_access"] + o["_clear"]) / 5
 
 
 # ---------------------------------------------------------------- montrer

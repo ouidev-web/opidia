@@ -48,8 +48,8 @@ Collections :
              demandé, ce que MyIA doit retenir (ce qu'il a déjà vu, ce qu'il a aimé). Tout éteindre efface la ligne (server/myia.py)
   myia_offers, myia_edges, myia_vectors, myia_state  les fiches publiques de l'agenda de Paris et les programmes d'ARTE, ce que l'IA a lu
              dans l'agenda, et l'état des relectures. Personne n'y figure
-  myia_seances, myia_films, myia_photos  les séances de cinéma à Paris, jour par jour, ce que Wikidata dit des films, et le nom
-             de leurs photos libres. Aucun membre n'y figure
+  myia_seances, myia_films, myia_photos, myia_histoires  les séances de cinéma à Paris, jour par jour, ce que Wikidata dit des
+             films, leur bande-annonce, le nom de leurs photos libres, et deux phrases de Wikipédia sur leur histoire. Aucun membre n'y figure
   myia_models  « ceux qui aiment X aiment aussi Z » : une liste par goût, tirée des goûts réunis des membres qui l'ont accepté. Ni compte,
              ni pseudonyme, ni combien de personnes
   myia_counts  combien de demandes, d'idées montrées, de liens ouverts et de retours par jour, en tout, pour chacune des cinq portes. Ni qui, ni

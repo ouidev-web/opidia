@@ -20,7 +20,7 @@ le même geste (un réseau lent) n'en font qu'un. « Annuler » retire le geste 
 elles y restent d'un jour à l'autre, jusqu'à « Tout effacer ».
 
 CE QUE LA BASE GARDE
-  myia_offers, myia_seances, myia_films, myia_photos, myia_state, myia_edges, myia_vectors, myia_models   les catalogues, l'état des relectures, ce que l'IA a lu dans les
+  myia_offers, myia_seances, myia_films, myia_photos, myia_histoires, myia_state, myia_edges, myia_vectors, myia_models   les catalogues, l'état des relectures, ce que l'IA a lu dans les
            fiches de l'agenda, les associations. Rien n'y parle de quelqu'un
   myia_memory   pour un membre qui a allumé un accord ou changé un réglage : ses accords et leur date, son réglage, les pages notées qu'il a voulu garder
            entières, et, s'il l'a demandé, ce que MyIA doit retenir. Ni les demandes, ni les idées reçues, ni les limites, ni l'âge d'un enfant. Tout éteindre efface la ligne
@@ -34,7 +34,7 @@ import os
 import re
 from collections import Counter
 
-from . import affinites, cinema, conseil, depart, ecoute, ecrans, livres, myia_ia, oeuvres, offres, photos, rayons, reperes, sorties, themes, une
+from . import affinites, cinema, conseil, depart, ecoute, ecrans, histoires, livres, myia_ia, oeuvres, offres, photos, rayons, reperes, sorties, themes, une
 from .db import ApiError, hit, iso, now
 from .priorites import THEMES
 
@@ -481,7 +481,8 @@ def _how(offer: dict, to: str) -> str:
     return (offer.get("why") or {}).get(to, {}).get("role") or ""
 
 
-def view(desk, card: dict, labels: dict, lang: str) -> dict:
+def view(desk, card: dict, labels: dict, lang: str, told: dict, clips: dict) -> dict:
+    """told : l'histoire des œuvres et ce que fait leur auteur (histoires.py) ; clips : l'image des bandes-annonces qu'on vient de demander. Les deux par fiche."""
     o, when = card["offer"], None
     if "offers" not in o:
         when = conseil.seance(o, desk.ask, desk.moment)
@@ -501,7 +502,14 @@ def view(desk, card: dict, labels: dict, lang: str) -> dict:
     else:
         out.update({k: o.get(k) or empty for k, empty in (("sub", ""), ("author", ""), ("show", ""), ("minutes", 0), ("year", 0), ("pages", 0), ("other", ""), ("whole", 0), ("episode", 0), ("episodes", 0), ("rating", 0), ("series", ""), ("lang", ""), ("q", ""))},
                    k=o["tkey"], **offres.view(o, desk.ask, desk.moment))
-    out["photo"] = photos.of_outing(o) if when else o.get("photo") or {}
+    out["photo"] = photos.of_outing(o) if when else clips.get(o["_id"]) or o.get("photo") or {}
+    mine = told.get(o["_id"]) or {}
+    if mine.get("text"):
+        out.update(lead=mine["text"], told={"by": "Wikipédia", "page": mine["page"]})
+    elif out["lead"] and not when:
+        out["told"] = o.get("told") or {"by": sorties.SOURCES[o["src"]]["name"], "page": o["url"]}
+    if mine.get("who"):
+        out["who_is"] = mine["who"]
     if card.get("lead"):
         out["lead_by"] = {"from": [labels.get(x) or _label(x, None, lang) or x for x in card["lead"]["from"]], "to": labels.get(card["lead"]["to"]) or _label(card["lead"]["to"], None, lang)}
     return out
@@ -526,7 +534,8 @@ def advise(r, data: dict, s: dict, mine: dict) -> dict:
     conseil.explain(desk, cards)
     led = {c["lead"]["to"] for c in cards if c.get("lead")} - set(reperes.NAMES) - set(reperes.TASTES)          # une page qui n'est ni un goût ni un nom du lexique
     labels.update({q: _label(q, page, lang) for q, page in _pages(r.db, sorted(led)).items()})
-    out["cards"] = [view(desk, c, labels, lang) for c in cards]
+    told, clips = histoires.tell(r.db, [c["offer"] for c in cards], lang) if door != "sortir" else {}, cinema.complete(r.db, [c["offer"] for c in cards]) if door == "cinema" else {}
+    out["cards"] = [view(desk, c, labels, lang, told, clips) for c in cards]
     if len(cards) < conseil.PLACES:
         out["relax"] = conseil.relax(desk.near_miss(it["wide"]()), desk.ask, desk.moment) or ({"what": "envies", "n": len({o["group"] for o in desk.offers})} if desk.picked and len(desk.offers) > len(cards) else None)
     if desk.ask.get("where") in ("abos", "location"):   # MyIA ne sait pas ce que contient un abonnement : elle le dit, et montre ce qu'elle a vérifié

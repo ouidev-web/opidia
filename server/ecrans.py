@@ -7,8 +7,9 @@ Deux sources, et ce que chacune permet de dire :
 
 Une œuvre présente dans les deux n'a qu'une fiche, avec deux offres. Quand le replay expire, cette offre-là disparaît ; la fiche reste si l'autre tient.
 
-ARTE demande 42 secondes entre deux pages : on lit une page à la fois, son guide des programmes d'abord. On n'en garde que des faits (titre, durée, dates, lien) et
-l'adresse de l'image du programme, jamais son texte de présentation. Le journal et les magazines d'actualité n'entrent pas.
+ARTE demande 42 secondes entre deux pages : on lit une page à la fois, son guide des programmes d'abord. On en garde des faits (titre, durée, dates, lien),
+l'adresse de l'image du programme et la phrase qui le présente, montrée avec le nom d'ARTE. Ses mots n'entrent pas dans le classement. Le journal et les magazines
+d'actualité n'entrent pas.
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ import urllib.request
 
 from pymongo import ReplaceOne
 
-from . import oeuvres, photos, rayons, reperes, sorties, wiki
+from . import histoires, oeuvres, photos, rayons, reperes, sorties, wiki
 from .db import now
 
 ARTE = "https://www.arte.tv"
@@ -88,8 +89,8 @@ def programme(x: dict) -> dict:
     if not form or not title or geo not in FRANCE or reperes.key(re.sub(r" - \d.*$", "", title)) in NEWS or (x.get("ageRating") or 0) >= 18:
         return {}
     url = x.get("url") or ""
-    # D'un film, ARTE donne une accroche et non un sous-titre : elle est à elle, on ne la garde pas. On regarde seulement s'il faut le laisser à part.
-    out = {"title": title, "sub": "" if form == "film" else sub, "form": form, "url": ARTE + url if url.startswith("/fr/") else url, "rating": x.get("ageRating") or 0, "image": image(x), "aside": form == "film" and bool(_ADULT.search(title + " . " + sub))}
+    # D'un film, ARTE donne une accroche et non un sous-titre : on regarde seulement s'il faut le laisser à part.
+    out = {"title": title, "says": histoires.short(x.get("teaserText") or x.get("shortDescription") or ""), "sub": "" if form == "film" else sub, "form": form, "url": ARTE + url if url.startswith("/fr/") else url, "rating": x.get("ageRating") or 0, "image": image(x), "aside": form == "film" and bool(_ADULT.search(title + " . " + sub))}
     if not out["url"].startswith(ARTE + "/fr/"):
         return {}
     if (x.get("kind") or {}).get("code") == "TV_SERIES":
@@ -266,7 +267,7 @@ def _program(ref: str, r: dict, facts: dict) -> dict:
     if r.get("air") and r["air"] > now() - datetime.timedelta(minutes=5):
         offers.append({"type": "diffusion_tv", "by": "ARTE", "access": "gratuit", "minutes": r["minutes"], "at": _paris(r["air"]), "url": ARTE + "/fr/direct/", "checked": r["seen"]})
     tender = oeuvres.tender(title + " . " + sub) if form != "film" else bool(r.get("aside"))
-    return oeuvres.sheet("arte:" + ref, "arte", form, title, r["url"], oeuvres.unpack(oeuvres.pack(links), title), offers, sub=sub, by="ARTE", minutes=r["minutes"], rating=r.get("rating") or 0, year=facts.get("year") or 0,
+    return oeuvres.sheet("arte:" + ref, "arte", form, title, r["url"], oeuvres.unpack(oeuvres.pack(links), title), offers, sub=sub, lead=(r.get("says") or "") if sorties.allowed("arte", "text") else "", by="ARTE", minutes=r["minutes"], rating=r.get("rating") or 0, year=facts.get("year") or 0,
                          q=facts.get("id") or "", tkey=oeuvres.identity("film" if form in ("film", "docu") else form, title), group="s:" + sorties.title_key(title), family=bool(oeuvres.FAMILY & set(facts.get("genres") or ())),
                          quiet=tender or wide and not said, episode=r.get("episode") or 0, episodes=r.get("episodes") or 0,
                          photo=photos.of_source("arte", r.get("image") or "") or photos.of_work(facts.get("id") or "", "", ""))
