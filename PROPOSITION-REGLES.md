@@ -54,6 +54,8 @@ Ajout du 19 décembre 2026 : le texte long (l'onglet « Blogue » de la web app 
 | Textes longs par semaine et par catégorie | 1 | 2 | 5 |
 | Poids d'un ▲ à la Une | 1 | 3 | 10 |
 
+Pendant le pilote, le fondateur d'Opidia partage des articles sans limite de nombre, pour lancer la Une. C'est écrit sur chacun, et ils se classent comme les autres.
+
 ### Qui vous êtes
 
 24. Au départ, vous avez un pseudo et un avatar. Les autres voient seulement votre sexe, votre tranche d'âge et votre pays.

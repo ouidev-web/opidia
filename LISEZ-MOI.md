@@ -208,6 +208,8 @@ Les règles appliquées :
 - chaque semaine, 3 commentaires et 1 article par catégorie ; le compteur repart le lundi à
   0 h, heure universelle. 10 réponses par jour. Supprimer ce qu'on a écrit dans la semaine le
   rend au solde ;
+- pendant le pilote, le fondateur partage des articles sans limite de nombre, depuis `/admin.html`. C'est écrit sur chacun et dans les
+  règles de l'app et du site ; le calcul de la Une est le même pour eux. `standing.FOUNDER_PHASES` dit dans quelles phases c'est ouvert ;
 - un commentaire compte dans la catégorie de son sujet ou de son article. Pour un article, la
   catégorie est devinée dans l'adresse, et la personne peut la changer ;
 - donner sa voix : une seule personne par catégorie, qui y a déjà publié quelque chose. Ça
@@ -365,6 +367,10 @@ ce que les gens font, les sujets les plus notés, et les messages reçus depuis 
 On n'y voit ni la liste des comptes, ni les notes d'une personne, ni le nombre de visiteurs : le site promet de ne pas
 mesurer son audience. Les messages sont gardés sans le compte de leur auteur (10 par jour et par compte au plus).
 
+On y partage aussi des articles, le temps du pilote : coller des liens, « Lire ces articles », corriger une catégorie ou un titre manquant,
+puis publier. Ils portent « Partagé par le fondateur d'Opidia », ne sont liés à aucun compte, et viennent des mêmes médias que les autres.
+On peut en retirer un tant que personne ne l'a commenté.
+
 ## Pour un développeur
 
 Python 3.9 ou plus, MongoDB, et du JavaScript sans bibliothèque ni étape de build. Une seule
@@ -510,6 +516,10 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.01.24 (31 décembre 2026) permet au fondateur, pendant le pilote, de partager des articles sans limite de nombre depuis `/admin.html`
+(`server/standing.py`, `founder` ; `server/posts.py`, `share` et `by_founder`). C'est écrit sur chacun et dans les règles. Un champ `founder` de plus dans
+`links` ; aucune collection, aucune variable.
 
 La version 2027.01.23 (31 décembre 2026) ajoute une troisième partie, toute petite, au bas de l'accueil (`web/index.html`, `.proof`) : « Le droit de vérifier », le septième
 pilier, en une phrase et trois liens (le code public, le calcul à refaire, les questions à poser à son IA). Le serveur ne change que de numéro.

@@ -34,6 +34,13 @@ VOICE, BIG_VOICE = 5, 50000
 VOICE_COST = 1                      # commentaires par semaine, pour qui donne sa voix
 REPLIES = 10                        # réponses par jour, toutes catégories réunies
 DEFAULT = "society"                 # un article dont on ne devine pas la catégorie
+# Pendant ces phases, le fondateur d'Opidia partage des articles sans limite de nombre, depuis la page de l'équipe (posts.share, sans compte).
+# L'app l'écrit dans les règles et sur chacun de ces articles. Ils sont classés comme les autres (une.py). À la phase suivante, c'est fermé.
+FOUNDER_PHASES = ("test", "pilote")
+
+
+def founder() -> bool:
+    return accounts.PHASE in FOUNDER_PHASES
 
 
 # ------------------------------------------------------------ les périodes (heure universelle)
@@ -125,7 +132,7 @@ def balance(db, account: dict) -> dict:
             "reset": iso(week_start() + datetime.timedelta(days=7)),
             "rules": {"comments": LEVELS["member"][0], "articles": LEVELS["member"][1],
                       "blogs": LEVELS["member"][2],
-                      "replies": REPLIES, "voice": VOICE, "big_voice": BIG_VOICE,
+                      "replies": REPLIES, "voice": VOICE, "big_voice": BIG_VOICE, "founder": founder(),
                       "une": {"hours": une.HOURS, "enough": une.ENOUGH, "weight": une.WEIGHT, "first": une.FIRST,
                               "per_paper": une.PER_PAPER, "one_in": une.ONE_IN}}}          # l'app les écrit telles quelles
 

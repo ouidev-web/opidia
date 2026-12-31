@@ -126,7 +126,8 @@
     un_4: ['Un même journal a au plus {0} articles parmi les {1} premiers.', 'A newspaper has at most {0} articles among the first {1}.'], un_5: ['Un emplacement sur {0} va à un article récent que peu de gens ont jugé, tiré au sort : « À découvrir ».', 'One place in {0} goes to a recent article few people have judged, drawn at random: "To discover".'],
     un_6: ['Quand plusieurs journaux ont le même titre, leurs articles sont réunis.', 'When several newspapers have the same headline, their articles are gathered.'],
     un_no: ['Ce qui ne compte pas : les clics, le temps de lecture, le nombre de commentaires, la popularité de la personne qui partage, les intérêts commerciaux d\'Opidia et vos opinions.', 'What does not count: clicks, reading time, the number of comments, the popularity of the person who shares, the commercial interests of Opidia and your opinions.'],
-    un_more: ['Lire la page Transparence', 'Read the Transparency page (in French)'], 
+    un_more: ['Lire la page Transparence', 'Read the Transparency page (in French)'],
+    un_f: ["Pendant le pilote, le fondateur d'Opidia partage des articles sans limite de nombre, pour lancer la Une. C'est écrit sur chacun, et ils se classent comme les autres.", 'During the pilot, the founder of Opidia shares any number of articles, to get the front page started. It is written on each one, and they are ranked like the others.'],
     n_found: ['À découvrir', 'To discover'], n_left: ['Encore {0} cette semaine', '{0} left this week'],
     wl_go_t: ['Par où commencer ?', 'Where to start?'], wl_go_1: ["<b>La Une.</b> Donnez un ▲ aux articles qui méritent d'être lus.", '<b>The front page.</b> Give a ▲ to the articles that deserve to be read.'],
     wl_go_2: ['<b>Votre communauté.</b> Créez la Une de votre groupe : famille, promo, quartier.', "<b>Your community.</b> Create your group's front page: family, class, neighbourhood."], wl_go_3: ['<b>Noter.</b> Donnez votre avis sur des personnalités et des sujets, en un geste.', '<b>Rate.</b> Give your opinion on people and topics, in one gesture.'], wl_next: ['Continuer', 'Continue'],
@@ -383,7 +384,7 @@
     about_change: ['Changer de sujet', 'Change topic'], about_go: ['Relier à un sujet à noter', 'Link to a topic to rate'], about_done: ['Sujet ajouté', 'Topic added'],
     e_about: ['Touchez un sujet dans la liste, ou effacez ce que vous avez tapé.', 'Tap a topic in the list, or clear what you typed.'],
     reading: ["On lit l'article…", 'Reading the article…'], no_title: ["{0} ne nous donne pas son titre. Celui-ci vient de l'adresse du lien, où les accents manquent : corrigez-le, ou recopiez le bon. Les autres verront qu'il vient de vous.", '{0} does not give us its title. This one comes from the address of the link, where accents are missing: correct it, or copy the right one. Others will see that it comes from you.'], no_title_2: ["{0} ne nous donne pas son titre. Recopiez-le ici. Les autres verront qu'il vient de vous.", '{0} does not give us its title. Copy it here. Others will see that it comes from you.'],
-    typed: ['Titre proposé par un membre', 'Title suggested by a member'],
+    typed: ['Titre proposé par un membre', 'Title suggested by a member'], typed_f: ["Titre recopié par le fondateur d'Opidia", 'Title copied by the founder of Opidia'], founder: ["le fondateur d'Opidia", 'the founder of Opidia'],
     feed_empty: ['Aucun post pour le moment. Ouvrez un sujet et écrivez le premier commentaire !', 'No post for now. Open a topic and write the first comment!'],
     feed_t: ['Votre avis, en quelques lignes.', 'Your opinion, in a few lines.'], feed_sub: ['Les commentaires que les gens écrivent sur les sujets. Pour écrire le vôtre, ouvrez un sujet.', 'The comments people write on topics. To write yours, open a topic.'], feed_go: ['Choisir un sujet', 'Pick a topic'],
     blog_t: ['Pour développer une idée.', 'To develop an idea.'], blog_sub: ['Un titre, puis votre réflexion détaillée : jusqu\'à {0} caractères.', 'A title, then your detailed thinking: up to {0} characters.'],
@@ -542,7 +543,7 @@
   function balanceCard() {
     var open = $('me-bal') && $('me-bal').querySelector('details').open;
     function cell(x) { return '<td' + (x.left ? '' : ' class="mut"') + '>' + t('of', num(x.left), num(x.max)) + '</td>'; }
-    return '<section class="card" id="me-bal"><div class="set-h"><h2>' + t('b_title') + '</h2>' + tipButton('bal', t('b_title'), para(t('b_why', BAL.rules.comments, BAL.rules.articles, BAL.rules.blogs))) + '</div><dl class="nums"><div><dt>' + t('comments') + '</dt><dd>' + num(BAL.comments) + '</dd><small>' + t('this_week') + '</small></div><div><dt>' + t('b_articles') + '</dt><dd>' + num(BAL.articles) + '</dd><small>' + t('this_week') + '</small></div><div><dt>' + t('blog') + '</dt><dd>' + num(BAL.blogs) + '</dd><small>' + t('this_week') + '</small></div><div><dt>' + t('b_replies') + '</dt><dd>' + num(BAL.replies.left) + '</dd><small>' + t('today') + '</small></div></dl>' +
+    return '<section class="card" id="me-bal"><div class="set-h"><h2>' + t('b_title') + '</h2>' + tipButton('bal', t('b_title'), para(t('b_why', BAL.rules.comments, BAL.rules.articles, BAL.rules.blogs)) + (BAL.rules.founder ? '<p class="un-f">' + t('un_f') + '</p>' : '')) + '</div><dl class="nums"><div><dt>' + t('comments') + '</dt><dd>' + num(BAL.comments) + '</dd><small>' + t('this_week') + '</small></div><div><dt>' + t('b_articles') + '</dt><dd>' + num(BAL.articles) + '</dd><small>' + t('this_week') + '</small></div><div><dt>' + t('blog') + '</dt><dd>' + num(BAL.blogs) + '</dd><small>' + t('this_week') + '</small></div><div><dt>' + t('b_replies') + '</dt><dd>' + num(BAL.replies.left) + '</dd><small>' + t('today') + '</small></div></dl>' +
       '<details' + (open ? ' open' : '') + '><summary>' + t('b_each') + '</summary><table class="grp"><thead><tr><th>' + t('category') + '</th><th>' + t('comments') + '</th><th>' + t('b_articles') + '</th><th>' + t('blog') + '</th><th>' + t('voices') + '</th></tr></thead><tbody>' + BAL.sections.map(function (s) {
         return '<tr><td>' + t(s.section) + '<small>' + t(s.level) + '</small>' + (s.to ? '<small class="to">' + esc(t('v_mine', s.to)) + '</small>' : '') + '</td>' + cell(s.comments) + cell(s.articles) + cell(s.blogs) + '<td>' + num(s.voices) + '</td></tr>';
       }).join('') + '</tbody></table></details></section>';
@@ -716,12 +717,12 @@
   function unePopup() {
     var u = BAL.rules.une;
     function score(up, down) { return pct(Math.round(100 * (up - down) / (up + down + u.weight))); }
-    note(t('un_t'), '<dl class="arrows"><div><dt>▲</dt><dd>' + t('ar_up') + '</dd></div><div><dt>▼</dt><dd>' + t('ar_down') + '</dd></div><div><dt class="void">' + t('ar_none_k') + '</dt><dd>' + t('ar_none') + '</dd></div></dl><p>' + t('un_lead', words(u.enough), words(uneDays())) + '</p><p><b>' + t('news_sub') + '</b></p>' +
+    note(t('un_t'), '<dl class="arrows"><div><dt>▲</dt><dd>' + t('ar_up') + '</dd></div><div><dt>▼</dt><dd>' + t('ar_down') + '</dd></div><div><dt class="void">' + t('ar_none_k') + '</dt><dd>' + t('ar_none') + '</dd></div></dl><p>' + t('un_lead', words(u.enough), words(uneDays())) + '</p><p><b>' + t('news_sub') + '</b></p>' + (BAL.rules.founder ? '<p class="un-f small">' + t('un_f') + '</p>' : '') +
       '<details class="un-c"><summary>' + t('un_calc') + '</summary><ul class="pop-l"><li>' + [t('un_0') + ' ' + mediasLink(), t('un_1', num(u.hours)), t('un_2', num(u.enough)), t('un_3', num(u.weight)) + ' <span class="mut">' + t('un_ex', 45, 5, score(45, 5), 500, 400, score(500, 400)) + '</span>', t('un_4', num(u.per_paper), num(u.first)), t('un_5', num(u.one_in)), t('un_6')].join('</li><li>') + '</li></ul>' +
       '<p class="mut small">' + t('un_no') + '</p><p class="small"><a href="transparence.html#la-une" target="_blank" rel="noopener">' + t('un_more') + '</a></p></details>');
   }
   function pioneer(a) { return a.pioneer ? '<i class="pio">' + t('pioneer') + '</i>' : ''; }
-  function person(a) { return a.pseudo ? '<a href="#u/' + encodeURIComponent(a.pseudo) + '">' + esc(a.pseudo) + '</a>' + pioneer(a) : '<span>' + t('nobody') + '</span>'; }
+  function person(a) { return a.pseudo ? '<a href="#u/' + encodeURIComponent(a.pseudo) + '">' + esc(a.pseudo) + '</a>' + pioneer(a) : a.founder ? '<b>' + t('founder') + '</b>' : '<span>' + t('nobody') + '</span>'; }
   function badge(level) { return level && level !== 'member' ? '<i class="lvl">' + t(level) + '</i>' : ''; }
   function who(a, at, level) {
     return '<p class="who">' + person(a) + badge(level) + '<span>· ' + ago(at) + '</span></p>' + (a.pseudo ? '<p class="ident">' + esc(country(a.country)) + ' · ' + t(a.sex) + ' · ' + age(a.age) + '</p>' : '');
@@ -734,7 +735,7 @@
     var first = !link ? '' : (page ? '' : '<button type="button" data-act="keep" data-k="link" data-v="' + x.id + '"><span data-off="kp_add" data-on="kp_rm">' + t(saved ? 'kp_rm' : 'kp_add') + '</span></button>') + sendButton(x, true) +
       '<button type="button" data-act="copy-talk" data-v="' + x.id + '">' + t('sh_talk') + '</button>' + (COMM ? '<button type="button" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + '</button>' : '') +
       (MYIA ? '<button type="button" data-act="deepen" data-v="' + esc(x.topic ? x.topic.title : '') + '">' + t('deep') + '</button>' : '');
-    var about = !link || page ? '' : (x.author.pseudo ? '<a href="#u/' + encodeURIComponent(x.author.pseudo) + '">' + t('shared_by') + ' <b>' + esc(x.author.pseudo) + '</b>' + pioneer(x.author) + badge(x.level) + '</a>' : '') +
+    var about = !link || page ? '' : (x.author.pseudo ? '<a href="#u/' + encodeURIComponent(x.author.pseudo) + '">' + t('shared_by') + ' <b>' + esc(x.author.pseudo) + '</b>' + pioneer(x.author) + badge(x.level) + '</a>' : x.author.founder ? '<p>' + t('shared_by') + ' <b>' + t('founder') + '</b></p>' : '') +
       (x.topic ? '<a href="#topic/' + x.topic.id + '">' + t('m_topic', '<b dir="auto">' + esc(x.topic.title) + '</b>') + '</a>' : '') + (x.also || []).map(function (o) { return '<a href="#link/' + o.id + '">' + t('m_same', '<b>' + esc(paperOf(o)) + '</b>') + '</a>'; }).join('');
     var give = !x.mine && x.author.pseudo ? '<button type="button" data-act="voice" data-v="' + esc(x.author.pseudo) + '" data-s="' + x.section + '">' + t('v_give') + '</button>' : '';
     return '<span class="dots"><button type="button" class="ib" data-act="dots" aria-expanded="false" aria-label="' + t('options') + '">' + ico('dots') + '</button><span class="menu" hidden>' + first + about + give + (kept ? '' : '<button type="button" data-act="' + (x.mine ? 'del' : 'report') + '">' + t(x.mine ? 'del' : 'report') + '</button>') + '</span></span>';
@@ -754,7 +755,7 @@
   /* La photo d'un article est celle du journal, et rien d'autre. Certains journaux refusent les robots (Le Monde l'écrit dans ses règles) et
      n'en donnent pas : l'article s'affiche alors sans image, et le titre prend toute la largeur. */
   /* Le journal n'a pas donné son titre (il refuse les robots, par exemple) : la personne l'a écrit elle-même, et on le dit sous le titre. */
-  function typedNote(x) { return x.typed ? '<p class="n-note typed">' + t('typed') + '</p>' : ''; }
+  function typedNote(x) { return x.typed ? '<p class="n-note typed">' + t(x.author.founder ? 'typed_f' : 'typed') + '</p>' : ''; }
   function paperOf(x) { return x.paper || x.source; }          /* le nom du journal, d'après la liste des médias ; à défaut, son adresse */
   function secOf(x) { return x.section && STR[x.section] ? t(x.section) : ''; }
   /* « En bref » : le résumé d'un article, écrit par l'IA quand on le demande. Le bouton ouvre la zone de sa propre carte (.n-brief), et la referme. */
@@ -810,7 +811,7 @@
     return '<article class="lead art" data-kind="link" data-id="' + x.id + '">' + shot(x.image) +
       '<p class="art-src">' + esc(paperOf(x)) + (secOf(x) ? ' <span>· ' + secOf(x) + '</span>' : '') + '</p><h1 class="art-t" tabindex="-1" dir="auto">' + esc(x.title) + '</h1>' + typedNote(x) +
       '<p class="art-go"><a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(paperOf(x))) + ' ' + OUT + '</a></p>' + newsActs(x, true) +
-      '<p class="by art-by">' + avatar(x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><p class="art-n"><button type="button" class="lnk" data-act="why" data-v="' + x.id + '">' + t('wy_why') + '</button>' + arrowsButton() + (COMM ? '<button type="button" class="lnk comm-l" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + ' ›</button>' : '') + '</p>' +
+      '<p class="by art-by">' + avatar(x.author.founder ? 'O' : x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><p class="art-n"><button type="button" class="lnk" data-act="why" data-v="' + x.id + '">' + t('wy_why') + '</button>' + arrowsButton() + (COMM ? '<button type="button" class="lnk comm-l" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + ' ›</button>' : '') + '</p>' +
       (x.topic ? aboutLine(x.topic) : x.mine ? '<div class="slot opts"><button type="button" class="lnk" data-act="about-open">' + t('about_go') + '</button></div>' : '') + '</article>';
   }
   /* « En bref » : le résumé des commentaires, écrit par l'IA quand on le demande (server/posts.py, summary). Le bouton ne se montre que si l'IA est

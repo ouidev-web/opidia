@@ -121,7 +121,7 @@ def _common(item: dict, account: dict, authors: dict, pushes: dict, levels: dict
     return {"section": item["section"], "level": levels.get((item.get("account"), item["section"])),
             "id": item["_id"], "at": iso(item["at"]), "score": item["score"],
             "my": pushes.get(item["_id"], 0), "mine": item.get("account") == account["_id"],
-            "author": authors.get(item.get("account")) or {"pseudo": None}}
+            "author": authors.get(item.get("account")) or dict({"pseudo": None}, **({"founder": True} if item.get("founder") else {}))}
 
 
 def _comment_views(db, account: dict, items) -> list:
@@ -233,13 +233,13 @@ def _from_press(url) -> str:
     return url
 
 
-def preview(db, account: dict, url) -> dict:
-    """Ce qu'on montre dès que l'adresse est collée, avant de publier."""
+def preview(db, account, url) -> dict:
+    """Ce qu'on montre dès que l'adresse est collée, avant de publier. Sans compte : le fondateur (share)."""
     url = _from_press(url)
     known = db.links.find_one({"key": press.key(url), "hidden": False}, {"_id": 1})
     if known:
         return {"known": known["_id"]}
-    if not hit(db, "preview|" + account["_id"], MAX_POSTS_PER_HOUR, 3600):
+    if account and not hit(db, "preview|" + account["_id"], MAX_POSTS_PER_HOUR, 3600):
         raise ApiError(429, "too_many", "Vous publiez beaucoup. Réessayez plus tard.")
     found = _previewed(db, url)
     return {"known": None, "title": found["title"], "image": found["image"],
@@ -247,13 +247,17 @@ def preview(db, account: dict, url) -> dict:
             "section": press.guess_section(url) or standing.DEFAULT}
 
 
-def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
+def share(db, account, url, title, topic=None, section=None) -> tuple:
     """Ajoute un article. Renvoie (article, nouveau ?) : déjà partagé, on rend le premier.
 
     Le titre du journal passe avant celui de la personne. `title` ne sert que si le journal ne donne pas
     le sien (il refuse les robots, ou il est en panne) : l'article garde alors la marque `typed`, et l'écran
     dit que ce titre vient de la personne qui partage, pas du journal.
-    La catégorie est celle du sujet, sinon celle que la personne a choisie."""
+    La catégorie est celle du sujet, sinon celle que la personne a choisie.
+    Sans compte, c'est le fondateur, depuis la page de l'équipe : ni solde ni nombre par heure, le temps du pilote (standing.founder).
+    L'article le dit, et suit pour le reste les mêmes règles."""
+    if not account and not standing.founder():
+        raise ApiError(403, "founder_shut", "Le pilote est terminé : le fondateur partage comme les autres, avec son compte.")
     url = _from_press(url)
     known = db.links.find_one({"key": press.key(url)})
     if known:
@@ -266,22 +270,31 @@ def share(db, account: dict, url, title, topic=None, section=None) -> tuple:
         standing.check_section(section)
     else:
         section = press.guess_section(url) or standing.DEFAULT
-    standing.check(db, account, "articles", section)
-    _not_too_many(db, account)
+    if account:
+        standing.check(db, account, "articles", section)
+        _not_too_many(db, account)
     found = _previewed(db, url)
     title = found["title"] or clean_text(title, press.MAX_TITLE, "title").replace("\n", " ")
     item = {"_id": secrets.token_hex(12), "key": press.key(url), "url": url, "title": title,
             "typed": not found["title"],
             "image": found["image"], "silent": bool(found.get("silent")), "looks": 0,
             "source": press.source(url), "topic": topic or None, "section": section,
-            "account": account["_id"], "at": now(), "up": 0, "down": 0, "score": 0, "comments": 0,
-            "hidden": False}
+            "account": account["_id"] if account else None, "at": now(), "up": 0, "down": 0, "score": 0, "comments": 0,
+            "hidden": False, **({} if account else {"founder": True})}
     try:
         db.links.insert_one(item)
     except DuplicateKeyError:
         return db.links.find_one({"key": item["key"]}), False
-    standing.refresh(db, account["_id"], section)
+    standing.refresh(db, item["account"], section)
     return item, True
+
+
+def by_founder(db) -> dict:
+    """Les articles que le fondateur a partagés sans compte, pour la page de l'équipe : le nombre en tout, et les derniers."""
+    mine = {"founder": True, "hidden": False}
+    return {"open": standing.founder(), "sections": list(topics.SECTIONS), "total": db.links.count_documents(mine),
+            "items": [{"id": i["_id"], "title": i["title"], "paper": medias.name(i["source"]), "section": i["section"], "at": iso(i["at"]),
+                       "up": i["up"], "down": i["down"], "comments": i["comments"]} for i in db.links.find(mine).sort("at", -1).limit(PAGE)]}
 
 
 def _silent(item: dict) -> bool:
@@ -432,14 +445,15 @@ def set_topic(db, account: dict, item_id: str, topic) -> None:
     db.links.update_one({"_id": item["_id"], "topic": None}, {"$set": {"topic": topics.opened(db, topic)["_id"]}})
 
 
-def delete_link(db, account: dict, item_id: str) -> None:
+def delete_link(db, account, item_id: str) -> None:
+    """Retire un article qu'on a partagé, tant que personne ne l'a commenté. Sans compte : le fondateur, et seulement les siens."""
     item = _visible(db, "link", item_id)
-    if item["account"] != account["_id"]:
+    if item["account"] != account["_id"] if account else not item.get("founder"):
         raise ApiError(403, "not_yours", "Cet article n'est pas à vous.")
     if item["comments"]:
         raise ApiError(409, "link_commented", "D'autres personnes l'ont commenté.")
     db.links.delete_one({"_id": item["_id"]})
-    standing.refresh(db, account["_id"], item["section"])
+    standing.refresh(db, item["account"], item["section"])
     db.pushes.delete_many({"item": item["_id"]})
 
 

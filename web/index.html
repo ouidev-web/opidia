@@ -1927,6 +1927,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
       <tr><th scope="row">Articles per week and category</th><td>1</td><td>2</td><td>5</td></tr> <tr><th scope="row">Long posts per week and category</th><td>1</td><td>2</td><td>5</td></tr>
       <tr><th scope="row">Weight of a ▲ in the pilot</th><td>1</td><td>1</td><td>1</td></tr>
     </tbody></table></div>
+    <p>During the pilot, the founder of Opidia shares any number of articles, to get the front page started. It is written on each one, and they are ranked like the others.</p>
     <h2>Who you are</h2>
     <ol class="rules" start="24">
       <li>You publish under a pseudonym. Your individual ratings are not public.</li>
@@ -2061,7 +2062,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.23</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.24</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span></div></div>
 
@@ -3497,6 +3498,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "To contest a sanction, 7 members drawn by lot decide.": "Pour contester une sanction, 7 membres tirés au sort décident.",
     "Comments per week and category": "Commentaires par semaine et par catégorie",
     "Articles per week and category": "Articles par semaine et par catégorie",
+    "During the pilot, the founder of Opidia shares any number of articles, to get the front page started. It is written on each one, and they are ranked like the others.": "Pendant le pilote, le fondateur d'Opidia partage des articles sans limite de nombre, pour lancer la Une. C'est écrit sur chacun, et ils se classent comme les autres.",
     "Long posts per week and category": "Textes longs par semaine et par catégorie",
 
     /* Calculation method */
@@ -6233,6 +6235,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     return '<h4 id="pop-t">How is the front page made?</h4><p>Everyone gives one ▲ or one ▼ per article. The calculation is the same for everyone.</p><ul class="una"><li data-raw>' + [tr('An article always comes from a listed media outlet.'), tr('Only the ▲ and ▼ of the last {0} hours count.', UNE.hours), tr('To enter the ranking, an article needs {0} participants, and more ▲ than ▼.', UNE.enough),
       tr('The best score makes the headline. Score = (▲ − ▼) ÷ (▲ + ▼ + {0}).', UNE.weight) + ' ' + tr('{0} ▲ and {1} ▼ give {2}; {3} ▲ and {4} ▼ give {5}.', 45, 5, npc(100 * nRate(45, 5)), 500, 400, npc(100 * nRate(500, 400))), tr('A newspaper has at most {0} articles among the first {1}.', UNE.paper, UNE.first),
       tr('One place in {0} goes to a recent article few people have judged, drawn at random: “To discover”.', UNE.one), tr('When several newspapers have the same headline, their articles are gathered.')].map(esc).join('</li><li data-raw>') + '</li></ul>' +
+      '<p class="hint">During the pilot, the founder of Opidia shares any number of articles, to get the front page started. It is written on each one, and they are ranked like the others.</p>' +
       '<p class="hint">What does not count: clicks, reading time, the number of comments, the popularity of the person who shares, the commercial interests of Opidia and your opinions.</p>';
   }
   function arrowsButton() { return '<button type="button" class="info" data-act="arrows" aria-label="What are ▲ and ▼ for?">i</button>'; }

@@ -518,6 +518,25 @@ def admin_remove(r, item_id):
     return {}
 
 
+def admin_links(r):
+    return posts.by_founder(r.db)
+
+
+def admin_preview(r):
+    return posts.preview(r.db, None, r.json().get("url"))
+
+
+def admin_share(r):
+    data = r.json()
+    item, new = posts.share(r.db, None, data.get("url"), data.get("title"), section=data.get("section"))
+    return {"id": item["_id"], "new": new}
+
+
+def admin_unshare(r, item_id):
+    posts.delete_link(r.db, None, item_id)
+    return {}
+
+
 def admin_communities(r):
     """Les signalements des communautés. Fermées, il n'y a rien à lire."""
     return {"open": communautes.is_open(), "items": communautes.reported(r.db) if communautes.is_open() else []}
@@ -612,6 +631,11 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("POST", r"/api/admin/fabrique", TEAM, admin_publish),
     ("PUT", r"/api/admin/fabrique/" + ID, TEAM, admin_decide),
     ("DELETE", r"/api/admin/fabrique/" + ID, TEAM, admin_remove),
+    ("GET", r"/api/admin/links", TEAM, admin_links),
+    ("POST", r"/api/admin/links", TEAM, admin_share),
+    ("POST", r"/api/admin/links/themes", TEAM, links_themes),
+    ("POST", r"/api/admin/preview", TEAM, admin_preview),
+    ("DELETE", r"/api/admin/links/" + ID, TEAM, admin_unshare),
     ("GET", r"/api/admin/communautes", TEAM, admin_communities),
     ("PUT", r"/api/admin/communautes/" + ID, TEAM, admin_community),
 ) + communautes.ROUTES + myia.ROUTES]

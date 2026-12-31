@@ -3749,6 +3749,52 @@ class Team(ApiTest):
             reader.ok("POST", "/api/feedback", {"kind": "other", "text": "Encore"})
         self.error((429, "feedback_many"), reader.call("POST", "/api/feedback", {"kind": "other", "text": "Encore"}))
 
+    def test_during_the_pilot_the_founder_shares_without_a_quota_and_says_so(self):
+        """Pas de solde, mais la même liste de médias, le même calcul, et la mention sur chaque article."""
+        from server import accounts, une
+        anna, team = self.person(), self.team()
+        send = lambda n, who=team, path="/api/admin/links", **more: who.call("POST", path, dict({"url": "https://a.fr/sport/article-%d" % (1000 + n), "title": "Titre %d" % n}, **more))      # noqa: E731
+        self.assertEqual(team.ok("POST", "/api/admin/preview", {"url": "https://a.fr/sport/article-1000"})["section"], "sports")
+        ids = [send(n)[1]["id"] for n in range(65)]                                  # plus que le solde, et que le nombre par heure d'un membre
+        self.assertEqual(len(set(ids)), 65)
+        self.assertEqual(send(0)[1], {"id": ids[0], "new": False})
+        self.error((400, "not_listed"), team.call("POST", "/api/admin/links", {"url": "https://inconnu.example/sport/article-1", "title": "T"}))
+        self.error((400, "section"), send(90, section="nulle part"))
+        self.error((400, "title_empty"), send(90, title=" "))
+        box = team.ok("GET", "/api/admin/links")
+        self.assertEqual((box["open"], box["total"], box["items"][0]["title"], len(box["items"])), (True, 65, "Titre 64", 30))
+
+        seen = anna.ok("GET", "/api/links/" + ids[0])                                # ce que lit un membre
+        self.assertEqual((seen["author"], seen["mine"], seen["level"]), ({"pseudo": None, "founder": True}, False, None))
+        self.assertIs(anna.ok("GET", "/api/balance")["rules"]["founder"], True)
+        mine = send(200, anna, "/api/links")[1]["id"]
+        self.assertNotIn("founder", anna.ok("GET", "/api/links/" + mine)["author"])
+        self.error((409, "no_articles"), send(201, anna, "/api/links"))              # les membres gardent leur solde
+        for n in range(une.ENOUGH):                                                  # le même calcul pour les deux
+            who = self.person()
+            for item in (ids[0], mine):
+                who.ok("PUT", "/api/push", {"kind": "link", "id": item, "value": 1})
+        front = {x["id"]: x for x in anna.ok("GET", "/api/links")["items"]}
+        self.assertEqual(front[ids[0]]["une"], front[mine]["une"])
+        self.assertEqual({front[ids[0]]["rank"], front[mine]["rank"]}, {1, 2})
+
+        self.error((401, "admin"), send(300, anna))                                  # un compte n'ouvre pas la page de l'équipe
+        self.error((403, "not_yours"), anna.call("DELETE", "/api/links/" + ids[1]))
+        self.error((403, "not_yours"), team.call("DELETE", "/api/admin/links/" + mine))
+        team.ok("DELETE", "/api/admin/links/" + ids[1])
+        anna.ok("POST", "/api/comments", {"kind": "link", "target": ids[2], "text": "Lu."})
+        self.error((409, "link_commented"), team.call("DELETE", "/api/admin/links/" + ids[2]))
+        anna.ok("DELETE", "/api/me")                                                 # un compte supprimé ne devient pas le fondateur
+        self.assertEqual(self.person().ok("GET", "/api/links/" + mine)["author"], {"pseudo": None})
+
+        with mock.patch.object(accounts, "PHASE", "verification"):                   # après le pilote : fermé, et la règle n'est plus affichée
+            self.error((403, "founder_shut"), send(301))
+            self.assertEqual((team.ok("GET", "/api/admin/links")["open"], self.db.links.count_documents({"founder": True})), (False, 64))
+            self.assertIs(who.ok("GET", "/api/balance")["rules"]["founder"], False)
+        for page in ("web/app/app.js", "web/index.html", "web/preuves.html"):       # l'exception se lit dans les règles
+            with open(os.path.join(ROOT, page), encoding="utf-8") as f:
+                self.assertRegex(f.read(), r"le fondateur (d'Opidia )?(y )?partage (aussi )?des articles,? sans limite de nombre", page)
+
 
 class Delivery(unittest.TestCase):
     def test_the_comments_say_what_the_code_does(self):
