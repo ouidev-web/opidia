@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote
 
 from pymongo.errors import PyMongoError
 
-from . import accounts, admin, communautes, fabrique, ia, medias, myia, passkey, pile, posts, press, standing, suivis, themes, topics, towns, wiki
+from . import accounts, admin, communautes, fabrique, ia, medias, myia, passkey, pile, posts, press, standing, suivis, themes, titres, topics, towns, wiki
 from .version import CODE, VERSION
 from .countries import COUNTRIES
 from .db import ApiError, database, ensure_indexes
@@ -308,7 +308,7 @@ def topic_comments(r, qid):
 
 
 def topic_history(r, qid):
-    return topics.history(r.db, topics.opened(r.db, qid), r.param("period", "week"))
+    return topics.history(r.db, topics.opened(r.db, qid), r.param("period", "week"), r.lang)
 
 
 def link_comments(r, item_id):
@@ -342,9 +342,14 @@ def link_brief(r, item_id):
 
 
 def links_themes(r):
-    """Après un partage : l'IA lit les titres qu'elle n'a pas encore lus (themes.py). Rien à dire à la personne."""
+    """Après un partage : l'IA lit les titres qu'elle n'a pas encore lus, pour leurs thèmes (themes.py) et pour les traduire (titres.py).
+    « more » : il en reste, l'app redemande. Rien à dire à la personne."""
     themes.fill(r.db)
-    return {}
+    return {"more": titres.fill(r.db, topics._ai_turn)}
+
+
+def set_lang(r):
+    return accounts.set_lang(r.db, r.account, r.json().get("lang"))
 
 
 def links_hot(r):
@@ -376,7 +381,7 @@ def link(r, item_id):
 
 
 def link_photo(r, item_id):
-    return posts.read_again(r.db, item_id)
+    return posts.read_again(r.db, item_id, r.lang)
 
 
 def delete_link(r, item_id):
@@ -569,6 +574,7 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("POST", r"/api/session", 0, log_in),
     ("DELETE", r"/api/session", 0, log_out),
     ("PUT", r"/api/me", 1, update_me),
+    ("PUT", r"/api/me/lang", 1, set_lang),
     ("DELETE", r"/api/me", 1, delete_me),
     ("POST", r"/api/towns", 1, find_towns),
     ("GET", r"/api/balance", 1, balance),

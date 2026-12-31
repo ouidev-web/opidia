@@ -5,7 +5,7 @@ Collections :
              publique de la clé d'accès), pseudo, nationalité, sexe, année de naissance ; et la ville avec son
              code postal, si la personne les a donnés ; le réglage de ses cartes, ses centres d'intérêt, et ses
              choix pour la presse (pour_vous.FIELDS), si elle les a faits ; et le fait qu'elle a vu l'accueil d'après l'inscription, et qu'on lui a posé
-             nos deux questions, sans ses réponses ; pour un pionnier, sa place
+             nos deux questions, sans ses réponses ; la langue de l'app, si elle l'a choisie ; pour un pionnier, sa place
              (de 1 à 100), le jour où il l'a eue, et s'il cache son badge ; pour qui l'a perdue, le jour où elle est passée au
              suivant ; et sa dernière visite à la Fabrique
   challenges les défis tirés pour les clés d'accès : cinq minutes, un seul usage
@@ -20,7 +20,7 @@ Collections :
   history    l'évolution des avis : le résultat d'un sujet à la fin de chaque jour, et de chaque heure pendant huit
              jours. Le nombre de notes de chaque valeur, rien d'autre : ni compte, ni pseudonyme (topics._remember)
   links      les articles de presse partagés (`founder` : partagé par le fondateur, sans compte ; `typed` : le titre vient de la personne qui partage, pas du journal ; `read` : les thèmes que
-             l'IA y a trouvés, d'après le titre ou le texte)
+             l'IA y a trouvés, d'après le titre ou le texte ; `titles` : son titre en français et en anglais, titres.py)
   blogs      les textes longs (le blogue) : un titre, un texte, une catégorie
   previews   le titre et la photo lus chez un journal, gardés un jour
   towns      les communes d'un code postal, lues dans un annuaire public, gardées un mois. Pas qui les demande

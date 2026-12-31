@@ -236,9 +236,11 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;col
     }).then(function () { return press(); }).then(function () {
       SAID = sent ? sent > 1 ? num(sent) + ' articles publiés.' : 'Article publié.' : '';
       drawPress();
-      if (sent) api('POST', 'links/themes').catch(function () {});          /* l'IA lit leurs titres pendant ce temps (server/themes.py) */
+      if (sent) readTitles(1);
     }).catch(trouble);
   }
+  /* L'IA lit les titres publiés et les traduit (server/themes.py, server/titres.py), quelques-uns à la fois. */
+  function readTitles(turn) { api('POST', 'links/themes').then(function (d) { if (d.more && turn < 12) readTitles(turn + 1); }, function () {}); }
   function drawFlags() {
     var box = document.getElementById('flags');
     if (box) box.innerHTML = FLAGS.items.length ? '<ul class="msgs">' + FLAGS.items.map(function (x) {

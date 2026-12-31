@@ -243,6 +243,10 @@ Les règles appliquées :
 - les thèmes d'un article (`server/themes.py`) : la page reliée, la rubrique écrite dans l'adresse du journal, puis l'IA. Après un partage, elle lit le
   titre publié par le journal et la rubrique (`POST /api/links/themes`, vingt titres au plus à la fois) ; avec « En bref » sur un article, elle les donne
   d'après le texte. Ils servent à « Pour vous » et aux « Points chauds » de la presse, jamais à la Une ni aux communautés ;
+- les titres de presse dans la langue de la personne (`server/titres.py`) : après un partage, l'IA traduit en français et en anglais les titres des sept derniers
+  jours qui ne le sont pas encore, huit à la fois, une seule fois par article. L'app affiche « Traduit » à côté du journal, et le toucher montre le titre
+  d'origine. Une traduction qui change un nombre est jetée. La Une, le partage hors d'Opidia et les communautés gardent le titre du journal ;
+- la langue de l'app : le français, sauf choix contraire. Un choix est gardé dans le compte (`PUT /api/me/lang`) et se retrouve sur un autre appareil ;
 - l'accueil d'après l'inscription : un merci, avec le pseudonyme tiré au sort, qu'on garde ou qu'on change tout de suite, la clé d'accès en trois phrases, puis le choix des centres d'intérêt, avec ses trois
   premières cartes en aperçu. « Qu'est-ce qui vous intéresse dans le projet ? » (dix réponses, plusieurs choix) vient à une visite
   suivante, huit heures au moins après l'inscription (`accounts.VISIT`), une seule fois. Les réponses sont gardées
@@ -388,6 +392,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/posts.py` | Commentaires, articles, textes longs, ▲ et ▼, signalements, posts, profil |
 | `server/une.py` | La Une : quels articles, et dans quel ordre |
 | `server/themes.py` | De quels thèmes parle un article, et quand l'IA lit les titres |
+| `server/titres.py` | Les titres de presse traduits en français et en anglais |
 | `server/communautes.py`, `web/communautes.html`, `web/app/communautes.js` | La Une des communautés : le serveur et sa page. `tools/communautes.py` : les signalements, pour l'équipe |
 | `server/medias.py`, `server/medias.txt` | Les médias dont on peut partager un article, et ce qui distingue un article d'un accueil. La liste est fabriquée par `tools/medias.py` à partir d'un tableau `.xlsx` et de `tools/medias_ajouts.txt` |
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
@@ -513,6 +518,11 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.01.28 (31 décembre 2026) montre les titres de presse dans la langue de la personne (`server/titres.py`). Après un partage à la Une, l'IA
+traduit en français et en anglais les titres des sept derniers jours qui ne le sont pas encore (`POST /api/links/themes`, qui répond `more` tant qu'il en
+reste). Le mot « Traduit » montre le titre du journal quand on le touche. Une traduction qui change un nombre est jetée (`titres.check`). La Une, le partage
+hors d'Opidia et les communautés gardent le titre du journal. La langue choisie est gardée dans le compte (`lang`) ; sans choix, l'app est en français.
 
 La version 2027.01.27 (31 décembre 2026) enrichit « Pour vous ». Il peut suivre les articles qu'on ouvre, ou qu'on résume avec « En bref », si on dit oui à
 une question posée une seule fois. Les trente

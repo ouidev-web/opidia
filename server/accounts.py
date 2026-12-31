@@ -28,6 +28,7 @@ import secrets
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
+from . import titres
 from .countries import COUNTRIES
 from .db import ApiError, count, hit, now
 
@@ -353,6 +354,14 @@ def set_pseudo(db, account: dict, pseudo) -> dict:
     return db.accounts.find_one({"_id": account["_id"]})
 
 
+def set_lang(db, account: dict, lang) -> dict:
+    """La langue de l'app, pour la retrouver sur un autre appareil."""
+    if lang not in titres.LANGS:
+        raise ApiError(400, "lang", "Langue inconnue.")
+    db.accounts.update_one({"_id": account["_id"]}, {"$set": {"lang": lang}})
+    return {"lang": lang}
+
+
 def _turn(account: dict):
     """Ce que la personne n'a pas encore appris en venant à la Fabrique : "in", elle est pionnière ; "out", sa place est passée au suivant."""
     changed, seen = account.get("pioneer_at") or account.get("pioneer_lost"), account.get("fabrique_at")
@@ -371,6 +380,7 @@ def private_view(account: dict) -> dict:
             "country": account.get("country"), "sex": account.get("sex"),
             "age": age_range(account["birth_year"]) if account.get("birth_year") else None,
             "town": account.get("town"),
+            "lang": account.get("lang"),                     # la langue de l'app, si la personne l'a choisie
             "pioneer": account.get("pioneer"), "badge": not account.get("badge_off"), "turn": _turn(account),
             "workshop": bool(account.get("fabrique_at")),          # déjà venue à la Fabrique
             "shelf": shelf(account),                         # où le navigateur range les cartes passées

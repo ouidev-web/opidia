@@ -426,7 +426,7 @@
   document.addEventListener('visibilitychange', check);
   window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
 
-  LANG = load('opidia-lang') || (/^fr/i.test(navigator.language) ? 'fr' : 'en');
+  LANG = load('opidia-lang') || 'fr';
   function start() {
     call('GET', 'me').then(function (d) {
       if (!d.communautes) { show('<p class="empty">' + t('off') + '</p>'); return; }

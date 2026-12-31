@@ -14,7 +14,7 @@ import re
 from pymongo import DESCENDING, ReturnDocument, UpdateOne
 from pymongo.errors import DuplicateKeyError, OperationFailure
 
-from . import accounts, categories, countries, ia, roles, wiki
+from . import accounts, categories, countries, ia, roles, titres, wiki
 from .db import ApiError, iso, now, recount
 
 VALUES = (-10, -3, 0, 3, 10)
@@ -580,7 +580,7 @@ def _remember(db, qid: str, stats: dict) -> None:
             pass
 
 
-def history(db, topic: dict, period: str = "week") -> dict:
+def history(db, topic: dict, period: str = "week", lang: str = "fr") -> dict:
     """L'évolution d'un sujet : le mot du jugement majoritaire et la part des notes positives et négatives, à chaque
     point gardé. Les parts sont arrondies et le nombre de notes n'est pas donné. Un jour, une semaine : heure par heure.
     Un mois, une année : jour par jour. Le premier point peut dater d'avant la période : c'est l'avis qu'on avait
@@ -608,8 +608,8 @@ def history(db, topic: dict, period: str = "week") -> dict:
                 "pos": round(100 * sum(dist[3:]) / n), "neg": round(100 * sum(dist[:2]) / n)}
     press = {}
     for item in db.links.find({"topic": topic["_id"], "hidden": False, "at": {"$gte": since}},
-                              {"title": 1, "source": 1, "at": 1}).sort([("score", DESCENDING), ("at", 1)]).limit(200):
-        press.setdefault(item["at"].date(), {"id": item["_id"], "title": item["title"], "source": item["source"], "at": iso(item["at"])})
+                              {"title": 1, "titles": 1, "source": 1, "at": 1}).sort([("score", DESCENDING), ("at", 1)]).limit(200):
+        press.setdefault(item["at"].date(), {"id": item["_id"], "title": titres.shown(item, lang)[0], "source": item["source"], "at": iso(item["at"])})
     return dict(out, first=iso(first["at"]), points=[seen(d) for d in ([before] if before else []) + found],
                 press=[press[day] for day in sorted(press)])
 

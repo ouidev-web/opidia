@@ -1484,10 +1484,10 @@ class ForYou(ApiTest):
         gone, old = self.article(title="Un article retiré", hours=3, hidden=True), self.article(title="Un article ancien", hours=24 * 8)
         both, lost = self.article("economie", title="Une usine de puces", hours=4), self.article(title="Oublié", hours=5)
         answer.update({"Un film primé": ["cinema", "cinema", "inconnu", "arts", "livres"], "Une usine de puces": ["ia"]})
-        self.assertEqual(self.bob.ok("POST", "/api/links/themes"), {})                    # sans IA, rien ne part et rien ne change
+        self.assertEqual(self.bob.ok("POST", "/api/links/themes"), {"more": False})       # sans IA, rien ne part et rien ne change
         self.assertEqual(self.db.links.count_documents({"read": {"$exists": True}}), 0)
         read = lambda i: (self.db.links.find_one({"_id": i}).get("read") or {}).get("themes")      # noqa: E731
-        with mock.patch.dict(os.environ, {"OPIDIA_AI_KEY": "clef-de-test"}):
+        with mock.patch.dict(os.environ, {"OPIDIA_AI_KEY": "clef-de-test"}), mock.patch.object(ia, "titles", lambda texts: None):
             with mock.patch.object(ia, "_send", side_effect=OSError("panne")):
                 self.bob.ok("POST", "/api/links/themes")
             self.assertEqual(self.db.links.count_documents({"read": {"$exists": True}}), 0)          # une panne ne retient rien : on relira
@@ -1513,6 +1513,69 @@ class ForYou(ApiTest):
         self.set(themes=["cinema"], discovery=0)
         seen = self.mine()["items"]
         self.assertEqual([(x["id"], x["pick"]["how"]) for x in seen], [(plain, "ai")])
+
+    def test_a_title_is_read_in_the_language_of_the_reader(self):
+        """Après un partage, l'IA traduit les titres. Elle ne reçoit qu'eux ; le titre du journal reste celui qu'on partage, qu'on cherche et qu'on peut revoir."""
+        from server import ia, press, titres
+        sent, said = [], {}
+
+        def fake(body, key, timeout=None):
+            rows = json.loads(body["messages"][1]["content"])
+            if "rubrique" in rows[0]:
+                raise OSError("les thèmes, ici, ne répondent pas")
+            sent.append(rows)
+            return {"choices": [{"message": {"content": json.dumps({"titres": [dict({"n": r["n"], "langue": "en", "fr": "", "en": ""}, **said.get(r["titre"], {})) for r in rows]})}}]}
+        far = self.article(title="Ceasefire holds, 60 feared dead | CNN", hours=1)
+        near = self.article(title="La trêve tient", hours=2)
+        wrong = self.article(title="US deficit reaches 1,234 billion", hours=3)
+        member = self.article(title="A title a member typed", hours=4, typed=True)
+        founder = self.article(title="A title the founder copied", hours=5, typed=True, founder=True, account=None)
+        self.article(title="A withdrawn article", hidden=True), self.article(title="An old article", hours=24 * 8)
+        said.update({"Ceasefire holds, 60 feared dead | CNN": {"fr": " Le cessez-le-feu tient,  60 morts redoutés "}, "La trêve tient": {"langue": "fr", "fr": "La trêve tient bon", "en": "The truce holds"},
+                     "US deficit reaches 1,234 billion": {"fr": "Le déficit atteint 1 243 milliards"}, "A title the founder copied": {"fr": "Un titre recopié"}})
+
+        def titles(lang):
+            return {x["id"]: (x["title"], x["original"]) for x in self.bob.ok("GET", "/api/links?sort=recent&lang=" + lang)["items"]}
+        with mock.patch.dict(os.environ, {"OPIDIA_AI_KEY": "clef-de-test"}):
+            with mock.patch.object(ia, "_send", side_effect=OSError("panne")):
+                self.assertEqual(self.bob.ok("POST", "/api/links/themes"), {"more": False})
+            self.assertEqual(self.db.links.count_documents({"titles": {"$exists": True}}), 0)         # une panne ne retient rien : on redemandera
+            with mock.patch.object(ia, "_send", fake):
+                titles("fr"), self.mine()
+                self.assertEqual(sent, [])                                                 # ouvrir une liste n'appelle jamais l'IA
+                self.bob.ok("POST", "/api/links/themes")
+                self.assertEqual([r["titre"] for r in sent[0]], [self.db.links.find_one({"_id": i})["title"] for i in (far, near, wrong, founder)])
+                self.assertEqual({k for r in sent[0] for k in r}, {"n", "titre"})
+                self.bob.ok("POST", "/api/links/themes")
+                self.assertEqual(len(sent), 1)                                             # chaque titre n'est traduit qu'une fois
+                fr, en = titles("fr"), titles("en")
+                self.assertEqual(fr[far], ("Le cessez-le-feu tient, 60 morts redoutés", "Ceasefire holds, 60 feared dead | CNN"))
+                self.assertEqual((en[far], en[near]), (("Ceasefire holds, 60 feared dead | CNN", ""), ("The truce holds", "La trêve tient")))
+                self.assertEqual((fr[near], fr[wrong], fr[member], fr[founder]), (("La trêve tient", ""), ("US deficit reaches 1,234 billion", ""), ("A title a member typed", ""), ("Un titre recopié", "A title the founder copied")))
+                self.assertEqual([x["id"] for x in self.bob.ok("GET", "/api/search?q=morts+redout%C3%A9s&in=links")["links"]], [far])
+                for i in range(titres.LOT + 1):
+                    self.article(title="One more %d" % i, hours=i / 100)
+                self.assertEqual([self.bob.ok("POST", "/api/links/themes")["more"] for _ in range(2)], [True, False])
+        self.db.links.update_one({"_id": founder}, {"$set": {"silent": True, "looks": 0}})          # le journal finit par donner son titre : la traduction de l'ancien s'en va
+        with mock.patch.object(press, "look", lambda url: {"title": "The real title", "image": "", "silent": True}):
+            self.assertEqual({k: v for k, v in self.bob.ok("POST", "/api/links/%s/photo" % founder).items() if k in ("title", "original")}, {"title": "The real title", "original": ""})
+
+    def test_a_translation_that_changes_a_number_is_thrown_away(self):
+        from server import titres
+        for title, said, kept in (("Around 60 dead", "Environ 60 morts", True), ("Around 60 dead", "Une soixantaine de morts", False), ("Truce extended by six months", "La trêve prolongée de 6 mois", True),
+                                  ("46.8m viewers", "46,8 millions de téléspectateurs", True), ("46.8m viewers", "468 millions de téléspectateurs", False), ("2,700 families", "2 700 familles", True),
+                                  ("٢٧٠٠ أسرة", "2 700 familles", True), ("In 2026 12 dead", "12 morts en 2026", True), ("A plain title", "Un titre https://exemple.fr", False), ("A plain title", "Un <b>titre</b>", False),
+                                  ("Tech Life", "Tech life", False), ("A plain title", "x" * 200, False), ("A plain title", None, False), ("A plain title", " ", False)):
+            self.assertEqual(bool(titres.check(title, said)), kept, (title, said))
+        self.assertEqual(titres.check("Did “2,700” leave?", "« 2 700 » sont partis ?"), "«\u00a02\u00a0700\u00a0» sont partis\u00a0?")
+
+    def test_the_language_follows_the_account(self):
+        self.assertIsNone(self.bob.ok("GET", "/api/me")["account"]["lang"])
+        self.assertEqual(self.bob.ok("PUT", "/api/me/lang", {"lang": "en"}), {"lang": "en"})
+        self.assertEqual(self.bob.ok("GET", "/api/me")["account"]["lang"], "en")
+        for bad in ("de", "", None, 3, ["fr"]):
+            self.error((400, "lang"), self.bob.call("PUT", "/api/me/lang", {"lang": bad}))
+        self.assertNotIn("lang", self.ana.ok("GET", "/api/people/" + self.bob.pseudo))
 
     def test_a_short_summary_also_tells_the_themes(self):
         """« En bref » lit le texte : ses thèmes remplacent ceux du titre, et l'inverse n'arrive pas. Un titre seul ou un refus du journal n'effacent rien."""
@@ -2704,11 +2767,11 @@ class Posts(ApiTest):
         item = self.ana.ok("POST", "/api/links", {"url": url, "title": "Mon titre"})["id"]
         again = lambda: self.bob.ok("POST", "/api/links/%s/photo" % item)
         self.assertTrue(self.bob.ok("GET", "/api/links")["items"][0]["silent"])
-        self.assertEqual(again(), {"image": "", "title": "Mon titre", "typed": True})          # toujours en panne
+        self.assertEqual(again(), {"image": "", "title": "Mon titre", "original": "", "typed": True})          # toujours en panne
         self.papers[url] = '<meta property="og:title" content="Le vrai titre"><meta property="og:image" content="%s">' % photo
         self.assertEqual(again()["image"], "")                                                # une fois par heure au plus
         self.db.limits.delete_many({})
-        self.assertEqual(again(), {"image": photo, "title": "Le vrai titre", "typed": False})
+        self.assertEqual(again(), {"image": photo, "title": "Le vrai titre", "original": "", "typed": False})
         shown = self.ana.ok("GET", "/api/links/" + item)
         self.assertEqual((shown["image"], shown["title"], shown["silent"]), (photo, "Le vrai titre", False))
 
@@ -2725,7 +2788,7 @@ class Posts(ApiTest):
         self.db.limits.delete_many({})
         self.db.previews.delete_many({})
         press.fetch = lambda asked: self.fail("ne devait pas être redemandé")
-        self.assertEqual(self.bob.ok("POST", "/api/links/%s/photo" % item), {"image": "", "title": "Mon titre", "typed": True})
+        self.assertEqual(self.bob.ok("POST", "/api/links/%s/photo" % item), {"image": "", "title": "Mon titre", "original": "", "typed": True})
 
     def test_a_photo_that_comes_later_is_found(self):
         """La page s'ouvre, sans photo encore : on la relit deux fois au plus, sans rien changer d'autre."""
@@ -2741,7 +2804,7 @@ class Posts(ApiTest):
         self.assertEqual((again()["image"], looks()), ("", 0))                                  # la première lecture est encore gardée : elle ne compte pas
         self.db.previews.update_many({}, {"$set": {"expires_at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=1)}})
         self.papers[url] = '<meta property="og:title" content="Titre changé depuis"><meta property="og:image" content="%s">' % photo
-        self.assertEqual(again(), {"image": photo, "title": "Titre du journal", "typed": False})
+        self.assertEqual(again(), {"image": photo, "title": "Titre du journal", "original": "", "typed": False})
         other = "https://journal.fr/un-article-qui-reste-sans-photo"
         self.papers[other] = '<meta property="og:title" content="Sans photo">'
         item = self.bob.ok("POST", "/api/links", {"url": other})["id"]

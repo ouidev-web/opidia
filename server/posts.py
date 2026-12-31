@@ -12,7 +12,7 @@ import unicodedata
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, bref, communautes, fabrique, ia, medias, myia, pour_vous, press, priorites, standing, themes, topics, une
+from . import accounts, bref, communautes, fabrique, ia, medias, myia, pour_vous, press, priorites, standing, themes, titres, topics, une
 from .db import ApiError, clean_text, hit, iso, now, recount
 
 MAX_TEXT = 1000
@@ -309,7 +309,7 @@ def _silent(item: dict) -> bool:
     return not item.get("image") and ("looks" not in item or bool(item.get("silent")) and item["looks"] < LOOKS)
 
 
-def read_again(db, item_id: str) -> dict:
+def read_again(db, item_id: str, lang: str) -> dict:
     """Relit la page d'un article resté sans photo. L'application le demande quand elle le montre ; une fois par heure au plus, LOOKS fois en
     tout. Si le journal refuse, on ne redemande plus. Comme au partage, le titre du journal passe avant celui de la personne ; un titre
     déjà donné par le journal ne change pas."""
@@ -321,17 +321,18 @@ def read_again(db, item_id: str) -> dict:
             found = {"title": "", "image": ""}
         change = {"image": found["image"], "silent": bool(found.get("silent")), "looks": item.get("looks", 0) + 1}
         if found["title"] and item.get("typed", True):
-            change.update(title=found["title"], typed=False)
+            change.update(title=found["title"], typed=False, titles=None)          # la traduction était celle du titre d'avant
         db.links.update_one({"_id": item["_id"]}, {"$set": change})
         item.update(change)
-    return {"image": item.get("image", ""), "title": item["title"], "typed": bool(item.get("typed"))}
+    title, original = titres.shown(item, lang)
+    return {"image": item.get("image", ""), "title": title, "original": original, "typed": bool(item.get("typed"))}
 
 
 def link_views(db, account: dict, items, lang: str) -> list:
     authors, pushes = _authors(db, items), _my_pushes(db, account, items)
     titles = _topic_titles(db, [i["topic"] for i in items], lang)
     levels, recent = standing.levels(db, authors), une.recent(db, [i["_id"] for i in items])
-    return [dict(_common(i, account, authors, pushes, levels), type="link", title=i["title"], url=i["url"],
+    return [dict(_common(i, account, authors, pushes, levels), type="link", url=i["url"], **dict(zip(("title", "original"), titres.shown(i, lang))),
                  typed=bool(i.get("typed")),       # le titre vient de la personne qui partage, pas du journal
                  image=i.get("image", ""), silent=_silent(i), source=i["source"], paper=medias.name(i["source"]), section=i.get("section") or standing.DEFAULT,
                  comments=i["comments"], topic=titles.get(i["topic"]),
@@ -656,7 +657,7 @@ def search(db, account: dict, lang: str, q, only=None) -> dict:
         out["people"] = [accounts.author_view(a) for a in people]
     if only in (None, "links"):
         out["links"] = link_views(db, account, newest(db.links, {
-            "hidden": False, "$or": [{"$and": has("title", "source")}, {"topic": {"$in": about}}]}), lang)
+            "hidden": False, "$or": [{"$and": has("title", "source", *("titles." + x for x in titres.LANGS))}, {"topic": {"$in": about}}]}), lang)
     if only in (None, "posts"):
         out["posts"] = _mixed(db, account, newest(db.comments, {
             "kind": "topic", "parent": None, "deleted": False, "hidden": False,

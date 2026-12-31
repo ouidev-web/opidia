@@ -28,6 +28,7 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("pour_vous.py", "« Pour vous » : le fil de presse que chacun règle pour soi, à côté de la Une"),
     ("themes.py", "de quels thèmes parle un article : la page reliée, la rubrique du journal, puis l'IA"),
     ("suivis.py", "les pages qu'une personne garde pour y revenir, visibles d'elle seule"),
+    ("titres.py", "les titres de presse en français et en anglais : ce que l'IA traduit, ce qu'on vérifie, et le titre du journal toujours à portée"),
     ("bref.py", "« En bref » : le résumé d'un article par l'IA, ce qui part chez elle et ce qui est gardé"),
     ("medias.py", "les médias dont on peut partager un article"),
     ("communautes.py", "la Une des communautés : ce qui est gardé, et ce qui ne relie pas un compte à un groupe"),

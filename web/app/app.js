@@ -395,6 +395,7 @@
     about_change: ['Changer de sujet', 'Change topic'], about_go: ['Relier à un sujet à noter', 'Link to a topic to rate'], about_done: ['Sujet ajouté', 'Topic added'],
     e_about: ['Touchez un sujet dans la liste, ou effacez ce que vous avez tapé.', 'Tap a topic in the list, or clear what you typed.'],
     reading: ["On lit l'article…", 'Reading the article…'], no_title: ["{0} ne nous donne pas son titre. Celui-ci vient de l'adresse du lien, où les accents manquent : corrigez-le, ou recopiez le bon. Les autres verront qu'il vient de vous.", '{0} does not give us its title. This one comes from the address of the link, where accents are missing: correct it, or copy the right one. Others will see that it comes from you.'], no_title_2: ["{0} ne nous donne pas son titre. Recopiez-le ici. Les autres verront qu'il vient de vous.", '{0} does not give us its title. Copy it here. Others will see that it comes from you.'],
+    tr_t: ['Traduit', 'Translated'], tr_o: ['Original', 'Original'], tr_go: ['Voir le titre du journal', "See the newspaper's title"], tr_back: ['Voir la traduction', 'See the translation'],
     typed: ['Titre proposé par un membre', 'Title suggested by a member'], typed_f: ["Titre recopié par le fondateur d'Opidia", 'Title copied by the founder of Opidia'], founder: ["le fondateur d'Opidia", 'the founder of Opidia'],
     feed_empty: ['Aucun post pour le moment. Ouvrez un sujet et écrivez le premier commentaire !', 'No post for now. Open a topic and write the first comment!'],
     feed_t: ['Votre avis, en quelques lignes.', 'Your opinion, in a few lines.'], feed_sub: ['Les commentaires que les gens écrivent sur les sujets. Pour écrire le vôtre, ouvrez un sujet.', 'The comments people write on topics. To write yours, open a topic.'], feed_go: ['Choisir un sujet', 'Pick a topic'],
@@ -768,6 +769,8 @@
      n'en donnent pas : l'article s'affiche alors sans image, et le titre prend toute la largeur. */
   /* Le journal n'a pas donné son titre (il refuse les robots, par exemple) : la personne l'a écrit elle-même, et on le dit sous le titre. */
   function typedNote(x) { return x.typed ? '<p class="n-note typed">' + t(x.author.founder ? 'typed_f' : 'typed') + '</p>' : ''; }
+  /* Le titre est traduit (server/titres.py) : un mot le dit à côté du journal, à la place de la rubrique, et le toucher montre le titre d'origine. */
+  function translated(x) { return x.original ? ' <button type="button" class="n-tr" data-act="original" data-v="' + x.id + '" aria-pressed="false" title="' + esc(t('tr_go')) + '">' + t('tr_t') + '</button>' : ''; }
   function paperOf(x) { return x.paper || x.source; }          /* le nom du journal, d'après la liste des médias ; à défaut, son adresse */
   function secOf(x) { return x.section && STR[x.section] ? t(x.section) : ''; }
   /* « En bref » : le résumé d'un article, écrit par l'IA quand on le demande. Le bouton ouvre la zone de sa propre carte (.n-brief), et la referme. */
@@ -782,11 +785,11 @@
       '<div class="pop-go"><button type="button" class="btn quiet" data-act="nw-mine">' + t('nw_mine_b') + '</button>' + (k.about && !calmed(k.about) ? '<button type="button" class="btn quiet" data-act="calm" data-v="' + x.id + '">' + t('ls_topic') + '</button>' : '') + '</div>');
   }
   /* Un article dans une liste, partout le même. La vue peut ajouter une mention au-dessus (x.mark), ou le mettre en avant (x.top : le premier du classement). */
-  /* Partager un article : son titre et l'adresse du journal, rien d'autre (ni pseudo, ni avis, ni communauté). Fermer la fenêtre du téléphone n'envoie et ne copie rien.
+  /* Partager un article : son titre, celui du journal, et l'adresse du journal, rien d'autre (ni pseudo, ni avis, ni communauté). Fermer la fenêtre du téléphone n'envoie et ne copie rien.
      Là où cette fenêtre n'existe pas, le même bouton copie l'adresse. line : dans « ⋯ », où il descend quand l'écran est trop étroit (fil.css). */
   function sendButton(x, line) {
     var name = t(navigator.share ? 'sh' : 'sh_copy');
-    return '<button type="button" class="' + (line ? 'sh-m' : 'ib sh') + '" data-act="send-on" data-v="' + esc(x.url) + '" data-t="' + esc(x.title) + '"' + (line ? '>' + name : ' aria-label="' + name + '" title="' + name + '">' + ico('share')) + '</button>';
+    return '<button type="button" class="' + (line ? 'sh-m' : 'ib sh') + '" data-act="send-on" data-v="' + esc(x.url) + '" data-t="' + esc(x.original || x.title) + '"' + (line ? '>' + name : ' aria-label="' + name + '" title="' + name + '">' + ico('share')) + '</button>';
   }
   /* « Lien copié » ne s'affiche que si c'est fait. Sinon, le lien est montré, déjà sélectionné. */
   function copyLink(url) {
@@ -799,9 +802,9 @@
       sendButton(x) + dots(x, page) + '</span></div><div class="n-brief"></div>';
   }
   function newsCard(x) {
-    var sec = secOf(x);
+    var sec = secOf(x), title = '<b dir="auto">' + esc(x.title) + '</b>', from = '<strong>' + esc(paperOf(x)) + '</strong> ' + OUT + (sec && !x.original && !(x.pick && pickName(x.pick) === sec) ? '\u00a0· ' + sec : '') + '\u00a0· <time datetime="' + x.at + '">' + ago(x.at) + '</time>';
     return '<li class="ncard' + (x.top ? ' n-top' : '') + (x.image ? '' : ' nopic') + '" data-kind="link" data-id="' + x.id + '"' + (x.pick ? ' data-why="' + x.pick.why + '"' : '') + '><div class="n-body">' + (x.mark ? '<p class="n-mark">' + x.mark + '</p>' : '') +
-      pressLink(x, '<span class="n-src"><strong>' + esc(paperOf(x)) + '</strong> ' + OUT + (sec && !(x.pick && pickName(x.pick) === sec) ? '\u00a0· ' + sec : '') + '\u00a0· <time datetime="' + x.at + '">' + ago(x.at) + '</time></span><b dir="auto">' + esc(x.title) + '</b>') + typedNote(x) + pickedFor(x) + '</div>' +
+      (x.original ? '<p class="n-src">' + pressLink(x, from) + translated(x) + '</p>' + pressLink(x, title) : pressLink(x, '<span class="n-src">' + from + '</span>' + title)) + typedNote(x) + pickedFor(x) + '</div>' +
       (x.image ? '<a class="n-pic" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow" tabindex="-1" aria-hidden="true">' + shot(x.image) + '</a>' : '') +
       newsActs(x) + '</li>';
   }
@@ -821,7 +824,7 @@
   }
   function articlePage(x) {
     return '<article class="lead art" data-kind="link" data-id="' + x.id + '">' + shot(x.image) +
-      '<p class="art-src">' + esc(paperOf(x)) + (secOf(x) ? ' <span>· ' + secOf(x) + '</span>' : '') + '</p><h1 class="art-t" tabindex="-1" dir="auto">' + esc(x.title) + '</h1>' + typedNote(x) +
+      '<p class="art-src">' + esc(paperOf(x)) + (secOf(x) ? ' <span>· ' + secOf(x) + '</span>' : '') + translated(x) + '</p><h1 class="art-t" tabindex="-1" dir="auto">' + esc(x.title) + '</h1>' + typedNote(x) +
       '<p class="art-go"><a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + t('read_at', esc(paperOf(x))) + ' ' + OUT + '</a></p>' + newsActs(x, true) +
       '<p class="by art-by">' + avatar(x.author.founder ? 'O' : x.author.pseudo, 'xs') + '<span>' + t('shared_by') + ' ' + person(x.author) + ' · ' + ago(x.at) + '</span></p><p class="art-n"><button type="button" class="lnk" data-act="why" data-v="' + x.id + '">' + t('wy_why') + '</button>' + arrowsButton() + (COMM ? '<button type="button" class="lnk comm-l" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + ' ›</button>' : '') + '</p>' +
       (x.topic ? aboutLine(x.topic) : x.mine ? '<div class="slot opts"><button type="button" class="lnk" data-act="about-open">' + t('about_go') + '</button></div>' : '') + '</article>';
@@ -846,10 +849,22 @@
       ASKED[x.id] = 1;
       api('POST', 'links/' + x.id + '/photo').then(function (d) {
         var el = main.querySelector('[data-kind="link"][data-id="' + x.id + '"]');
-        x.image = d.image; x.title = d.title; x.typed = d.typed;
+        x.image = d.image; x.title = d.title; x.original = d.original; x.typed = d.typed;
         if (d.image && el && !el.querySelector('.n-brief').firstChild) el.outerHTML = el.matches('.art') ? articlePage(x) : newsCard(x);          /* un résumé ouvert reste ouvert */
       }, function () {});
     });
+  }
+  /* Après un partage, l'IA lit les derniers titres et les traduit (server/themes.py, server/titres.py), quelques-uns à la fois. Celui qu'on vient de partager
+     change à l'écran si sa page est encore ouverte. */
+  function readTitles(id, turn) {
+    api('POST', 'links/themes').then(function (d) {
+      if (turn === 1 && route === 'link/' + id) api('GET', 'links/' + id).then(function (x) {
+        var el = main.querySelector('.art[data-id="' + id + '"]');
+        if (!el || !x.original || el.querySelector('.n-tr')) return;
+        LINKS[id] = x; el.querySelector('.art-t').textContent = x.title; el.querySelector('.art-src').insertAdjacentHTML('beforeend', translated(x));
+      }).catch(function () {});
+      if (d.more && turn < 8) readTitles(id, turn + 1);
+    }, function () {});
   }
   function post(x) { return x.type === 'link' ? newsCard(x) : x.type === 'blog' ? blogCard(x) : opinion(x); }
   /* Écrire un texte long. Le brouillon reste sur l'appareil : changer d'écran ou fermer la page ne fait rien perdre. */
@@ -3043,6 +3058,12 @@
     },
     'heat-map': function () { S.map = !S.map; render(true); },
     reason: function (el, v) { if (LINKS[v]) reasonPopup(LINKS[v]); },
+    original: function (el, v) {
+      var x = LINKS[v], box = el.closest('[data-kind="link"]').querySelector('.press b, .art-t'), on = el.getAttribute('aria-pressed') !== 'true';
+      if (!x) return;
+      box.textContent = on ? x.original : x.title;
+      el.setAttribute('aria-pressed', String(on)); el.textContent = t(on ? 'tr_o' : 'tr_t'); el.title = t(on ? 'tr_back' : 'tr_go');
+    },
     'tab-go': function (el) { scrolls[el.getAttribute('href').slice(1)] = 0; readAgain(); if (el.getAttribute('href').slice(1) === route) { window.scrollTo(0, 0); render(true); } },
     rate: function (el) {
       var id = topic.id;
@@ -3212,7 +3233,7 @@
     el = e.target.closest('a[target="_blank"]'); box = el && el.closest('[data-kind="link"]');
     if (box) openedAdd(box.getAttribute('data-id'));
     el = e.target.closest('[data-lang]');
-    if (el) { LANG = el.getAttribute('data-lang'); store('opidia-lang', LANG); document.documentElement.lang = LANG; if (BAL) setBalance(BAL); render(true); }
+    if (el) { langSet(el.getAttribute('data-lang')); langKeep(); if (BAL) setBalance(BAL); render(true); }
     if (e.target === $('pop')) {       /* appuyer à côté du message le ferme */
       box = $('pop').getBoundingClientRect();
       if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) $('pop').close();
@@ -3248,7 +3269,7 @@
       }).then(function (d) {
         if (!d) return;
         toast(t(d.new ? 'shared' : 'known')); refreshBalance(); readAgain();
-        if (d.new && AI) api('POST', 'links/themes').catch(function () {});       /* l'IA lit son titre pendant ce temps (server/themes.py) */
+        if (d.new && AI) readTitles(d.id, 1);
         if (from && d.new) return topicBody();
         location.hash = 'link/' + d.id;
       });
@@ -3383,9 +3404,16 @@
 
   /* ------------------------------------------------------------ au départ */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  LANG = load('opidia-lang') || (/^fr/i.test(navigator.language) ? 'fr' : 'en');
-  if (LANG !== 'en') LANG = 'fr';
-  document.documentElement.lang = LANG;
+  /* La langue : le français, sauf choix contraire. Un choix se garde sur l'appareil et dans le compte (server/accounts.py, set_lang), pour le retrouver sur
+     un autre appareil. « opidia-lang-compte » : ce que le compte disait la dernière fois. Un choix fait depuis, ici ou sur la page des communautés, passe devant. */
+  function langSet(lang) { LANG = lang === 'en' ? 'en' : 'fr'; document.documentElement.lang = LANG; }
+  function langKeep() { store('opidia-lang', LANG); if (ME) api('PUT', 'me/lang', { lang: LANG }).then(function () { store('opidia-lang-compte', LANG); }, function () {}); }
+  function langStart() {
+    var here = load('opidia-lang'), last = load('opidia-lang-compte');
+    if (here && here !== last && (last || !ME.lang)) langKeep();
+    else if (ME.lang) { if (ME.lang !== LANG) { langSet(ME.lang); tabs(); } store('opidia-lang', LANG); store('opidia-lang-compte', LANG); }
+  }
+  langSet(load('opidia-lang'));
   S.wiki = load('opidia-wiki') || LANG;
   if (load('opidia-kind') === 'things') S.kind = 'things';
   if (!WIKIS.some(function (w) { return w[0] === S.wiki; })) S.wiki = LANG;
@@ -3394,7 +3422,7 @@
     api('GET', 'me').then(function (d) {
       PHASE = d.phase || 'test'; COMM = !!d.communautes;
       if (!d.account || (!d.account.complete && PHASE === 'test')) { signIn(); return; }
-      ME = d.account;
+      ME = d.account; langStart();
       if (d.myia && window.OpidiaMyIA) myiaStart();
       skipStart(); flowStart(); FAB = d.fabrique || 0; AI = +d.ai || 0; savedSet(d.saved || []); tabs(); setBalance(d.balance);
       ACTS.retry = function () { render(); };
