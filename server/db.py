@@ -117,6 +117,7 @@ def ensure_indexes(db) -> None:
     db.topics.create_index([("stats.n", DESCENDING)])
     db.ratings.create_index([("account", ASCENDING), ("topic", ASCENDING)], unique=True)
     db.ratings.create_index("topic")
+    db.ratings.create_index([("account", ASCENDING), ("at", DESCENDING)])         # les derniers sujets notés d'une personne
     db.ratings.create_index([("at", DESCENDING)])       # les points chauds : les notes d'une période
     db.events.create_index([("at", DESCENDING)])
     db.history.create_indexes([IndexModel([("topic", ASCENDING), ("at", DESCENDING)]),
@@ -135,6 +136,7 @@ def ensure_indexes(db) -> None:
     db.comments.create_index("account")
     db.pushes.create_index([("account", ASCENDING), ("item", ASCENDING)], unique=True)
     db.pushes.create_index("item")
+    db.pushes.create_index([("account", ASCENDING), ("at", DESCENDING)])          # ses derniers ▲ et ▼
     db.pushes.create_index([("at", DESCENDING)])       # la Une : les ▲ et les ▼ des derniers jours
     db.reports.create_index([("account", ASCENDING), ("item", ASCENDING)], unique=True)
     db.voices.create_index([("account", ASCENDING), ("section", ASCENDING)], unique=True)

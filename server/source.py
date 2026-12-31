@@ -92,7 +92,7 @@ OÙ CHERCHER
 - D'où peut venir un article : listed et article dans medias.py.
 - Ce qui choisit les cartes à noter : deck dans pile.py, propose dans priorites.py pour les centres d'intérêt, et near dans clickstream.py.
 - Ce qui fait l'ordre de la Une : front et score dans une.py, puis links, push et _refresh_score dans posts.py.
-- Ce qui choisit les articles de « Pour vous », et ce qu'il lit de vos gestes si vous l'avez permis : order et _signals dans pour_vous.py.
+- Ce qui choisit les articles de « Pour vous », et ce qu'il lit de vos gestes si vous l'avez permis : order, _signals et _reads dans pour_vous.py.
 - Ce que MyIA lit de vous, si vous l'avez permis, et rien d'autre : _own dans myia.py. Ce qu'elle garde : _keep dans myia.py. Comment elle
   choisit : le début de conseil.py, puis rank, choose et explain. D'où viennent ses idées : SOURCES dans sorties.py. Ce qu'elle ne propose
   pas d'elle-même : tender dans oeuvres.py.

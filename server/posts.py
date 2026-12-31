@@ -393,7 +393,7 @@ def set_papers(db, account: dict, asked: dict) -> dict:
     """Règle « Pour vous » : des journaux, des catégories d'articles, des thèmes, la part de découvertes, l'usage des gestes. Une demande change
     ce qu'elle nomme sans toucher au reste. Personne d'autre ne le voit."""
     value, sections = asked.get("papers"), asked.get("sections")
-    if all(asked.get(k) is None for k in ("papers", "sections", "themes", "discovery", "signals")):
+    if all(asked.get(k) is None for k in ("papers", "sections", "themes", "discovery", "signals", "less")):
         raise ApiError(400, "papers", "Choisissez des journaux de la liste.")
     kept = pour_vous.choose(account, asked)
     if value is not None:
@@ -411,7 +411,7 @@ def set_papers(db, account: dict, asked: dict) -> dict:
     return papers(db, {k: v for k, v in kept.items() if k not in gone})
 
 
-def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page: int = 0, section: str = "", at: str = "", far: bool = False) -> dict:
+def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page: int = 0, section: str = "", at: str = "", far: bool = False, sent=None) -> dict:
     """La Une, ou les articles d'un sujet.
 
     Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » C'est sort="top", rangée par une.py. Aucun réglage de la
@@ -420,7 +420,8 @@ def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page
     `section` : une seule catégorie, dans la liste demandée. La Une d'une catégorie est la même pour tous, elle aussi.
     Ces trois listes ne montrent que des médias de la liste (medias.py).
     `ranked` : le nombre d'articles au classement. Tant qu'il est petit, l'app dit que la Une se construit.
-    `at`, `far` : pour « Pour vous » seulement, l'instant de la première page, et remonter plus loin."""
+    `at`, `far` : pour « Pour vous » seulement, l'instant de la première page, et remonter plus loin.
+    `sent` : pour « Pour vous » encore, ce que l'appareil de la personne envoie. Lu ici, jamais gardé."""
     more, out = {}, {}
     only = {"section": section} if section in topics.SECTIONS else {}
     if topic:
@@ -428,7 +429,7 @@ def links(db, account: dict, lang: str, topic: str = "", sort: str = "top", page
     elif sort == "recent":
         found = list(db.links.find(dict(une.listed(db), hidden=False, **only)).sort("at", -1).skip(page * PAGE).limit(PAGE + 1))
     elif sort == "mine":
-        front = pour_vous.front(db, account, only, page, PAGE, at, far)
+        front = pour_vous.front(db, account, only, page, PAGE, at, far, sent)
         found, more, out = front["items"], front["more"], front["out"]
     else:
         front = une.front(db, page, PAGE, only)

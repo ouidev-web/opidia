@@ -331,6 +331,11 @@ def links(r):
     return posts.links(r.db, r.account, r.lang, r.param("topic"), r.param("sort", "top"), r.page, r.param("section"), r.param("at"), r.param("far") == "1")
 
 
+def links_mine(r):
+    """« Pour vous », avec ce que l'appareil de la personne retient : dans le corps de la demande, jamais dans l'adresse (pour_vous.py)."""
+    return posts.links(r.db, r.account, r.lang, sort="mine", page=r.page, section=r.param("section"), at=r.param("at"), far=r.param("far") == "1", sent=r.json())
+
+
 def link_brief(r, item_id):
     """« En bref » : le résumé d'un article."""
     return posts.brief(r.db, r.account, item_id, r.lang)
@@ -595,6 +600,7 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("GET", r"/api/links/hot", 1, links_hot),
     ("POST", r"/api/links/" + ID + "/brief", 1, link_brief),
     ("POST", r"/api/links/themes", 1, links_themes),
+    ("POST", r"/api/links/mine", 1, links_mine),
     ("POST", r"/api/links", 2, share),
     ("POST", r"/api/preview", 2, preview),
     ("GET", r"/api/links/" + ID, 1, link),

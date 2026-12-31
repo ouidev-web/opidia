@@ -514,6 +514,18 @@ ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule ce
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
 
+La version 2027.01.27 (31 décembre 2026) enrichit « Pour vous ». Il peut suivre les articles qu'on ouvre, ou qu'on résume avec « En bref », si on dit oui à
+une question posée une seule fois. Les trente
+derniers restent dans le navigateur (`opened` dans `web/app/app.js`) et partent avec la demande (`POST /api/links/mine`) ; le serveur s'en sert et ne les
+garde pas (`_reads` dans `server/pour_vous.py`). La politique et la santé n'y comptent pas.
+
+Le calcul de « Pour vous » est refait (`server/pour_vous.py`, dont l'en-tête donne toutes les règles). Un ▲ perd la moitié de son poids en quatre jours,
+un ▼ sur le même sujet le tempère, et il aide aussi les pages proches (`server/clickstream.py`). Un geste fait gagner quatre places au plus, jamais la
+première place d'office, et ne change ni les parts des thèmes, ni les découvertes. Les découvertes changent de thème et de journal. Un journal occupe au
+plus deux places sur dix qui se suivent. Un thème rare n'est plus caché derrière les 300 derniers partages. Chaque geste s'autorise à part
+(`news_signals`), et une personne peut voir moins un journal (`news_less`), un sujet ou un article ; ces deux derniers restent dans le navigateur sept
+jours (`lessGet` dans `web/app/app.js`). Deux index s'ajoutent à l'ouverture (`server/db.py`) ; aucune donnée ne change.
+
 La version 2027.01.26 (31 décembre 2026) garde une seule règle pour montrer un résultat : 5 notes. Elle vaut pour une case des « Points chauds »
 (`server/topics.py`, `hot`), pour un groupe du filtre (`breakdown`) et pour la courbe d'un sujet (`_remember`). La base ne change pas.
 

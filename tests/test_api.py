@@ -1424,7 +1424,7 @@ class ForYou(ApiTest):
         seen = self.mine()
         self.assertEqual([x["id"] for x in seen["items"]], [new, old])
         self.assertEqual({x["pick"]["why"] + "/" + x["pick"]["how"] for x in seen["items"]}, {"start/latest"})
-        self.assertEqual((seen["themes"], seen["discovery"], seen["signals"], seen["pile"], seen["older"]), ([], 0, False, {"themes": [], "discovery": 0}, True))
+        self.assertEqual((seen["themes"], seen["discovery"], seen["signals"], seen["pile"], seen["older"]), ([], 0, [], {"themes": [], "discovery": 0}, True))
         self.assertEqual(self.ids(far=1), [new, old, late])                       # remonter plus loin que sept jours
         for who in [self.ana] + [self.person() for _ in range(4)]:
             self.push(old, 1, who)
@@ -1555,7 +1555,7 @@ class ForYou(ApiTest):
                 self.assertEqual(x["pick"]["why"] == "discovery", "/cinema/" in x["url"])
             self.assertEqual([x["pick"]["theme"] for x in seen[:2]], ["economie", "foot"])
         self.set(themes=["foot", "economie"], discovery=0)
-        self.assertEqual(self.mine()["items"][0]["pick"], {"why": "theme", "theme": "foot", "rated": False, "backed": False, "how": "press"})
+        self.assertEqual({k: v for k, v in self.mine()["items"][0]["pick"].items() if v}, {"why": "theme", "theme": "foot", "how": "press"})
         self.assertEqual(len(self.ids()), 16)                                     # huit de chaque, et la liste s'arrête : rien d'un autre thème
         self.set(themes=["cuisine"], discovery=30)
         self.assertEqual(self.mine()["zero"], ["cuisine"])
@@ -1584,7 +1584,7 @@ class ForYou(ApiTest):
                                          "interest_order": ["ia", "foot"], "discovery_pct": 0})
         self.assertEqual(self.mine()["pile"], {"themes": ["ia", "foot"], "discovery": 0})
         kept = self.set(themes=["ia", "foot"], discovery=0)
-        self.assertEqual((kept["themes"], kept["discovery"], kept["signals"]), (["ia", "foot"], 0, False))
+        self.assertEqual((kept["themes"], kept["discovery"], kept["signals"]), (["ia", "foot"], 0, []))
         self.set(sections=["culture"])
         self.assertEqual(self.bob.ok("GET", "/api/papers")["discovery"], 0)                  # un autre réglage n'y touche pas
         self.set(themes=["cinema"])
@@ -1593,12 +1593,12 @@ class ForYou(ApiTest):
         self.assertEqual(self.set(themes=["cinema"])["discovery"], 20)                       # premier choix : deux découvertes sur dix
         self.assertEqual((self.set(discovery=0)["discovery"], self.bob.ok("GET", "/api/papers")["discovery"]), (0, 0))
         for bad in ({"themes": ["foot", "foot"]}, {"themes": ["inconnu"]}, {"themes": "foot"}, {"themes": [["foot"]]}, {"discovery": 15}, {"discovery": True},
-                    {"discovery": "10"}, {"signals": "oui"}, {"signals": 1}, {"themes": ["foot", "cinema", "ia", "voyage", "cuisine", "musique"]}):
+                    {"discovery": "10"}, {"signals": "oui"}, {"signals": 1}, {"signals": ["opened"]}, {"less": "a.fr"}, {"less": ["inconnu.example"]}, {"themes": ["foot", "cinema", "ia", "voyage", "cuisine", "musique"]}):
             self.error((400, "themes"), self.bob.call("PUT", "/api/papers", bad))
         self.assertFalse({"themes", "news_themes", "discovery", "signals", "news_signals"} & set(self.ana.ok("GET", "/api/people/" + self.bob.pseudo)))
         self.assertEqual(self.ana.ok("GET", "/api/papers")["themes"], [])
         self.set(themes=[], sections=[], signals=False)
-        self.assertEqual(self.db.accounts.count_documents({"$or": [{k: {"$exists": True}} for k in ("news_themes", "news_discovery", "news_signals")]}), 0)
+        self.assertEqual(self.db.accounts.count_documents({"$or": [{k: {"$exists": True}} for k in ("news_themes", "news_discovery", "news_signals", "news_less")]}), 0)
 
     def test_a_rating_moves_its_topic_forward_whatever_it_says(self):
         first, about = self.article("economie", hours=1), self.article(topic="Q90000", hours=9)
@@ -1634,20 +1634,169 @@ class ForYou(ApiTest):
         self.db.pushes.update_many({}, {"$set": {"at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=8)}})
         self.assertEqual(self.ids(), [backed, other, low, near, same])                        # plus de sept jours : la réaction ne compte plus ici
 
-    def test_a_double_of_a_judged_article_goes_with_it(self):
+    def test_after_an_up_the_event_is_done_after_a_down_another_paper_takes_the_place(self):
         title = "La semaine de quatre jours testée dans une grande usine du Nord"
         one, two = self.article(title=title, source="a", hours=2), self.article(title=title, source="b0", hours=1)
         self.assertEqual(self.ids(), [two])
         self.assertEqual(self.mine()["items"][0]["also"], [{"id": one, "source": "a.fr", "paper": ""}])
-        self.set(signals=True)
-        self.push(one, -1)
+        self.set(signals=["arrows"])
+        self.push(two, -1)
+        self.assertEqual([(x["id"], x["also"]) for x in self.mine()["items"]], [(one, [])])
+        self.push(one, 1)
         self.assertEqual(self.ids(), [])
+
+    def aged(self, item, days):
+        self.db.pushes.update_one({"item": item}, {"$set": {"at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)}})
+
+    def test_a_gesture_gives_a_few_places_and_never_the_first_one(self):
+        """Trente articles d'un thème : le dernier est relié à un sujet soutenu. Il avance de deux places, et de quatre au plus."""
+        liked = self.article(topic="Q90000", hours=200)
+        for i in range(29):
+            self.article("economie", source="ab"[i % 2] + str(i % 5), hours=30 + i)
+        last = self.article(topic="Q90000", source="b7", hours=100)
+        self.db.links.update_one({"_id": liked}, {"$set": {"at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=101)}})
+        self.set(themes=["economie"], discovery=0, signals=["arrows"])
+        self.push(liked, 1)
+        self.assertEqual((self.ids().index(last), self.mine()["items"][27]["pick"]["up"]), (27, 2))
+        self.set(signals=["arrows", "rated"])
+        self.bob.ok("PUT", "/api/topics/Q90000/rating", {"value": -10})
+        self.assertEqual(self.ids().index(last), 25)
+
+    def test_an_up_fades_and_a_down_on_the_same_topic_tempers_it(self):
+        self.db.topics.insert_one(dict(self.db.topics.find_one({"_id": "Q90000"}), _id="Q90009"))
+        old, new = self.article(topic="Q90000", hours=160), self.article(topic="Q90009", hours=161)
+        first, about_old, about_new = self.article("economie", hours=149, source="b0"), self.article(topic="Q90000", hours=150, source="b1"), self.article(topic="Q90009", hours=151, source="b2")
+        self.set(themes=["economie"], discovery=0, signals=["arrows"])
+        self.push(old, 1)
+        self.push(new, 1)
+        self.aged(old, 6)
+        self.assertEqual(self.ids(), [about_new, about_old, first])                            # un ▲ du jour pèse plus qu'un ▲ d'il y a six jours
+        other = self.article(topic="Q90009", hours=162, source="b3")
+        self.push(other, -1)
+        self.assertEqual([x["pick"]["backed"] for x in self.mine()["items"] if x["id"] == about_new], [False])
+        self.push(old, 0)
+        self.push(new, -1)
+        self.assertEqual(self.ids(), [first, about_old, about_new, old])                       # des ▼ seuls : l'ordre public
+
+    def test_a_page_close_to_a_supported_topic_and_the_next_article_on_it(self):
+        from server import clickstream
+        self.db.topics.insert_one(dict(self.db.topics.find_one({"_id": "Q90000"}), _id="Q90009"))
+        liked, plain, close = self.article(topic="Q90000", hours=60), self.article("economie", hours=30, source="b0"), self.article(topic="Q90009", hours=40, source="b1")
+        self.set(themes=["economie"], discovery=0, signals=["arrows"])
+        with mock.patch.dict(clickstream.GRAPH, {"Q90000": [["Q90009", 500], ["Q90003", 900]]}):
+            self.push(liked, 1)
+            self.assertEqual([(x["id"], x["pick"]["near"]) for x in self.mine()["items"]], [(close, True), (plain, False)])
+        self.aged(liked, 1)
+        new = self.article("economie", hours=2, source="b2")
+        after = self.article(topic="Q90000", hours=3, source="b3")
+        self.assertEqual([(x["id"], x["pick"]["follow"]) for x in self.mine()["items"]][:2], [(after, True), (new, False)])
+
+    def test_a_fresh_article_passes_a_ranked_one_only_inside_a_theme(self):
+        ranked, fresh = self.article("economie", hours=50, source="b0"), self.article("economie", hours=2, source="b1")
+        for i in range(5):
+            self.push(ranked, 1, self.person())
+        self.assertEqual(self.ids(), [ranked, fresh])
+        self.set(themes=["economie"], discovery=0)
+        self.assertEqual(self.ids(), [fresh, ranked])
+
+    def test_a_paper_never_fills_the_page(self):
+        for i in range(160):
+            self.article(("economie", "football", "cinema", "voyage")[i % 4], source="a0" if i % 3 == 0 else "ab"[i // 4 % 2] + str(1 + i // 4 % 8), hours=i)
+        for themes in ([], ["economie", "foot"]):
+            self.set(themes=themes, discovery=20 if themes else None)
+            seen = [x["source"] for x in self.mine()["items"]]
+            self.assertEqual([k for k in range(21) if max(seen[k:k + 10].count(s) for s in seen) > 2], [], seen)
+        self.set(themes=[], less=["a0.fr"])
+        self.assertEqual([x["source"] for x in self.mine()["items"]].count("a0.fr"), 1)
+        self.assertEqual(self.bob.ok("GET", "/api/papers")["less"], ["a0.fr"])
+        self.assertEqual(self.set(less=[])["less"], [])
+
+    def test_discoveries_change_theme_and_stay_the_same_from_page_to_page(self):
+        for i in range(120):
+            self.article(("economie", "cinema", "cinema", "voyage", "cuisine", "economie")[i % 6], source="ab"[i % 2] + str(i % 9), hours=i)
+        self.set(themes=["economie"], discovery=20)
+        first = self.mine()
+        found = [x["pick"]["theme"] for x in first["items"] if x["pick"]["why"] == "discovery"]
+        self.assertEqual((len(found), len(set(found[:3])), len(set(found[3:]))), (6, 3, 3))
+        self.assertEqual(self.ids(at=first["at"]), [x["id"] for x in first["items"]])
+
+    def test_a_rare_theme_is_found_behind_three_hundred_others(self):
+        for i in range(320):
+            self.article("economie", source="a%d" % (i % 9), hours=i / 10)
+        rare = self.article("cinema", source="b1", hours=33)
+        self.set(themes=["cinema"], discovery=0)
+        self.assertEqual(self.ids(), [rare])
+        self.set(themes=[])
+        self.assertTrue(self.mine()["older"])                                                 # sans thème : il en reste, « Remonter plus loin » les montre
+        self.assertEqual(self.ids(page=10, far=1)[-1], rare)
+
+    def test_the_app_asks_and_the_answer_decides(self):
+        films, bad = [self.article("cinema", source="b%d" % i, hours=i + 1) for i in range(3)], [self.article("economie", source="a", hours=i + 1) for i in range(3)]
+        politics = [self.article("politique", source="b%d" % i, hours=i + 4) for i in range(3)]
+        self.set(themes=["economie"], discovery=0, signals=["arrows"])
+        for i in films + politics:
+            self.push(i, 1)
+        for i in bad[:2]:
+            self.push(i, -1)
+        self.assertEqual(self.mine()["ask"], {"themes": ["cinema"], "papers": []})
+        self.push(bad[2], -1)
+        self.assertEqual(self.mine()["ask"]["papers"], [{"id": "a.fr", "paper": ""}])
+        self.set(less=["a.fr"], themes=["economie", "cinema"])
+        self.assertEqual(self.mine()["ask"], {"themes": [], "papers": []})
+        self.set(signals=[], less=[], themes=["economie"])
+        self.assertEqual(self.mine()["ask"], {"themes": [], "papers": []})                     # gestes éteints : rien n'est lu
+
+    def test_not_for_me_and_less_of_this_topic_touch_no_public_count(self):
+        title = "La semaine de quatre jours testée dans une grande usine du Nord"
+        one, two = self.article("economie", title=title, source="a", hours=30), self.article("economie", title=title, source="b0", hours=31)
+        about, x, y, z = self.article(topic="Q90000", source="b1", hours=32), *(self.article("economie", source="b%d" % i, hours=30 + i) for i in range(3, 6))
+        self.set(themes=["economie"], discovery=0, signals=["rated"])
+        self.bob.ok("PUT", "/api/topics/Q90000/rating", {"value": 10})
+        before = list(self.db.links.find())
+        def sent(**body):
+            return [i["id"] for i in self.bob.ok("POST", "/api/links/mine", body)["items"]]
+        self.assertEqual(sent(), [about, one, x, y, z])
+        self.assertEqual(sent(away=[two]), [about, x, y, z])                                   # l'événement entier s'en va, de cette liste seulement
+        self.assertEqual(sent(calm=["Q90000"]), [one, x, y, about, z])                         # ni la note, ni un ▲ ne l'avancent plus : deux places de moins
+        self.assertEqual((list(self.db.links.find()), self.db.pushes.count_documents({})), (before, 0))
+        for wrong in ({"away": "abc"}, {"calm": [1, None, "$ne"]}, {"away": {"$gt": ""}, "calm": 3}):
+            self.assertEqual(sent(**wrong), sent())
 
     def test_a_sensitive_topic_moves_nothing_forward(self):
         first, about = self.article("politique", hours=1), self.article(topic="Q90003", hours=9)
         self.set(themes=["politique"], discovery=0, signals=True)
         self.bob.ok("PUT", "/api/topics/Q90003/rating", {"value": 10})
         self.assertEqual([(x["id"], x["pick"]["rated"]) for x in self.mine()["items"]], [(first, False), (about, False)])
+
+    def opened(self, *ids, **asked):
+        return self.bob.ok("POST", "/api/links/mine?" + "&".join("%s=%s" % pair for pair in asked.items()), {"opened": list(ids)})["items"]
+
+    def test_without_a_theme_every_other_place_goes_to_what_was_opened(self):
+        foot = [self.article("football", source="a%d" % i, hours=20 + i) for i in range(4)]
+        rest = [self.article("economie", source="b%d" % i, hours=1 + i) for i in range(4)]
+        public = rest + foot
+        self.assertEqual(self.ids(), public)
+        self.assertEqual([x["id"] for x in self.opened(foot[0])], public)                      # un seul article ouvert ne dit pas encore un goût
+        seen = self.opened(foot[0], foot[1])
+        self.assertEqual([x["id"] for x in seen], [rest[0], foot[2], rest[1], foot[3], rest[2], rest[3], foot[0], foot[1]])
+        self.assertEqual([(x["pick"]["why"], x["pick"]["theme"]) for x in seen[:3]], [("start", None), ("reads", "foot"), ("start", None)])
+        self.assertEqual(self.ids(), public)                                                  # rien n'est resté sur le serveur
+        self.assertFalse([d for name in self.db.list_collection_names() if name != "links" for d in self.db[name].find() if foot[0] in str(d)])
+
+    def test_with_themes_an_opened_topic_moves_forward_and_the_shares_stay(self):
+        opened, new, same = self.article(topic="Q90000", hours=30), self.article("economie", hours=1), self.article(topic="Q90000", source="b0", hours=9)
+        foot = self.article("football", hours=2)
+        self.set(themes=["economie", "foot"], discovery=0)
+        self.assertEqual(self.ids(), [new, foot, same, opened])
+        seen = self.opened(opened)
+        self.assertEqual([(x["id"], x["pick"]["read"]) for x in seen], [(same, True), (foot, False), (new, False), (opened, False)])
+
+    def test_opened_articles_on_politics_or_health_count_for_nothing(self):
+        there = [self.article(word, source="a%d" % i, hours=10 + i) for word in ("politique", "sante") for i in range(3)] + [self.article(topic="Q90003", source="b0", hours=20), self.article(topic="Q90003", source="b1", hours=21)]
+        self.article("economie", hours=1)
+        self.assertEqual([x["id"] for x in self.opened(*there[:2] + there[3:5] + there[6:7])], self.ids())
+        for wrong in (None, "abc", [1, {}], {"a": 1}, ["x" * 24] * 500):
+            self.assertEqual([x["id"] for x in self.bob.ok("POST", "/api/links/mine", {"opened": wrong})["items"]], self.ids())
 
     def test_only_arrows_on_press_articles_are_read(self):
         """Une réaction à un commentaire, dans la même collection, ou dans une communauté, n'avance ni ne retire rien."""

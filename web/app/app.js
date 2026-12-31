@@ -155,10 +155,23 @@
     nw_known: ['Pour noter, vous avez choisi : {0}.', 'For rating, you chose: {0}.'], nw_take: ['Reprendre mes thèmes', 'Use the same themes'],
     nw_share_q: ['Quelle place laisser à la découverte ?', 'How much room for discovery?'], nw_d: ["Choisissez d'abord un thème.", 'Choose a theme first.'], nw_d0: ['Mes thèmes uniquement.', 'My themes only.'],
     nw_d1: ["Jusqu'à 1 article sur 10 hors de mes thèmes.", 'Up to 1 article in 10 outside my themes.'], nw_d2: ["Jusqu'à {0} articles sur 10 hors de mes thèmes.", 'Up to {0} articles in 10 outside my themes.'],
-    nw_sig_t: ['Mes gestes', 'My actions'], nw_sig: ['Utiliser aussi mes sujets notés et mes ▲▼ sur les articles publics pour ce fil.', 'Also use the topics I rated and my ▲▼ on public articles for this feed.'],
-    nw_sig_s: ['Le sens de mes notes ne change rien au classement. Je peux désactiver ce réglage à tout moment.', 'Whether I rated for or against changes nothing in the ranking. I can turn this setting off at any time.'],
+    nw_sig_t: ['Mes gestes', 'My actions'], sg_arrows: ['▲ et ▼', '▲ and ▼'], sg_rated: ['Sujets notés', 'Rated topics'], sg_opened: ['Articles ouverts', 'Opened articles'],
+    sg_1: ['Touchez ceux qui peuvent faire avancer des articles ici, de quelques places seulement. La Une ne change pas.', 'Tap those that may move articles forward here, by a few places only. The front page does not change.'],
+    sg_2: ["<b>▲ et ▼</b> Un ▲ fait avancer les articles du même sujet, et de moins en moins au fil des jours. Un ▼ retire l'article d'ici.", '<b>▲ and ▼</b> A ▲ moves articles on the same topic forward, less and less as days go by. A ▼ removes the article from here.'],
+    sg_3: ['<b>Sujets notés</b> Le sens de vos notes ne change rien.', '<b>Rated topics</b> Whether you rated for or against changes nothing.'],
+    sg_4: ['<b>Articles ouverts</b> Les {0} derniers. Cette liste reste sur votre appareil et Opidia ne la garde pas.', '<b>Opened articles</b> The last {0}. This list stays on your device and Opidia does not keep it.'],
+    sg_5: ["La politique, la santé et la religion n'y comptent pas.", 'Politics, health and religion do not count.'],
+    ls_t: ["J'en veux moins", 'I want less of'], ls_back: ['Rétablir {0}', 'Restore {0}'], ls_topic: ['Moins de ce sujet', 'Less of this topic'], ls_ok: ['Moins de ce sujet pendant 7 jours', 'Less of this topic for 7 days'],
+    aw_b: ['Pas pour moi', 'Not for me'], aw_ok: ['Retiré de votre sélection', 'Removed from your selection'], ds_other: ['Autre source', 'Other source'],
+    ask_th: ['Ajouter «\u00a0{0}\u00a0» à vos thèmes ?', 'Add “{0}” to your themes?'], ask_pa: ["Moins d'articles de {0} ici ?", 'Fewer articles from {0} here?'],
+    op_q: ['Mieux choisir ici, d\'après les articles que vous ouvrez ?', 'Choose better here, from the articles you open?'], op_yes: ['Oui', 'Yes'], op_no: ['Non', 'No'],
+    op_t: ['Les articles que vous ouvrez', 'The articles you open'], op_ok: ["C'est noté. Vous pouvez arrêter dans «\u00a0Mes choix\u00a0».", 'Noted. You can stop in “My choices”.'],
+    op_how: ["Les {0} derniers articles que vous ouvrez, ou que vous résumez avec «\u00a0En bref\u00a0», font avancer leurs thèmes et leurs sujets dans «\u00a0Pour vous\u00a0».", 'The last {0} articles you open, or sum up with “TL;DR”, bring their themes and topics forward in “For you”.'],
+    op_kept: ["Cette liste reste sur votre appareil. Opidia la lit pour choisir vos articles et ne la garde pas.", 'This list stays on your device. Opidia reads it to choose your articles and does not keep it.'],
+    op_not: ["La politique et la santé n'y comptent pas. La Une ne change pas.", 'Politics and health do not count. The front page does not change.'],
     nw_only: ['Si vous en choisissez, seuls leurs articles entrent dans la sélection, découvertes comprises.', 'If you choose any, only their articles enter the selection, discoveries included.'], nw_more: ['Tous les journaux ({0})', 'All newspapers ({0})'],
-    pw_t: ['Pourquoi cet article ?', 'Why this article?'], pw_k_paper: ['Votre journal', 'Your newspaper'], pw_k_chosen: ['Votre catégorie', 'Your category'],
+    pw_t: ['Pourquoi cet article ?', 'Why this article?'], pw_k_reads: ['Vos lectures', 'Your reading'], pw_reads: ['Vous avez ouvert des articles sur «\u00a0{0}\u00a0».', 'You opened articles about “{0}”.'], pw_read: ['Vous avez ouvert un article sur le même sujet.', 'You opened an article on the same topic.'],
+    pw_near: ["Proche d'un sujet que vous avez soutenu.", 'Close to a topic you supported.'], pw_follow: ["Suite d'un sujet que vous avez soutenu.", 'The next article on a topic you supported.'], pw_up_1: ['Il gagne {0} place.', 'It moves up {0} place.'], pw_up_n: ['Il gagne {0} places.', 'It moves up {0} places.'], pw_k_paper: ['Votre journal', 'Your newspaper'], pw_k_chosen: ['Votre catégorie', 'Your category'],
     pw_k_ranked: ['Au classement', 'In the ranking'], pw_k_latest: ['Partagé récemment', 'Shared recently'], nw_adj: ['Ajuster mes choix', 'Adjust my choices'],
     nw_now: ["En ce moment, à l'écran : {0}.", 'On screen right now: {0}.'], nw_zero: ["Pas d'article pour le moment : {0}.", 'No article for now: {0}.'],
     nw_start: ['Choisissez vos thèmes pour personnaliser cette sélection.', 'Choose your themes to personalise this selection.'],
@@ -733,6 +746,7 @@
     var first = !link ? '' : (page ? '' : '<button type="button" data-act="keep" data-k="link" data-v="' + x.id + '"><span data-off="kp_add" data-on="kp_rm">' + t(saved ? 'kp_rm' : 'kp_add') + '</span></button>') + sendButton(x, true) +
       '<button type="button" data-act="copy-talk" data-v="' + x.id + '">' + t('sh_talk') + '</button>' + (COMM ? '<button type="button" data-act="comm-to" data-v="' + esc(x.url) + '">' + t('comm_to') + '</button>' : '') +
       (MYIA ? '<button type="button" data-act="deepen" data-v="' + esc(x.topic ? x.topic.title : '') + '">' + t('deep') + '</button>' : '');
+    if (x.pick) first = '<button type="button" data-act="away">' + t('aw_b') + '</button>' + first;          /* « Pour vous » seulement */
     var about = !link || page ? '' : (x.author.pseudo ? '<a href="#u/' + encodeURIComponent(x.author.pseudo) + '">' + t('shared_by') + ' <b>' + esc(x.author.pseudo) + '</b>' + pioneer(x.author) + badge(x.level) + '</a>' : x.author.founder ? '<p>' + t('shared_by') + ' <b>' + t('founder') + '</b></p>' : '') +
       (x.topic ? '<a href="#topic/' + x.topic.id + '">' + t('m_topic', '<b dir="auto">' + esc(x.topic.title) + '</b>') + '</a>' : '') + (x.also || []).map(function (o) { return '<a href="#link/' + o.id + '">' + t('m_same', '<b>' + esc(paperOf(o)) + '</b>') + '</a>'; }).join('');
     var give = !x.mine && x.author.pseudo ? '<button type="button" data-act="voice" data-v="' + esc(x.author.pseudo) + '" data-s="' + x.section + '">' + t('v_give') + '</button>' : '';
@@ -760,12 +774,12 @@
   function briefButton(x) { return AI ? '<button type="button" class="pill tldr" data-act="brief" data-v="' + x.id + '" aria-expanded="false">' + ico('spark') + '<span>' + t('tldr') + '</span></button>' : ''; }
   /* « Pour vous » seulement (server/pour_vous.py) : pourquoi cet article est là, en un mot ; le toucher ouvre la phrase entière. Ni l'un ni l'autre ne disent
      la note donnée, ou son sens. */
-  function pickName(k) { return t(k.why === 'theme' ? 'th-' + k.theme : k.why === 'discovery' ? 'th_found' : 'pw_k_' + k.how); }
+  function pickName(k) { return t(k.why === 'theme' ? 'th-' + k.theme : k.why === 'discovery' ? 'th_found' : 'pw_k_' + (k.why === 'reads' ? 'reads' : k.how)); }
   function pickedFor(x) { return x.pick ? '<button type="button" class="n-why" data-act="reason" data-v="' + x.id + '" aria-haspopup="dialog">' + esc(pickName(x.pick)) + '<i aria-hidden="true">i</i><span class="sr"> ' + t('pw_t') + '</span></button>' : ''; }
   function reasonPopup(x) {
     var k = x.pick, theme = k.theme && esc(t('th-' + k.theme));
-    note(t('pw_t'), '<p>' + [k.why === 'start' ? t('pw_' + k.how) : t(k.why === 'theme' ? 'pw_theme' : 'pw_disc', theme), k.why === 'start' || !k.how ? '' : t('pw_' + k.how), k.rated ? t('pw_rated') : '', k.backed ? t('pw_backed') : ''].filter(Boolean).join(' ') + '</p>' +
-      '<div class="pop-go"><button type="button" class="btn quiet" data-act="nw-mine">' + t('nw_mine_b') + '</button></div>');
+    note(t('pw_t'), '<p>' + [k.why === 'start' ? t('pw_' + k.how) : theme ? t({ theme: 'pw_theme', reads: 'pw_reads' }[k.why] || 'pw_disc', theme) : '', k.why === 'start' || k.why === 'reads' || !k.how ? '' : t('pw_' + k.how), k.read ? t('pw_read') : '', k.rated ? t('pw_rated') : '', k.follow ? t('pw_follow') : k.backed ? t('pw_backed') : k.near ? t('pw_near') : '', k.up && (k.rated || k.backed || k.near || k.read) ? many('pw_up_1', 'pw_up_n', k.up) : ''].filter(Boolean).join(' ') + '</p>' +
+      '<div class="pop-go"><button type="button" class="btn quiet" data-act="nw-mine">' + t('nw_mine_b') + '</button>' + (k.about && !calmed(k.about) ? '<button type="button" class="btn quiet" data-act="calm" data-v="' + x.id + '">' + t('ls_topic') + '</button>' : '') + '</div>');
   }
   /* Un article dans une liste, partout le même. La vue peut ajouter une mention au-dessus (x.mark), ou le mettre en avant (x.top : le premier du classement). */
   /* Partager un article : son titre et l'adresse du journal, rien d'autre (ni pseudo, ni avis, ni communauté). Fermer la fenêtre du téléphone n'envoie et ne copie rien.
@@ -976,7 +990,7 @@
     } catch (err) { SKIP_OK = false; }
   }
   function skipStart() { SKIP = skipRead(); skipKeep(); }
-  function skipForget(leaving) { SKIP = {}; if (leaving && MYIA) MYIA.forget(); try { localStorage.removeItem(skipKey()); if (leaving) localStorage.removeItem(flowKey()); } catch (err) {} }          /* leaving : on se déconnecte, ou le compte est supprimé */
+  function skipForget(leaving) { SKIP = {}; if (leaving && MYIA) MYIA.forget(); try { localStorage.removeItem(skipKey()); if (leaving) { localStorage.removeItem(flowKey()); localStorage.removeItem(openKey()); localStorage.removeItem(lessKey()); } } catch (err) {} }          /* leaving : on se déconnecte, ou le compte est supprimé */
   function skipCount() { return Object.keys(SKIP).length; }
   /* Où en est la suite de « Mes centres d'intérêt ». Comme les cartes passées : dans ce navigateur, pour ce compte, et effacé avec elles.
      draw : un nombre tiré au hasard ici, qui sert à tirer les découvertes. at : pour chaque vue, l'état reçu avec la dernière carte notée ou passée ; le serveur
@@ -1816,8 +1830,9 @@
   }
 
   function listPage(name, page) {
-    return api('GET', { news: 'links', feed: 'feed', blog: 'blogs' }[name] + '?sort=' + S[name] + '&page=' + page + (name === 'news' && S.sec ? '&section=' + S.sec : '') +
-      (name === 'news' && S.news === 'mine' && READ.at ? '&at=' + READ.at + (READ.far ? '&far=1' : '') : ''));
+    var mine = name === 'news' && S.news === 'mine', ask = '?sort=' + S[name] + '&page=' + page + (name === 'news' && S.sec ? '&section=' + S.sec : '') + (mine && READ.at ? '&at=' + READ.at + (READ.far ? '&far=1' : '') : '');
+    if (mine && !READ.at) READ.sent = toSend();
+    return mine && READ.sent ? api('POST', 'links/mine' + ask, READ.sent) : api('GET', { news: 'links', feed: 'feed', blog: 'blogs' }[name] + ask);
   }
   /* La Une : ce sont les gens qui la font. Le premier du classement passe en tête, puis viennent les articles classés et ceux à départager (server/une.py).
      Manifeste : « Ensemble, vous choisissez aussi les articles qui méritent la Une. » « Pour vous » est une autre liste, à côté : les catégories et
@@ -1890,11 +1905,50 @@
     savedShow();
     if (!on && next && next.firstChild) next.firstChild.focus({ preventScroll: true });
   }
-  var MINE = { papers: [], sections: [], themes: [], pile: { themes: [] } };          /* ce que la personne a choisi pour « Pour vous », d'après la dernière liste reçue */
+  var MINE = { papers: [], sections: [], themes: [], less: [], pile: { themes: [] }, ask: { themes: [], papers: [] } };          /* ce que la personne a choisi pour « Pour vous », d'après la dernière liste reçue */
   /* La lecture en cours de « Pour vous » : l'instant de sa première page, que les suivantes renvoient (la liste ne bouge pas pendant qu'on la lit, ni
      au retour d'un article), et si la personne a voulu remonter plus loin. Rouvrir l'onglet, ou une demi-heure, la remet à jour. */
-  var READ = { at: 0, since: 0, far: false };
-  function readAgain() { READ = { at: 0, since: 0, far: false }; }
+  var READ = { at: 0, since: 0, far: false, sent: null };
+  function readAgain() { READ = { at: 0, since: 0, far: false, sent: null }; }
+  /* Les articles ouverts chez le journal, ou résumés par « En bref » : les OPENED derniers, sur cet appareil et pour ce compte, si la personne a dit oui.
+     Ils partent avec la demande de « Pour vous » (server/pour_vous.py, _reads), qui ne les garde pas. Rien d'écrit : la question n'a pas eu de
+     réponse. « 0 » : c'est non. Les communautés ont leur propre page : rien n'y est retenu. */
+  var OPENED = 30, NOASK = false;
+  function openKey() { return 'opidia-lus-' + ME.shelf; }
+  function opened() { var list = null; try { list = JSON.parse(load(openKey())); } catch (err) {} return Array.isArray(list) ? list : null; }
+  function openedSet(on) { if (on ? !opened() : load(openKey()) !== '0') store(openKey(), on ? '[]' : '0'); }          /* dire non efface la liste */
+  function openedAdd(id) { var list = opened(); if (list) store(openKey(), JSON.stringify([id].concat(list.filter(function (x) { return x !== id; })).slice(0, OPENED))); }
+  /* Ce que la personne ne veut plus voir ici, sur cet appareil et pour ce compte : les articles « Pas pour moi » (away) et les sujets dont elle veut
+     moins (calm), sept jours ; les questions auxquelles elle a dit non (no), et l'heure de sa dernière réponse (asked). Aucun compte public n'en dépend. */
+  function lessKey() { return 'opidia-moins-' + ME.shelf; }
+  function lessGet() {
+    var d = null, from = Date.now() - 6048e5;
+    function live(list) { return (Array.isArray(list) ? list : []).filter(function (x) { return x[1] > from; }).slice(0, 200); }
+    try { d = JSON.parse(load(lessKey())); } catch (err) {}
+    return { away: live(d && d.away), calm: live(d && d.calm), no: d && Array.isArray(d.no) ? d.no : [], asked: d && +d.asked > from ? d.asked : 0 };
+  }
+  function lessSet(k, value) { var d = lessGet(); d[k] = value; store(lessKey(), JSON.stringify(d)); }
+  function lessHas(k, id) { return lessGet()[k].some(function (x) { return x[0] === id; }); }
+  function calmed(id) { return lessHas('calm', id); }
+  function calm(x) { lessSet('calm', [[x.pick.about, Date.now(), x.topic.title]].concat(lessGet().calm)); toast(t('ls_ok')); }
+  /* Ce qui part avec la demande, figé au début d'une lecture : la liste ne bouge pas entre deux pages. Rien : une demande ordinaire. */
+  function toSend() {
+    var d = lessGet(), sent = { opened: opened() || [], away: d.away.map(function (x) { return x[0]; }), calm: d.calm.map(function (x) { return x[0]; }) };
+    return sent.opened.length + sent.away.length + sent.calm.length ? sent : null;
+  }
+  function openedInfo() { return tipButton('opened', t('op_t'), para(t('op_how', OPENED)) + para(t('op_kept')) + para(t('op_not'))); }
+  /* Une question à la fois, sur une ligne, après le troisième article : les articles ouverts d'abord, puis un thème où vont les gestes, puis un journal
+     qui ne reçoit que des ▼ (server/pour_vous.py, _questions). « Non » est retenu : elle ne revient pas. Après une réponse, aucune autre question pendant sept jours. */
+  function askRow() {
+    var no = lessGet().no, theme = MINE.ask.themes.filter(function (k) { return no.indexOf('th-' + k) < 0; })[0], paper = MINE.ask.papers.filter(function (p) { return no.indexOf('pa-' + p.id) < 0; })[0];
+    function row(text, act, v, info) {
+      function b(yes) { return '<button type="button" class="btn quiet" data-act="' + act + '" data-v="' + esc(v) + '"' + (yes ? ' data-yes' : '') + '>' + t(yes ? 'op_yes' : 'op_no') + '</button>'; }
+      return '<li class="fil-now nw-start nw-ask"><p>' + text + '</p><span>' + b(true) + b(false) + info + '</span></li>';
+    }
+    if (!NOASK && load(openKey()) === null) return row(t('op_q'), 'op-say', '', openedInfo());
+    if (lessGet().asked) return '';
+    return theme ? row(t('ask_th', esc(t('th-' + theme))), 'ask-say', 'th-' + theme, '') : paper ? row(t('ask_pa', esc(paper.paper || paper.id)), 'ask-say', 'pa-' + paper.id, '') : '';
+  }
   /* Le texte qui présente un écran s'affiche en entier la première fois qu'on y vient sur cet appareil. Ensuite il se range derrière un « i », et
      il reste l'action. FIRST garde la réponse tant que l'app est ouverte : le texte ne disparaît pas sous les yeux. */
   var FIRST = {}, LEADS = { feed: ['feed_t', 'feed_sub'], blog: ['blog_t', 'blog_sub'] };
@@ -1906,12 +1960,12 @@
   function themeNames(list) { return list.map(function (k) { return t('th-' + k); }); }
   function mineNames() { return MINE.sections.map(function (s) { return t(s); }).concat(MINE.papers); }
   /* « Mes choix » : un brouillon, comme « Mes centres d'intérêt », dont il reprend les gestes (TH, plus bas). Rien n'est enregistré avant le bouton,
-     et la case des gestes est vide tant que la personne ne l'a pas cochée elle-même. */
+     et chaque geste est éteint tant que la personne ne l'a pas allumé elle-même. */
   var PAPERS_TOP = 10;
   function mineOpen() {
     return api('GET', 'papers').then(function (d) {
       PAPERS = d; THN = null;
-      TH = { press: true, order: d.themes.slice(), pct: d.themes.length ? d.discovery : d.start, signals: d.signals, sections: d.sections.slice(), papers: d.mine.slice(), all: false, sort: false, more: false };
+      TH = { press: true, order: d.themes.slice(), pct: d.themes.length ? d.discovery : d.start, signals: d.signals.concat(opened() ? ['opened'] : []), less: d.less, calm: lessGet().calm, sections: d.sections.slice(), papers: d.mine.slice(), all: false, sort: false, more: false };
       mineDraw(); $('pop').scrollTop = 0;
     }, oops);
   }
@@ -1921,11 +1975,16 @@
     thShow('<h2 id="pop-t">' + t('nw_mine_b') + '</h2><p class="mut small">' + t('nw_mine_sub') + '</p><h3>' + t('th_b') + '</h3><p class="mut small">' + t(n >= TH_MOST ? 'th_full' : 'th_how') + '</p>' + thChips(PAPERS.all_themes, t('th_b')) + mineNow() +
       (pile.length && pile.join() !== TH.order.join() ? '<p class="small">' + esc(t('nw_known', themeNames(pile).join(', '))) + ' <button type="button" class="lnk" data-act="nw-same">' + t('nw_take') + '</button></p>' : '') +
       '<h3>' + t('nw_share_q') + '</h3><fieldset class="th-pct"' + (n ? '' : ' disabled') + '>' + seg('th-pct', t('nw_share_q'), n ? String(TH.pct) : '', [0, 10, 20, 30].map(function (v) { return [String(v), pct(v)]; })) + '<p class="mut small" aria-live="polite">' + t(!n ? 'nw_d' : tenth > 1 ? 'nw_d2' : 'nw_d' + tenth, tenth) + '</p></fieldset>' +
-      '<h3>' + t('nw_sig_t') + '</h3><div class="wl-list"><label><input type="checkbox" data-act="nw-sig"' + (TH.signals ? ' checked' : '') + '><span>' + t('nw_sig') + '</span></label></div><p class="mut small">' + t('nw_sig_s') + '</p>' +
+      tipTop('signals', t('nw_sig_t'), para(t('sg_1')) + para(t('sg_2')) + para(t('sg_3')) + para(t('sg_4', OPENED)) + para(t('sg_5'))) + '<div class="chips wrap" role="group" aria-label="' + esc(t('nw_sig_t')) + '">' + ['arrows', 'rated', 'opened'].map(function (s) { return toggle('nw-sig', s, TH.signals.indexOf(s) > -1, t('sg_' + s)); }).join('') + '</div>' +
       '<h3>' + t('nw_cats') + '</h3><p class="mut small">' + t('nw_only') + '</p><div class="chips wrap" role="group" aria-label="' + esc(t('nw_cats')) + '">' + SECTIONS.map(function (s) { return toggle('nw-cat', s, TH.sections.indexOf(s) > -1, t(s)); }).join('') + '</div>' +
       '<h3>' + t('pp_t') + '</h3>' + (PAPERS.known.length ? '<div class="chips wrap" role="group" aria-label="' + esc(t('pp_t')) + '">' + known.map(function (p) { return toggle('nw-paper', p.id, TH.papers.indexOf(p.id) > -1, p.id); }).join('') + '</div>' +
-        (known.length < PAPERS.known.length ? '<button type="button" class="lnk" data-act="nw-papers">' + t('nw_more', PAPERS.known.length) + '</button>' : '') : '<p class="mut small">' + t('pp_none') + '</p>') +
+        (known.length < PAPERS.known.length ? '<button type="button" class="lnk" data-act="nw-papers">' + t('nw_more', PAPERS.known.length) + '</button>' : '') : '<p class="mut small">' + t('pp_none') + '</p>') + lessChips() +
       '<div class="pop-go"><button type="button" class="btn" data-act="nw-save">' + t('save') + '</button><button type="button" class="btn quiet" data-act="pop-close">' + t('cancel') + '</button></div>', focus);
+  }
+  /* Les journaux et les sujets dont on veut moins. Rien si la liste est vide ; un appui les rétablit. */
+  function lessChips() {
+    var all = TH.less.map(function (p) { return ['pa', p, p]; }).concat(TH.calm.map(function (x) { return ['to', x[0], x[2]]; }));
+    return all.length ? '<h3>' + t('ls_t') + '</h3><div class="chips wrap">' + all.map(function (x) { return '<button type="button" class="ls-x" data-act="nw-back" data-k="' + x[0] + '" data-v="' + esc(x[1]) + '" aria-label="' + esc(t('ls_back', x[2])) + '"><span dir="auto">' + esc(x[2]) + '</span>' + ico('x') + '</button>'; }).join('') + '</div>' : '';
   }
   function mineSet(change) {          /* enregistre, puis montre la nouvelle sélection depuis le début */
     return api('PUT', 'papers', change).then(function (d) {
@@ -1953,14 +2012,17 @@
   /* Les articles d'une page de la liste, chacun une seule fois. À la Une : le premier du classement est mis en avant (une place, x.rank, vient toujours du
      serveur), et un titre sépare les articles classés de ceux qui restent à départager. */
   function newsItems(d) {
-    var top = S.news === 'top', seen = {};
+    var top = S.news === 'top', seen = {}, gone = S.news === 'mine' && {};
+    if (gone) lessGet().away.forEach(function (x) { gone[x[0]] = 1; });
     return d.items.filter(function (x) {
+      if (gone && [x].concat(x.also || []).some(function (y) { return gone[y.id]; })) return false;
       if (seen[x.id] || main.querySelector('#list [data-kind="link"][data-id="' + x.id + '"]') && !d.fresh) return false;
       return (seen[x.id] = true);
-    }).map(function (x) {
+    }).map(function (x, i) {
       x.top = top && x.rank === 1;
       x.mark = x.top ? t(S.sec ? 'n_top_sec' : 'n_top', S.sec && t(S.sec)) : x.found ? t('n_found') : '';
-      return newsCard(x) + (top && x.rank && x.rank === d.ranked ? '<li class="n-sep" role="presentation"><h2>' + t('n_rest') + '</h2></li>' : '');
+      return newsCard(x) + (top && x.rank && x.rank === d.ranked ? '<li class="n-sep" role="presentation"><h2>' + t('n_rest') + '</h2></li>' : '') +
+        (S.news === 'mine' && d.fresh && i === 2 ? askRow() : '');
     }).join('');
   }
   /* Au bout d'une vue de la Une : les deux autres */
@@ -1980,8 +2042,8 @@
       var mine = S.news === 'mine', top = S.news === 'top', first = d.items[0], cats = [['', t('nw_all')]].concat(SECTIONS.map(function (s) { return [s, t(s)]; })), ranked, picked, head;
       lookAgain(d.items); d.fresh = true;
       if (mine) {
-        MINE = { papers: d.papers, sections: d.sections, themes: d.themes, pile: d.pile, zero: d.zero };
-        if (!READ.at) READ = { at: d.at, since: Date.now(), far: false };
+        MINE = { papers: d.papers, sections: d.sections, themes: d.themes, pile: d.pile, zero: d.zero, less: d.less, ask: d.ask };
+        if (!READ.at) READ = { at: d.at, since: Date.now(), far: false, sent: READ.sent };
         picked = themeNames(MINE.themes).concat(MINE.themes.length ? [] : mineNames());
         return feedHead(t('fh_mine'), false, '<button type="button" class="fh-b" data-act="nw-mine" aria-haspopup="dialog">' + ico('filter') + '<span>' + t('nw_mine_b') + '</span></button>', picked.length ? esc(picked.join(' · ')) : t('fh_mine_s'), filterButton('nw-sec', t('nw_sec'), S.sec, cats, true)) +
           (MINE.themes.length ? '' : mineStart(d.pile.themes)) + '<ol id="list" class="nlist">' + newsItems(d) + '</ol><div id="nw-after">' + mineAfter(d, 1, d.items.length) + '</div>';
@@ -2845,7 +2907,7 @@
     brief: function (el, v) {
       var box = el.closest('.ncard, .art').querySelector('.n-brief');
       if (box.firstChild) { box.hidden = !box.hidden; el.setAttribute('aria-expanded', String(!box.hidden)); return; }
-      el.setAttribute('aria-expanded', 'true'); box.innerHTML = '<p class="mut small" role="status">' + t('brief_wait') + '</p>';
+      el.setAttribute('aria-expanded', 'true'); box.innerHTML = '<p class="mut small" role="status">' + t('brief_wait') + '</p>'; openedAdd(v);
       api('POST', 'links/' + v + '/brief').then(function (d) {
         var paper = esc(LINKS[v] ? paperOf(LINKS[v]) : d.source);
         if (!box.isConnected) return;
@@ -2929,12 +2991,28 @@
     'nw-cat': function (el, v) { thSet({ sections: flip(TH.sections, v) }, '[data-act="nw-cat"][data-v="' + v + '"]'); },
     'nw-paper': function (el, v) { thSet({ papers: flip(TH.papers, v) }, '[data-act="nw-paper"][data-v="' + v + '"]'); },
     'nw-papers': function () { thSet({ more: true }, '[data-act="nw-paper"]'); },
-    'nw-sig': function (el) { TH.signals = el.checked; },
+    'nw-sig': function (el, v) { thSet({ signals: flip(TH.signals, v) }, '[data-act="nw-sig"][data-v="' + v + '"]'); },
+    'nw-back': function (el, v) { thSet(el.getAttribute('data-k') === 'pa' ? { less: flip(TH.less, v) } : { calm: TH.calm.filter(function (x) { return x[0] !== v; }) }, '[data-act="nw-save"]'); },
+    'op-say': function (el) { var yes = el.hasAttribute('data-yes'); NOASK = true; openedSet(yes); lessSet('asked', Date.now()); el.closest('li').remove(); if (yes) toast(t('op_ok')); },
+    'ask-say': function (el, v) {
+      var k = v.slice(3), paper = v.slice(0, 2) === 'pa';
+      lessSet('asked', Date.now());
+      if (!el.hasAttribute('data-yes')) { lessSet('no', lessGet().no.concat([v])); el.closest('li').remove(); return; }
+      el.disabled = true;
+      mineSet(paper ? { less: MINE.less.concat([k]) } : { themes: MINE.themes.concat([k]) }).then(function () { toast(t('op_ok')); }, function (err) { el.disabled = false; oops(err); });
+    },
+    away: function (el) {          /* « Pas pour moi » : l'article quitte cette sélection. Ni ▲ ni ▼ : aucun compte public ne change */
+      var li = el.closest('.ncard'), next = li.nextSibling, list = li.parentNode, id = li.getAttribute('data-id');
+      shutMenu(el); lessSet('away', [[id, Date.now()]].concat(lessGet().away)); li.remove();
+      toast(t('aw_ok'), t('cancel'), function () { lessSet('away', lessGet().away.filter(function (x) { return x[0] !== id; })); if (list.isConnected) list.insertBefore(li, next && next.parentNode === list ? next : null); });
+    },
+    calm: function (el, v) { $('pop').close(); if (LINKS[v]) calm(LINKS[v]); },
     'nw-same': function () { thSet({ order: PAPERS.pile.themes.slice(), pct: PAPERS.pile.discovery }, '[data-act="th-pick"]'); },
     'nw-take': function (el) { el.disabled = true; mineSet({ themes: MINE.pile.themes, discovery: MINE.pile.discovery }).catch(function (err) { el.disabled = false; oops(err); }); },
     'nw-save': function (el) {
       el.disabled = true;
-      mineSet(Object.assign({ themes: TH.order, sections: TH.sections, papers: TH.papers, signals: TH.signals }, TH.order.length ? { discovery: TH.pct } : {}))
+      openedSet(TH.signals.indexOf('opened') > -1); lessSet('calm', TH.calm);
+      mineSet(Object.assign({ themes: TH.order, sections: TH.sections, papers: TH.papers, less: TH.less, signals: TH.signals.filter(function (s) { return s !== 'opened'; }) }, TH.order.length ? { discovery: TH.pct } : {}))
         .then(function () { TH = null; $('pop').close(); }, function (err) { el.disabled = false; oops(err); });
     },
     more: function (el, v) {
@@ -2999,7 +3077,8 @@
         if (box.getAttribute('data-kind') !== 'link') return;
         if (x) Object.assign(x, d);
         if (x && x.hot && box.closest('.ncard')) box.closest('.ncard').querySelector('.n-mark').textContent = x.mark = heatMark(n, n >= BAL.rules.une.enough ? Math.round(100 * d.une.up / n) : null);
-        toast(t(!d.my ? 'ar_off' : d.my > 0 ? 'ar_on_1' : 'ar_on_2') + ' · ' + t('to_pub'));          /* où le geste compte */
+        n = d.my < 0 && x && x.pick && route === 'news' && ((x.also || []).length ? [t('ds_other'), function () { location.hash = 'link/' + x.also[0].id; }] : x.pick.about && !calmed(x.pick.about) ? [t('ls_topic'), function () { calm(x); }] : 0) || [];
+        toast(t(!d.my ? 'ar_off' : d.my > 0 ? 'ar_on_1' : 'ar_on_2') + ' · ' + t('to_pub'), n[0], n[1]);          /* où le geste compte ; après un ▼ dans « Pour vous », une autre source, ou moins de ce sujet */
       }, oops);
     },
     why: function (el, v) { if (LINKS[v]) whyPopup(LINKS[v]); },
@@ -3130,6 +3209,8 @@
     var el = e.target.closest('[data-act]'), box = e.target.closest('.dots');
     document.querySelectorAll('.menu:not([hidden])').forEach(function (m) { if (m.parentNode !== box) { m.hidden = true; m.previousSibling.setAttribute('aria-expanded', 'false'); } });
     if (el && ACTS[el.getAttribute('data-act')]) ACTS[el.getAttribute('data-act')](el, el.getAttribute('data-v'), e);
+    el = e.target.closest('a[target="_blank"]'); box = el && el.closest('[data-kind="link"]');
+    if (box) openedAdd(box.getAttribute('data-id'));
     el = e.target.closest('[data-lang]');
     if (el) { LANG = el.getAttribute('data-lang'); store('opidia-lang', LANG); document.documentElement.lang = LANG; if (BAL) setBalance(BAL); render(true); }
     if (e.target === $('pop')) {       /* appuyer à côté du message le ferme */
