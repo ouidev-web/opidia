@@ -276,7 +276,7 @@ def with_links(o: dict, more: dict) -> dict:
 _TENDER = re.compile(
     r"\b(?:politi\w*|[ée]lection\w*|pr[ée]sidentielle\w*|pr[ée]sident\w*|gouvernement\w*|ministre\w*|parlement\w*|d[ée]put[ée]\w*|s[ée]nat\w*|macron\w*|le pen|m[ée]lenchon|trump\w*|poutine|netanyahou|"
     r"droite|gauche|fascis\w*|nazi\w*|hitler\w*|commun(?:isme|iste)\w*|capitalis\w*|lib[ée]ralisme|populis\w*|extr[êe]m\w*|r[ée]volution\w*|dictat\w*|d[ée]mocrati\w*|souverain\w*|colon(?:ial|is)\w*|"
-    r"guerre\w*|g[ée]nocid\w*|shoah|holocauste|terroris\w*|attentat\w*|jihad\w*|djihad\w*|massacre\w*|ukrain\w*|russie|gaza|palestin\w*|isra[ëe]l\w*|syrie\w*|iran\w*|afghan\w*|"
+    r"guerre\w*|g[ée]nocid\w*|shoah|auschwitz|holocauste|terroris\w*|attentat\w*|jihad\w*|djihad\w*|massacre\w*|ukrain\w*|russie|gaza|palestin\w*|isra[ëe]l\w*|syrie\w*|iran\w*|afghan\w*|"
     r"religi\w*|dieu\w*|islam\w*|musulman\w*|coran\w*|chr[ée]tien\w*|catholi\w*|protestant\w*|juda[ïi]\w*|juifs?|juives?|antis[ée]mit\w*|bible|[ée]vangile\w*|[ée]glise\w*|pape|pri[èe]re\w*|sect(?:e|es|aire)|la[ïi]cit[ée]\w*|spirituel\w*|"
     r"sex\w*|porno\w*|prostitu\w*|viols?|viol[ée]e?s?|incest\w*|p[ée]docrimin\w*|[ée]roti\w*|f[ée]mini\w*|genre|homosexu\w*|lesbien\w*|gays?|trans(?:genre|sexu\w*|identit\w*)|lgbt\w*|"
     r"cancer\w*|suicid\w*|d[ée]pressi\w*|autis\w*|hyperacti\w*|tdah|schizophr\w*|maladi\w*|m[ée]dical\w*|m[ée]decin\w*|sant[ée]|psychiatr\w*|psychanaly\w*|psycho\w*|drogu\w*|alcool\w*|addict\w*|vaccin\w*|covid|pand[ée]mi\w*|avortement|euthanasi\w*|"

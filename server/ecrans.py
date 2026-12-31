@@ -7,8 +7,8 @@ Deux sources, et ce que chacune permet de dire :
 
 Une œuvre présente dans les deux n'a qu'une fiche, avec deux offres. Quand le replay expire, cette offre-là disparaît ; la fiche reste si l'autre tient.
 
-ARTE demande 42 secondes entre deux pages : on lit une page à la fois, son guide des programmes d'abord. On n'en garde que des faits (titre, durée, dates, lien) :
-ni image, ni texte de présentation. Le journal et les magazines d'actualité n'entrent pas.
+ARTE demande 42 secondes entre deux pages : on lit une page à la fois, son guide des programmes d'abord. On n'en garde que des faits (titre, durée, dates, lien) et
+l'adresse de l'image du programme, jamais son texte de présentation. Le journal et les magazines d'actualité n'entrent pas.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ import urllib.request
 
 from pymongo import ReplaceOne
 
-from . import oeuvres, rayons, reperes, sorties, wiki
+from . import oeuvres, photos, rayons, reperes, sorties, wiki
 from .db import now
 
 ARTE = "https://www.arte.tv"
@@ -73,6 +73,12 @@ def _date(text):
         return None
 
 
+def image(x: dict) -> str:
+    """L'adresse de l'image d'un programme, dans une largeur d'écran."""
+    url = ((x.get("mainImage") or {}).get("url") or "").replace("__SIZE__", "940x530")
+    return url if re.fullmatch(r"https://[\w.-]+\.arte\.tv/[^\s\"'<>]{4,300}", url) else ""
+
+
 def programme(x: dict) -> dict:
     """Un programme d'ARTE réduit à ses faits. {} s'il n'a rien à faire ici : le journal, une page de rubrique, une vidéo courte ou réservée à un autre pays."""
     genre, title, sub = x.get("genre") or {}, " ".join((x.get("title") or "").split()), " ".join((x.get("subtitle") or "").split())
@@ -83,7 +89,7 @@ def programme(x: dict) -> dict:
         return {}
     url = x.get("url") or ""
     # D'un film, ARTE donne une accroche et non un sous-titre : elle est à elle, on ne la garde pas. On regarde seulement s'il faut le laisser à part.
-    out = {"title": title, "sub": "" if form == "film" else sub, "form": form, "url": ARTE + url if url.startswith("/fr/") else url, "rating": x.get("ageRating") or 0, "aside": form == "film" and bool(_ADULT.search(title + " . " + sub))}
+    out = {"title": title, "sub": "" if form == "film" else sub, "form": form, "url": ARTE + url if url.startswith("/fr/") else url, "rating": x.get("ageRating") or 0, "image": image(x), "aside": form == "film" and bool(_ADULT.search(title + " . " + sub))}
     if not out["url"].startswith(ARTE + "/fr/"):
         return {}
     if (x.get("kind") or {}).get("code") == "TV_SERIES":
@@ -262,7 +268,8 @@ def _program(ref: str, r: dict, facts: dict) -> dict:
     tender = oeuvres.tender(title + " . " + sub) if form != "film" else bool(r.get("aside"))
     return oeuvres.sheet("arte:" + ref, "arte", form, title, r["url"], oeuvres.unpack(oeuvres.pack(links), title), offers, sub=sub, by="ARTE", minutes=r["minutes"], rating=r.get("rating") or 0, year=facts.get("year") or 0,
                          q=facts.get("id") or "", tkey=oeuvres.identity("film" if form in ("film", "docu") else form, title), group="s:" + sorties.title_key(title), family=bool(oeuvres.FAMILY & set(facts.get("genres") or ())),
-                         quiet=tender or wide and not said, episode=r.get("episode") or 0, episodes=r.get("episodes") or 0)
+                         quiet=tender or wide and not said, episode=r.get("episode") or 0, episodes=r.get("episodes") or 0,
+                         photo=photos.of_source("arte", r.get("image") or "") or photos.of_work(facts.get("id") or "", "", ""))
 
 
 def _paris(utc: datetime.datetime) -> tuple:
@@ -277,7 +284,7 @@ def _film(r: list, links: dict) -> dict:
     names = {**{oeuvres.flat(n): "sujet" for n in wrote.split(";") if n}, **{oeuvres.flat(n): "joue" for n in cast.split(";") if n}, **{oeuvres.flat(n): "createur" for n in real.split(";") if n}}
     first = real.split(";")[0]
     return oeuvres.sheet("dvd:%d" % ref, "bibliotheques", form, title, "", links, [{"type": "pret", "by": "Bibliothèques de Paris", "access": "", "minutes": minutes, "n": shelf_, "url": ""}], sub=sub,
-                         author=", ".join(real.split(";")[:2]), minutes=minutes, year=year, whole=-many if many < 0 else 0, episodes=max(many, 0), q=q, family=bool(family), names=names, quiet=bool(quiet),
+                         author=", ".join(real.split(";")[:2]), minutes=minutes, year=year, whole=-many if many < 0 else 0, episodes=max(many, 0), q=q, family=bool(family), names=names, quiet=bool(quiet), photo=photos.of_work(q, cast, real),
                          tkey=oeuvres.identity("film" if form in ("film", "docu") else form, title, first), group="s:" + sorties.title_key(title) if form == "serie" else "w:dvd:%d" % ref)
 
 
@@ -297,7 +304,7 @@ def merged(o: dict, x: dict) -> dict:
     """La fiche d'ARTE, avec ce que celle des bibliothèques sait de plus : son réalisateur, ses goûts, son offre."""
     more = {k: v for k, v in o.items() if k not in ("_near", "_set", "_full", "_proof", "_core")}
     near = {**x["near"], **{to: max(p, x["near"].get(to, 0)) for to, p in o["near"].items()}}
-    return {**more, "author": x["author"], "names": x["names"], "year": o["year"] or x["year"], "q": o["q"] or x["q"], "tkey": x["tkey"], "work": x["work"], "group": x["group"], "family": o["family"] or x["family"],
+    return {**more, "author": x["author"], "names": x["names"], "year": o["year"] or x["year"], "q": o["q"] or x["q"], "tkey": x["tkey"], "work": x["work"], "group": x["group"], "family": o["family"] or x["family"], "photo": o.get("photo") or x.get("photo") or {},
             "near": near, "why": {**x["why"], **o["why"]}, "offers": o["offers"] + x["offers"]}
 
 

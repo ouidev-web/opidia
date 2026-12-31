@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import datetime
 
-from . import oeuvres, rayons
+from . import oeuvres, photos, rayons
 
 FORMATS = {"roman": ("Roman", "Novel"), "lettres": ("Littérature", "Literature"), "essai": ("Essai et documents", "Non-fiction"), "album": ("Bande dessinée", "Comic book"), "manga": ("Manga", "Manga"),
            "nouvelles": ("Nouvelles", "Short stories"), "poemes": ("Poésie", "Poetry"), "piece": ("Théâtre à lire", "Plays")}
@@ -33,7 +33,7 @@ def _book(r: list, links: dict) -> dict:
     ref, title, sub, authors, form, _, quiet, count, maker, year, pages, lang, series = r
     url, author = NOTICE % ref, ", ".join(authors.split(";"))
     offers = [{"type": "edition", "by": maker, "year": year, "pages": pages, "url": url}, {"type": "pret", "by": "Bibliothèques de Paris", "access": "gratuit", "n": count, "url": url}]
-    return oeuvres.sheet("livre:%d" % ref, "bibliotheques", form, title, url, links, offers, sub=sub, author=author, pages=pages, lang=lang, series=series if series != "=" else "", first=bool(series),
+    return oeuvres.sheet("livre:%d" % ref, "bibliotheques", form, title, url, links, offers, sub=sub, author=author, pages=pages, lang=lang, series=series if series != "=" else "", first=bool(series), photo=photos.of_book(str(ref), authors),
                          names={oeuvres.flat(a): "createur" for a in authors.split(";") if a}, quiet=bool(quiet), tkey=oeuvres.identity("livre", title, authors.split(";")[0]), group="a:" + oeuvres.flat(authors.split(";")[0]))
 
 

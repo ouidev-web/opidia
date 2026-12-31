@@ -4,8 +4,8 @@
 
 Deux familles :
   - les émissions, entretiens et conférences que des institutions et ARTE Radio publient dans un flux ouvert à toute application de podcast (SHOWS). On n'en
-    garde que des faits : le titre, l'émission, qui parle, la durée, la date, le lien officiel. Ni son, ni image, ni résumé. Le texte de présentation est
-    lu ici, une fois, pour reconnaître un sujet sensible et les noms cités ; il n'est pas gardé ;
+    garde que des faits : le titre, l'émission, qui parle, la durée, la date, le lien officiel et l'adresse de l'image du flux. Ni son, ni résumé. Le texte de
+    présentation est lu ici, une fois, pour reconnaître un sujet sensible et les noms cités ; il n'est pas gardé ;
   - les livres audio en français de LibriVox, lus par des volontaires et versés au domaine public, avec la durée de leur premier chapitre.
 
 Un épisode entre s'il est en français, s'il dure au moins deux minutes, et si on peut commencer par lui : d'une série en plusieurs parties, seulement la première.
@@ -114,8 +114,39 @@ def seconds(text) -> int:
     return sum(p * 60 ** i for i, p in enumerate(reversed(parts[-3:])))
 
 
+SMALLER = ((r"^(https://megaphone-images\.spotifycdn\.com/[^?]+).*$", r"\1?max-w=600&max-h=600&fit=crop&auto=format,compress"), (r"^(https://i1\.sndcdn\.com/.+)-original\.(\w+)$", r"\1-t500x500.\2"), (r"^(https://image\.ausha\.co/\w+)_1400x1400\.", r"\1_400x400."))
+HEAVY = 1_000_000         # octets : une image plus lourde ferait attendre sur un téléphone
+
+
+def picture(x) -> str:
+    """L'adresse de l'image d'un épisode ou d'une émission, dans une taille d'écran quand son hébergeur en propose une."""
+    there = x.find("i:image", ITUNES)
+    url = ((there.get("href") if there is not None else "") or x.findtext("image/url") or "").strip()
+    for pattern, smaller in SMALLER:
+        url = re.sub(pattern, smaller, url)
+    return url if re.fullmatch(r"https://[^\s\"'<>]{8,300}", url) else ""
+
+
+def weights(folder: str, urls: list) -> dict:
+    """{image: son poids}, sans la lire : on demande seulement son en-tête. 0 : elle ne répond pas."""
+    path = os.path.join(folder, "images.json")
+    done = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+
+    def weigh(url):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, method="HEAD", headers={"User-Agent": wiki.user_agent()}), timeout=15) as answer:
+                return int(answer.headers.get("Content-Length") or 1)
+        except (OSError, ValueError):
+            return 0
+    todo = [u for u in urls if u not in done]
+    with ThreadPoolExecutor(6) as pool:
+        done.update(zip(todo, pool.map(weigh, todo)))
+    json.dump(done, open(path, "w", encoding="utf-8"))
+    return done
+
+
 def items(body: bytes) -> list:
-    """[{title, url, minutes, day, says}] d'un flux."""
+    """[{title, url, minutes, day, says, image}] d'un flux."""
     out = []
     for x in xml.etree.ElementTree.fromstring(body).iter("item"):
         text = lambda tag: " ".join(html.unescape(x.findtext(tag, "", ITUNES) or "").split())
@@ -124,7 +155,7 @@ def items(body: bytes) -> list:
         address = text("link") or (sound.get("url") if sound is not None else "") or ""
         if text("title") and date and length and address.startswith("https://") and text("i:explicit").lower() not in ("yes", "true") and text("i:episodeType") not in ("trailer", "bonus"):
             raw = html.unescape(x.findtext("description") or "")
-            out.append({"title": text("title"), "url": address, "minutes": max(1, round(length / 60)), "seconds": length, "day": date.date().isoformat(), "head": plain(raw.split("<")[0])[:160], "says": plain(raw)})
+            out.append({"title": text("title"), "url": address, "minutes": max(1, round(length / 60)), "seconds": length, "day": date.date().isoformat(), "head": plain(raw.split("<")[0])[:160], "says": plain(raw), "image": picture(x)})
     return out
 
 
@@ -226,7 +257,7 @@ def clear(title: str) -> bool:
 
 def episodes(key: str, body: bytes, there: dict) -> list:
     src, _, form, tastes = SHOWS[key]
-    rows, show = items(body), NAMES.get(key, "")
+    rows, show, cover = items(body), NAMES.get(key, ""), picture(xml.etree.ElementTree.fromstring(body).find("channel"))
     if src == "college":
         rows = [{**x, "url": page(x, there)} for x in college(rows, key != "cdf-selection")]
         speaker = plain(xml.etree.ElementTree.fromstring(body).findtext("channel/title")).rsplit(" - ", 1)
@@ -275,7 +306,7 @@ def episodes(key: str, body: bytes, there: dict) -> list:
         links = [(t, "r") for t in more] + said + [(q, "a") for q in artists(who)] + [(q, "p") for q in oeuvres.cited(x["says"][:4000])]
         aside = key not in FREE and (oeuvres.tender(title + " . " + (x.get("sub") or "") + " . " + x["head"]) or key in OPAQUE and oeuvres.tender(x["says"][:400]))
         out.append([src + "-" + sorties._id(key + "|" + x["title"] + "|" + x["day"]), title, x.get("sub") or "", who, shape, oeuvres.pack(links), int(aside), x.get("number", 0), show, int(x["day"][:4]), x["minutes"], x["url"], src,
-                    "s:" + key + ("|" + reperes.key(x.get("cycle") or "") if x.get("cycle") else ""), 0, ""])
+                    "s:" + key + ("|" + reperes.key(x.get("cycle") or "") if x.get("cycle") else ""), 0, "", (x.get("image") or cover, cover)])
     return out
 
 
@@ -380,7 +411,7 @@ def books(folder: str) -> list:
         length_1, file = first.get(x["identifier"]) or [0, ""]
         chapter = [round(length_1 / 60) or 2, "https://archive.org/download/%s/%s" % (x["identifier"], urllib.parse.quote(file))] if file and length_1 / 60 < 0.8 * length else [0, ""]
         out.append([re.sub(r"_?librivox$", "", x["identifier"]), name(title), "", author[:90], "audio", oeuvres.pack(links + [(q, "o") for q in known]), int(oeuvres.tender(title + " . " + says)), 0, "LibriVox", 0, length,
-                    "https://archive.org/details/" + x["identifier"], "librivox", "a:" + oeuvres.flat(author), chapter[0], chapter[1], says])
+                    "https://archive.org/details/" + x["identifier"], "librivox", "a:" + oeuvres.flat(author), chapter[0], chapter[1], says, ("", "")])
     return out
 
 
@@ -394,10 +425,15 @@ def main() -> None:
             same = (reperes.key(row[1]), row[9])
             if same not in seen:                              # une leçon inaugurale est dans la sélection et dans le flux de sa chaire
                 seen.add(same)
-                rows.append(row + [""])
+                rows.append(row[:-1] + ["", row[-1]])
     rows += books(folder)
+    heavy = weights(folder, list(dict.fromkeys(u for r in rows for u in r[-1] if u)))
+    rows = [r[:-1] + [next((u for u in r[-1] if u and 0 < heavy[u] <= HEAVY), "")] for r in rows]          # l'image de l'épisode ; trop lourde, celle de l'émission
+    images = list(dict.fromkeys(r[-1] for r in rows if r[-1]))        # une émission a souvent la même image d'un épisode à l'autre : elle est écrite une fois
+    rank = {url: i for i, url in enumerate(images, 1)}
+    rows = [r[:-1] + [rank.get(r[-1], 0)] for r in rows]
     with open(OUT + ".tmp", "w", encoding="utf-8") as file:
-        json.dump({"read": time.strftime("%Y-%m-%d"), "v": reperes.VERSION, "rows": rows}, file, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"read": time.strftime("%Y-%m-%d"), "v": reperes.VERSION, "images": images, "rows": rows}, file, ensure_ascii=False, separators=(",", ":"))
     os.replace(OUT + ".tmp", OUT)
     print("%d à écouter, dont %d à part, %d Ko" % (len(rows), sum(r[6] for r in rows), os.path.getsize(OUT) // 1024))
     print("éditeurs :", dict(collections.Counter(r[12] for r in rows)), "\nformats :", dict(collections.Counter(r[4] for r in rows)), "\nau plus 5, 15, 30, 60 min :", [sum(r[10] <= m or 0 < r[14] <= m for r in rows) for m in (5, 15, 30, 60)])

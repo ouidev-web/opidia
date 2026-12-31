@@ -364,11 +364,30 @@ def eligible(page: dict) -> bool:
     return page["_id"] in BY_PAGE or page["_id"] in NAMES or bool(kinds & _OF_ROLE.keys())
 
 
-def _fiche(page: dict) -> str:
+def sheet(page: dict) -> str:
     """La description et le début de l'article, en français ou en anglais."""
     pages = page.get("pages") or {}
     one = pages.get("fr") or pages.get("en") or {}
     return ". ".join(x for x in (one.get("desc") or page.get("desc"), (one.get("extract") or page.get("extract") or "")[:420]) if x)
+
+
+# Le genre d'un film ou d'une série : il est dit entre « est un » et ce qui dit qui l'a fait, ou dans la description. L'histoire racontée ne compte pas.
+_KIND = [(taste, re.compile(r"(?<![\w-])(?:%s)" % words, re.I)) for taste, words in (
+    ("imaginaire", "science[- ]fiction|fantasy|fantastique|super[- ]?h[ée]ros|superhero|dystopi"), ("epouvante", "horreur|horrifique|[ée]pouvante|horror|slasher"), ("animation", "animation|animated|anime\\b"),
+    ("musical", "com[ée]die musicale|musical"), ("comedie", "com[ée]die(?! musicale)|comique|comedy|sitcom"), ("drame", "drame|dramatique|drama\\b"), ("amour", "romantique|romance|romantic|amour"),
+    ("aventure", "action\\b|aventure|adventure|espionnage|spy\\b"), ("polar", "polici[eè]re?|thriller|polar\\b|crime\\b|gangster|mafi|suspense|mystery"), ("western", "western"), ("histoire", "historique|p[ée]plum|historical"),
+    ("documentaire", "documentaire|documentary"))]
+_IS_A = re.compile(r"\b(?:est|sont|is|are|was) (?:une?|des|l[ae]|an?|the)\b(.{3,140})", re.I | re.S)
+_MADE = re.compile(r"\b(?:co-?)?(?:r[ée]alis|[ée]cri|cr[ée][ée]|produi|sorti|diffus|tourn|direct|writ|creat|releas|bas[ée]|based|adapt|consacr)|\b(?:dont|qui|by|that|which|starring)\b|[,;:.(]", re.I)
+
+
+def of_film(page: dict) -> list:
+    """Les goûts que dit le genre d'un film ou d'une série, lus dans sa description et dans la première phrase de son article."""
+    pages = page.get("pages") or {}
+    one = pages.get("fr") or pages.get("en") or {}
+    opens = _IS_A.search((one.get("extract") or page.get("extract") or "")[:420])
+    said = " / ".join(_MADE.split(x, maxsplit=1)[0] for x in (one.get("desc") or page.get("desc") or "", opens[1] if opens else ""))
+    return [taste for taste, words in _KIND if words.search(said)]
 
 
 def of_topic(page: dict) -> list:
@@ -383,9 +402,9 @@ def of_topic(page: dict) -> list:
         out += [(m, "createur", "") for m in NAMES[qid]["by"]] + [(t, "genre", "") for t in NAMES[qid]["tastes"] if t not in named]
     if named or qid in NAMES:
         return out
-    text, kinds = _fiche(page), [r for r in page.get("roles") or () if r in _OF_ROLE]
+    text, kinds = sheet(page), [r for r in page.get("roles") or () if r in _OF_ROLE]
     found, more = words(text), set().union(*(_OF_ROLE[r][1] for r in kinds))
-    known = dict.fromkeys([t for r in kinds for t in _OF_ROLE[r][0]] + (GENRES.get(qid) or []))
+    known = dict.fromkeys([t for r in kinds for t in _OF_ROLE[r][0]] + (GENRES.get(qid) or []) + (of_film(page) if {"film", "serie"} & set(kinds) else []))
     out += [(t, "genre", "") for t in known]
     first = words(text.split(". ")[0])
     for taste, places in sorted(tastes_in(found).items(), key=lambda x: x[1][0]):

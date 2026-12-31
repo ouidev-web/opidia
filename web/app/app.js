@@ -522,7 +522,7 @@
   /* MyIA (server/myia.py) a son écran dans myia.js. MYIA reste vide tant qu'elle n'est pas ouverte : l'onglet montre alors l'aperçu (apercu.js). */
   var MYIA = null;
   function myiaStart() {
-    MYIA = OpidiaMyIA({ lang: function () { return LANG; }, shelf: function () { return ME.shelf; }, api: api, esc: esc, num: num, pct: pct, ago: ago, popup: popup, note: note, toast: toast, oops: oops, tip: tipButton, points: points, picker: picker, icon: icon, theme: function (k) { return t('th-' + k); } });
+    MYIA = OpidiaMyIA({ lang: function () { return LANG; }, shelf: function () { return ME.shelf; }, api: api, esc: esc, num: num, pct: pct, ago: ago, popup: popup, note: note, toast: toast, oops: oops, tip: tipButton, points: points, picker: picker, icon: icon, theme: function (k) { return t('th-' + k); }, hue: hue, thumb: thumb, deck: { card: cardHTML, out: cardOut, fit: fitFace, load: loadFace, level: levelOf } });
     Object.assign(ACTS, MYIA.acts);
   }
   function quit(next) { try { sessionStorage.removeItem('opidia-groupe'); } catch (err) {} location.href = next; }          /* en sortant du compte, l'invitation gardée par l'onglet s'efface */
@@ -1175,12 +1175,25 @@
   /* La photo garde les proportions qu'elle a sur Wikipédia : elle n'est jamais recadrée. La carte a toujours
      la même hauteur (les boutons ne bougent pas), et sa largeur suit la photo. */
   var RATIO = {};
-  function face(x) {          /* toute la carte ouvre la page (.face-go) ; la bulle et le signet sont des boutons à part, posés dessus */
-    return '<div class="face" data-act="open" data-id="' + x.id + '" style="--h:' + hue(x.title) + '">' +
+  function face(x, bare) {          /* toute la carte ouvre la page (.face-go) ; la bulle et le signet sont des boutons à part, posés dessus. bare : sans eux, avec le rôle précis (« Films »), et un logo sur fond blanc, comme sur Wikipédia */
+    return '<div class="face' + (bare && /\.svg|logo|wordmark|sigla/i.test(x.image || '') ? ' plain' : '') + '" data-act="open" data-id="' + x.id + '" style="--h:' + hue(x.title) + '">' +
       (x.image ? '<img class="face-bg" src="' + esc(x.image) + '" alt="" draggable="false" referrerpolicy="no-referrer"><img class="face-pic" src="' + esc(x.image) + '" alt="" draggable="false" referrerpolicy="no-referrer">' : '<span class="face-no" aria-hidden="true">' + esc(Array.from(x.title)[0]) + '</span>') +
-      '<span class="face-tag">' + tagHTML(x) + '</span><span class="face-txt" aria-hidden="true"><b dir="auto">' + esc(x.title) + '</b><small dir="auto">' + esc(x.desc) + '</small></span><span class="face-i" aria-hidden="true">i</span>' +
+      '<span class="face-tag">' + (bare && x.roles.length ? t((STR['one-' + x.roles[0]] ? 'one-' : 'r-') + x.roles[0]) : tagHTML(x)) + '</span><span class="face-txt" aria-hidden="true"><b dir="auto">' + esc(x.title) + '</b><small dir="auto">' + esc(x.desc) + '</small></span><span class="face-i" aria-hidden="true">i</span>' +
       '<button type="button" class="face-go" data-act="open" data-id="' + x.id + '" aria-label="' + esc(x.title + (x.desc ? ' · ' + x.desc : '')) + '"></button>' +
-      '<button type="button" class="face-c" data-act="deck-write" aria-label="' + t('dk_write') + '" title="' + t('dk_write') + '">' + ico('talk') + '</button>' + markButton('topic', x.id, x.title) + '<span class="seal" hidden></span></div>';
+      (bare ? '' : '<button type="button" class="face-c" data-act="deck-write" aria-label="' + t('dk_write') + '" title="' + t('dk_write') + '">' + ico('talk') + '</button>' + markButton('topic', x.id, x.title)) + '<span class="seal" hidden></span></div>';
+  }
+  /* Les premières cartes de MyIA (myia.js) : la même carte et le même geste. La réponse ne part pas au serveur : `done` la garde sur l'appareil. */
+  function cardHTML(x, back, info, end) {
+    return '<div class="card-rate">' + face(x, true) + '</div>' + rateButtons('ia-rate') + '<div class="deck-row">' + (back ? '<button type="button" class="undo" data-act="ia-back" aria-label="' + t('dk_undo') + '" title="' + t('dk_undo') + '">' + ico('undo') + '</button>' : '') +
+      noneButton('ia-rate') + info + '<button type="button" class="skip" data-act="ia-begin">' + end + ico('next') + '</button></div>';
+  }
+  function cardOut(lv, done) {
+    var card = $('deck') && $('deck').querySelector('.face'), wrap = card && card.parentNode;
+    if (!card || wrap.hasAttribute('data-pick')) return;
+    card.style.transform = ''; card.style.removeProperty('--sx');
+    sealCard(card, lv); wrap.setAttribute('data-pick', lv);
+    $('deck').querySelectorAll('.rate5 button, .none, .undo').forEach(function (b) { b.disabled = true; });
+    setTimeout(function () { wrap.setAttribute('data-out', lv); setTimeout(done, SHOW.out); }, SHOW.wait * 2);
   }
   /* « de France », « du Maroc », « des États-Unis » : le nom d'un pays derrière « les personnalités » */
   function ofLand(code) {
@@ -2728,7 +2741,7 @@
     d.el.classList.remove('drag');
     if (d.card) {
       lv = cancelled || d.lv === undefined ? null : d.lv;
-      if (lv === null) { d.el.style.transform = ''; d.el.style.removeProperty('--sx'); sealCard(d.el, null); } else deckRate(lv);
+      if (lv === null) { d.el.style.transform = ''; d.el.style.removeProperty('--sx'); sealCard(d.el, null); } else if (route === 'rate') deckRate(lv); else MYIA.rate(lv);
       return;
     }
     lv = cancelled ? null : level(d.dx);

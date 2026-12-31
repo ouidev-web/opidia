@@ -1,9 +1,9 @@
 """Écouter : des épisodes d'émissions, d'entretiens et de conférences, et des livres audio en français (ecoute.json, fabriqué par tools/ecoute.py).
 
-Des émissions, MyIA ne garde que des faits : le titre, l'émission, qui parle, la durée, l'année, le lien. Le son reste chez son éditeur : le bouton « Écouter »
+Des émissions, MyIA ne garde que des faits : le titre, l'émission, qui parle, la durée, l'année, le lien, l'adresse de l'image du flux. Le son reste chez son éditeur : le bouton « Écouter »
 ouvre sa page, ou son fichier quand il n'a pas de page. Les livres audio viennent de LibriVox et sont dans le domaine public.
 
-Le serveur ne demande rien aux éditeurs, et aucun ne sait qui écoute avant qu'on touche le lien.
+Le serveur ne demande rien aux éditeurs. Celui qui héberge une image reçoit la demande du navigateur quand elle s'affiche, sans le compte ni la page (photos.py).
 
 LES ÉDITEURS. Des institutions publiques (Collège de France, BnF, Centre Pompidou, Muséum, CNRS, Paris Musées, Philharmonie, Cinémathèque, Bpi) et ARTE Radio : leur
 flux est ouvert à toute application de podcast, et leurs épisodes sont gratuits. Ceux qui réservent la reprise de leur catalogue à un accord n'y sont pas.
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import datetime
 
-from . import oeuvres, rayons, sorties
+from . import oeuvres, photos, rayons, sorties
 
 FORMATS = {"podcast": ("Podcast", "Podcast"), "entretien": ("Entretien", "Interview"), "cours": ("Conférence", "Lecture"), "fiction": ("Fiction et lecture", "Fiction and reading"), "audio": ("Livre audio", "Audiobook")}
 KINDS = {k: (k,) for k in FORMATS}
@@ -28,11 +28,17 @@ def shelf() -> rayons.Shelf:
 
 def _episode(r: list, links: dict) -> dict:
     """Une ligne d'ecoute.json (tools/ecoute.py)."""
-    ref, title, sub, who, form, _, quiet, number, show, year, minutes, url, src, group, chapter, there, lead = r
+    ref, title, sub, who, form, _, quiet, number, show, year, minutes, url, src, group, chapter, there, lead, pic = r
     offers = [{"type": "episode_audio", "minutes": minutes, "url": url, "part": ""}] + ([{"type": "episode_audio", "minutes": chapter, "url": there, "part": "chapitre"}] if chapter else [])
     more = {"group": group} if "|" in group or group[:2] == "a:" else {}
-    return oeuvres.sheet("audio:" + ref, src, form, title, url, links, offers, sub=sub, author=who, show=show or sorties.SOURCES[src]["name"], by=sorties.SOURCES[src]["name"], year=year, minutes=minutes, lead=lead, lang="fr", first=number,
+    return oeuvres.sheet("audio:" + ref, src, form, title, url, links, offers, sub=sub, author=who, show=show or sorties.SOURCES[src]["name"], by=sorties.SOURCES[src]["name"], year=year, minutes=minutes, lead=lead, lang="fr", first=number, photo=_photo(src, who, pic),
                          names={oeuvres.flat(n): "createur" for n in who.replace(" & ", ", ").split(", ") if n}, quiet=bool(quiet), tkey=oeuvres.identity("livre" if form == "audio" else "audio", title, who), **more)
+
+
+def _photo(src: str, who: str, pic: int) -> dict:
+    """L'image du flux ; pour un livre audio, le portrait de son auteur."""
+    images = _kept.setdefault("images", rayons.read("ecoute.json").get("images") or [])
+    return photos.of_source(src, images[pic - 1]) if 0 < pic <= len(images) else photos.portrait(photos.names(who)[:1])
 
 
 def load(db=None) -> dict:

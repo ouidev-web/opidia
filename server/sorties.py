@@ -10,7 +10,8 @@ limite posée par la personne écarte ce qu'on ne peut pas vérifier.
 
 Une fiche retirée de l'agenda n'est plus proposée. Une fiche que l'agenda n'a pas confirmée depuis STALE jours non plus.
 
-Rien ici ne parle de personne : ce catalogue est le même pour tous. Aucune image n'est prise : leurs droits ne sont pas les nôtres.
+Rien ici ne parle de personne : ce catalogue est le même pour tous. La photo d'une fiche n'est pas copiée : on
+garde son adresse et son crédit, que l'agenda publie avec elle.
 """
 from __future__ import annotations
 
@@ -35,28 +36,28 @@ from .db import now
 
 # Les droits de chaque source. Un droit absent coupe l'usage : c'est lu par le code (allowed), pas seulement écrit ici.
 #   reuse    montrer la fiche ; cache : en garder une copie ; outside : l'envoyer à un service d'intelligence artificielle ;
-#   training s'en servir pour un modèle commun ; media : montrer ses images
+#   training s'en servir pour un modèle commun ; media : montrer l'image qu'elle publie avec la fiche, depuis son adresse, avec son origine (photos.py)
 SOURCES = {
     "paris": {"name": "Que faire à Paris ?", "by": "Ville de Paris", "url": "https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/", "licence": "ODbL",
-              "reuse": True, "cache": True, "outside": True, "training": True, "media": False, "reviewed": "2026-12-30"},
+              "reuse": True, "cache": True, "outside": True, "training": True, "media": True, "reviewed": "2026-12-30"},
     "librivox": {"name": "LibriVox", "by": "LibriVox", "url": "https://librivox.org/", "licence": "domaine public",
                  "reuse": True, "cache": True, "outside": True, "training": True, "media": False, "reviewed": "2026-12-30", "audio": True},
     "messeances": {"name": "MesSeances", "by": "MesSeances", "url": "https://messeances.fr/", "licence": "API ouverte, source à citer, horaires gratuits",
                    "reuse": True, "cache": True, "outside": False, "training": False, "media": False, "reviewed": "2026-12-30"},
     "wikidata": {"name": "Wikidata", "by": "Wikimedia", "url": "https://www.wikidata.org/", "licence": "CC0",
                  "reuse": True, "cache": True, "outside": True, "training": True, "media": False, "reviewed": "2026-12-30"},
-    "arte": {"name": "ARTE", "by": "ARTE", "url": "https://www.arte.tv/fr/", "licence": "titre, durée, dates et lien vers la page officielle",
-             "reuse": True, "cache": True, "outside": False, "training": False, "media": False, "reviewed": "2026-12-30"},
+    "arte": {"name": "ARTE", "by": "ARTE", "url": "https://www.arte.tv/fr/", "licence": "titre, durée, dates, image et lien vers la page officielle",
+             "reuse": True, "cache": True, "outside": False, "training": False, "media": True, "reviewed": "2026-12-30"},
     "bibliotheques": {"name": "Bibliothèques de prêt de la Ville de Paris", "by": "Ville de Paris", "url": "https://opendata.paris.fr/explore/dataset/tous-les-documents-des-bibliotheques-de-pret/", "licence": "ODbL",
                       "reuse": True, "cache": True, "outside": True, "training": True, "media": False, "reviewed": "2026-12-30"},
-    # À écouter : des flux ouverts à toute application de podcast. On en garde des faits et un lien ; ni son, ni image, ni résumé, et rien n'en part vers une IA.
-    **{key: {"name": name, "by": name, "url": url, "licence": "titre, durée, date et lien vers l'éditeur", "reuse": True, "cache": True, "outside": False, "training": False, "media": False, "reviewed": "2026-12-30", "audio": True} for key, name, url in (
+    # À écouter : des flux ouverts à toute application de podcast. On en garde des faits, un lien et l'adresse de l'image ; ni son, ni résumé, et rien n'en part vers une IA.
+    **{key: {"name": name, "by": name, "url": url, "licence": "titre, durée, date, image et lien vers l'éditeur", "reuse": True, "cache": True, "outside": False, "training": False, "media": True, "reviewed": "2026-12-30", "audio": True} for key, name, url in (
         ("college", "Collège de France", "https://www.college-de-france.fr/fr/podcasts"), ("bnf", "BnF", "https://www.bnf.fr/"), ("bpi", "Bpi", "https://balises.bpi.fr/"), ("pompidou", "Centre Pompidou", "https://www.centrepompidou.fr/fr/podcast"),
         ("museum", "Muséum national d'Histoire naturelle", "https://www.mnhn.fr/"), ("cnrs", "CNRS", "https://www.cnrs.fr/"), ("parismusees", "Paris Musées", "https://www.parismusees.paris.fr/"),
         ("philharmonie", "Philharmonie de Paris", "https://philharmoniedeparis.fr/"), ("cinematheque", "Cinémathèque française", "https://www.cinematheque.fr/"), ("arteradio", "ARTE Radio", "https://www.arteradio.com/"))},
 }
 API = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/"
-CODE = 5                # à augmenter quand la lecture d'une fiche change : elles sont toutes relues
+CODE = 6                # à augmenter quand la lecture d'une fiche change : elles sont toutes relues
 EVERY = 6 * 3600        # l'agenda est relu toutes les six heures
 AGAIN = 30              # jours : une fiche inchangée est relue quand même, pour ses prochaines séances
 STALE = 7               # jours sans confirmation de l'agenda : la fiche n'est plus proposée
@@ -282,6 +283,12 @@ def short(text: str, most: int = 260) -> str:
 _NO_NAME = re.compile(r"^(?:lieu d[eu] r(?:dv|endez)|acc[eè]s pour)", re.I)            # une consigne écrite à la place du nom du lieu : la rue suffit
 
 
+def picture(row: dict) -> dict:
+    """La photo d'une fiche : son adresse et son crédit, tels que l'agenda les donne."""
+    url = _web(row.get("cover_url"))
+    return {"cover": {"url": url, "credit": plain(row.get("cover_credit"))[:90]}} if url.startswith("https://") else {}
+
+
 def read(row: dict, reader: reperes.Reader, first: datetime.date) -> dict:
     """Une fiche de l'agenda, réduite à ce que MyIA utilise."""
     title, lead, text = plain(row.get("title"))[:200], plain(row.get("lead_text")), plain(row.get("description"))
@@ -302,7 +309,7 @@ def read(row: dict, reader: reperes.Reader, first: datetime.date) -> dict:
         "links": reader.read({"title": title, "lead": lead, "text": text, "tags": tags, "shape": form, "home": row.get("address_name")}),
         "tkey": title_key(title), "lkey": _id(reperes.key(lead)) if len(reperes.key(lead)) > 40 else "",
         "text": _id("\n".join((title, lead, text, ";".join(tags)))),        # l'empreinte du texte utile : un prix ou un horaire changé n'y touche pas
-        "updated": row.get("updated_at") or "", "v": version(),
+        "updated": row.get("updated_at") or "", "v": version(), **picture(row),
     }
     if _OFF.search(title):
         offer["off"] = "annulee"

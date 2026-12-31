@@ -3,7 +3,7 @@ relit ces pages lui-même, une à la fois (server/ecrans.py).
 
     python3 tools/arte.py DOSSIER     garde dans ce dossier ce qui a été lu ; relancé le même jour, il reprend où il en était
 
-ARTE demande 42 secondes entre deux pages : compter une demi-heure. On n'en garde que des faits : le titre, la durée, les dates, le lien.
+ARTE demande 42 secondes entre deux pages : compter une demi-heure. On n'en garde que des faits : le titre, la durée, les dates, le lien. L'adresse de l'image vient plus tard, quand le serveur relit la page (ecrans.py).
 """
 import json
 import os

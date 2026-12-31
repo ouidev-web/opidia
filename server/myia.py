@@ -16,10 +16,11 @@ CE QUE MYIA N'ÉCRIT JAMAIS. Une note, un ▲, un commentaire. Rien de ce qui se
 Charte : « MyIA ne donnera jamais une note à votre place. »
 
 OÙ VIT LA SÉANCE. Dans le navigateur. Il renvoie à chaque demande les gestes de la séance, et le serveur refait tout le calcul : il n'en garde rien. Deux fois
-le même geste (un réseau lent) n'en font qu'un. « Annuler » retire le geste de la liste.
+le même geste (un réseau lent) n'en font qu'un. « Annuler » retire le geste de la liste. Les premières cartes notées (depart.py) vivent aussi dans le navigateur :
+elles y restent d'un jour à l'autre, jusqu'à « Tout effacer ».
 
 CE QUE LA BASE GARDE
-  myia_offers, myia_seances, myia_films, myia_state, myia_edges, myia_vectors, myia_models   les catalogues, l'état des relectures, ce que l'IA a lu dans les
+  myia_offers, myia_seances, myia_films, myia_photos, myia_state, myia_edges, myia_vectors, myia_models   les catalogues, l'état des relectures, ce que l'IA a lu dans les
            fiches de l'agenda, les associations. Rien n'y parle de quelqu'un
   myia_memory   pour un membre qui a allumé un accord ou changé un réglage : ses accords et leur date, son réglage, les pages notées qu'il a voulu garder
            entières, et, s'il l'a demandé, ce que MyIA doit retenir. Ni les demandes, ni les idées reçues, ni les limites, ni l'âge d'un enfant. Tout éteindre efface la ligne
@@ -33,13 +34,14 @@ import os
 import re
 from collections import Counter
 
-from . import affinites, cinema, conseil, ecoute, ecrans, livres, myia_ia, oeuvres, offres, rayons, reperes, sorties, themes, une
+from . import affinites, cinema, conseil, depart, ecoute, ecrans, livres, myia_ia, oeuvres, offres, photos, rayons, reperes, sorties, themes, une
 from .db import ApiError, hit, iso, now
 from .priorites import THEMES
 
 MAY = ("notes", "news", "memory", "common")
 NOTES = NEWS = 12               # notes et ▲ lus au plus
 KEPT = 200                      # ce qu'une mémoire peut retenir, au plus
+REFS = 36                       # références notées dans MyIA que le navigateur peut renvoyer : trois séries de cartes, et celles de la séance
 DOORS = ("sortir", "cinema", "maison", "lire", "ecouter")
 FORMATS = {**sorties.FORMATS, **cinema.FORMATS, **ecrans.FORMATS, **livres.FORMATS, **ecoute.FORMATS}
 KINDS = {"cinema": {k: (k,) for k in cinema.FORMATS}, "maison": ecrans.KINDS, "lire": livres.KINDS, "ecouter": ecoute.KINDS}          # ce que chaque porte propose de choisir
@@ -149,7 +151,7 @@ def session(data) -> dict:
     if not isinstance(sides, dict) or len(sides) > 12 or any(not QID.fullmatch(str(k)) or v not in ("oeuvre", "histoire", "deux") for k, v in sides.items()):
         _bad("sides")
     return {"seed": seed, "acts": list({a["id"]: a for a in map(_act, _list(data.get("acts"), 80, "acts"))}.values()), "wants": _aspects(data.get("wants"), 6, "wants"),
-            "seeks": _aspects(data.get("seeks"), 5, "seeks"), "refs": [_ref(x) for x in _list(data.get("refs"), 12, "refs")], "shown": _texts(data.get("shown"), 300, CARD, "shown"),
+            "seeks": _aspects(data.get("seeks"), 5, "seeks"), "refs": [_ref(x) for x in _list(data.get("refs"), REFS, "refs")], "shown": _texts(data.get("shown"), 300, CARD, "shown"),
             "asked": _aspects(data.get("asked"), 20, "asked"), "gone": _texts(data.get("gone"), 200, re.compile(r"[0-9a-f]{12}|Q\d{1,12}"), "gone"), "off": _texts(data.get("off"), 40, re.compile(r"[a-z]{4,6}:[\w:' .-]{1,95}"), "off"), "cards": cards, "sides": sides}
 
 
@@ -499,6 +501,7 @@ def view(desk, card: dict, labels: dict, lang: str) -> dict:
     else:
         out.update({k: o.get(k) or empty for k, empty in (("sub", ""), ("author", ""), ("show", ""), ("minutes", 0), ("year", 0), ("pages", 0), ("other", ""), ("whole", 0), ("episode", 0), ("episodes", 0), ("rating", 0), ("series", ""), ("lang", ""), ("q", ""))},
                    k=o["tkey"], **offres.view(o, desk.ask, desk.moment))
+    out["photo"] = photos.of_outing(o) if when else o.get("photo") or {}
     if card.get("lead"):
         out["lead_by"] = {"from": [labels.get(x) or _label(x, None, lang) or x for x in card["lead"]["from"]], "to": labels.get(card["lead"]["to"]) or _label(card["lead"]["to"], None, lang)}
     return out
@@ -613,6 +616,15 @@ def index(r) -> dict:
     return {"rows": _index["rows"]}
 
 
+def cards(r) -> dict:
+    """Les premières cartes à noter. Le navigateur dit celles qu'il a déjà montrées ; le serveur ne garde ni cette liste, ni les réponses."""
+    _calm(r, "cards", 20, 60)
+    data = r.json()
+    if not isinstance(data.get("seed"), str) or not re.fullmatch(r"[a-z0-9]{8,40}", data["seed"]):
+        _bad("seed")
+    return {"cards": depart.cards(r.db, r.lang, data["seed"], _texts(data.get("seen"), 200, QID, "seen"))}
+
+
 def recommend(r) -> dict:
     """Jusqu'à trois idées. Rien n'est écrit qui parle de la personne."""
     _calm(r, "ask", 60, 60)
@@ -703,6 +715,7 @@ ROUTES = tuple((method, pattern, who, _when(is_on if function is about else is_o
     ("GET", r"/api/myia/preferences", 1, preferences),
     ("PUT", r"/api/myia/preferences", 1, set_preferences),
     ("DELETE", r"/api/myia/preferences", 1, clear),
+    ("POST", r"/api/myia/cards", 1, cards),
     ("POST", r"/api/myia/recommend", 1, recommend),
     ("POST", r"/api/myia/feedback", 1, feedback),
     ("POST", r"/api/myia/count", 1, count),

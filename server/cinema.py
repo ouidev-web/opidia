@@ -5,7 +5,7 @@ Un film est une fiche, quel que soit le nombre de ses séances : projeté 176 fo
 nulle part dans le classement.
 
 Les goûts d'un film viennent de Wikidata, par son numéro : ses genres, qui l'a réalisé, qui y joue, le livre dont il est tiré. On demande une fois par film.
-Les affiches et les résumés ne sont pas repris : leurs droits ne sont pas les nôtres.
+Les affiches et les résumés ne sont pas repris : leurs droits ne sont pas les nôtres. L'image d'un film vient de Wikimedia Commons (photos.py).
 
 Ce qui n'est pas dit reste inconnu : ni prix, ni places restantes. Un lien de réservation ne prouve pas qu'il reste une place.
 MesSeances donne les heures en temps universel : elles sont converties ici, une fois.
@@ -25,7 +25,7 @@ from collections import Counter
 
 from pymongo import ReplaceOne
 
-from . import oeuvres, reperes, sorties, wiki
+from . import oeuvres, photos, reperes, sorties, wiki
 from .db import now
 
 API = "https://messeances.fr/api/v1/"
@@ -161,6 +161,13 @@ def know(db, seconds: float = 6.0) -> int:
                 by.setdefault(facts["tmdb"], facts)
         db.myia_films.bulk_write([ReplaceOne({"_id": "tmdb:" + i}, {"q": by.get(i, {}).get("id") or "", "facts": by.get(i) or {}, "at": t}, upsert=True) for i in lot])
         db.myia_state.update_one({"_id": "cinema"}, {"$inc": {"turn": 1}})
+    if not todo:                                             # tous les films sont reconnus : au tour de leurs photos
+        before = db.myia_photos.estimated_document_count()
+        films = [r["facts"] for r in db.myia_films.find({"_id": {"$in": ["tmdb:" + i for i in ids]}, "q": {"$ne": ""}}, {"facts": 1})]
+        left = photos.learn(db, films, seconds - (time.monotonic() - begun))
+        if db.myia_photos.estimated_document_count() != before:
+            db.myia_state.update_one({"_id": "cinema"}, {"$inc": {"turn": 1}})
+        return left
     return len(todo)
 
 
@@ -221,12 +228,12 @@ def load(db) -> dict:
         if _kept["turn"] != turn:
             rows = [r for r in db.myia_seances.find({"_id": {"$gte": sorties.today().isoformat()}, "at": {"$gte": now() - datetime.timedelta(hours=STALE)}}).sort("_id", 1)]
             facts = {r["_id"][5:]: r for r in db.myia_films.find({}, {"q": 1, "facts": 1})}
-            _kept.update(turn=turn, at=min((r["at"] for r in rows), default=None), days=[r["_id"] for r in rows], offers=_films(rows, facts),
+            _kept.update(turn=turn, at=min((r["at"] for r in rows), default=None), days=[r["_id"] for r in rows], offers=_films(rows, facts, photos.known(db)),
                          seances=sum(len(f["seances"]) for r in rows[:1] for f in r["films"]), rooms=len({room for r in rows[:1] for f in r["films"] for room in [s[3] for s in f["seances"]]}))
         return {"offers": _kept["offers"], "at": _kept["at"], "n": len(_kept["offers"]), "left": 0, "days": _kept["days"], "seances": _kept["seances"], "rooms": _kept["rooms"]}
 
 
-def _films(rows: list, facts: dict) -> list:
+def _films(rows: list, facts: dict, pictures: dict) -> list:
     """Une fiche par film, avec ses séances de tous les jours gardés. Le même film sous deux numéros (une version longue, une avant-première) n'en fait qu'une."""
     films = {}
     for r in rows:
@@ -236,7 +243,7 @@ def _films(rows: list, facts: dict) -> list:
             mine = films.setdefault(tkey, {"film": f, "facts": known.get("facts") or {}, "shows": {}})
             spots = mine["shows"].setdefault(r["_id"], [])
             spots += [(s[0], s[1], s[2], tuple(r["rooms"][s[3]]), s[4], s[5]) for s in f["seances"]]
-    out = [_sheet(key, x["film"], x["facts"], x["shows"]) for key, x in films.items()]
+    out = [{**_sheet(key, x["film"], x["facts"], x["shows"]), "photo": photos.of_facts(x["facts"], pictures, x["film"]["real"])} for key, x in films.items()]
     rare = oeuvres.rarity(Counter(to for o in out for to in o["near"]), len(out))
     return [{**o, "rare": rare} for o in out]
 

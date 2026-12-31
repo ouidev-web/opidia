@@ -6,6 +6,8 @@
    CE QUI RESTE SUR L'APPAREIL. La séance (les gestes, les envies, les références choisies, un sujet cherché) vit dans cet onglet et part avec lui (T). La
    demande (jour, prix, durée, quartier), les budgets et les idées gardées restent dans ce navigateur, pour ce compte (D), et s'effacent à la déconnexion.
    À chaque demande, le serveur reçoit la séance, répond, et n'en garde rien.
+   LES PREMIÈRES CARTES (server/depart.py) se notent une fois, à la première ouverture, avec la carte et le geste de « Noter ». Leurs réponses (D.first) restent aussi
+   dans ce navigateur et partent avec chaque demande, comme des références choisies.
    Un texte collé depuis un autre assistant n'est jamais envoyé : il est lu ici, comme du simple texte, et les noms sont cherchés dans un index déjà sur
    l'appareil. Seuls partent les numéros des pages que la personne a confirmées.
    Rien de ce qu'on fait ici n'est une note d'Opidia. */
@@ -49,6 +51,9 @@
     service: ["MyIA ne sait pas encore vérifier les abonnements ni les locations. Voici ce qui est gratuit, et vérifié.", 'MyAI cannot check subscriptions or rentals yet. Here is what is free, and checked.'], service_go: ['Voir aussi des titres à vérifier', 'Also see titles to check'],
     x_prix: ["Jusqu'à {0} €", 'Up to €{0}'], x_loin: ["Jusqu'à {0} km", 'Up to {0} km'], x_jour: ['Un autre jour', 'Another day'], x_heure: ['À toute heure', 'At any time'], x_reservation: ['Avec réservation', 'With booking'], x_duree: ["Jusqu'à {0}", 'Up to {0}'], x_version: ['VO ou VF', 'Any version'], x_service: ['Même à vérifier', 'Even to be checked'], x_format: ['Tous formats', 'Any format'], x_envies: ['Sans mes envies', 'Without my wishes'], ideas_1: ['{0} idée', '{0} idea'], ideas_n: ['{0} idées', '{0} ideas'],
     hint: ["Moins de « {0} » aujourd'hui ?", 'Less “{0}” today?'], q_taste: ['{0}, ça vous dit ?', '{0}, does that appeal?'], q_side: ["{0} : l'œuvre, l'histoire, ou les deux ?", '{0}: the work, the story, or both?'], side_oeuvre: ["L'œuvre", 'The work'], side_histoire: ["L'histoire", 'The story'], side_deux: ['Les deux', 'Both'], not_today: ["Pas aujourd'hui", 'Not today'],
+    d_t: ["Vos goûts d'abord", 'Your tastes first'], d_i: ["Notez ce que vous connaissez, comme dans « Noter ». MyIA part de là pour ses premières idées.", 'Rate what you know, as in “Rate”. MyAI starts from there for its first ideas.'], d_j: ["Ces réponses servent à MyIA seulement. Elles ne comptent pas dans les résultats d'Opidia.", 'These answers are for MyAI only. They do not count in the Opidia results.'], d_k: ["Elles restent dans ce navigateur, qui les envoie avec chaque demande. Le serveur ne les garde pas. Elles s'effacent à la déconnexion, ou avec « Tout effacer ».", 'They stay in this browser, which sends them with each request. The server does not keep them. They are erased when you sign out, or with “Erase everything”.'],
+    d_end: ['Terminer', 'Finish'], d_ok: ["C'est noté. MyIA part de là.", 'Got it. MyAI starts from there.'], set_first: ['Mes premières cartes', 'My first cards'], d_n: ['{0} réponses servent à MyIA.', '{0} answers are used by MyAI.'], d_1: ['1 réponse sert à MyIA.', '1 answer is used by MyAI.'], d_0: ["Aucune réponse pour l'instant.", 'No answers yet.'], d_more: ["Noter d'autres cartes", 'Rate more cards'],
+    ph: ['Photo : {0}', 'Photo: {0}'], ph_who: ['Sur la photo : {0}', 'In the photo: {0}'],
     wishes: ['Envies du moment', 'Wishes for now'], twelve: ['Douze références', 'Twelve references'], twelve_i: ["Choisissez-en jusqu'à trois, ou aucune. Un simple choix est une envie pour cette fois. Vous pouvez préciser avec −10, −3, 0, +3 ou +10.", 'Choose up to three, or none. A simple choice is a wish for this time. You can be more precise with −10, −3, 0, +3 or +10.'], private_i: ["Rien n'est ajouté à vos notes ni aux résultats d'Opidia. Ces choix restent dans cet onglet.", 'Nothing is added to your ratings or to the Opidia results. These choices stay in this tab.'], three_max: ['Trois références au plus.', 'Three references at most.'], six_max: ['Six envies au plus.', 'Six wishes at most.'],
     find: ['Nom, œuvre ou genre', 'Name, work or genre'], find_none: ['Rien trouvé.', 'Nothing found.'], precise: ['Préciser', 'Be precise'], dunno: ['Je ne connais pas', 'I do not know it'], only_wish: ['Juste une envie', 'Just a wish'],
     imp: ['Retrouver mes goûts avec mon IA', 'Find my tastes with my AI'], imp_1: ['Copiez cette demande et donnez-la à votre assistant habituel.', 'Copy this request and give it to your usual assistant.'], imp_copy: ['Copier la demande', 'Copy the request'], imp_read: ['Lire la demande', 'Read the request'], imp_ok: ['Demande copiée', 'Request copied'], imp_2: ['Collez sa réponse.', 'Paste its answer.'], imp_3: ['Votre texte reste sur cet appareil. Seuls vos choix sont envoyés.', 'Your text stays on this device. Only your choices are sent.'], imp_go: ['Relire', 'Review'], imp_0: ['Aucune référence reconnue. Vous pouvez continuer sans, ou chercher un nom.', 'No reference recognised. You can go on without it, or search a name.'], imp_t: ['Relisez et choisissez', 'Review and choose'], imp_s: ["Rien n'est retenu sans votre choix.", 'Nothing is kept without your choice.'],
@@ -85,13 +90,13 @@
     sortir: { when: 'week', day: '', cap: null, part: '', near: 0, km: 2, age: null, pmr: false, lsf: false, nobook: false, before: null }, cinema: { when: 'today', day: '', version: '', part: '', near: 0, km: 2, before: null, form: '' },
     maison: { minutes: null, where: '', form: '' }, lire: { form: '' }, ecouter: { form: '', minutes: null }
   };
-  var SHAPE = 3;          /* la forme de la séance : à changer avec celle des cartes, pour qu'un onglet resté ouvert reparte proprement */
-  var MAX_TEXT = 4000, MAX_REFS = 5, PICKS = 3, WANTS = 6, KEEP = 30, SHOW = 4;
+  var SHAPE = 4;          /* la forme de la séance : à changer avec celle des cartes, pour qu'un onglet resté ouvert reparte proprement */
+  var MAX_TEXT = 4000, MAX_REFS = 5, PICKS = 3, WANTS = 6, KEEP = 30, SHOW = 4, FIRST = 24;          /* FIRST : les premières cartes notées qui comptent, les dernières d'abord */
 
   /* kit : les outils de l'app (app.js), pour garder partout les mêmes boutons, les mêmes fenêtres et le même serveur */
   window.OpidiaMyIA = function (kit) {
     var A = null, P = null, X = null, IDX = null;          /* ce que tout le monde lit, mes accords, la dernière réponse, l'index des noms */
-    var D = {}, T = {}, turn = 0, round = 0, waiting = false, sheet = null, IMP = null, FOUND = [], asking = null;
+    var D = {}, T = {}, turn = 0, round = 0, waiting = false, sheet = null, IMP = null, FOUND = [], asking = null, C = null, SHOWN = {};          /* C : les premières cartes à noter. SHOWN : la forme des images déjà vues, ou « bad » */
     var $ = function (id) { return document.getElementById(id); }, esc = kit.esc;
 
     function t(key) {
@@ -119,7 +124,7 @@
       var had = D.ask || {};
       D.ask = {}; DOORS.forEach(function (d) { D.ask[d] = Object.assign({}, ASK[d], had[d]); if (D.ask[d].day && D.ask[d].day < paris(0)) { D.ask[d].day = ''; D.ask[d].when = ASK[d].when; } });
       D.ready = D.ready && typeof D.ready === 'object' ? D.ready : {}; D.look = D.look === 'maison' ? 'maison' : 'cinema';
-      D.budget = Object.assign({ out: null, week: null, month: null }, D.budget); D.spent = D.spent || []; D.kept = D.kept || [];
+      D.budget = Object.assign({ out: null, week: null, month: null }, D.budget); D.spent = D.spent || []; D.kept = D.kept || []; D.first = D.first || [];
       if (T.on !== paris(0) || T.shape !== SHAPE) {          /* un nouveau jour, ou un écran mis à jour : une nouvelle séance */
         T = { on: paris(0), shape: SHAPE, door: '', refs: [], seeks: [], sides: {}, off: [], hush: [], gone: [], names: T.names || {} };
         DOORS.forEach(function (d) { T[d] = fresh(); });
@@ -129,7 +134,7 @@
       D.kept = D.kept.slice(-KEEP); D.spent = D.spent.filter(function (x) { return x[0] >= paris(-40); });
       try { localStorage.setItem(key('moi'), JSON.stringify(D)); sessionStorage.setItem(key('seance'), JSON.stringify(T)); } catch (err) {}
     }
-    function forget() { try { localStorage.removeItem(key('moi')); sessionStorage.removeItem(key('seance')); } catch (err) {} D = {}; T = {}; X = P = null; }
+    function forget() { try { localStorage.removeItem(key('moi')); sessionStorage.removeItem(key('seance')); } catch (err) {} D = {}; T = {}; X = P = C = null; }
     function now() { return T[T.door]; }
     function tab() { return T.door === 'cinema' || T.door === 'maison' ? 'regarder' : T.door; }
 
@@ -194,8 +199,11 @@
     function name(id) { return T.names[id] || (A.tastes[id] || {}).label || (id.slice(0, 2) === 'f:' && A.forms[id.slice(2)]) || id; }
     function body(extra) {
       var s = now();
-      return Object.assign({ door: T.door, ask: limits(), close: !!s.close, s: { seed: s.seed, gone: T.gone, acts: s.acts, wants: s.wants, seeks: T.seeks, refs: T.refs, shown: s.shown, asked: s.asked.slice(-20), off: T.off.slice(-40), sides: T.sides,
+      return Object.assign({ door: T.door, ask: limits(), close: !!s.close, s: { seed: s.seed, gone: T.gone, acts: s.acts, wants: s.wants, seeks: T.seeks, refs: firsts().concat(T.refs), shown: s.shown, asked: s.asked.slice(-20), off: T.off.slice(-40), sides: T.sides,
         cards: s.cards.map(function (c) { return c && { id: c.id, role: c.role }; }) } }, extra);
+    }
+    function firsts() {          /* les premières cartes notées : ce qu'on précise ensuite sur la même page passe devant */
+      return D.first.filter(function (x) { return x.v && !T.refs.some(function (r) { return r.id === x.id; }); }).slice(-FIRST).map(function (x) { return { id: x.id, v: x.v }; });
     }
     function ask(extra) {          /* une demande à la fois : une réponse en retard est ignorée */
       var s = now(), mine = ++turn, move = extra && (extra.act || extra.undo);
@@ -238,16 +246,18 @@
         A = d[0]; P = d[1]; A.lang = lang; named(P.known); open();
         if (arg === 'reglages') return '<div id="ia-set">' + settings() + '</div>';
         X = null;
+        if (!T.door && !D.begun) return cards().then(function () { return shell(page()); });
         if (!T.door || !D.ready[T.door]) return shell(page());
         return (now().cards.length ? Promise.resolve() : ask().then(function () {}, function (err) { if (!A.n && T.door === 'sortir') return; throw err; })).then(function () { return shell(page()); });
       });
     }
-    function page() { return !T.door ? start() : D.ready[T.door] ? ideas() : first(); }
+    function page() { return !T.door ? (C ? rating() : start()) : D.ready[T.door] ? ideas() : first(); }
     function shell(html) { return '<h1 class="sr" tabindex="-1">' + t('title') + '</h1><div class="ia" id="ia">' + html + '</div>'; }
     function draw() { var box = $('ia'); if (!box) return; box.innerHTML = page(); if (T.door) now().cards.forEach(function (c) { if (c) c.fresh = false; }); if (waiting) box.setAttribute('aria-busy', 'true'); else box.removeAttribute('aria-busy'); }
     /* Après l'affichage : le catalogue de cette porte se relit s'il est temps. Personne n'attend. Si l'écran n'a aucune idée (toute première lecture, porte restée
        longtemps sans visite), on redemande dès que des fiches arrivent, sans attendre la fin. Une bibliothèque ne se relit pas ; ARTE donne une page à la fois. */
     function after() {
+      if (C) { kit.deck.fit(); kit.deck.load(C[1]); }
       if (T.focus && $('ia-words')) { T.focus = false; save(); setTimeout(function () { var box = $('ia-words'); if (box) box.focus({ preventScroll: true }); }, 60); }
       if (!$('ia') || !T.door || !D.ready[T.door]) return;
       if (!X && now().cards.length) ask().catch(function () {});          /* des idées gardées par l'onglet : on revérifie qu'elles tiennent toujours */
@@ -264,6 +274,31 @@
           if (door === 'sortir' && !A.n) kit.api('GET', 'myia').then(function (x) { if (!$('ia')) return; if (x.n) { x.lang = A.lang; A = x; } else A.down = true; if (!waiting) draw(); }, function () {});          /* la toute première lecture est finie, ou l'agenda n'a pas répondu */
         }, function () {});
       })(0);
+    }
+
+    /* ---------------------------------------------------------- les premières cartes */
+    function cards() {          /* une série : la même tant qu'elle n'est pas finie. Sans réponse du serveur, MyIA s'ouvre sans elles */
+      D.deck = D.deck || { seed: token(), from: D.first.length };
+      return kit.api('POST', 'myia/cards', { seed: D.deck.seed, seen: D.first.slice(0, D.deck.from).map(function (x) { return x.id; }).slice(-200) }).then(function (d) {
+        D.deck.n = d.cards.length;
+        C = d.cards.filter(function (x) { return !D.first.some(function (y) { return y.id === x.id; }); });
+        if (!C.length) C = null;
+        save();
+      }, function () { C = null; });
+    }
+    function rating() {
+      var n = D.deck.n, at = n - C.length + 1;
+      return '<div class="ia-top"><h2 class="ia-t">' + t('d_t') + '</h2><span class="ia-at">' + kit.num(at) + ' / ' + kit.num(n) + '</span></div><div id="deck">' + kit.deck.card(C[0], at > 1, kit.tip('ia-first', t('d_t'), kit.points([t('d_i'), t('d_j'), t('d_k')])), t('d_end')) + '</div>';
+    }
+    function dealt() { draw(); if (C) { kit.deck.fit(); kit.deck.load(C[1]); } }
+    function begin() { C = null; D.begun = true; delete D.deck; save(); draw(); window.scrollTo(0, 0); if (firsts().length) kit.toast(t('d_ok')); }
+    function rate(lv) {
+      var x = C && C[0];
+      if (x) kit.deck.out(lv, function () {
+        if (!C || C[0] !== x) return;
+        T.names[x.id] = x.title; D.first = D.first.concat([{ id: x.id, v: lv === 'none' ? null : VAL[lv] }]).slice(-200);
+        C.shift(); if (!C.length) begin(); else { save(); dealt(); }
+      });
     }
 
     /* ---------------------------------------------------------- les portes et leurs questions */
@@ -428,9 +463,27 @@
     function factList(rows) { return '<ul class="ia-facts2">' + rows.filter(function (x) { return x[1]; }).map(function (x) { return '<li>' + ico(x[0]) + '<span>' + x[1] + '</span></li>'; }).join('') + '</ul>'; }
     function card(c, i) {
       var held = isHeld(c), by = c.k && byline(c), lead = c.k ? upper(c.sub) : c.lead;
-      return '<li class="ia-card' + (c.fresh ? ' new' : '') + '" tabindex="-1" data-id="' + esc(c.id) + '"><div class="ia-k"><span>' + esc(A.forms[c.form] || '') + '</span>' + btn('ia-why', i, t('why'), 'lnk') + '</div><h2 dir="auto"><button type="button" data-act="ia-why" data-v="' + i + '">' + nb(c.title) + '</button></h2>' +
+      return '<li class="ia-card' + (c.fresh ? ' new' : '') + '" tabindex="-1" data-id="' + esc(c.id) + '">' + photo(c, i) + '<h2 dir="auto"><button type="button" data-act="ia-why" data-v="' + i + '">' + nb(c.title) + '</button></h2>' +
         (lead ? '<p class="ia-lead" dir="auto">' + nb(lead) + '</p>' : '') + (by ? '<p class="ia-who">' + esc(by) + '</p>' : '') + factList(rowsOf(c)) + (c.offer && c.offer.type === 'seance' && c.count ? btn('ia-times', i, t(c.count > 1 ? 'times_n' : 'times_1', kit.num(c.count)), 'lnk ia-times-b') : '') +
         (c.role === 'moment' ? '' : '<p class="ia-why">' + ico('spark') + '<span>' + reason(c) + '</span></p>') + '<div class="ia-do">' + link(c, 'btn') + mini('ia-tempt', i, 'heart', t(held ? 'tempted' : 'tempt'), held) + mini('ia-other', i, 'swap', t('other')) + '</div></li>';
+    }
+    /* L'image d'une idée (server/photos.py). En largeur, elle remplit sa place ; en hauteur ou carrée, on la voit entière sur son propre fond flou. Sans image, ou si
+       elle ne vient pas, un fond uni avec le dessin de la porte ; pour un livre, son titre et son auteur sur une couverture unie. Le nom de la personne qu'on y voit est écrit dessous : un portrait n'est pas une affiche. */
+    function photo(c, i) {
+      var p = c.photo || {}, shape = p.url && SHOWN[p.url], none = !p.url || shape === 'bad', book = none && T.door === 'lire';
+      return '<div class="ia-ph' + (book ? ' ph-book' : none ? ' ph-no' : shape ? ' ph-on ' + shape : '') + '" style="--h:' + kit.hue(c.title) + '">' + (book ? '<span class="ia-book' + (/[^\s-]{12}/.test(c.title) ? ' ia-cut' : '') + '" lang="fr" aria-hidden="true"><b dir="auto">' + nb(c.title) + '</b><i>' + esc(c.author || '') + '</i></span>' : none ? '' : '<img class="ia-bg" src="' + esc(p.url) + '" alt="" loading="lazy" referrerpolicy="no-referrer"><img class="ia-pic" src="' + esc(p.url) + '" alt="' + esc(p.shows || '') + '" loading="lazy" referrerpolicy="no-referrer">') +
+        ico({ cinema: 'reel', maison: 'screen', lire: 'read', ecouter: 'phones', sortir: 'ticket' }[T.door]) + '<button type="button" class="ia-ph-go" data-act="ia-why" data-v="' + i + '" tabindex="-1" aria-hidden="true"></button><span class="ia-tag2">' + (T.door === 'lire' && { essai: t('kd_essai'), album: t('kd_bd') }[c.form] || esc(A.forms[c.form] || '')) + '</span>' + btn('ia-why', i, t('why'), 'ia-tag2') + (p.shows && !none ? '<span class="ia-shows">' + esc(p.shows) + '</span>' : '') + '</div>';
+    }
+    function seenPhoto(e) {
+      var img = e.target, box = img.className === 'ia-pic' && img.closest('.ia-ph'), r;
+      if (!box) return;
+      r = e.type === 'load' && img.naturalWidth > 60 ? img.naturalWidth / img.naturalHeight : 0;
+      SHOWN[img.getAttribute('src')] = r ? r > 1.2 ? 'ph-wide' : 'ph-tall' : 'bad';
+      if (r) box.classList.add('ph-on', r > 1.2 ? 'ph-wide' : 'ph-tall'); else { box.classList.add('ph-no'); box.querySelectorAll('img,.ia-shows').forEach(function (x) { x.remove(); }); }
+    }
+    function photoLine(p) {          /* d'où vient l'image : son crédit, sa page */
+      var by = p && p.url && SHOWN[p.url] !== 'bad' && [p.credit, p.by].filter(Boolean).join(', ');
+      return !by ? '' : '<p class="mut small">' + (p.shows ? esc(t('ph_who', p.shows)) + '. ' : '') + t('ph', p.page ? '<a href="' + esc(p.page) + '" target="_blank" rel="noopener noreferrer">' + esc(by) + '</a>' : esc(by)) + '</p>';
     }
     /* Sous une carte, après un geste : une ligne facultative, qui disparaît au geste suivant */
     function bar(b) {
@@ -459,13 +512,13 @@
       var list = D.kept.filter(function (x) { return !x.said && (!x.day || x.day >= paris(0)); }).slice().reverse(), some = T.all ? list : list.slice(0, SHOW);
       return list.length ? '<h2 class="h">' + t('list_t') + '</h2><ul class="ia-kept">' + some.map(function (k) {
         var gone = k.until && k.until < paris(0), small = k.day ? dayName(k.day) + (k.start ? ', ' + hour(k.start) : '') + (k.place ? ', ' + esc(k.place) : '') : gone ? t('over', esc(k.by)) : [esc(k.author), k.until ? t('until', dateName(k.until)) : ''].filter(Boolean).join(' · ');
-        return '<li><a href="' + esc(gone ? sought(k) : k.link || k.url) + '" target="_blank" rel="noopener noreferrer" data-act="ia-open" data-v="' + k.door + '"><b>' + nb(k.title) + '</b><small>' + small + '</small></a>' + (k.day > paris(0) ? btn('ia-send', k.id, ico('send') + t('share_s'), 'btn quiet', ' aria-label="' + esc(t('share')) + '"') : btn('ia-went', k.id, t('did_' + (k.door || 'sortir')), 'btn quiet')) + btn('ia-drop', k.id, ico('x'), 'ia-x', ' aria-label="' + esc(t('remove', k.title)) + '"') + '</li>';
+        return '<li><a href="' + esc(gone ? sought(k) : k.link || k.url) + '" target="_blank" rel="noopener noreferrer" data-act="ia-open" data-v="' + k.door + '">' + kit.thumb({ image: k.photo && SHOWN[k.photo] !== 'bad' ? k.photo : '', title: k.title }) + '<span><b>' + nb(k.title) + '</b><small>' + small + '</small></span></a>' + (k.day > paris(0) ? btn('ia-send', k.id, ico('send') + t('share_s'), 'btn quiet', ' aria-label="' + esc(t('share')) + '"') : btn('ia-went', k.id, t('did_' + (k.door || 'sortir')), 'btn quiet')) + btn('ia-drop', k.id, ico('x'), 'ia-x', ' aria-label="' + esc(t('remove', k.title)) + '"') + '</li>';
       }).join('') + '</ul>' + (some.length < list.length ? btn('ia-all', '', t('list_all', list.length), 'lnk') : '') : '';
     }
     function hold(c) {
       var o = c.offer || {}, out = !c.k;
       if (isHeld(c)) return;
-      D.kept.push({ id: c.id, door: T.door, title: c.title, day: out ? c.when.day : o.day || '', start: o.start || 0, place: out ? c.place.name || c.place.street : o.room || '', author: c.author || c.show || '', by: o.by || '', until: o.until ? o.until.day : '', url: c.url || main(c)[1], link: main(c)[1], price: out ? (c.price.free ? 0 : c.price.full || c.price.low || 0) : 0, aspects: c.aspects });
+      D.kept.push({ id: c.id, door: T.door, title: c.title, day: out ? c.when.day : o.day || '', start: o.start || 0, place: out ? c.place.name || c.place.street : o.room || '', author: c.author || c.show || '', by: o.by || '', until: o.until ? o.until.day : '', url: c.url || main(c)[1], link: main(c)[1], price: out ? (c.price.free ? 0 : c.price.full || c.price.low || 0) : 0, aspects: c.aspects, photo: (c.photo || {}).url || '' });
       save();
     }
     function askTried() {          /* « J'ai essayé » : cela valait-il la peine, l'aurait-on trouvée seul, ce qui a plu */
@@ -479,7 +532,7 @@
     function whySheet() {
       var c = sheet.card, out = !c.k, o = c.offer || {}, why = [], more = [], chapter = (c.others || []).filter(function (x) { return x.part === 'chapitre'; })[0], d = T.door;
       if (c.role === 'envie') c.wants.forEach(function (w) { why.push('<li><span>' + (w.by || w.how === 'adapte' ? '<b>' + esc(name(w.id)) + '</b><br>' + t('b_proche', esc(w.how === 'adapte' ? t('by_adapte') : lower(w.by))) : t('b_envie', '<b>' + esc(tie(w.how, name(w.id))) + '</b>')) + '</span></li>'); });
-      c.because.forEach(function (b) { why.push('<li><span>' + (b.kind === 'more' ? '<b>' + esc(upper(nearTo(b))) + '</b>' : t('b_' + b.kind, '<b>' + esc(tie(b.how, b.label, b.by)) + '</b>')) + (b.kind !== 'more' && b.by && b.by !== b.label ? ' <small>(' + esc(lower(b.by)) + ')</small>' : '') + '</span>' + (b.kind === 'more' ? '' : btn('ia-off', b.id, t('ignore'), 'lnk')) + '</li>'); });
+      c.because.forEach(function (b) { why.push('<li><span>' + (b.kind === 'more' ? '<b>' + esc(upper(nearTo(b))) + '</b>' : t('b_' + (b.kind === 'grid' && D.first.some(function (x) { return 'grid:' + x.id === b.id; }) ? 'note' : b.kind), '<b>' + esc(tie(b.how, b.label, b.by)) + '</b>')) + (b.kind !== 'more' && b.by && b.by !== b.label ? ' <small>(' + esc(lower(b.by)) + ')</small>' : '') + '</span>' + (b.kind === 'more' ? '' : btn('ia-off', b.id, t('ignore'), 'lnk')) + '</li>'); });
       if (c.lead_by && c.lead_by.to) why.push('<li><span>' + t('b_' + c.role, '<b>' + esc(c.lead_by.from.join(', ')) + '</b>', '<b>' + esc(c.lead_by.to) + '</b>') + ' <small>' + t('b_' + c.role + '_o') + '</small></span></li>');
       if (c.role === 'decouverte') why.push('<li><span>' + t('b_new') + '</span></li>');
       if (!why.length) why.push('<li><span>' + t('b_moment') + '</span></li>');
@@ -494,7 +547,7 @@
         return '<li><span>' + esc(upper(a.label)) + '</span>' + btn('ia-less', a.id, t('less'), 'btn quiet', ' aria-label="' + esc(t('less_of', a.label)) + '"') + btn('ia-more', a.id, t('plus'), 'btn quiet', ' aria-label="' + esc(t('more_of', a.label)) + '"') + '</li>';
       }).join('') + '</ul>' + chips([chip('ia-like', sheet.at, t('like_this')), chip('ia-w-seen', '', t({ lire: 'had_read', ecouter: 'heard' }[d] || 'seen')), out ? chip('ia-w-tried', '', t('did_' + d)) : '', out && !c.price.free ? chip('ia-w-dear', '', t('dear')) : '', d === 'sortir' || d === 'cinema' ? chip('ia-w-far', '', t('far')) : '', (out ? c.when.start : o.start) > 14 * 60 ? chip('ia-w-late', '', t('late')) : '', (d === 'maison' || d === 'ecouter') && o.minutes > 5 ? chip('ia-w-long', '', t('longer')) : ''].filter(Boolean)) +
         '<h3>' + t('sheet') + '</h3>' + (c.sub ? '<p class="ia-full" dir="auto">' + nb(upper(c.sub)) + '</p>' : '') + (c.k && byline(c) ? '<p class="ia-who">' + esc(byline(c)) + '</p>' : '') + (c.lead ? '<p class="ia-full" dir="auto">' + nb(c.lead) + '</p>' : '') + factList(more) +
-        (chapter ? '<p><a class="ia-imp" href="' + esc(chapter.url) + '" target="_blank" rel="noopener noreferrer" data-act="ia-open">' + t('chapter_go', length(chapter.minutes)) + '</a></p>' : '') + sourceLine(c.src) + '</div><div class="pop-go">' + link(c, 'btn') + btn('ia-share', sheet.at, ico('send') + t('share_s'), 'btn quiet', ' aria-label="' + t('share') + '"') + '</div>');
+        (chapter ? '<p><a class="ia-imp" href="' + esc(chapter.url) + '" target="_blank" rel="noopener noreferrer" data-act="ia-open">' + t('chapter_go', length(chapter.minutes)) + '</a></p>' : '') + sourceLine(c.src) + photoLine(c.photo) + '</div><div class="pop-go">' + link(c, 'btn') + btn('ia-share', sheet.at, ico('send') + t('share_s'), 'btn quiet', ' aria-label="' + t('share') + '"') + '</div>');
     }
     var CODES = { vost: 'VOST', vo: 'VO', fr: 'VO', vf: 'VF', vfst: 'VFST', sme: 'VF SME' };          /* comme sur la page du cinéma */
     function timesSheet() {          /* les autres séances de ce film qui conviennent à la demande, jour par jour */
@@ -626,6 +679,7 @@
       return '<a class="back" href="#reco">' + t('back') + '</a><h1 class="h" tabindex="-1">' + t('settings') + '</h1>' +
         box('read', t('set_read'), '<ul class="rules">' + ['notes', 'news', 'memory', 'common'].map(function (k) { return '<li><button type="button" role="switch" aria-checked="' + P.may[k] + '" data-act="ia-may" data-v="' + k + '"><i aria-hidden="true"></i><span><b>' + t('m_' + k) + '</b><small>' + t('m_' + k + '_s') + '</small></span><em></em></button></li>'; }).join('') + '</ul>' +
           (P.known.length ? '<div class="tip-h"><h3>' + t('set_from') + '</h3>' + (P.known.some(function (k) { return k.kind === 'note'; }) ? kit.tip('ia-hold', t('set_from'), '<p>' + t('hold_i') + '</p>') : '') + '</div><div class="chips wrap">' + P.known.map(function (k) { return k.kind === 'note' ? btn('ia-hold', k.ref, esc(k.label), '', ' aria-pressed="' + !!k.kept + '"') : '<span class="ia-f">' + esc(k.label) + '</span>'; }).join('') + '</div>' : ''), t('set_read_i') + ' ' + t('from_j')) +
+        box('first', t('set_first'), '<p class="mut small">' + (firsts().length ? many('d', firsts().length) : t('d_0')) + '</p><div class="go">' + btn('ia-again', '', t('d_more')) + '</div>', t('d_j') + '</p><p>' + t('d_k')) +
         box('model', t('set_model'), pickOne('model', t('model'), P.model, [['renforce', t('renforce')], ['temoin', t('temoin')]]) + pickOne('decouverte', t('tune_decouverte'), P.tune.decouverte, [0, 10, 20, 30].map(function (n) { return [n, kit.pct(n)]; })) + (P.model === 'temoin' ? '' : ['variete', 'gouts'].map(function (k) { return pickOne(k, t('tune_' + k), P.tune[k], [0, 1, 2].map(function (n) { return [n, t('t_' + n)]; })); }).join('')), t('set_model_i')) +
         box('money', t('set_money'), '<div class="ia-money">' + money('out', t('per_out')) + money('week', t('per_week')) + money('month', t('per_month')) + '</div>' + (w || m ? '<p class="mut small">' + t('spent_w', kit.num(w)) + ' · ' + t('spent_m', kit.num(m)) + ' ' + btn('ia-zero', '', t('zero'), 'lnk') + '</p>' : ''), t('set_money_i')) +
         box('kept', t('set_kept'), (left.length ? '<ul class="ia-kept">' + left.map(function (x) { return '<li><span><b>' + esc(x.title) + '</b><small>' + (x.v ? t('tried') : t('seen')) + '</small></span>' + btn('ia-lose', x.id, ico('x'), 'ia-x', ' aria-label="' + esc(t('remove', x.title)) + '"') + '</li>'; }).join('') + '</ul>' : '<p class="mut small">' + t('kept_0') + '</p>') + '<div class="go">' + btn('ia-wipe', '', t('wipe'), 'btn danger') + '</div>', '');
@@ -682,6 +736,8 @@
     }
 
     var acts = {
+      'ia-rate': function (el) { rate(kit.deck.level(el)); }, 'ia-begin': begin, 'ia-back': function () { D.first = D.first.slice(0, -1); save(); cards().then(dealt); },
+      'ia-again': function () { D.begun = false; delete D.deck; T.door = ''; DOORS.forEach(function (d) { T[d].cards = []; }); save(); location.hash = 'reco'; },
       'ia-tab': function (el, v) { enter(v === 'regarder' ? D.look : v); }, 'ia-door': function (el, v) { enter(v); },
       'ia-kind': function (el, v) { setAsk('form', v === 'any' ? '' : v); }, 'ia-where': function (el, v) { setAsk('where', v === 'any' ? '' : v); }, 'ia-version': function (el, v) { setAsk('version', v === 'any' ? '' : v); },
       'ia-when': function (el, v) { setAsk('when', v); }, 'ia-cap': function (el, v) { setAsk('cap', v === 'any' ? null : +v); }, 'ia-minutes': function (el, v) { setAsk('minutes', +v || null); }, 'ia-part': function (el, v) { setAsk('part', v === 'none' ? '' : v); }, 'ia-flag': function (el, v) { setAsk(v, !D.ask[T.door][v]); },
@@ -820,6 +876,7 @@
       'ia-wipe-yes': function () { kit.api('DELETE', 'myia/preferences').then(function (d) { shut(); forget(); open(); P = d; $('ia-set').innerHTML = settings(); kit.toast(t('wiped')); }, kit.oops); }
     };
 
+    document.addEventListener('load', seenPhoto, true); document.addEventListener('error', seenPhoto, true);
     /* Les champs : une date, un menu, un budget, une recherche. Ceux de l'app ont leurs propres écouteurs (app.js). */
     document.addEventListener('change', function (e) {
       var el = e.target, k;
@@ -839,6 +896,6 @@
       if (el.classList.contains('ia-q2')) { i = +el.getAttribute('data-i'); IMP.rows[i].q = el.value; IMP.rows[i].found = look(el.value, 6); $('ia-f' + i).innerHTML = IMP.rows[i].found.map(function (y) { return rowOf(y, 'ia-match', i + ' ' + y.id); }).join(''); }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'ia-words' && !e.isComposing) { e.preventDefault(); e.target.blur(); acts['ia-go'](); } });
-    return { view: view, after: after, acts: acts, forget: forget, read: readPaste, deepen: deepen };
+    return { view: view, after: after, acts: acts, forget: forget, read: readPaste, deepen: deepen, rate: rate };
   };
 })();

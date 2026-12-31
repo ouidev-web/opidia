@@ -1447,6 +1447,117 @@ class Journey(Members):
         self.error((429, "too_many"), self.me.call("POST", "/api/myia/recommend", {"s": self.s(), "ask": {}}))
 
 
+class Pictures(unittest.TestCase):
+    """L'image d'une idée : son adresse, ce qu'elle montre, d'où elle vient (photos.py)."""
+
+    def test_the_address_of_a_free_file(self):
+        from server import photos
+        self.assertEqual("https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/500px-Example.jpg", photos.commons("Example.jpg"))
+        self.assertEqual("https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg", photos.commons("=Example.jpg"))
+        self.assertEqual("https://commons.wikimedia.org/wiki/File:Example.jpg", photos.free("=Example.jpg")["page"])
+
+    def test_a_logo_or_a_grave_is_not_a_portrait(self):
+        from server import photos
+        for name in ("Titre.svg", "Film_logo.png", "Signature_d'Ana.jpg", "Tombe_de_Bo.jpg", ""):
+            self.assertFalse(photos.is_picture(name), name)
+        self.assertTrue(photos.is_picture("Ana_Inventée_à_Cannes.jpg"))
+
+    def test_a_portrait_says_who_it_shows(self):
+        """La photo du film n'a pas de légende ; celle d'une personne du générique porte son nom."""
+        from server import photos
+        with mock.patch.dict(photos._kept, {"book": {"7": [12, "OL7M"]}, "film": {"Q1": "Film.jpg"}, "who": {"Ana Inventée": "Ana.jpg"}}, clear=True):
+            facts = {"id": "Q80", "cast": ["Q81", "Q82"], "real": ["Q83"]}
+            self.assertEqual("Bo Inventé", photos.of_facts(facts, {"Q82": ("Bo.jpg", "Bo Inventé"), "Q83": ("Cy.jpg", "Cy")}, [])["shows"])
+            self.assertEqual("", photos.of_facts(facts, {"Q80": ("Film.jpg", "Le film")}, [])["shows"])
+            self.assertEqual("Ana Inventée", photos.of_facts({}, {}, ["Ana Inventée"])["shows"])
+            self.assertEqual(("Open Library", ""), (photos.of_book("7", "Ana Inventée")["by"], photos.of_book("7", "Ana Inventée")["shows"]))
+            self.assertEqual("Ana Inventée", photos.of_book("8", "Ana Inventée; Un autre")["shows"])
+            self.assertEqual({}, photos.of_book("8", "Personne de connu"))
+
+    def test_no_picture_without_the_right_to_show_it(self):
+        from server import photos, sorties
+        row = sheet(1, "Un titre", "Expo;Photo", cover_url="https://exemple.fr/photo.jpg", cover_credit="Studio Inventé")
+        offer = offers(row)[0]
+        self.assertEqual(("https://exemple.fr/photo.jpg", "Studio Inventé"), (photos.of_outing(offer)["url"], photos.of_outing(offer)["credit"]))
+        with mock.patch.dict(sorties.SOURCES["paris"], {"media": False}):
+            self.assertEqual({}, photos.of_outing(offer))
+        self.assertEqual({}, photos.of_outing(offers(sheet(1, "Un titre", "Expo;Photo", cover_url="javascript:alert(1)"))[0]))
+
+    def test_the_picture_of_a_film_shows_the_film(self):
+        from server import photos
+        for name, title, cast, fine in (("Un_Titre_Inventé_avant-première.jpg", "Un titre inventé", [], True), ("Affiche_libre_1927.jpg", "Un autre titre", [], True), ("Marie_Dupont_2019.jpg", "Un titre inventé", ["Marie Dupont"], True),
+                                        ("Port_de_commerce.jpg", "Un titre inventé", ["Marie Dupont"], False), ("Un_Titre_Inventé.png", "Un titre inventé", [], False), ("", "Un titre inventé", [], False)):
+            self.assertEqual(fine, photos.fits(name, title, cast), name)
+
+
+class FirstCards(Members):
+    """Les premières cartes à noter (depart.py) : ce qui est montré, et ce que deviennent les réponses."""
+
+    def deal(self):
+        from server import depart
+        depart._kept["key"] = None
+        self.db.topics.delete_many({})
+        card = lambda qid, title, role, seed, image="https://exemple.fr/i.jpg", human=False, **more: self.page(qid, title, roles=[role], seed=seed, human=human, turn=0, **{
+            "pages": {"fr": {"title": title, "desc": "film inventé de science-fiction" if role == "film" else "une page inventée", "extract": title + " est un film de science-fiction." if role == "film" else title, "image": image, "file": "i.jpg"}},
+            "stats": {"n": 0, "dist": [0] * 5}, **more})
+        for i in range(12):
+            card("Q70%02d" % i, "Film %d" % i, "film", i)
+        card("Q93341", "Miles Davis", "musicien", 20, human=True)
+        card("Q7100", "Chanteuse inconnue", "chanteur", 21, human=True)
+        card("Q7101", "Film sans image", "film", 0, image="")
+        card("Q7102", "Film fermé", "film", 0, closed="religion")
+        card("Q7103", "Un parti", "parti", 0, section="politics", category="politics")
+
+    def cards(self, seed="premiere1", **more):
+        return self.me.ok("POST", "/api/myia/cards", {"seed": seed, **more})["cards"]
+
+    def test_known_works_and_nothing_sensitive(self):
+        self.deal()
+        ids = [c["id"] for c in self.cards()]
+        self.assertIn("Q93341", ids)
+        self.assertFalse({"Q7100", "Q7101", "Q7102", "Q7103"} & set(ids))                       # une personne hors du lexique, une page sans image, une page fermée, la politique
+        self.assertEqual(ids, [c["id"] for c in self.cards()])                                  # la même série tant qu'elle n'est pas finie
+        self.assertFalse(set(ids) & {c["id"] for c in self.cards("deuxieme2", seen=ids)})       # une autre série ne reprend pas ces cartes
+        self.assertEqual({"id", "title", "desc", "image", "group", "roles"}, set(self.cards()[0]))
+        self.error((400, "myia_seed"), self.me.call("POST", "/api/myia/cards", {"seed": "?"}))
+
+    def test_a_film_says_its_genre(self):
+        from server import reperes
+        page = lambda desc, text, role="film": {"_id": "Q1", "roles": [role], "pages": {"fr": {"desc": desc, "extract": text}}}
+        for desc, text, tastes in (("film américain", "Un titre, ou Autre titre au Québec, est un film de science-fiction américain réalisé par une femme.", ["imaginaire"]),
+                                   ("film", "Un titre est une comédie dramatique française sortie en 2020.", ["comedie", "drame"]),
+                                   ("film français", "Un titre est un film français réalisé par une femme. Il raconte une histoire d'amour et un crime.", []),
+                                   ("film d'horreur américain", "", ["epouvante"])):
+            self.assertEqual(tastes, reperes.of_film(page(desc, text)))
+            self.assertLessEqual({"cinema", *tastes}, {to for to, how, _ in reperes.of_topic(page(desc, text)) if how == "genre"})
+        self.assertNotIn("drame", {to for to, _, _ in reperes.of_topic(page("roman dramatique", "", "livre"))})
+
+    def test_two_people_do_not_get_the_same_cards(self):
+        from server import depart
+        rows = [("Q%d" % i, {"film"}, {"cinema", "comedie" if i % 9 else "western"}) for i in range(60)]
+        first = [depart.draw(rows, "graine%d" % i)[0] for i in range(200)]
+        self.assertGreater(len(set(first)), 20)
+        self.assertLess(max(first.count(x) for x in first), 24)
+
+    def test_the_answers_guide_the_ideas_and_count_nowhere(self):
+        self.deal()
+        before = self.db.ratings.count_documents({})
+        s = self.s(refs=[{"id": "Q93341", "v": 10}] + [{"id": "Q70%02d" % i, "v": -3} for i in range(12)])
+        found = self.ask(s=s)
+        self.assertEqual(("Quartet de minuit", ["grid:Q93341"]), (found["cards"][0]["title"], [b["id"] for b in found["cards"][0]["because"]]))
+        self.assertEqual((before, 0), (self.db.ratings.count_documents({}), self.db.myia_memory.count_documents({})))
+        self.assertEqual(0, self.db.topics.find_one({"_id": "Q93341"})["stats"]["n"])
+        self.error((400, "myia_refs"), self.me.call("POST", "/api/myia/recommend", {"ask": {}, "s": self.s(refs=[{"id": "Q%d" % i, "v": 3} for i in range(1, 40)])}))
+
+    def test_an_image_changes_no_ranking(self):
+        plain = [self.titles(self.ask(s=self.s(seed="image%d" % i + "abcde"))) for i in range(4)]
+        self.fill([{**r, "cover_url": "https://exemple.fr/%s.jpg" % r["id"], "cover_credit": "Studio"} if r["id"] % 2 else r for r in TOWN()])
+        found = [self.ask(s=self.s(seed="image%d" % i + "abcde")) for i in range(4)]
+        self.assertEqual(plain, [self.titles(x) for x in found])
+        shown = {c["id"]: c["photo"] for x in found for c in x["cards"]}
+        self.assertTrue(all(bool(photo) == bool(int(card.split(":")[1]) % 2) for card, photo in shown.items()), shown)
+
+
 class Doors(Members):
     """Regarder, lire, écouter : chaque porte répond dès la première visite, tient les limites, et n'affirme que ce qu'elle a vérifié."""
 

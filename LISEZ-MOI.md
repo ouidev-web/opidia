@@ -315,7 +315,7 @@ des exemples et l'API répond « Adresse inconnue », sauf `GET /api/myia` : d'o
 L'essayer sur un Mac : `OPIDIA_MYIA=oui python3 run.py`, puis « MyIA ». La première demande lit l'agenda de Paris : une quinzaine de secondes.
 
 - **D'où viennent les idées.** Les droits de chaque source sont écrits dans `sorties.SOURCES`, et le code les lit : un droit absent coupe l'usage.
-  On garde des faits (titre, durée, dates, lien), jamais une image ni un texte de présentation, sauf ceux de l'agenda de Paris et de LibriVox.
+  On garde des faits (titre, durée, dates, lien), jamais un texte de présentation, sauf ceux de l'agenda de Paris et de LibriVox.
 
   | Entrée | Source | Ce qu'on en sait | Ce qu'on n'en sait pas |
   |---|---|---|---|
@@ -325,6 +325,15 @@ L'essayer sur un Mac : `OPIDIA_MYIA=oui python3 run.py`, puis « MyIA ». La pre
   | Écouter | 2 190 épisodes et livres audio, de onze éditeurs | la durée, celle du premier chapitre d'un livre | |
   | Sortir | « Que faire à Paris ? » (Ville de Paris, ODbL), relu toutes les six heures | le jour, le prix, le lieu, l'accès | |
 
+- **Les images** (`server/photos.py`). Aucune n'est copiée : on garde son adresse, et l'écran la montre avec son origine et un lien. Une sortie a la photo de sa fiche,
+  un épisode celle de son flux, un programme d'ARTE celle de sa page, un livre sa couverture chez Open Library ou le portrait de l'auteur, un film une photo
+  libre ou le portrait d'une personne du générique, avec son nom. Les affiches de cinéma n'y sont pas : elles demandent un accord. Sans image, un fond uni ; pour un
+  livre, une couverture dessinée avec son titre. Le classement ne sait pas si une fiche a une image. `tools/photos.py` fabrique `server/photos.json` ; les photos
+  des films à l'affiche se demandent à Wikidata au fil des relectures.
+- **Les premières cartes** (`server/depart.py`). À la première ouverture, dix pages de culture à noter, avec la carte et le geste de « Noter ». Le tirage
+  change d'une personne à l'autre. Un film ou une série y est si sa fiche dit son genre (`reperes.of_film`). Les réponses restent dans le navigateur, qui les
+  envoie avec chaque demande, comme les références d'« Affiner ». Elles n'entrent dans aucun résultat d'Opidia. On peut s'arrêter quand
+  on veut, et en noter d'autres depuis les réglages de MyIA.
 - **Choisir un éditeur à écouter.** Son flux est ouvert à toute application, ses épisodes sont gratuits et entiers, leur durée est écrite, et rien dans
   ses conditions n'interdit de les citer. Aujourd'hui : Collège de France, BnF, Cinémathèque française, LibriVox, ARTE Radio, Centre Pompidou, Muséum,
   Philharmonie de Paris, CNRS, Bpi et Paris Musées. Le son reste chez lui : MyIA donne le lien.
@@ -401,6 +410,8 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/sorties.py`, `server/cinema.py`, `server/ecrans.py`, `server/livres.py`, `server/ecoute.py` | Ses cinq catalogues : l'agenda de Paris et la liste des sources, le cinéma, la maison, les livres, l'écoute |
 | `server/oeuvres.py`, `server/offres.py`, `server/rayons.py` | Une œuvre et ses goûts ; ses offres et leurs limites ; le tirage dans un grand catalogue |
 | `server/livres.json`, `server/films.json`, `server/ecoute.json`, `server/arte.json` | Fabriqués par `tools/bibliotheques.py` (et `tools/genres.py` pour ce que Wikidata dit des films), `tools/ecoute.py` et `tools/arte.py`. À refaire quand le lexique change : un test le vérifie |
+| `server/photos.py`, `server/photos.json`, `tools/photos.py` | L'image d'une idée : son adresse, ce qu'elle montre, d'où elle vient |
+| `server/depart.py` | Les premières cartes à noter de MyIA |
 | `server/reperes.py`, `server/reperes.txt` | Le lexique des goûts : par quels mots, quels noms et quelles pages une sortie touche un goût. `tools/reperes.py` écrit les numéros Wikidata |
 | `server/affinites.py`, `server/musique.json` | Les associations entre goûts : EASE et la ressemblance, réunis par leurs rangs, et le retrait |
 | `tools/musique.py`, `tools/parquet.py` | Fabrique `server/musique.json` : le genre des artistes et leurs proches. Le second lit le format des fichiers de ListenBrainz |
@@ -518,6 +529,11 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.01.29 (31 décembre 2026) met une image sur les idées de MyIA (`server/photos.py`, `server/photos.json`, `tools/photos.py`) : on garde son
+adresse, jamais une copie, et le classement ne sait pas si une fiche en a une. À la première ouverture, dix cartes à noter (`server/depart.py`,
+`POST /api/myia/cards`) disent d'où partir ; les réponses restent dans le navigateur et n'entrent dans aucun résultat. MyIA lit le genre d'un film dans sa fiche
+(`reperes.of_film`). La base gagne une collection, `myia_photos`, qui ne parle d'aucun membre.
 
 La version 2027.01.28 (31 décembre 2026) montre les titres de presse dans la langue de la personne (`server/titres.py`). Après un partage à la Une, l'IA
 traduit en français et en anglais les titres des sept derniers jours qui ne le sont pas encore (`POST /api/links/themes`, qui répond `more` tant qu'il en
