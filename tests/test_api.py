@@ -2559,14 +2559,19 @@ class Posts(ApiTest):
 
     def test_the_list_of_media_is_shown_and_well_formed(self):
         from server import medias
-        from server.countries import COUNTRIES
+        from tools.medias import LANDS, LEFT_OUT, MORE
         shown = self.bob.ok("GET", "/api/medias")["items"]
-        self.assertGreater(len(shown), 600)
+        self.assertGreater(len(shown), 1500)
+        self.assertFalse(LEFT_OUT & set(medias.SITES))
+        with open(MORE, encoding="utf-8") as more:                                  # les ajouts sont tous repris
+            self.assertEqual([x for x in more if not x.startswith("#") and x.split("|")[2].split()[0] not in medias.SITES], [])
         self.assertEqual(len({m[2] for m in shown}), len(shown))                    # une ligne par site
         for country, name, site in shown:
-            self.assertIn(country, COUNTRIES)
+            self.assertIn(country, LANDS)
             self.assertTrue(name and medias.listed(site), site)
         self.error((401, "sign_in"), Person().call("GET", "/api/medias"))
+        for path, good in (("health_science/article/bk2wuc7smx", True), ("r/4mmo1v", True), ("covid19", False), ("top10", False), ("24heures", False), ("web3/news", False)):
+            self.assertIs(medias.article("https://a.fr/" + path), good, path)         # les codes courts, et pas les rubriques
 
     def test_a_link_shared_before_the_list_leaves_the_front_page_only(self):
         """Il reste sur la page de son sujet, dans son propre écran et chez la personne qui l'a partagé."""
@@ -3762,7 +3767,8 @@ class Team(ApiTest):
         self.error((400, "section"), send(90, section="nulle part"))
         self.error((400, "title_empty"), send(90, title=" "))
         box = team.ok("GET", "/api/admin/links")
-        self.assertEqual((box["open"], box["total"], box["items"][0]["title"], len(box["items"])), (True, 65, "Titre 64", 30))
+        self.assertEqual((box["open"], box["total"], box["items"][0]["title"], len(box["items"]), box["more"]), (True, 65, "Titre 64", 30, True))
+        self.assertEqual([len(team.ok("GET", "/api/admin/links?page=%d" % p)["items"]) for p in (1, 2, 3)], [30, 5, 0])
 
         seen = anna.ok("GET", "/api/links/" + ids[0])                                # ce que lit un membre
         self.assertEqual((seen["author"], seen["mine"], seen["level"]), ({"pseudo": None, "founder": True}, False, None))
@@ -3780,10 +3786,18 @@ class Team(ApiTest):
 
         self.error((401, "admin"), send(300, anna))                                  # un compte n'ouvre pas la page de l'équipe
         self.error((403, "not_yours"), anna.call("DELETE", "/api/links/" + ids[1]))
-        self.error((403, "not_yours"), team.call("DELETE", "/api/admin/links/" + mine))
+        self.error((403, "not_yours"), team.call("DELETE", "/api/admin/links/" + mine))      # il ne supprime que les siens
         team.ok("DELETE", "/api/admin/links/" + ids[1])
-        anna.ok("POST", "/api/comments", {"kind": "link", "target": ids[2], "text": "Lu."})
-        self.error((409, "link_commented"), team.call("DELETE", "/api/admin/links/" + ids[2]))
+        self.assertIsNone(self.db.links.find_one({"_id": ids[1]}))
+        anna.ok("POST", "/api/comments", {"kind": "link", "target": ids[2], "text": "Lu."})      # commenté : masqué partout, sans effacer le commentaire
+        team.ok("DELETE", "/api/admin/links/" + ids[2])
+        for path in ("/api/links/" + ids[2], "/api/links/%s/comments" % ids[2]):
+            self.error((404, "item"), anna.call("GET", path))
+        self.error((404, "item"), team.call("DELETE", "/api/admin/links/" + ids[2]))
+        self.assertEqual((team.ok("GET", "/api/admin/links")["total"], self.db.comments.count_documents({"target": ids[2], "text": "Lu."})), (63, 1))
+        self.error((409, "link_hidden"), send(2, who, "/api/links"))
+        self.assertEqual(send(2)[1], {"id": ids[2], "new": True})                    # partagé de nouveau : il revient, avec son commentaire
+        self.assertEqual([c["text"] for c in anna.ok("GET", "/api/links/%s/comments" % ids[2])["items"]], ["Lu."])
         anna.ok("DELETE", "/api/me")                                                 # un compte supprimé ne devient pas le fondateur
         self.assertEqual(self.person().ok("GET", "/api/links/" + mine)["author"], {"pseudo": None})
 

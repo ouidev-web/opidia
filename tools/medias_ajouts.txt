@@ -1,22 +1,85 @@
 # Médias ajoutés à ceux du tableau : pays | nom | adresses du site. Lu par tools/medias.py.
+AF | Pajhwok Afghan News | pajhwok.com
+AR | Chequeado | chequeado.com
+AZ | Meydan TV | meydan.tv
+BE | BRUZZ | bruzz.be
+BE | BX1 | bx1.be
 BE | RTBF | rtbf.be
+BF | Studio Yafa | studioyafa.bf
+BJ | Bénin Web TV | beninwebtv.com
+BR | Agência Pública | apublica.org
+BR | Aos Fatos | aosfatos.org
+CA | ICI Radio-Canada | ici.radio-canada.ca
+CD | Congo Check | congocheck.net
+CD | Radio Okapi | radiookapi.net
+CF | Radio Ndeke Luka | radiondekeluka.org
 CH | RTS | rts.ch
+CI | 7info | 7info.ci
+CI | Agence ivoirienne de presse | aip.ci
+DE | Tagesschau | tagesschau.de
+DZ | Algérie Presse Service | aps.dz
+EE | ERR News | news.err.ee
+FI | Yle Uutiset | yle.fi
 FR | Agence France-Presse (AFP) | afp.com
+FR | BFMTV | bfmtv.com
 FR | Causeur | causeur.fr
+FR | CNEWS | cnews.fr
 FR | Euronews | euronews.com
 FR | Europe 1 | europe1.fr
+FR | France 24 | france24.com
+FR | franceinfo | franceinfo.fr
+FR | ici | ici.fr
+FR | La Vie du Rail | laviedurail.com
 FR | LCP | lcp.fr
+FR | Le Connecteur | leconnecteur.org
 FR | Le Média | lemediatv.fr
+FR | Le Reporter sablais | lereportersablais.com
+FR | Le Réveil du Midi | lereveildumidi.fr
+FR | Le Ticket | le-ticket.fr
+FR | Les Surligneurs | lessurligneurs.eu
+FR | Mediatico | mediatico.fr
+FR | MédiaLot | medialot.fr
 FR | Public Sénat | publicsenat.fr
+FR | Radio 1 | radio1.pf
 FR | Radio France | radiofrance.fr
 FR | Regards | regards.fr
+FR | RFI | rfi.fr
 FR | RTL | rtl.fr
+FR | Tendance Ouest | tendanceouest.com
 FR | TF1 Info | tf1info.fr
 FR | Valeurs actuelles | valeursactuelles.com
+GB | BBC News | bbc.com
+GB | Reuters | reuters.com
+GB | Sky News | news.sky.com
 GB | The Telegraph | telegraph.co.uk
+HR | Faktograf | faktograf.hr
+IQ | Rudaw | rudaw.net
+IQ | Shafaq News | shafaq.com
+IT | ANSA | ansa.it
+JO | Petra | petra.gov.jo
+JO | Roya News | en.royanews.tv
+KE | Africa Uncensored | africauncensored.online
+LT | LRT | lrt.lt
 MA | 2M | 2m.ma
 MA | Agence marocaine de presse (MAP) | mapnews.ma mapexpress.ma
 MA | Barlamane | barlamane.com
 MA | Goud | goud.ma
+MA | L’Économiste Campus | campus.leconomiste.com
+MA | SNRTnews | snrtnews.com
+MK | Meta.mk | meta.mk
+ML | Studio Tamani | studiotamani.org
+MU | Le Défi Media Group | defimedia.info
+NE | Studio Kalangou | studiokalangou.org
+NO | Faktisk.no | faktisk.no
+PS | WAFA | french.wafa.ps
+QA | Al Jazeera English | aljazeera.com
+SD | Radio Dabanga | dabangasudan.org
+SG | CNA | channelnewsasia.com
+SN | Africa Check – bureau francophone | africacheck.org
+SN | Agence de presse sénégalaise | aps.sn
+TN | La Presse Magazine | magazine.lapresse.tn
+US | Associated Press | apnews.com
+US | Bloomberg | bloomberg.com
+US | CNN | cnn.com
 US | Fox News | foxnews.com
 US | NPR | npr.org

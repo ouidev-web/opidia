@@ -88,6 +88,8 @@ def _recount(db, item: dict) -> None:
 
 def thread(db, account: dict, kind: str, target: str, sort: str = "top") -> list:
     """Les commentaires d'un sujet, d'un article ou d'un texte long, chacun avec ses réponses."""
+    if kind == "link":
+        _visible(db, kind, target)
     found = list(db.comments.find({"kind": kind, "target": target, "hidden": False})
                  .sort("at", -1).limit(1000))
     views = _comment_views(db, account, found)
@@ -255,14 +257,17 @@ def share(db, account, url, title, topic=None, section=None) -> tuple:
     dit que ce titre vient de la personne qui partage, pas du journal.
     La catégorie est celle du sujet, sinon celle que la personne a choisie.
     Sans compte, c'est le fondateur, depuis la page de l'équipe : ni solde ni nombre par heure, le temps du pilote (standing.founder).
-    L'article le dit, et suit pour le reste les mêmes règles."""
+    L'article le dit, et suit pour le reste les mêmes règles. S'il l'avait supprimé (delete_link), le partager de nouveau le remet."""
     if not account and not standing.founder():
         raise ApiError(403, "founder_shut", "Le pilote est terminé : le fondateur partage comme les autres, avec son compte.")
     url = _from_press(url)
     known = db.links.find_one({"key": press.key(url)})
     if known:
         if known["hidden"]:
-            raise ApiError(409, "link_hidden", "Cet article a été retiré.")
+            if account or not known.get("founder"):
+                raise ApiError(409, "link_hidden", "Cet article a été retiré.")
+            db.links.update_one({"_id": known["_id"]}, {"$set": {"hidden": False}})
+            return known, True
         return known, False
     if topic:
         section = topics.opened(db, topic)["section"]
@@ -289,12 +294,13 @@ def share(db, account, url, title, topic=None, section=None) -> tuple:
     return item, True
 
 
-def by_founder(db) -> dict:
-    """Les articles que le fondateur a partagés sans compte, pour la page de l'équipe : le nombre en tout, et les derniers."""
+def by_founder(db, page: int = 0) -> dict:
+    """Les articles que le fondateur a partagés sans compte, pour la page de l'équipe : le nombre en tout, et les derniers d'abord."""
     mine = {"founder": True, "hidden": False}
-    return {"open": standing.founder(), "sections": list(topics.SECTIONS), "total": db.links.count_documents(mine),
+    found = list(db.links.find(mine).sort("at", -1).skip(page * PAGE).limit(PAGE + 1))
+    return {"open": standing.founder(), "sections": list(topics.SECTIONS), "total": db.links.count_documents(mine), "more": len(found) > PAGE,
             "items": [{"id": i["_id"], "title": i["title"], "paper": medias.name(i["source"]), "section": i["section"], "at": iso(i["at"]),
-                       "up": i["up"], "down": i["down"], "comments": i["comments"]} for i in db.links.find(mine).sort("at", -1).limit(PAGE)]}
+                       "up": i["up"], "down": i["down"], "comments": i["comments"]} for i in found[:PAGE]]}
 
 
 def _silent(item: dict) -> bool:
@@ -446,12 +452,16 @@ def set_topic(db, account: dict, item_id: str, topic) -> None:
 
 
 def delete_link(db, account, item_id: str) -> None:
-    """Retire un article qu'on a partagé, tant que personne ne l'a commenté. Sans compte : le fondateur, et seulement les siens."""
+    """Retire un article qu'on a partagé, tant que personne ne l'a commenté. Sans compte : le fondateur, et seulement les siens. Il peut aussi
+    supprimer un article commenté : l'article disparaît de partout, et ce que les autres ont écrit dessous n'est pas effacé."""
     item = _visible(db, "link", item_id)
     if item["account"] != account["_id"] if account else not item.get("founder"):
         raise ApiError(403, "not_yours", "Cet article n'est pas à vous.")
     if item["comments"]:
-        raise ApiError(409, "link_commented", "D'autres personnes l'ont commenté.")
+        if account:
+            raise ApiError(409, "link_commented", "D'autres personnes l'ont commenté.")
+        db.links.update_one({"_id": item["_id"]}, {"$set": {"hidden": True}})
+        return
     db.links.delete_one({"_id": item["_id"]})
     standing.refresh(db, item["account"], item["section"])
     db.pushes.delete_many({"item": item["_id"]})
@@ -565,7 +575,7 @@ def _refresh_score(db, kind: str, item_id: str) -> dict:
 def report(db, account: dict, kind, item_id) -> None:
     """Un signalement est enregistré, une fois par personne et par élément. Il ne masque rien :
     la règle qui dira quand masquer un élément reste à définir, et l'équipe lit les signalements en
-    attendant. Le champ `hidden` reste dans les requêtes pour la règle qui viendra."""
+    attendant. Le champ `hidden` sert à l'article que le fondateur supprime (delete_link), et servira à la règle qui viendra."""
     item = _visible(db, kind, item_id)
     try:
         db.reports.insert_one({"account": account["_id"], "item": item["_id"], "kind": kind,

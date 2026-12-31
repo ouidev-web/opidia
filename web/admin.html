@@ -61,7 +61,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;col
   var main = document.getElementById('main'), KIND = '', PAGE = 0, BOX = null, SHOP = null, FLAGS = null, PRESS = null, DRAFTS = [], SAID = '';
   var FIT = { yes: 'Oui', partly: 'En partie', no: 'Non' };
   var ERR = { key: "Ce n'est pas la bonne clé.", too_many: "Trop d'essais. Réessayez dans 10 minutes.", offline: 'Le serveur ne répond pas.', text_empty: 'Le texte est vide.', bound: 'Des gens ont déjà noté en comptant dessus : il reste.', answered: 'Des gens ont déjà répondu : la question reste.', not_kept: 'Il faut d\'abord retenir la proposition.', due: "La date n'est pas valable.", why_empty: 'Dites pourquoi : tout le monde lira cette raison.', text_long: 'Le texte est trop long.', why_long: 'Le texte est trop long.',
-    url: "Cette adresse n'est pas celle d'un article.", not_listed: "Ce site n'est pas dans la liste des médias acceptés.", not_article: "Ce lien mène à un accueil ou à une rubrique, pas à un article.", link_missing: "Le journal répond que cette page n'existe pas.", link_hidden: 'Cet article a été retiré.', title_empty: 'Il manque le titre.', title_long: 'Le titre est trop long.', link_commented: "Des membres l'ont commenté : il reste.", founder_shut: 'Le pilote est terminé : cette page ne publie plus d\'articles.' };
+    url: "Cette adresse n'est pas celle d'un article.", not_listed: "Ce site n'est pas dans la liste des médias acceptés.", not_article: "Ce lien mène à un accueil ou à une rubrique, pas à un article.", link_missing: "Le journal répond que cette page n'existe pas.", link_hidden: 'Cet article a été retiré.', title_empty: 'Il manque le titre.', title_long: 'Le titre est trop long.', item: "Cet article n'est plus là.", founder_shut: 'Le pilote est terminé : cette page ne publie plus d\'articles.' };
   var SECTION = { politics: 'Politique', sports: 'Sport', culture: 'Culture', society: 'Société', economy: 'Économie', environment: 'Environnement', science: 'Sciences et techno', health: 'Santé', places: 'Lieux' };
   var KINDS = { idea: 'Idée', problem: 'Problème', other: 'Autre' };
   var ACT = { ratings: 'Notes', none: '« Pas d\'avis »', comments: 'Commentaires et réponses', links: 'Articles de presse', blogs: 'Textes longs', pushes: '▲ et ▼', voices: 'Voix données' };
@@ -191,14 +191,15 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;col
       (x.state !== 'ready' ? '' : '<div class="form">' + (x.title ? '' : '<label>Le titre<textarea rows="2" maxlength="200" data-set="typed" data-id="' + x.n + '">' + esc(x.typed) + '</textarea></label>') +
         '<label>Catégorie<select data-set="section" data-id="' + x.n + '">' + PRESS.sections.map(function (s) { return '<option value="' + s + '"' + (s === x.section ? ' selected' : '') + '>' + (SECTION[s] || s) + '</option>'; }).join('') + '</select></label></div>') + '</li>';
   }
+  function talks(x) { return num(x.comments) + '\u00a0' + (x.comments > 1 ? 'commentaires' : 'commentaire'); }
   function drawPress() {
-    var box = document.getElementById('press'), open = box && box.querySelector('details') && box.querySelector('details').open;
+    var box = document.getElementById('press'), list = box && box.querySelector('details'), open = !list || list.open;
     if (!box) return;
     box.innerHTML = (PRESS.open ? '<form class="form" data-form="read"><label>Les liens des articles, un par ligne<textarea name="links" rows="4" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://"></textarea></label><p class="err" role="alert"></p><div class="go"><button class="btn quiet" type="submit">Lire ces articles</button></div></form>' : '') +
       '<ul class="msgs" id="drafts">' + DRAFTS.map(draftRow).join('') + '</ul><p class="go" id="d-go"></p><p class="say" role="status">' + esc(SAID) + '</p>' +
       (PRESS.total ? '<details' + (open || SAID ? ' open' : '') + '><summary>Déjà partagés (' + num(PRESS.total) + ')</summary><ul class="msgs">' + PRESS.items.map(function (x) {
-        return '<li><div class="m-top"><span class="tag">' + (SECTION[x.section] || esc(x.section)) + '</span><span>' + esc(x.paper) + '</span>' + (x.comments ? '' : doing('unshare', x.id, 'Retirer')) + '</div><p><a href="app.html#link/' + esc(x.id) + '" dir="auto">' + esc(x.title) + '</a></p><p class="mut">' + when(x.at) + ' · ' + num(x.up) + '\u00a0▲ · ' + num(x.down) + '\u00a0▼' + (x.comments ? ' · ' + num(x.comments) + '\u00a0' + (x.comments > 1 ? 'commentaires' : 'commentaire') : '') + '</p></li>';
-      }).join('') + '</ul></details>' : '');
+        return '<li><div class="m-top"><span class="tag">' + (SECTION[x.section] || esc(x.section)) + '</span>' + doing('unshare', x.id, 'Supprimer') + '</div><p><a href="app.html#link/' + esc(x.id) + '" dir="auto">' + esc(x.title) + '</a></p><p class="mut">' + esc(x.paper) + ' · ' + when(x.at) + ' · ' + num(x.up) + '\u00a0▲ · ' + num(x.down) + '\u00a0▼' + (x.comments ? ' · ' + talks(x) : '') + '</p></li>';
+      }).join('') + '</ul>' + (PRESS.more ? '<p class="go"><button type="button" class="btn quiet" data-act="press-more">Voir la suite</button></p>' : '') + '</details>' : '');
     drawGo(); grow();
   }
   function drawGo() {
@@ -232,7 +233,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;col
       return api('POST', 'links', { url: x.url, title: x.title || x.typed, section: x.section }).then(function (d) {
         if (d.new) { sent++; DRAFTS = DRAFTS.filter(function (y) { return y !== x; }); } else { x.state = 'known'; x.id = d.id; }
       }, function (err) { x.err = reason(err); redraw(x); });
-    }).then(press).then(function () {
+    }).then(function () { return press(); }).then(function () {
       SAID = sent ? sent > 1 ? num(sent) + ' articles publiés.' : 'Article publié.' : '';
       drawPress();
       if (sent) api('POST', 'links/themes').catch(function () {});          /* l'IA lit leurs titres pendant ce temps (server/themes.py) */
@@ -270,7 +271,13 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;col
   function load(page) { return api('GET', 'feedback?kind=' + KIND + '&page=' + (page || 0)).then(function (d) { if (page) d.items = BOX.items.concat(d.items); BOX = d; PAGE = page || 0; }); }
   function shop() { return api('GET', 'fabrique').then(function (d) { SHOP = d; }); }
   function flags() { return api('GET', 'communautes').then(function (d) { FLAGS = d; }); }
-  function press() { return api('GET', 'links').then(function (d) { PRESS = d; }); }
+  function press(more) {          /* `more` : la suite de la liste. Après une suppression, elle reprend au bon endroit, sans rien sauter */
+    var had = more ? PRESS.items : [], each = more ? PRESS.each : 1;
+    return api('GET', 'links?page=' + Math.floor(had.length / each)).then(function (d) {
+      each = more ? each : d.items.length;
+      d.items = had.concat(d.items.filter(function (x) { return !had.some(function (y) { return y.id === x.id; }); })); PRESS = d; PRESS.each = each;
+    });
+  }
   function start() { return Promise.all([api('GET', 'stats'), load(), shop(), flags(), press()]).then(function (r) { draw(r[0]); drawPress(); drawShop(); drawFlags(); }).catch(trouble); }
 
   var ACTS = {
@@ -281,9 +288,11 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;col
     publish: publish,
     undraft: function (b) { DRAFTS = DRAFTS.filter(function (x) { return x.n !== +b.getAttribute('data-id'); }); b.closest('li').remove(); drawGo(); },
     unshare: function (b) {
-      if (!b.hasAttribute('data-sure')) { b.setAttribute('data-sure', ''); b.textContent = 'Retirer pour de bon ?'; return; }
-      b.disabled = true; api('DELETE', 'links/' + b.getAttribute('data-id')).then(press).then(function () { SAID = ''; drawPress(); }, function (err) { b.textContent = ERR[err.error] || "Quelque chose n'a pas marché."; });
+      var id = b.getAttribute('data-id'), x = PRESS.items.filter(function (y) { return y.id === id; })[0];
+      if (!b.hasAttribute('data-sure')) { b.setAttribute('data-sure', ''); b.textContent = x.comments ? 'Supprimer, avec ' + talks(x) + ' ?' : 'Supprimer pour de bon ?'; return; }
+      b.disabled = true; api('DELETE', 'links/' + id).then(function () { PRESS.items = PRESS.items.filter(function (y) { return y !== x; }); PRESS.total--; return PRESS.more ? press(true) : null; }).then(function () { SAID = ''; drawPress(); }, function (err) { b.textContent = ERR[err.error] || "Quelque chose n'a pas marché."; });
     },
+    'press-more': function (b) { b.disabled = true; press(true).then(function () { SAID = ''; drawPress(); }).catch(trouble); },
     more: function () { load(PAGE + 1).then(drawMessages).catch(trouble); },
     lead: function (b) { b.disabled = true; api('PUT', 'fabrique/' + b.getAttribute('data-id'), { front: true }).then(shop).then(drawShop).catch(trouble); },
     bind: function (b) {

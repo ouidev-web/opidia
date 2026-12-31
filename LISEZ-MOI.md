@@ -184,7 +184,7 @@ Les règles appliquées :
 - personnalités et sujets ne sont jamais mélangés. Wikidata dit si une page parle d'une personne
   et donne son métier : les personnalités sont rangées par métier (sport, politique, musique…),
   les sujets par rubrique ;
-- un article partagé vient toujours d'un média de la liste (`server/medias.txt` : 656 sites, 153 pays). Le lien doit mener à un
+- un article partagé vient toujours d'un média de la liste (`server/medias.txt` : 1 544 sites, 196 pays et territoires). Le lien doit mener à un
   article, pas à un accueil ni à une rubrique. L'app montre la liste sous le champ de partage, et on peut y chercher. Un lien
   partagé avant la liste n'entre plus à la Une, mais reste sur la page de son sujet et chez la personne qui l'a partagé ;
 - la Une (`server/une.py`) : seuls comptent les ▲ et les ▼ des 72 dernières heures. Un article entre au classement avec
@@ -369,7 +369,8 @@ mesurer son audience. Les messages sont gardés sans le compte de leur auteur (1
 
 On y partage aussi des articles, le temps du pilote : coller des liens, « Lire ces articles », corriger une catégorie ou un titre manquant,
 puis publier. Ils portent « Partagé par le fondateur d'Opidia », ne sont liés à aucun compte, et viennent des mêmes médias que les autres.
-On peut en retirer un tant que personne ne l'a commenté.
+« Supprimer » enlève un article partagé ici, et seulement ceux-là. S'il a été commenté, il disparaît de partout sans que les commentaires soient
+effacés ; partager de nouveau le même lien le remet.
 
 ## Pour un développeur
 
@@ -516,6 +517,10 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.01.25 (31 décembre 2026) porte la liste des médias à 1 544 sites (`server/medias.txt`, `tools/medias.py`), reconnaît les liens courts
+(`server/medias.py`, `CODE`) et laisse le fondateur supprimer les articles qu'il a partagés depuis `/admin.html`, même commentés (`server/posts.py`,
+`delete_link`). La base ne change pas.
 
 La version 2027.01.24 (31 décembre 2026) permet au fondateur, pendant le pilote, de partager des articles sans limite de nombre depuis `/admin.html`
 (`server/standing.py`, `founder` ; `server/posts.py`, `share` et `by_founder`). C'est écrit sur chacun et dans les règles. Un champ `founder` de plus dans

@@ -519,7 +519,7 @@ def admin_remove(r, item_id):
 
 
 def admin_links(r):
-    return posts.by_founder(r.db)
+    return posts.by_founder(r.db, r.page)
 
 
 def admin_preview(r):

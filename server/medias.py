@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 PERSONAL = {"blog", "blogs"}        # blogs.exemple.fr : des textes personnels, hébergés par un journal
 TITLE_WORDS = 4                     # mots qu'il faut dans l'adresse pour y lire un titre
+CODE = r"(?=\w{5})\w*(\d[a-z]+\d|[a-z]\d+[a-z])"          # un code court, lettres et chiffres mêlés : « bk2wuc7smx », mais pas « covid19 »
 
 
 def _read() -> tuple:
@@ -45,8 +46,8 @@ def name(host: str) -> str:
 
 def article(url: str) -> bool:
     """L'adresse est-elle celle d'un article, plutôt qu'un accueil ou une rubrique (/politique/) ? On cherche ce que les journaux mettent dans
-    l'adresse d'un article : les mots du titre, un numéro, une date ou un long code. Dans le doute, on accepte."""
+    l'adresse d'un article : les mots du titre, un numéro, une date ou un code. Dans le doute, on accepte."""
     parts = urlsplit(url)
     return bool(re.search(r"\d{3}", parts.query)) or any(
-        re.search(r"\d{3}|^\w{20,}$", part) or len([w for w in re.split(r"[-_ .+]+", part) if w]) >= TITLE_WORDS
+        re.search(r"\d{3}|^\w{20,}$", part) or re.match(CODE, part, re.I) or len([w for w in re.split(r"[-_ .+]+", part) if w]) >= TITLE_WORDS
         for part in map(unquote, parts.path.split("/")))

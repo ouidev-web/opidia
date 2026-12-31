@@ -5,127 +5,420 @@ AE | Al Bayan | albayan.ae
 AE | Emarat Al Youm | emaratalyoum.com
 AE | Gulf News | gulfnews.com
 AE | Khaleej Times | khaleejtimes.com
+AE | MEED | meed.com
 AE | The National | thenationalnews.com
+AF | Etilaatroz | etilaatroz.com
+AF | Hasht-e Subh Daily | 8am.media
 AF | Pajhwok Afghan News | pajhwok.com
+AF | Rukhshana Media | rukhshana.com
+AG | Antigua Observer | antiguaobserver.com
 AL | Reporter.al | reporter.al
 AM | Hetq | hetq.am
+AO | Expansão | expansao.co.ao
+AO | Jornal de Angola | jornaldeangola.ao
+AO | Novo Jornal | novojornal.co.ao
+AR | 0221 | 0221.com.ar
+AR | Actualidad | diarioactualidad.com
+AR | Big Bang! News | bigbangnews.com
+AR | Cenital | cenital.com
 AR | Chequeado | chequeado.com
 AR | Clarín | clarin.com
+AR | Diario El Libertador | diarioellibertador.com.ar
+AR | Diario Formosa | diarioformosa.net
+AR | Diario Huarpe | diariohuarpe.com
+AR | Diario La Voz del Chaco | diariolavozdelchaco.com
+AR | Diario UNO de Entre Ríos | unoentrerios.com.ar
+AR | Diario UNO de Mendoza | diariouno.com.ar
+AR | El 9 de Julio | diarioel9dejulio.com.ar
+AR | El Ancasti | elancasti.com.ar
+AR | El Argentino | diarioelargentino.com.ar
+AR | El Ciudadano de Cañuelas | elciudadano.com.ar
+AR | El Diario de La Pampa | eldiariodelapampa.com.ar
+AR | El Eco de Tandil | eleco.com.ar
+AR | El Heraldo | elheraldo.com.ar
+AR | El Liberal | elliberal.com.ar
+AR | El Mundo de Berisso | elmundodeberisso.com.ar
+AR | El Norte | diarioelnorte.com.ar
+AR | El Territorio | elterritorio.com.ar
+AR | Infobae | infobae.com
+AR | LM Neuquén | lmneuquen.com
+AR | La Arena | laarena.com.ar
+AR | La Capital de Mar del Plata | lacapitalmdp.com
+AR | La Capital de Rosario | lacapital.com.ar
+AR | La Gaceta | lagaceta.com.ar
 AR | La Nación | lanacion.com.ar
+AR | La Nueva | lanueva.com
+AR | La Opinión Semanario | laopinionsemanario.com.ar
+AR | La Prensa | laprensa.com.ar
+AR | La Voz de San Justo | lavozdesanjusto.com.ar
+AR | Letra P | letrap.com.ar
+AR | Los Andes | losandes.com.ar
+AR | Mirador Provincial | miradorprovincial.com
+AR | Notife.com | notife.com
+AR | Nueva Rioja | nuevarioja.com.ar
+AR | OPI Santa Cruz | opisantacruz.com.ar
+AR | Paralelo 32 | paralelo32.com.ar
+AR | Pilar a Diario | pilaradiario.com
+AR | Página/12 | pagina12.com.ar
+AR | Revista Anfibia | revistaanfibia.com
+AR | Rosario Nuestro | rosarionuestro.com
+AR | Río Negro | rionegro.com.ar
+AR | Tiempo Argentino | tiempoar.com.ar
+AR | Tiempo Sur | tiemposur.com.ar
+AR | Todo Jujuy | todojujuy.com
 AR | elDiarioAR | eldiarioar.com
+AR | Ámbito Financiero | ambito.com
+AS | Samoa News | samoanews.com
 AT | DOSSIER | dossier.at
 AT | Der Standard | derstandard.at
+AT | Die Furche | furche.at
+AT | Die Presse | diepresse.com
+AT | Heute | heute.at
+AT | Kleine Zeitung | kleinezeitung.at
+AT | Kronen Zeitung | krone.at
+AT | Kurier | kurier.at
+AT | Profil | profil.at
+AT | Salzburger Nachrichten | sn.at
+AT | Trend | trend.at
+AT | Wiener Zeitung | wienerzeitung.at
+AT | Österreich / oe24 | oe24.at
+AU | About Regional | aboutregional.com.au
+AU | Central Coast Council Watch | cccouncilwatch.com.au
+AU | Central Coast Daily | centralcoastdaily.news
+AU | City Hub | cityhub.com.au
+AU | Coast Community News | coastcommunitynews.com.au
 AU | Crikey | crikey.com.au
+AU | Croakey Health Media | croakey.org
+AU | First Nations News | firstnationsnews.com.au
+AU | Glen Innes News | gleninnesnews.com.au
+AU | Hawkesbury Gazette | hawkesburygazette.com
+AU | Hills to Hawkesbury | hillstohawkesbury.com.au
 AU | InDaily | indailysa.com.au
+AU | IndyNR.com | indynr.com
+AU | Inside Story | insidestory.org.au
+AU | Manly Observer | manlyobserver.com.au
+AU | Michael West Media | michaelwest.com.au
+AU | Moree Online News | moreeonlinenews.com.au
+AU | Moruya Mail | moruyamail.com.au
+AU | Mosman Collective | mosmancollective.com
+AU | National Indigenous Times | nit.com.au
+AU | New England Times | netimes.com.au
+AU | North Sydney Sun | northsydneysun.com.au
+AU | PS News | psnews.com.au
+AU | Parra News | parranews.com.au
+AU | QNews | qnews.com.au
+AU | Region Illawarra | regionillawarra.com.au
+AU | Region Riverina | regionriverina.com.au
+AU | Star Observer | starobserver.com.au
 AU | The Age | theage.com.au
+AU | The Bugle | thebuglenews.com.au
+AU | The Coonamble Times | coonambletimes.com.au
+AU | The Illawarra Flame | theillawarraflame.com.au
+AU | The Indian Sun | theindiansun.com.au
+AU | The Klaxon | theklaxon.com.au
+AU | The Mandarin | themandarin.com.au
+AU | The Mid North Coaster | themidnorthcoaster.com.au
+AU | The New Daily | thenewdaily.com.au
+AU | The North Shore Lorikeet | northshorelorikeet.com.au
+AU | The Post | thepost.sydney
 AU | The Saturday Paper | thesaturdaypaper.com.au
 AU | The Sydney Morning Herald | smh.com.au
+AU | Women’s Agenda | womensagenda.com.au
+AZ | AzerNews | azernews.az
 AZ | Meydan TV | meydan.tv
 BA | CIN | cin.ba
+BA | Oslobođenje | oslobodjenje.ba
 BB | Barbados Today | barbadostoday.bb
+BB | Nation News | nationnews.com
 BD | Dhaka Tribune | dhakatribune.com
+BD | New Age | newagebd.net
 BD | Prothom Alo | prothomalo.com
+BD | The Business Standard | tbsnews.net
 BD | The Daily Star | thedailystar.net
+BD | The Daily Sun | daily-sun.com
 BE | Alter Échos | alterechos.be
 BE | Apache | apache.be
 BE | BRUZZ | bruzz.be
 BE | BX1 | bx1.be
 BE | DH Les Sports+ | dhnet.be
 BE | Daily Science | dailyscience.be
+BE | De Morgen | demorgen.be
+BE | De Standaard | standaard.be
 BE | De Tijd | tijd.be
+BE | EUobserver | euobserver.com
+BE | Euractiv | euractiv.com rapporteur.com
+BE | Knack | knack.be
 BE | La Libre Belgique | lalibre.be
 BE | Le Soir | lesoir.be
 BE | L’Avenir | lavenir.net
 BE | L’Écho | lecho.be
 BE | Médor | medor.coop
+BE | Politico Europe | politico.eu
 BE | RTBF | rtbf.be
 BE | Sudinfo | sudinfo.be
+BE | Trends-Tendances | trends.levif.be
 BF | Actualité.bf | actualite.bf
 BF | Burkina24 | burkina24.com
 BF | LeFaso.net | lefaso.net
+BF | Libre Info | libreinfo.net
 BF | Sidwaya | sidwaya.info
 BF | Studio Yafa | studioyafa.bf
+BG | 24 Chasa | 24chasa.bg
 BG | Bivol | bivol.bg
+BG | Capital | capital.bg
+BG | Club Z | clubz.bg
+BG | Dnevnik | dnevnik.bg
+BG | Duma | duma.bg
+BG | Fakti.bg | fakti.bg
+BG | News.bg | news.bg
+BG | Offnews | offnews.bg
+BG | Sega | segabg.com
+BG | Standart | standartnews.com
+BG | Trud | trud.bg
+BG | Webcafé | webcafe.bg
+BG | e-vestnik | e-vestnik.bg
+BH | Al-Ayam | alayam.com
+BH | Al-Bilad | albiladpress.com
 BH | Gulf Daily News (GDN Online) | gdnonline.com
 BI | Burundi Eco | burundi-eco.com
 BI | Iwacu | iwacu-burundi.org
 BJ | Banouto | banouto.bj
 BJ | Bénin Web TV | beninwebtv.com
 BJ | La Nation | lanation.bj
+BM | The Royal Gazette | royalgazette.com
+BN | Borneo Bulletin | borneobulletin.com.bn
+BN | The Scoop | thescoop.co
 BO | El Deber | eldeber.com.bo
+BO | La Razón | la-razon.com larazon.bo
+BO | La Región | laregion.bo
 BR | Agência Pública | apublica.org
+BR | Alma Preta | almapreta.com.br
+BR | Amazônia Real | amazoniareal.com.br
 BR | Aos Fatos | aosfatos.org
+BR | Brasil 247 | brasil247.com
+BR | Brasil de Fato | brasildefato.com.br
+BR | Correio 24 Horas | correio24horas.com.br
+BR | Correio Braziliense | correiobraziliense.com.br
+BR | Correio do Estado | correiodoestado.com.br
+BR | Correio do Povo | correiodopovo.com.br
+BR | Diário de Pernambuco | diariodepernambuco.com.br
+BR | Diário do Nordeste | diariodonordeste.verdesmares.com.br
+BR | Estado de Minas | em.com.br
 BR | Folha de S.Paulo | folha.uol.com.br
+BR | Gazeta do Povo | gazetadopovo.com.br
+BR | InfoAmazonia | infoamazonia.org
+BR | JOTA | jota.info
+BR | Jornal GGN | jornalggn.com.br
+BR | Marco Zero Conteúdo | marcozero.org
+BR | Matinal Jornalismo | matinaljornalismo.com.br
+BR | Metrópoles | metropoles.com
+BR | Mongabay Brasil | brasil.mongabay.com
+BR | NSC Total | nsctotal.com.br
 BR | Nexo Jornal | nexojornal.com.br
+BR | O Eco | oeco.org.br
+BR | O Joio e O Trigo | ojoioeotrigo.com.br
+BR | O Liberal | oliberal.com
+BR | O Povo | opovo.com.br
+BR | Ponte Jornalismo | ponte.org
 BR | Repórter Brasil | reporterbrasil.org.br
+BR | Revista AzMina | azmina.com.br
+BR | Revista Gênero e Número | generonumero.media
+BR | Sumaúma | sumauma.com
+BR | The Intercept Brasil | intercept.com.br
 BS | The Tribune | tribune242.com
+BT | Business Bhutan | businessbhutan.bt
+BT | Kuensel | kuenselonline.com
+BT | The Bhutanese | thebhutanese.bt
 BW | Mmegi | mmegi.bw
+BW | Sunday Standard | sundaystandard.info
+BW | The Patriot on Sunday | thepatriot.co.bw
+BY | Reform.news | reform.news
 BY | Zerkalo | zerkalo.io
 BZ | Amandala | amandala.com.bz
+BZ | The San Pedro Sun | sanpedrosun.com
+CA | Agricom | journalagricom.ca
+CA | Barrie Today | barrietoday.com
+CA | BayToday | baytoday.ca
+CA | Bradford Today | bradfordtoday.ca
+CA | Brandon Sun | brandonsun.com
+CA | Cambridge Today | cambridgetoday.ca
+CA | Collingwood Today | collingwoodtoday.ca
+CA | Elliot Lake Today | elliotlaketoday.com
 CA | EnBeauce.com | enbeauce.com
+CA | Francopresse | francopresse.ca
+CA | Guelph Today | guelphtoday.com
 CA | ICI Radio-Canada | ici.radio-canada.ca
+CA | La Liberté | la-liberte.ca
 CA | La Presse | lapresse.ca
+CA | La Voix acadienne | lavoixacadienne.com
+CA | Le Courrier | lecourrier.com
 CA | Le Devoir | ledevoir.com
 CA | Le Droit | ledroit.com
+CA | Le Franco | lefranco.ab.ca
+CA | Le Gaboteur | gaboteur.ca
 CA | Le Journal de Montréal | journaldemontreal.com
 CA | Le Journal de Québec | journaldequebec.com
+CA | Le Moniteur Acadien | moniteuracadien.com
 CA | Le Nouvelliste | lenouvelliste.ca
+CA | Le Nunavoix | lenunavoix.ca
 CA | Le Quotidien | lequotidien.com
 CA | Le Soleil | lesoleil.com
+CA | L’Aquilon | mediastenois.ca
+CA | L’Aurore boréale | auroreboreale.ca
+CA | L’Express de Toronto | l-express.ca
 CA | L’actualité | lactualite.com
+CA | Manitoulin Expositor | manitoulin.com
+CA | Midland Today | midlandtoday.ca
+CA | New Canadian Media | newcanadianmedia.ca
+CA | Newmarket Today | newmarkettoday.ca
+CA | Northern Ontario Business | northernontariobusiness.com
+CA | Orillia Matters | orilliamatters.com
 CA | Ricochet Media | ricochet.media
+CA | SooToday | sootoday.com
+CA | Sudbury.com | sudbury.com
+CA | The Discourse | thediscourse.ca
 CA | The Globe and Mail | theglobeandmail.com
+CA | The Pointer | thepointer.com
+CA | The Sprawl | sprawlcalgary.com
+CA | The Trillium | thetrillium.ca
 CA | The Tyee | thetyee.ca
+CA | Timmins Today | timminstoday.com
 CA | Toronto Star | thestar.com
+CA | Wellington Advertiser | wellingtonadvertiser.com
+CA | Winnipeg Free Press | winnipegfreepress.com
+CA | iPolitics | ipolitics.ca
 CD | Actualité.cd | actualite.cd
 CD | Congo Check | congocheck.net
+CD | Congo Indépendant | congoindependant.com
 CD | Radio Okapi | radiookapi.net
+CD | Scoop RDC | scooprdc.net
+CF | Corbeau News Centrafrique | corbeaunews-centrafrique.org
 CF | Radio Ndeke Luka | radiondekeluka.org
 CG | Les Dépêches de Brazzaville | adiac-congo.com
+CH | 20 Minuten | 20min.ch
 CH | 24 heures | 24heures.ch
+CH | Aargauer Zeitung | aargauerzeitung.ch
 CH | ArcInfo | arcinfo.ch
+CH | Basler Zeitung | baz.ch bazonline.ch
+CH | Beobachter | beobachter.ch
+CH | Blick | blick.ch
 CH | Corriere del Ticino | cdt.ch
+CH | Der Bund | derbund.ch
+CH | Finanz und Wirtschaft | fuw.ch
+CH | Handelszeitung | handelszeitung.ch
 CH | Heidi.news | heidi.news
 CH | La Liberté | laliberte.ch
 CH | Le Courrier | lecourrier.ch
 CH | Le Matin | lematin.ch
 CH | Le Temps | letemps.ch
+CH | Luzerner Zeitung | luzernerzeitung.ch
 CH | L’illustré | illustre.ch
+CH | Neue Zürcher Zeitung | nzz.ch
 CH | RTS | rts.ch
 CH | SWI swissinfo.ch | swissinfo.ch
+CH | St. Galler Tagblatt | tagblatt.ch
+CH | Südostschweiz | suedostschweiz.ch
+CH | Tages-Anzeiger | tagesanzeiger.ch
 CH | Tribune de Genève | tdg.ch
 CH | WOZ Die Wochenzeitung | woz.ch
+CH | Watson | watson.ch
+CH | Weltwoche | weltwoche.ch
+CH | laRegione | laregione.ch
 CI | 7info | 7info.ci
+CI | Afrique sur 7 | afrique-sur7.fr
 CI | Agence ivoirienne de presse | aip.ci
 CI | Fraternité Matin | fratmat.info
+CK | Cook Islands News | cookislandsnews.com
 CL | CIPER | ciperchile.cl
+CL | Diario Financiero | df.cl
+CL | El Ciudadano | elciudadano.com
 CL | El Desconcierto | eldesconcierto.cl
+CL | El Mostrador | elmostrador.cl
+CL | Interferencia | interferencia.cl
 CL | La Tercera | latercera.com
+CL | The Clinic | theclinic.cl
 CM | Cameroon Tribune | cameroon-tribune.cm
 CM | Investir au Cameroun | investiraucameroun.com
+CM | Journal du Cameroun | fr.journalducameroun.com
 CN | Caixin Global | caixinglobal.com
+CN | China Daily | chinadaily.com.cn
 CN | Hong Kong Free Press | hongkongfp.com
 CN | Sixth Tone | sixthtone.com
 CN | South China Morning Post | scmp.com
+CO | Cerosetenta | cerosetenta.uniandes.edu.co
+CO | Consonante | consonante.org
 CO | Cuestión Pública | cuestionpublica.com
+CO | El Armadillo | elarmadillo.co
 CO | El Tiempo | eltiempo.com
+CO | La Liga Contra el Silencio | ligacontraelsilencio.com
 CO | La Silla Vacía | lasillavacia.com
+CO | Mutante | mutante.org
+CO | Rutas del Conflicto | rutasdelconflicto.com
+CO | Vorágine | voragine.co
+CR | CRHoy | crhoy.com
+CR | Delfino.cr | delfino.cr
+CR | El Financiero | elfinancierocr.com
+CR | La Nación | nacion.com
+CR | La Voz de Guanacaste | vozdeguanacaste.com
 CR | Semanario Universidad | semanariouniversidad.com
+CR | The Tico Times | ticotimes.net
+CU | CubaNet | cubanet.org
+CU | Diario de Cuba | diariodecuba.com
+CU | El Estornudo | revistaelestornudo.com
+CU | OnCubaNews | oncubanews.com
+CU | Periodismo de Barrio | periodismodebarrio.org
 CU | elTOQUE | eltoque.com
+CV | A Nação | anacao.cv
+CV | Expresso das Ilhas | expressodasilhas.cv
+CV | Mindel Insite | mindelinsite.com
+CV | Santiago Magazine | santiagomagazine.cv
 CY | Cyprus Mail | cyprus-mail.com
+CY | Kıbrıs Postası | kibrispostasi.com
+CY | Phileleftheros | philenews.com
+CY | Politis | politis.com.cy
 CZ | Deník N | denikn.cz
+CZ | Deník | denik.cz
+CZ | Echo24 | echo24.cz
 CZ | Investigace.cz | investigace.cz
+CZ | Lidovky.cz | lidovky.cz
+CZ | Reflex | reflex.cz
+CZ | Respekt | respekt.cz
+CZ | iDNES.cz | idnes.cz
+DE | Augsburger Allgemeine | augsburger-allgemeine.de
+DE | Badische Zeitung | badische-zeitung.de
+DE | Berliner Morgenpost | morgenpost.de
+DE | Berliner Zeitung | berliner-zeitung.de
+DE | Bild | bild.de
 DE | CORRECTIV | correctiv.org
+DE | Cicero | cicero.de
+DE | Der Freitag | freitag.de
 DE | Der Spiegel | spiegel.de
+DE | Der Tagesspiegel | tagesspiegel.de
 DE | Die Tageszeitung (taz) | taz.de
+DE | Die Welt | welt.de
 DE | Die Zeit | zeit.de
+DE | Focus | focus.de
+DE | Frankfurter Allgemeine Zeitung | faz.net
+DE | Frankfurter Rundschau | fr.de
 DE | Handelsblatt | handelsblatt.com
+DE | Stern | stern.de
+DE | Stuttgarter Zeitung | stuttgarter-zeitung.de
 DE | Süddeutsche Zeitung | sueddeutsche.de
 DE | Tagesschau | tagesschau.de
 DE | netzpolitik.org | netzpolitik.org
+DE | Übermedien | uebermedien.de
 DJ | La Nation | lanation.dj
+DK | B.T. | bt.dk
+DK | Berlingske | berlingske.dk
 DK | Danwatch | danwatch.dk
+DK | Jydske Vestkysten | jv.dk
+DK | Jyllands-Posten | jyllands-posten.dk
+DK | Politiken | politiken.dk
+DK | Weekendavisen | weekendavisen.dk
+DM | Dominica News Online | dominicanewsonline.com
+DO | Acento | acento.com.do
 DO | Diario Libre | diariolibre.com
+DO | El Dinero | eldinero.com.do
 DZ | Algérie Presse Service | aps.dz
 DZ | Algérie360 | algerie360.com
 DZ | Echorouk Online | echoroukonline.com
@@ -136,45 +429,97 @@ DZ | Maghreb Émergent | maghrebemergent.news
 DZ | ObservAlgérie | observalgerie.com
 DZ | TSA – Tout sur l’Algérie | tsa-algerie.com
 DZ | Twala | twala.info
+EC | Código Vidrio | codigovidrio.com
 EC | GK | gk.city
+EC | La Barra Espaciadora | labarraespaciadora.com
+EC | La Hora | lahora.com.ec
+EC | Periodismo de Investigación | periodismodeinvestigacion.com
+EC | Plan V | planv.com.ec
 EC | Primicias | primicias.ec
+EC | Revista Vistazo | vistazo.com
+EE | Delfi | delfi.ee
 EE | ERR News | news.err.ee
+EE | Eesti Ekspress | ekspress.delfi.ee
+EE | Estonian World | estonianworld.com
+EE | Maaleht | maaleht.ee
+EE | Postimees | postimees.ee
+EE | Põhjarannik | pohjarannik.postimees.ee
+EE | Õhtuleht | ohtuleht.ee
 EG | Ahram Online | english.ahram.org.eg
+EG | Akhbar El Yom | akhbarelyom.com
 EG | Al Manassa | manassa.news
 EG | Al-Masry Al-Youm | almasryalyoum.com
+EG | Al-Wafd | alwafd.news
+EG | Al-Watan | elwatannews.com
 EG | Daily News Egypt | dailynewsegypt.com
 EG | Egyptian Streets | egyptianstreets.com
 EG | Mada Masr | madamasr.com
 EG | Masrawy | masrawy.com
 EG | Zawia3 | zawia3.com
+ES | 20 minutos | 20minutos.es
+ES | ABC | abc.es
 ES | Ara | ara.cat
+ES | CTXT | ctxt.es
+ES | Cinco Días | cincodias.elpais.com
 ES | Civio | civio.es
+ES | El Confidencial | elconfidencial.com
+ES | El Correo | elcorreo.com
+ES | El Diario de Sevilla | diariodesevilla.es
+ES | El HuffPost | huffingtonpost.es
+ES | El Independiente | elindependiente.com
 ES | El Mundo | elmundo.es
 ES | El País | elpais.com
+ES | El Periódico de Catalunya | elperiodico.com
+ES | El Punt Avui | elpuntavui.cat
+ES | La Razón | larazon.es
 ES | La Vanguardia | lavanguardia.com
 ES | Público | publico.es
 ES | elDiario.es | eldiario.es
+ES | elEconomista.es | eleconomista.es
+ET | Addis Insight | addisinsight.net
+ET | New Business Ethiopia | newbusinessethiopia.com
+ET | The Reporter Ethiopia | thereporterethiopia.com
+FI | Aamulehti | aamulehti.fi
+FI | Etelä-Suomen Sanomat | ess.fi
+FI | Helsingin Sanomat | hs.fi
+FI | Hufvudstadsbladet | hbl.fi
+FI | Ilta-Sanomat | is.fi
+FI | Iltalehti | iltalehti.fi
+FI | Kauppalehti | kauppalehti.fi
+FI | Keskisuomalainen | ksml.fi
+FI | Lapin Kansa | lapinkansa.fi
+FI | Savon Sanomat | savonsanomat.fi
+FI | Turun Sanomat | ts.fi
 FI | Yle Uutiset | yle.fi
+FJ | Fiji Sun | fijisun.com.fj
 FJ | The Fiji Times | fijitimes.com.fj
+FR | 01net | 01net.com
 FR | 20 Minutes | 20minutes.fr
 FR | Actu-Environnement | actu-environnement.com
+FR | ActuaLitté | actualitte.com
 FR | Africa Intelligence | africaintelligence.fr
 FR | Afrique XXI | afriquexxi.info
 FR | Agence France-Presse (AFP) | afp.com
 FR | Alternatives Économiques | alternatives-economiques.fr
 FR | Angers.Villactu.fr | angers.villactu.fr
 FR | Arrêt sur images | arretsurimages.net
+FR | Atlantico | atlantico.fr
 FR | BFMTV | bfmtv.com
 FR | Basta! | basta.media
 FR | Bien en Périgord | bien-en-perigord.fr
+FR | Biotech Finances | biotech-finances.com
 FR | Blast | blast-info.fr
 FR | Bondy Blog | bondyblog.fr
+FR | Boulevard Voltaire | bvoltaire.fr
+FR | Brief.me | brief.me
+FR | CFNEWS | cfnews.net
 FR | CNEWS | cnews.fr
 FR | Capital | capital.fr
 FR | Causeur | causeur.fr
 FR | Centre Presse Aveyron | centrepresseaveyron.fr
 FR | Challenges | challenges.fr
 FR | Charente Libre | charentelibre.fr
+FR | Charlie Hebdo | charliehebdo.fr
 FR | Citoyens.com (94 Citoyens) | citoyens.com
 FR | Clubic | clubic.com
 FR | Connaissance des Arts | connaissancedesarts.com
@@ -186,10 +531,12 @@ FR | Creusot Infos | creusot-infos.com
 FR | Dernières Nouvelles d’Alsace | dna.fr
 FR | Disclose | disclose.ngo
 FR | Dordogne Libre | dordognelibre.fr
+FR | Déchets Infos | dechets-infos.com
 FR | ELLE | elle.fr
 FR | Euronews | euronews.com
 FR | Europe 1 | europe1.fr
 FR | Foot Mercato | footmercato.net
+FR | Forestopic | forestopic.com
 FR | France 24 | france24.com
 FR | France-Antilles Guadeloupe | guadeloupe.franceantilles.fr
 FR | France-Antilles Martinique | martinique.franceantilles.fr
@@ -197,10 +544,14 @@ FR | France-Guyane | franceguyane.fr
 FR | Frandroid | frandroid.com
 FR | Futura | futura-sciences.com
 FR | GEO | geo.fr
+FR | Gamekult | gamekult.com
+FR | Gerontonews | gerontonews.com
 FR | Grand Format | grand-format.net
 FR | Guyaweb | guyaweb.com
 FR | Info Chalon | info-chalon.com
+FR | Intelligence Online | intelligenceonline.fr
 FR | Jeune Afrique | jeuneafrique.com
+FR | Jeuxvideo.com | jeuxvideo.com
 FR | LCP | lcp.fr
 FR | La Croix | la-croix.com
 FR | La Déferlante | revueladeferlante.fr
@@ -221,14 +572,17 @@ FR | La République des Pyrénées | larepubliquedespyrenees.fr
 FR | La République du Centre | larep.fr
 FR | La Semaine des Pyrénées | lasemainedespyrenees.fr
 FR | La Semaine | lasemaine.fr
+FR | La Tribune de l’Art | latribunedelart.com
 FR | La Tribune | latribune.fr
 FR | La Vie du Rail | laviedurail.com
 FR | La Vie | lavie.fr
 FR | La Voix de l’Ain | lavoixdelain.fr
 FR | La Voix du Nord | lavoixdunord.fr
 FR | Le 1 hebdo | le1.com
+FR | Le 10 Sport | le10sport.com
 FR | Le Berry Républicain | leberry.fr
 FR | Le Bien Public | bienpublic.com
+FR | Le Canard enchaîné | lecanardenchaine.fr
 FR | Le Connecteur | leconnecteur.org
 FR | Le Courrier Cauchois | lecourriercauchois.fr
 FR | Le Courrier de la Mayenne | lecourrierdelamayenne.fr
@@ -240,10 +594,13 @@ FR | Le Figaro | lefigaro.fr
 FR | Le HuffPost | huffingtonpost.fr
 FR | Le Journal Toulousain | lejournaltoulousain.fr
 FR | Le Journal de Saône-et-Loire | lejsl.com
+FR | Le Journal de l’Automobile | journalauto.com
 FR | Le Journal du Centre | lejdc.fr
 FR | Le Journal du Dimanche | lejdd.fr
+FR | Le Journal du Grand Paris | lejournaldugrandparis.fr
 FR | Le Journal d’Ici | lejournaldici.com
 FR | Le Messager | lemessager.fr
+FR | Le Monde Informatique | lemondeinformatique.fr
 FR | Le Monde diplomatique | monde-diplomatique.fr
 FR | Le Monde | lemonde.fr
 FR | Le Média | lemediatv.fr
@@ -251,11 +608,14 @@ FR | Le Nouvel Obs | nouvelobs.com
 FR | Le Parisien | leparisien.fr
 FR | Le Pays | le-pays.fr
 FR | Le Petit Bleu d’Agen | petitbleu.fr
+FR | Le Petit Journal | lepetitjournal.com
 FR | Le Point | lepoint.fr
 FR | Le Populaire du Centre | lepopulaire.fr
 FR | Le Poulpe | lepoulpe.info
 FR | Le Progrès | leprogres.fr
-FR | Le Quotidien de La Réunion | lequotidiendelareunion.re
+FR | Le Quotidien de La Réunion | lequotidien.re lequotidiendelareunion.re
+FR | Le Quotidien du Médecin | lequotidiendumedecin.fr
+FR | Le Quotidien du Pharmacien | lequotidiendupharmacien.fr
 FR | Le Reporter sablais | lereportersablais.com
 FR | Le Revenu | lerevenu.com
 FR | Le Républicain Lorrain | republicain-lorrain.fr
@@ -263,6 +623,8 @@ FR | Le Réveil du Midi | lereveildumidi.fr
 FR | Le Tarn libre | letarnlibre.com
 FR | Le Ticket | le-ticket.fr
 FR | Le Télégramme | letelegramme.fr
+FR | LeMagIT | lemagit.fr
+FR | Les Autres Possibles | lesautrespossibles.fr
 FR | Les Inrockuptibles | lesinrocks.com
 FR | Les Jours | lesjours.fr
 FR | Les Nouvelles Calédoniennes | lnc.nc
@@ -271,11 +633,13 @@ FR | Les Numériques | lesnumeriques.com
 FR | Les Surligneurs | lessurligneurs.eu
 FR | Les Échos | lesechos.fr
 FR | Libération | liberation.fr
+FR | Livres Hebdo | livreshebdo.fr
 FR | Lyon Capitale | lyoncapitale.fr
 FR | LyonMag | lyonmag.com
 FR | L’Aisne nouvelle | aisnenouvelle.fr
 FR | L’Alsace | lalsace.fr
 FR | L’Ardennais | lardennais.fr
+FR | L’Argus | largus.fr
 FR | L’Arrière-Cour | larrierecour.fr
 FR | L’Est Républicain | estrepublicain.fr
 FR | L’Est éclair | lest-eclair.fr
@@ -289,12 +653,16 @@ FR | L’Opinion | lopinion.fr
 FR | L’Union | lunion.fr
 FR | L’Usine Nouvelle | usinenouvelle.com
 FR | L’Yonne Républicaine | lyonne.fr
+FR | L’Âge de faire | lagedefaire-lejournal.fr
 FR | L’Écho républicain | lechorepublicain.fr
+FR | L’Écho touristique | lechotouristique.com
 FR | L’Équipe | lequipe.fr
 FR | L’Éveil de la Haute-Loire | leveil.fr
+FR | MProvence | mprovence.com
 FR | Maddyness | maddyness.com
 FR | Made in Marseille | madeinmarseille.net
 FR | Made in Perpignan | madeinperpignan.com
+FR | Marcelle | marcelle.media
 FR | Marianne | marianne.net
 FR | Marsactu | marsactu.fr
 FR | Mayotte Hebdo | mayottehebdo.com
@@ -304,6 +672,7 @@ FR | Mediapart | mediapart.fr
 FR | Mediatico | mediatico.fr
 FR | Midi Libre | midilibre.fr
 FR | Millavois | millavois.com
+FR | Mobilettre | mobilettre.com
 FR | MédiaLot | medialot.fr
 FR | Next | next.ink
 FR | Nice-Matin | nicematin.com
@@ -315,9 +684,11 @@ FR | Oise Hebdo | oisehebdo.fr
 FR | Orient XXI | orientxxi.info
 FR | Ouest-France | ouest-france.fr
 FR | Parallèle Sud | parallelesud.com
+FR | Parents | parents.fr
 FR | Paris Match | parismatch.com
 FR | Paris-Normandie | paris-normandie.fr
 FR | Petites Affiches des Alpes-Maritimes | petitesaffiches.fr
+FR | Points de Vente | pointsdevente.fr
 FR | Politis | politis.fr
 FR | Pour la Science | pourlascience.fr
 FR | Première | premiere.fr
@@ -336,6 +707,7 @@ FR | Rue89 Strasbourg | rue89strasbourg.com
 FR | Rue89Lyon | rue89lyon.fr
 FR | Rugbyrama | rugbyrama.fr
 FR | Santé Magazine | santemagazine.fr
+FR | Satellifacts | satellifacts.com
 FR | Science & Vie | science-et-vie.com
 FR | Sciences et Avenir | sciencesetavenir.fr
 FR | Slate.fr | slate.fr
@@ -345,6 +717,7 @@ FR | Splann ! | splann.org
 FR | StreetPress | streetpress.com
 FR | Sud Ouest | sudouest.fr
 FR | TF1 Info | tf1info.fr
+FR | TICsanté | ticsante.com
 FR | Tahiti Infos | tahiti-infos.com
 FR | Tendance Ouest | tendanceouest.com
 FR | The Local France | thelocal.fr
@@ -356,57 +729,158 @@ FR | Valeurs actuelles | valeursactuelles.com
 FR | Var-Matin | varmatin.com
 FR | Vert | vert.eco
 FR | Vosges Matin | vosgesmatin.fr
+FR | Voxeurop | voxeurop.eu
+FR | ZDNET France | zdnet.fr
 FR | Zinfos974 | zinfos974.com
 FR | Zoomdici | zoomdici.fr
 FR | actu.fr | actu.fr
 FR | franceinfo | franceinfo.fr francetvinfo.fr
 FR | ici | ici.fr francebleu.fr
 FR | maCommune.info | macommune.info
+FR | ÀBLOCK! | ablock.fr
+FR | Écran total | ecran-total.fr
+GA | Gabon Media Time | gabonmediatime.com
 GA | GabonReview | gabonreview.com
 GA | Gabonactu | gabonactu.com
 GB | BBC News | bbc.com bbc.co.uk
+GB | Belfast Telegraph | belfasttelegraph.co.uk
+GB | Daily Express | express.co.uk
+GB | Daily Mail | dailymail.co.uk dailymail.com
+GB | Daily Mirror | mirror.co.uk
+GB | Daily Record | dailyrecord.co.uk
 GB | Financial Times | ft.com
+GB | New Statesman | newstatesman.com
+GB | Prospect Magazine | prospectmagazine.co.uk
 GB | Reuters | reuters.com
 GB | Sky News | news.sky.com
 GB | The Bristol Cable | thebristolcable.org
 GB | The Bureau of Investigative Journalism | thebureauinvestigates.com
+GB | The Daily Telegraph | telegraph.co.uk
 GB | The Economist | economist.com
 GB | The Ferret | theferret.scot
 GB | The Guardian | theguardian.com
+GB | The Herald | heraldscotland.com
 GB | The Independent | independent.co.uk
 GB | The Mill | manchestermill.co.uk
-GB | The Telegraph | telegraph.co.uk
+GB | The New World | thenewworld.co.uk
+GB | The Observer | observer.co.uk
+GB | The Scotsman | scotsman.com
+GB | The Spectator | spectator.co.uk spectator.com
+GB | The Sun | thesun.co.uk
 GB | The Times | thetimes.com thetimes.co.uk
+GB | openDemocracy | opendemocracy.net
+GD | NOW Grenada | nowgrenada.com
 GE | Civil Georgia | civil.ge
+GE | OC Media | oc-media.org
+GH | Daily Graphic | graphic.com.gh
+GH | Ghana Business News | ghanabusinessnews.com
 GH | Ghanaian Times | ghanaiantimes.com.gh
+GH | Pulse Ghana | pulse.com.gh
 GH | The Fourth Estate | thefourthestategh.com
+GH | Yen | yen.com.gh
+GM | Foroyaa | foroyaa.net
+GM | The Point | thepoint.gm
+GM | The Standard | standard.gm
 GN | Africa Guinée | africaguinee.com
 GN | Guinéematin | guineematin.com
 GN | Guinéenews | guineenews.org
+GQ | AhoraEG | ahoraeg.com
+GR | Capital | capital.gr
+GR | Eleftheros Typos | eleftherostypos.gr
+GR | Ethnos | ethnos.gr
+GR | HuffPost Greece | huffingtonpost.gr
+GR | Iefimerida | iefimerida.gr
 GR | Inside Story | insidestory.gr
+GR | Kathimerini | kathimerini.gr
+GR | Naftemporiki | naftemporiki.gr
+GR | Protagon.gr | protagon.gr
+GR | Proto Thema | protothema.gr
+GR | Ta Nea | tanea.gr
+GR | The Press Project | thepressproject.gr
+GR | To Vima | tovima.gr
 GR | eKathimerini | ekathimerini.com
+GT | La Hora | lahora.gt
+GT | No-Ficción | no-ficcion.com
+GT | Ocote | agenciaocote.com
 GT | Plaza Pública | plazapublica.com.gt
+GT | Prensa Libre | prensalibre.com
+GT | Quorum | quorum.gt
+GW | O Democrata | odemocratagb.com
+GY | Kaieteur News | kaieteurnewsonline.com
 GY | News Room Guyana | newsroom.gy
 HN | Contracorriente | contracorriente.red
+HN | Criterio.hn | criterio.hn
+HN | El Heraldo | elheraldo.hn
+HN | La Prensa | laprensa.hn
+HN | Reporteros de Investigación | reporterosdeinvestigacion.com
+HR | 24sata | 24sata.hr
 HR | Faktograf | faktograf.hr
+HR | Index.hr | index.hr
+HR | Jutarnji list | jutarnji.hr
+HR | Novi list | novilist.hr
+HR | Novosti | portalnovosti.com
+HR | Slobodna Dalmacija | slobodnadalmacija.hr
+HR | Telegram.hr | telegram.hr
+HR | Tportal | tportal.hr
+HR | Večernji list | vecernji.hr
 HT | AyiboPost | ayibopost.com
 HT | Le Nouvelliste | lenouvelliste.com
+HU | 24.hu | 24.hu
+HU | 444.hu | 444.hu
 HU | Direkt36 | direkt36.hu
+HU | HVG | hvg.hu
+HU | Index | index.hu
+HU | Magyar Hang | hang.hu
+HU | Magyar Hírlap | magyarhirlap.hu
+HU | Magyar Narancs | magyarnarancs.hu
+HU | Magyar Nemzet | magyarnemzet.hu
+HU | Mandiner | mandiner.hu
+HU | Népszava | nepszava.hu
 HU | Telex | telex.hu
+HU | Válasz Online | valaszonline.hu
+HU | Élet és Irodalom | es.hu
+ID | Kompas.com | kompas.com
+ID | Mongabay Indonesia | mongabay.co.id
 ID | Tempo | tempo.co
 ID | The Jakarta Post | thejakartapost.com
+ID | Tirto | tirto.id
+IE | Irish Examiner | irishexaminer.com
+IE | Irish Independent | independent.ie
 IE | The Irish Times | irishtimes.com
 IE | The Journal | thejournal.ie
 IL | +972 Magazine | 972mag.com
+IL | Arab 48 | arab48.com
+IL | CTech | calcalistech.com
 IL | Haaretz | haaretz.com
+IL | Israel Hayom | israelhayom.com
+IL | The Jerusalem Post | jpost.com
 IL | The Times of Israel | fr.timesofisrael.com
+IL | Ynet Global | ynetnews.com
+IN | Amar Ujala | amarujala.com
+IN | Article 14 | article-14.com
+IN | Dainik Bhaskar | bhaskar.com
+IN | Dainik Jagran | jagran.com
+IN | Eenadu | eenadu.net
+IN | India Today | indiatoday.in
 IN | Khabar Lahariya | khabarlahariya.org
+IN | Lokmat | lokmat.com
+IN | Malayala Manorama | manoramaonline.com
+IN | Mathrubhumi | mathrubhumi.com
 IN | Scroll.in | scroll.in
+IN | The Caravan | caravanmagazine.in
+IN | The Free Press Journal | freepressjournal.in
 IN | The Hindu | thehindu.com
 IN | The Indian Express | indianexpress.com
+IN | The New Indian Express | newindianexpress.com
 IN | The News Minute | thenewsminute.com
+IN | The Quint | thequint.com
+IN | The Reporters’ Collective | reporters-collective.in
+IN | The Statesman | thestatesman.com
 IN | The Wire | thewire.in
+IN | ThePrint | theprint.in
 IQ | 964media | 964media.com
+IQ | Al-Zawraa | alzawraapaper.com
+IQ | Iraq Oil Report | iraqoilreport.com
 IQ | Jummar | jummar.media
 IQ | KirkukNow | kirkuknow.com
 IQ | Rudaw | rudaw.net
@@ -416,55 +890,174 @@ IR | Tehran Times | tehrantimes.com
 IS | Heimildin | heimildin.is
 IS | The Reykjavík Grapevine | grapevine.is
 IT | ANSA | ansa.it
+IT | Avvenire | avvenire.it
 IT | Corriere della Sera | corriere.it
+IT | HuffPost Italia | huffingtonpost.it
 IT | Il Fatto Quotidiano | ilfattoquotidiano.it
+IT | Il Foglio Quotidiano | ilfoglio.it
+IT | Il Giornale | ilgiornale.it
 IT | Il Post | ilpost.it
 IT | Il Sole 24 Ore | ilsole24ore.com
+IT | Il manifesto | ilmanifesto.it
 IT | IrpiMedia | irpimedia.eu
+IT | L'Espresso | lespresso.it
+IT | La Stampa | lastampa.it
+IT | Panorama | panorama.it
 IT | Valori | valori.it
 IT | la Repubblica | repubblica.it
+JM | Jamaica Gleaner | jamaica-gleaner.com
 JM | Jamaica Observer | jamaicaobserver.com
+JM | Our Today | our.today
+JM | The Star | jamaica-star.com
 JO | 7iber | 7iber.com
 JO | Al Ghad | alghad.com
 JO | Ammon News | en.ammonnews.net
 JO | Petra | petra.gov.jo
 JO | Roya News | en.royanews.tv
 JO | The Jordan Times | jordantimes.com
+JP | Akita Sakigake Shimpo | sakigake.jp
+JP | Chiba Nippo | chibanippo.co.jp
+JP | Chugoku Shimbun | chugoku-np.co.jp
+JP | Chunichi Shimbun | chunichi.co.jp
+JP | Daily Tohoku | daily-tohoku.news
+JP | Ehime Shimbun | ehime-np.co.jp
+JP | Fukui Shimbun | fukuishimbun.co.jp
+JP | Fukushima Minpo | minpo.jp
+JP | Fukushima Minyu | minyu-net.com
+JP | Gifu Shimbun | gifu-np.co.jp
+JP | Hakodate Shimbun | digital.hakoshin.jp
+JP | Higashi-Aichi Shimbun | higashiaichi.co.jp higashiaichi.jp
+JP | Hokkaido Shimbun | hokkaido-np.co.jp
+JP | Hokkoku Shimbun | hokkoku.co.jp
+JP | Ibaraki Shimbun | ibarakinews.jp
+JP | Ise Shimbun | isenp.co.jp
+JP | Iwate Nichi-Nichi Shimbun | iwanichi.co.jp
+JP | Iwate Nippo | iwate-np.co.jp
+JP | Jomo Shimbun | jomo-news.co.jp
+JP | Kahoku Shimpo | kahoku.news
+JP | Kanagawa Shimbun | kanaloco.jp
+JP | Kii Minpo | agara.co.jp
+JP | Kitanippon Shimbun | webun.jp
+JP | Kobe Shimbun | kobe-np.co.jp
+JP | Kochi Shimbun | kochinews.co.jp
+JP | Kumamoto Nichinichi Shimbun | kumanichi.com
+JP | Kushiro Shimbun | kushironews.jp
+JP | Kyoto Shimbun | kyoto-np.co.jp
+JP | Mainichi Shimbun | mainichi.jp
+JP | Minami-Nippon Shimbun | 373news.com
+JP | Minami-Shinshu Shimbun | minamishinshu.jp
+JP | Miyako Mainichi Shimbun | miyakomainichi.com
+JP | Miyazaki Nichinichi Shimbun | the-miyanichi.co.jp
+JP | Muroran Mimpo | muromin.jp
+JP | Mutsu Shimpo | mutsushimpo.com
+JP | Nagano Nippo | nagano-np.co.jp
+JP | Nagasaki Shimbun | nagasaki-np.co.jp
+JP | Nankai Nichinichi Shimbun | nankainn.com
+JP | Nara Shimbun | nara-np.co.jp
+JP | Nihon Nogyo Shimbun | agrinews.co.jp
+JP | Nihonkai Shimbun | nnn.co.jp
+JP | Niigata Nippo | niigata-nippo.co.jp
+JP | Nikkan Kogyo Shimbun | nikkan.co.jp
+JP | Nikkan Sports | nikkansports.com
 JP | Nikkei Asia | asia.nikkei.com
+JP | Nishinippon Shimbun | nishinippon.co.jp
+JP | Oita Godo Shimbun | oita-press.co.jp
+JP | Okinawa Times | okinawatimes.co.jp
+JP | Ryukyu Shimpo | ryukyushimpo.jp
+JP | Saga Shimbun | saga-s.co.jp
+JP | Saitama Shimbun | saitama-np.co.jp
+JP | San-In Chuo Shimpo | sanin-chuo.co.jp
+JP | Sankei Shimbun | sankei.com
+JP | Sankei Sports | sanspo.com
+JP | Sanyo Shimbun | sanyonews.jp
+JP | Shikoku Shimbun | shikoku-np.co.jp
+JP | Shimin Times | shimintimes.co.jp
+JP | Shimotsuke Shimbun | shimotsuke.co.jp
+JP | Shinano Mainichi Shimbun | shinmai.co.jp
+JP | Sports Nippon | sponichi.co.jp
 JP | Tansa | en.tansajp.org
 JP | The Asahi Shimbun | asahi.com
+JP | The Japan News | japannews.yomiuri.co.jp
 JP | The Japan Times | japantimes.co.jp
+JP | To-O Nippo | toonippo.co.jp
+JP | Tokushima Shimbun | topics.or.jp
+JP | Tokyo Shimbun | tokyo-np.co.jp
+JP | Tokyo Sports | tokyo-sports.co.jp
+JP | Tomakomai Mimpo | tomamin.co.jp
+JP | Ube Nippo | ubenippo.co.jp
+JP | Yaeyama Mainichi Shimbun | y-mainichi.co.jp
+JP | Yamagata Shimbun | yamagata-np.jp
+JP | Yamanashi Nichi-Nichi Shimbun | sannichi.co.jp
+JP | Yomiuri Shimbun | yomiuri.co.jp
+JP | Yukan Daily | yukan-daily.co.jp
 KE | Africa Uncensored | africauncensored.online
+KE | Business Daily Africa | businessdailyafrica.com
 KE | Nation Africa | nation.africa
+KE | The EastAfrican | theeastafrican.co.ke
 KE | The Standard | standardmedia.co.ke
+KE | Tuko | tuko.co.ke
 KG | Kloop | kloop.kg
 KH | CamboJA News | cambojanews.com
+KH | Kiripost | kiripost.com
+KH | The Phnom Penh Post | phnompenhpost.com
 KM | Al-watwan | alwatwan.net
+KN | The St. Kitts-Nevis Observer | thestkittsnevisobserver.com
 KR | Dunia | dunia-asia.org
+KR | Korea JoongAng Daily | koreajoongangdaily.com
+KR | The Hankyoreh | hani.co.kr
 KR | The Korea Herald | koreaherald.com
 KR | The Korea Times | koreatimes.co.kr
+KW | Al-Jarida | aljarida.com
+KW | Al-Qabas | alqabas.com
+KW | Arab Times | arabtimesonline.com
 KW | Kuwait Times | kuwaittimes.com
 KZ | The Astana Times | astanatimes.com
+KZ | Vlast | vlast.kz
+LA | The Laotian Times | laotiantimes.com
+LA | Vientiane Times | vientianetimes.org.la
+LB | Al Joumhouria | aljoumhouria.com
 LB | Al-Akhbar | al-akhbar.com
 LB | Annahar | annahar.com
 LB | Beirut Today | beirut-today.com
+LB | L’Orient Today | today.lorientlejour.com
 LB | L’Orient-Le Jour | lorientlejour.com
 LB | Megaphone | megaphone.news
+LB | Raseef22 | raseef22.net
 LB | The Public Source | thepublicsource.org
+LC | St. Lucia Times | stluciatimes.com
+LI | Liechtensteiner Vaterland | vaterland.li
+LK | Daily FT | ft.lk
 LK | Daily Mirror | dailymirror.lk
 LK | Sunday Times | sundaytimes.lk
+LK | The Island | island.lk
+LR | FrontPage Africa | frontpageafricaonline.com
+LR | The DayLight | thedaylight.org
+LS | Lesotho Times | lestimes.com
+LT | Delfi | delfi.lt
+LT | Kauno diena | kauno.diena.lt
 LT | LRT | lrt.lt
+LT | Lrytas | lrytas.lt
+LT | Verslo žinios | vz.lt
 LU | Le Quotidien | lequotidien.lu
+LU | Luxemburger Wort | wort.lu
 LU | Lëtzebuerger Journal | journal.lu
 LU | Paperjam | paperjam.lu
 LU | Reporter.lu | reporter.lu
+LU | Tageblatt | tageblatt.lu
 LU | woxx | woxx.lu
+LV | Delfi | delfi.lv
+LV | Diena | diena.lv
 LV | Ir | ir.lv
+LV | Latvijas Avīze | la.lv
+LV | Neatkarīgā | nra.lv
+LV | TVNet | tvnet.lv
+LY | Al-Wasat | alwasat.ly
 LY | The Libya Observer | libyaobserver.ly
 MA | 2M | 2m.ma
 MA | Agadir24 | agadir24.info
 MA | Agence marocaine de presse (MAP) | mapnews.ma mapexpress.ma
 MA | Al Yaoum 24 | alyaoum24.com
+MA | Assahraa Al Maghribia | assahraa.ma
 MA | Aujourd’hui le Maroc | aujourdhui.ma
 MA | Barlamane | barlamane.com
 MA | BourseNews | boursenews.ma
@@ -476,18 +1069,22 @@ MA | Goud | goud.ma
 MA | H24info | h24info.ma
 MA | Hespress | hespress.com
 MA | Hibapress | fr.hibapress.com fr.hibapress.ma
+MA | Kech24 | fr.kech24.com
 MA | La Vie éco | lavieeco.com
 MA | Lakome2 | lakome2.com
 MA | Le Desk | ledesk.ma
 MA | Le Matin | lematin.ma
 MA | Le Reporter | lereporter.ma
+MA | Le Site info | lesiteinfo.com
 MA | Le360 | fr.le360.ma
 MA | LeBrief | lebrief.ma
 MA | Les Inspirations ÉCO | leseco.ma
 MA | L’ODJ Média | lodj.ma
+MA | L’Observateur du Maroc et d’Afrique | lobservateur.info
 MA | L’Opinion | lopinion.ma
 MA | L’Économiste Campus | campus.leconomiste.com
 MA | L’Économiste | leconomiste.com
+MA | Maroc Diplomatique | maroc-diplomatique.net
 MA | Maroc Hebdo | maroc-hebdo.com
 MA | Marrakech Al Ikhbaria | marrakech7.com
 MA | Morocco World News | moroccoworldnews.com
@@ -504,105 +1101,290 @@ ME | Vijesti | vijesti.me
 MG | 2424.mg | 2424.mg
 MG | L’Express de Madagascar | lexpress.mg
 MG | Midi Madagasikara | midi-madagasikara.mg
+MH | Marshall Islands Journal | marshallislandsjournal.com
+MK | Kurir | kurir.mk
 MK | Meta.mk | meta.mk
+MK | Nova Makedonija | novamakedonija.com.mk
 ML | Journal du Mali | journaldumali.com
 ML | Studio Tamani | studiotamani.org
+MM | Eleven Media | elevenmyanmar.com
+MM | Frontier Myanmar | frontiermyanmar.net
 MM | Myanmar Now | myanmar-now.org
+MM | The Irrawaddy | irrawaddy.com
+MN | GoGo Mongolia | gogo.mn
 MN | The UB Post | ubpost.mn
 MR | Le Calame | lecalame.info
 MR | Sahara Medias | fr.saharamedias.net
+MT | Malta Today | maltatoday.com.mt
+MT | The Malta Independent | independent.com.mt
+MT | The Shift News | theshiftnews.com
 MT | Times of Malta | timesofmalta.com
 MU | Le Défi Media Group | defimedia.info
 MU | Le Mauricien | lemauricien.com
 MU | L’Express | lexpress.mu
+MV | Sun Online | english.sun.mv
+MV | The Edition | edition.mv
+MW | Nyasa Times | nyasatimes.com
+MW | The Maravi Post | maravipost.com
 MW | The Nation | mwnation.com
+MX | A dónde van los desaparecidos | adondevanlosdesaparecidos.org
+MX | Amapola Periodismo | amapolaperiodismo.com
 MX | Animal Político | grupoanimal.mx
 MX | Aristegui Noticias | aristeguinoticias.com
+MX | Chiapas Paralelo | chiapasparalelo.com
+MX | El Economista | eleconomista.com.mx
+MX | El Financiero | elfinanciero.com.mx
+MX | El Imparcial | elimparcial.com
 MX | El Universal | eluniversal.com.mx
+MX | Gatopardo | gatopardo.com
+MX | La Jornada | jornada.com.mx
+MX | Lado B | ladobe.com.mx
+MX | Noroeste | noroeste.com.mx
 MX | Quinto Elemento Lab | quintoelab.org
+MX | Revista Espejo | revistaespejo.com
+MX | SinEmbargo | sinembargo.mx
+MX | Vanguardia | vanguardia.com.mx
+MX | ZETA Tijuana | zetatijuana.com
+MX | ZonaDocs | zonadocs.mx
+MY | Free Malaysia Today | freemalaysiatoday.com
+MY | Malay Mail | malaymail.com
 MY | Malaysiakini | malaysiakini.com
+MY | Sin Chew Daily | sinchew.com.my
+MY | The Borneo Post | theborneopost.com
+MY | The Edge Malaysia | theedgemalaysia.com
 MY | The Star | thestar.com.my
+MZ | Carta de Moçambique | cartamz.com
+MZ | Notícias | jornalnoticias.co.mz
+MZ | O País | opais.co.mz
+NA | New Era | neweralive.na
 NA | The Namibian | namibian.com.na
 NE | Le Sahel | lesahel.org
 NE | Studio Kalangou | studiokalangou.org
+NG | Blueprint | blueprint.ng
+NG | Business Post Nigeria | businesspost.ng
+NG | HumAngle | humanglemedia.com
+NG | Legit.ng | legit.ng
+NG | Nigerian Tribune | tribuneonlineng.com
+NG | Peoples Gazette | gazettengr.com
 NG | Premium Times | premiumtimesng.com
+NG | Pulse Nigeria | pulse.ng
+NG | Ripples Nigeria | ripplesnigeria.com
+NG | TechCabal | techcabal.com
+NG | Techpoint Africa | techpoint.africa
+NG | The ICIR | icirnigeria.org
 NG | The Punch | punchng.com
+NG | The Sun Nigeria | thesun.ng
+NG | The Whistler | thewhistler.ng
 NG | TheCable | thecable.ng
 NI | Confidencial | confidencial.digital
+NI | Despacho 505 | despacho505.com
+NI | Divergentes | divergentes.com
+NI | La Prensa | laprensani.com
 NL | Bellingcat | bellingcat.com
 NL | De Gelderlander | gelderlander.nl
+NL | De Telegraaf | telegraaf.nl
 NL | Follow the Money | ftm.nl
+NL | Het Financieele Dagblad | fd.nl
 NL | Het Parool | parool.nl
+NL | NRC | nrc.nl
 NL | NU.nl | nu.nl
 NL | Trouw | trouw.nl
+NL | Vrij Nederland | vn.nl
 NL | de Volkskrant | volkskrant.nl
 NO | Aftenposten | aftenposten.no
 NO | Faktisk.no | faktisk.no
+NO | The Barents Observer | thebarentsobserver.com
 NO | Verdens Gang (VG) | vg.no
 NP | Nepali Times | nepalitimes.com
+NP | Onlinekhabar | english.onlinekhabar.com
+NP | Setopati | en.setopati.com
+NP | The Himalayan Times | thehimalayantimes.com
 NP | The Kathmandu Post | kathmandupost.com
+NZ | BusinessDesk | businessdesk.co.nz
+NZ | Carbon News | carbonnews.co.nz
+NZ | Interest.co.nz | interest.co.nz
+NZ | National Business Review | nbr.co.nz
+NZ | New Zealand Doctor | nzdoctor.co.nz
 NZ | Newsroom | newsroom.co.nz
+NZ | Otago Daily Times | odt.co.nz
+NZ | Pharmacy Today | pharmacytoday.co.nz
+NZ | Stuff | stuff.co.nz
+NZ | The Blenheim Sun | blenheimsun.co.nz
 NZ | The New Zealand Herald | nzherald.co.nz
+NZ | The Post | thepost.co.nz
+NZ | The Press | thepress.co.nz
 NZ | The Spinoff | thespinoff.co.nz
+OM | Oman Daily Observer | omanobserver.om
 OM | Times of Oman | timesofoman.com
+PA | La Estrella de Panamá | laestrella.com.pa
 PA | La Prensa | prensa.com
+PE | Convoca | convoca.pe
+PE | El Búho | elbuho.pe
 PE | El Comercio | elcomercio.pe
+PE | IDL-Reporteros | idl-reporteros.pe
 PE | OjoPúblico | ojo-publico.com
+PE | Wayka | wayka.pe
+PG | Post-Courier | postcourier.com.pg
+PG | The National | thenational.com.pg
+PH | Bulatlat | bulatlat.com
 PH | INQUIRER.net | inquirer.net
+PH | MindaNews | mindanews.com
 PH | Philippine Center for Investigative Journalism | pcij.org
 PH | Rappler | rappler.com
+PH | The Philippine Star | philstar.com
+PK | Business Recorder | brecorder.com
 PK | Dawn | dawn.com
+PK | Profit | profit.pakistantoday.com.pk
+PK | The Express Tribune | tribune.com.pk
 PK | The News International | thenews.com.pk
+PL | Dziennik Gazeta Prawna | gazetaprawna.pl
+PL | Fakt | fakt.pl
+PL | Gazeta Polska Codziennie | gpcodziennie.pl
 PL | Gazeta Wyborcza | wyborcza.pl
+PL | Gość Niedzielny | gosc.pl
+PL | Krytyka Polityczna | krytykapolityczna.pl
+PL | Nasz Dziennik | naszdziennik.pl
+PL | Newsweek Polska | newsweek.pl
 PL | Notes from Poland | notesfrompoland.com
 PL | OKO.press | oko.press
+PL | Onet Wiadomości | wiadomosci.onet.pl
+PL | Polityka | polityka.pl
+PL | Rzeczpospolita | rp.pl
+PL | Super Express | se.pl
+PL | Tygodnik Powszechny | tygodnikpowszechny.pl
+PL | Wprost | wprost.pl
+PL | wPolityce.pl | wpolityce.pl
+PR | Centro de Periodismo Investigativo | periodismoinvestigativo.com
+PR | El Nuevo Día | elnuevodia.com
+PR | Metro Puerto Rico | metro.pr
+PR | Todas | todaspr.com
 PS | Al-Hayat Al-Jadida | alhaya.ps
 PS | Al-Quds | alquds.com
 PS | Ultra Palestine | ultrapal.ultrasawt.com
 PS | WAFA | french.wafa.ps
+PT | Correio da Manhã | cmjornal.pt
+PT | Diário de Notícias | dn.pt
+PT | ECO | eco.sapo.pt
 PT | Expresso | expresso.pt
+PT | Jornal Económico | jornaleconomico.sapo.pt
+PT | Jornal de Negócios | jornaldenegocios.pt
+PT | Jornal de Notícias | jn.pt
 PT | Observador | observador.pt
 PT | Público | publico.pt
+PT | Sol | sol.pt sol.iol.pt
+PT | Sábado | sabado.pt
+PW | Island Times | islandtimes.org
 PY | ABC Color | abc.com.py
+PY | El Surti | elsurti.com
+PY | La Nación | lanacion.com.py
+PY | Última Hora | ultimahora.com
 QA | Al Jazeera English | aljazeera.com
+QA | Al Sharq | al-sharq.com
 QA | Doha News | dohanews.co
 QA | Gulf Times | gulf-times.com
 QA | Qatar Tribune | qatar-tribune.com
 QA | The Peninsula | thepeninsulaqatar.com
+RO | Adevărul | adevarul.ro
+RO | Capital | capital.ro
+RO | Evenimentul Zilei | evz.ro
+RO | G4Media.ro | g4media.ro
+RO | Gândul | gandul.ro
+RO | HotNews.ro | hotnews.ro
+RO | Jurnalul | jurnalul.ro
+RO | Krónika | kronikaonline.ro kronika.ro
+RO | Libertatea | libertatea.ro
+RO | Maszol | maszol.ro
+RO | Newsweek România | newsweek.ro
+RO | Observator Cultural | observatorcultural.ro
 RO | RISE Project | riseproject.ro
 RO | Recorder | recorder.ro
+RO | Revista 22 | revista22.ro
+RO | Romania Insider | romania-insider.com
+RO | România liberă | romanialibera.ro
+RO | Ziarul Financiar | zf.ro
+RS | Balkan Green Energy News | balkangreenenergynews.com
+RS | Danas | danas.rs
 RS | KRIK | krik.rs
+RU | Forbes Russia | forbes.ru
+RU | Kommersant | kommersant.ru
 RU | Meduza | meduza.io
+RU | Nezavissimaïa Gazeta | ng.ru
+RU | Novaya Gazeta Europe | novayagazeta.eu
+RU | The Moscow Times | themoscowtimes.com
+RU | Vzglyad | vz.ru
+RU | gazeta.ru | gazeta.ru
+RU | iStories | istories.media
 RW | KT Press | ktpress.rw
 RW | The New Times | newtimes.co.rw
 SA | Al Eqtisadiah | aleqt.com
 SA | Al Riyadh | alriyadh.com
+SA | Al-Watan | alwatan.com.sa
 SA | Arab News | arabnews.com
 SA | Arriyadiyah | arriyadiyah.com
 SA | Okaz | okaz.com.sa
 SA | Saudi Gazette | saudigazette.com.sa
+SB | Solomon Star | solomonstarnews.com
+SC | Seychelles Nation | nation.sc
 SD | Radio Dabanga | dabangasudan.org
+SD | Sudan War Monitor | sudanwarmonitor.com
+SE | Aftonbladet | aftonbladet.se
 SE | Blankspot | blankspot.se
+SE | Dagens ETC | etc.se
+SE | Dagens Industri | di.se
+SE | Dagens Nyheter | dn.se
+SE | Expressen | expressen.se
+SE | Göteborgs-Posten | gp.se
 SE | Svenska Dagbladet | svd.se
+SE | Sydsvenskan | sydsvenskan.se
+SE | Upsala Nya Tidning | unt.se
 SG | CNA | channelnewsasia.com
+SG | The Business Times | businesstimes.com.sg
+SG | The Online Citizen | theonlinecitizen.com
 SG | The Straits Times | straitstimes.com
+SI | Dnevnik | dnevnik.si
+SI | Finance | finance.si
 SI | Oštro | ostro.si
+SI | Primorske novice | primorske.si
 SK | Denník N | dennikn.sk
+SK | Denník Postoj | postoj.sk
+SK | Hospodárske noviny | hnonline.sk
+SK | Pravda | pravda.sk
+SK | Sme | sme.sk
+SL | Awoko | awokonewspaper.sl
+SL | Politico Sierra Leone | politicosl.com
+SM | San Marino Fixing | sanmarinofixing.com
 SN | Africa Check – bureau francophone | africacheck.org
 SN | Agence de presse sénégalaise | aps.sn
+SN | Financial Afrik | financialafrik.com
 SN | Le Soleil | lesoleil.sn
 SN | Ouestaf.com | ouestaf.com
 SN | Sud Quotidien | sudquotidien.sn
 SO | Garowe Online | garoweonline.com
 SR | de Ware Tijd | dwtonline.com
+SS | No. 1 Citizen Daily Newspaper | onecitizendaily.com
+ST | Téla Nón | telanon.info
 SV | El Faro | elfaro.net
+SV | GatoEncerrado | gatoencerrado.news
+SV | Revista Factum | revistafactum.com
+SX | The Daily Herald | thedailyherald.sx
 SY | Enab Baladi | english.enabbaladi.net
+SY | Syria Direct | syriadirect.org
+SY | SyriaUntold | syriauntold.com
+SY | The Syria Report | syria-report.com
+SZ | Times of Eswatini | times.co.sz
 TD | Alwihda Info | alwihdainfo.com
 TD | Tchadinfos | tchadinfos.com
 TG | Togo Breaking News | togobreakingnews.info
 TG | Togo First | togofirst.com
 TH | Bangkok Post | bangkokpost.com
 TH | Prachatai | prachataienglish.com
+TH | The Isaan Record | theisaanrecord.co
+TH | The Nation | nationthailand.com
+TJ | Asia-Plus | asiaplus.news
+TJ | Your.tj | your.tj
+TL | Diligente | diligenteonline.com
+TL | The Oe-Kusi Post | oekusipost.com
+TM | Turkmen.news | en.turkmen.news
 TN | Al Chourouk | alchourouk.com
 TN | Alqatiba | alqatiba.com
 TN | Business News | businessnews.com.tn
@@ -612,47 +1394,153 @@ TN | La Presse Magazine | magazine.lapresse.tn
 TN | La Presse de Tunisie | lapresse.tn
 TN | Nawaat | nawaat.org
 TN | Tuniscope | tuniscope.com
+TN | Tunisie Numérique | tunisienumerique.com
+TN | Tunisie Tribune | tunisie-tribune.com
 TN | Webdo | webdo.tn
+TO | Matangi Tonga | matangitonga.to
 TR | Bianet | bianet.org
+TR | BirGün | birgun.net
+TR | Cumhuriyet | cumhuriyet.com.tr
+TR | Daily Sabah | dailysabah.com
+TR | Evrensel | evrensel.net
 TR | Hürriyet Daily News | hurriyetdailynews.com
+TR | Hürriyet | hurriyet.com.tr
+TR | Karar | karar.com
 TR | Medyascope | medyascope.tv
+TR | Milliyet | milliyet.com.tr
+TR | Sözcü | sozcu.com.tr
+TR | Yeni Akit | yeniakit.com.tr
+TR | Yeni Şafak | yenisafak.com
+TT | Trinidad and Tobago Guardian | guardian.co.tt
 TT | Trinidad and Tobago Newsday | newsday.co.tt
+TT | Wired868 | wired868.com
 TW | Taipei Times | taipeitimes.com
+TW | Taiwan News | taiwannews.com.tw
 TW | The Reporter | twreporter.org
+TZ | The Chanzo | thechanzo.com
 TZ | The Citizen | thecitizen.co.tz
+UA | Censor.net | censor.net
+UA | Euromaidan Press | euromaidanpress.com
+UA | Fokus | focus.ua
+UA | KP.UA | kp.ua
+UA | Korrespondent | korrespondent.net
+UA | Kyiv Post | kyivpost.com
+UA | LB.ua | lb.ua
+UA | Slovo i Dilo | slovoidilo.ua
 UA | The Kyiv Independent | kyivindependent.com
 UA | Ukrainska Pravda | pravda.com.ua
+UA | Zaxid.net | zaxid.net
+UA | gazeta.ua | gazeta.ua
+UG | ChimpReports | chimpreports.com
 UG | Daily Monitor | monitor.co.ug
 UG | The Observer | observer.ug
 US | 404 Media | 404media.co
+US | Alabama Reflector | alabamareflector.com
+US | Arizona Mirror | azmirror.com
+US | Ars Technica | arstechnica.com
 US | Associated Press | apnews.com
 US | Bloomberg | bloomberg.com
 US | CNN | cnn.com
 US | CalMatters | calmatters.org
+US | Chicago Sun-Times | chicago.suntimes.com
+US | City Limits | citylimits.org
 US | Fox News | foxnews.com
 US | Grist | grist.org
+US | Honolulu Civil Beat | civilbeat.org
+US | Houston Chronicle | houstonchronicle.com
+US | Idaho Capital Sun | idahocapitalsun.com
+US | Indiana Capital Chronicle | indianacapitalchronicle.com
+US | Inside Climate News | insideclimatenews.org
+US | Kansas Reflector | kansasreflector.com
+US | Kentucky Lantern | kentuckylantern.com
 US | Los Angeles Times | latimes.com
+US | Louisiana Illuminator | lailluminator.com
 US | Miami Herald | miamiherald.com
+US | Michigan Advance | michiganadvance.com
+US | Minnesota Reformer | minnesotareformer.com
+US | Minnesota Star Tribune | startribune.com
+US | Mississippi Today | mississippitoday.org
+US | Missouri Independent | missouriindependent.com
+US | Montana Free Press | montanafreepress.org
+US | NC Newsline | ncnewsline.com
 US | NPR | npr.org
+US | Nebraska Examiner | nebraskaexaminer.com
+US | Nevada Current | nevadacurrent.com
+US | New Jersey Monitor | newjerseymonitor.com
+US | North Dakota Monitor | northdakotamonitor.com
+US | Ohio Capital Journal | ohiocapitaljournal.com
+US | Oklahoma Voice | oklahomavoice.com
+US | Oregon Capital Chronicle | oregoncapitalchronicle.com
+US | Pennsylvania Capital-Star | penncapital-star.com
 US | ProPublica | propublica.org
 US | Rest of World | restofworld.org
+US | Rhode Island Current | rhodeislandcurrent.com
+US | STAT | statnews.com
 US | San Francisco Chronicle | sfchronicle.com
+US | Source New Mexico | sourcenm.com
+US | South Carolina Daily Gazette | scdailygazette.com
+US | South Dakota Searchlight | southdakotasearchlight.com
 US | THE CITY | thecity.nyc thecityreporter.nyc
+US | TechCrunch | techcrunch.com
+US | Tennessee Lookout | tennesseelookout.com
+US | Texas Observer | texasobserver.org
+US | The Appeal | theappeal.org
 US | The Atlantic | theatlantic.com
+US | The Boston Globe | bostonglobe.com
+US | The Current | thecurrentga.org
+US | The Information | theinformation.com
+US | The Marshall Project | themarshallproject.org
+US | The Nevada Independent | thenevadaindependent.com
 US | The New York Times | nytimes.com
 US | The New Yorker | newyorker.com
+US | The Philadelphia Inquirer | inquirer.com
+US | The San Francisco Standard | sfstandard.com
+US | The Texas Tribune | texastribune.org
+US | The Trace | thetrace.org
 US | The Wall Street Journal | wsj.com
 US | The Washington Post | washingtonpost.com
+US | Utah News Dispatch | utahnewsdispatch.com
+US | VTDigger | vtdigger.org
+US | Voice of San Diego | voiceofsandiego.org
+US | Vox | vox.com
+US | WIRED | wired.com
+US | Washington State Standard | washingtonstatestandard.com
+US | West Virginia Watch | westvirginiawatch.com
+US | Wisconsin Examiner | wisconsinexaminer.com
+US | Wisconsin Watch | wisconsinwatch.org
+US | WyoFile | wyofile.com
+UY | Búsqueda | busqueda.com.uy
 UY | El País | elpais.com.uy
 UZ | Gazeta.uz | gazeta.uz
+UZ | Kun.uz | kun.uz
+VC | Searchlight | searchlight.vc
 VE | Armando.info | armando.info
+VE | Crónica Uno | cronica.uno
 VE | Efecto Cocuyo | efectococuyo.com
+VE | El Estímulo | elestimulo.com
+VE | El Pitazo | elpitazo.net
+VG | The BVI Beacon | bvibeacon.com
 VN | Tuổi Trẻ | tuoitre.vn
+VN | Việt Nam News | vietnamnews.vn
 VN | VnExpress | vnexpress.net
+VU | Vanuatu Daily Post | dailypost.vu
+WS | Samoa Observer | samoaobserver.ws
+XK | Kosovo 2.0 | kosovotwopointzero.com
 YE | Al-Masdar Online | almasdaronline.com
+ZA | BizNews | biznews.com
+ZA | Briefly News | briefly.co.za
 ZA | Daily Maverick | dailymaverick.co.za
 ZA | GroundUp | groundup.org.za
+ZA | Health-e News | health-e.org.za
+ZA | Limpopo Mirror | limpopomirror.co.za
 ZA | Mail & Guardian | mg.co.za
+ZA | Moneyweb | moneyweb.co.za
+ZA | Scrolla.Africa | scrolla.africa
+ZA | Spotlight | spotlightnsp.co.za
+ZA | TechCentral | techcentral.co.za
+ZA | The African Mirror | theafricanmirror.africa
 ZA | amaBhungane | amabhungane.org
+ZA | citizen.co.za | citizen.co.za
+ZM | Lusaka Times | lusakatimes.com
 ZM | News Diggers! | diggers.news
 ZW | NewsDay | newsday.co.zw
