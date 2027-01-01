@@ -73,12 +73,12 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    5 notes.
    **Pour voir un résultat, il faut au moins 2 notes sur le sujet** : en local, créez un
    deuxième compte de test (un autre code) et notez le même sujet.
-5. **La Une** : les articles de presse, rangés par les ▲ et les ▼ des lecteurs (`server/une.py`).
+5. **Infos** : la Une, c'est-à-dire les articles de presse rangés par les ▲ et les ▼ des lecteurs (`server/une.py`), « Pour vous » et les communautés.
    **Chercher**, au milieu de la barre : un seul champ. « Opidia », le choix de départ, cherche
    partout : les sujets à noter (sur Wikipédia), puis les personnes, les articles de presse, les
    posts et les textes longs. On peut ne garder que **Wikipédia** (les sujets à noter, et rien
    d'autre), **Presse**, **Posts** ou **Blogue**.
-   **Opinion** a deux onglets. **Posts** : les avis courts, écrits sur un sujet (1 000 caractères
+   **Opinions** a deux onglets. **Posts** : les avis courts, écrits sur un sujet (1 000 caractères
    au plus). Chaque carte commence par son auteur ; le sujet dont il parle est à côté (dessous,
    sur un téléphone). **Blogue** : les textes longs, avec un titre (10 000 caractères au plus) ; on les
    écrit dans l'onglet, et on les commente sur leur page.
@@ -535,6 +535,10 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.01.31 (1er janvier 2027) ne change que les pages. Deux onglets changent de nom, dans l'app, dans les communautés et dans le simulateur du site :
+« Infos » (l'ancien « La Une ») et « Opinions ». La Une reste la première liste d'« Infos ». Dans « Noter », la ligne des choix tient en entier sur un téléphone. L'accueil de
+MyIA montre quatre œuvres du domaine public, prises sur Wikimedia Commons (`ART` dans `web/app/myia.js`) ; leur auteur et leur page sont dans le « i ».
 
 La version 2027.01.30 (31 décembre 2026) dit de quoi parle chaque idée de MyIA (`server/histoires.py`, `server/histoires.json`, `tools/histoires.py`) : deux phrases au
 plus, avec leur source. Un film à l'affiche a l'image de sa bande-annonce et un bouton qui l'ouvre (`cinema.trailers`). Les cinq entrées ont la même carte : l'image, le

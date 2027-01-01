@@ -16,7 +16,7 @@
   var STR = {
     title: ['MyIA', 'MyAI'], ask_t: ['Que voulez-vous faire ?', 'What would you like to do?'], wait: ['MyIA cherche…', 'MyAI is looking…'],
     regarder: ['Regarder', 'Watch'], lire: ['Lire', 'Read'], ecouter: ['Écouter', 'Listen'], sortir: ['Sortir à Paris', 'Go out in Paris'], sortir_s: ['Sortir', 'Go out'], cinema: ['Au cinéma', 'At the cinema'], maison: ['Chez moi', 'At home'], cinema_s: ['Cinéma', 'Cinema'],
-    regarder_i: ['Au cinéma ou chez vous', 'At the cinema or at home'], lire_i: ['Roman, essai, BD', 'Novel, essay, comics'], ecouter_i: ['Podcast, livre audio', 'Podcast, audiobook'], sortir_i: ['Expo, concert, théâtre', 'Exhibition, concert, play'],
+    regarder_i: ['Cinéma ou chez vous', 'Cinema or at home'], lire_i: ['Roman, essai, BD', 'Novel, essay, comics'], ecouter_i: ['Podcast, livre audio', 'Podcast, audiobook'], sortir_i: ['Expo, concert, théâtre', 'Exhibition, concert, play'],
     f_lire: ['Quelle lecture ?', 'What kind of read?'], f_ecouter: ['Quel format ?', 'What format?'], f_maison: ['Quel programme ?', 'What kind of programme?'], f_cinema: ['Quels films ?', 'Which films?'], any_f: ['Peu importe', 'Any'], any_lire: ['Surprenez-moi', 'Surprise me'], all_lire: ['Toutes lectures', 'Any read'], all_f: ['Tous formats', 'Any format'],
     kd_nouveau: ['Nouveautés', 'New releases'], kd_affiche: ["À l'affiche", 'Now showing'], kd_reprise: ['Reprises', 'Back on screen'], kd_film: ['Film', 'Film'], kd_serie: ['Série', 'Series'], kd_docu: ['Documentaire', 'Documentary'], kd_autre: ['Autre', 'Other'], kd_roman: ['Roman', 'Novel'], kd_essai: ['Essai', 'Non-fiction'], kd_bd: ['BD', 'Comics'],
     kd_podcast: ['Podcast', 'Podcast'], kd_entretien: ['Entretien', 'Interview'], kd_cours: ['Conférence', 'Lecture'], kd_fiction: ['Fiction', 'Fiction'], kd_audio: ['Livre audio', 'Audiobook'],
@@ -63,6 +63,7 @@
     mem_t: ['Se souvenir de mes retours ?', 'Remember my feedback?'], mem_1: ['Ce que vous avez déjà vu ne reviendra plus. Ce que vous avez aimé comptera pour la suite.', 'What you have already seen will not come back. What you enjoyed will count next time.'], mem_2: ['Vous pouvez tout effacer dans les réglages de MyIA.', 'You can erase everything in the MyAI settings.'], mem_go: ['Allumer la mémoire', 'Switch on the memory'],
     first_1: ["MyIA lit l'agenda de Paris pour la première fois. Encore un instant.", 'MyAI is reading the Paris listings for the first time. One moment.'], first_2: ["L'agenda de la Ville de Paris ne répond pas. Réessayez dans dix minutes.", 'The City of Paris listings are not responding. Try again in ten minutes.'], read_on: ['lu {0}', 'read {0}'], how: ['Comment MyIA choisit', 'How MyAI chooses'], advice: ['Ce sont des conseils, pas de la pub.', 'This is advice, not ads.'],
     how_1: ["D'abord vos limites : le jour, la durée, le prix, le lieu. Ce qui ne convient pas est écarté.", 'First your limits: day, length, price, place. What does not fit is set aside.'], how_2: ["Puis ce qui touche vos envies et vos goûts, si vous avez dit oui. À égalité, l'idée qu'on peut montrer et décrire passe devant.", 'Then what matches your wishes and tastes, if you said yes. When two ideas are equal, the one we can show and describe comes first.'], how_3: ['Enfin trois idées différentes entre elles, avec la vraie raison de chacune.', 'Finally three ideas that differ from each other, each with its real reason.'], how_6: ['La troisième peut venir de ListenBrainz : des écoutes publiques, hors d\'Opidia, qui disent quels artistes plaisent aux mêmes personnes.', 'The third may come from ListenBrainz: public listening data, outside Opidia, showing which artists the same people enjoy.'], how_4: ["Le calcul se fait sur les serveurs d'Opidia. Vos goûts ne sont envoyés à aucun fournisseur d'IA.", 'The calculation runs on the Opidia servers. Your tastes are not sent to any AI provider.'], how_5: ["Une IA aide à lire les fiches publiques. Elle ne reçoit rien sur vous.", 'An AI helps to read the public listings. It receives nothing about you.'],
+    arts: ['Images : {0}. Domaine public, Wikimedia Commons.', 'Images: {0}. Public domain, Wikimedia Commons.'],
     how_8: ["MyIA n'est pas finalisée : c'est une première version, le temps du pilote.", 'MyAI is not finished: this is a first version, for the pilot.'],
     how_7: ['Garder une idée ou ouvrir son lien ne change pas vos goûts. « Plus comme ça », si.', 'Saving an idea or opening its link does not change your tastes. “More like this” does.'],
     c_t: ["D'où viennent ces idées", 'Where these ideas come from'], c_from: ["D'après {0}", 'From {0}'], c_and: ['{0} et {1}', '{0} and {1}'], c_pubs: ['{0} éditeurs', '{0} publishers'], c_libs: ['les bibliothèques de Paris', 'the Paris libraries'], c_cinema: ['{0} films dans {1} cinémas', '{0} films in {1} cinemas'], c_maison: ['{0} titres, dont {1} en ligne', '{0} titles, {1} of them online'], c_lire: ['{0} livres', '{0} books'], c_ecouter: ['{0} épisodes et livres audio', '{0} episodes and audiobooks'],
@@ -86,6 +87,14 @@
     send: 'M21 3.5L3.5 10.5l7 3 3 7zM10.5 13.5L21 3.5', x: 'M6 6l12 12M18 6L6 18', spark: 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7z', find: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20 20'
   };
   var VAL = [-10, -3, 0, 3, 10], CAPS = [0, 10, 20, 40], LONG = { maison: [30, 60, 90, 120], ecouter: [5, 15, 30, 60] }, WHEN = { sortir: ['today', 'tomorrow', 'weekend', 'week', 'any_day'], cinema: ['today', 'tomorrow', 'weekend', 'week'] }, KM = [1, 2, 3, 4, 6, 8, 12];
+  /* L'image de chaque entrée : quatre œuvres du domaine public, sur Wikimedia Commons. Aucun film, livre, podcast ou spectacle du moment n'est mis en avant.
+     [l'adresse, le point qu'on garde au centre, l'auteur, le titre, la date, sa page] */
+  var COMMONS = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/', ART = {
+    regarder: ['d/d5/Melies_color_Voyage_dans_la_lune.jpg/960px-Melies_color_Voyage_dans_la_lune.jpg', '50% 50%', 'Georges Méliès', ['Le Voyage dans la Lune', 'A Trip to the Moon'], '1902', 'Melies_color_Voyage_dans_la_lune.jpg'],
+    lire: ['6/69/Fragonard%2C_The_Reader.jpg/500px-Fragonard%2C_The_Reader.jpg', '50% 20%', 'Jean-Honoré Fragonard', ['La Liseuse', 'Young Girl Reading'], ['vers 1769', 'c. 1769'], 'Fragonard,_The_Reader.jpg'],
+    ecouter: ['a/a2/Manet%2C_Edouard_-_Young_Flautist%2C_or_The_Fifer%2C_1866_%282%29.jpg/500px-Manet%2C_Edouard_-_Young_Flautist%2C_or_The_Fifer%2C_1866_%282%29.jpg', '50% 12%', 'Édouard Manet', ['Le Fifre', 'The Fifer'], '1866', 'Manet,_Edouard_-_Young_Flautist,_or_The_Fifer,_1866_(2).jpg'],
+    sortir: ['1/17/Gustave_Caillebotte_-_Paris_Street%3B_Rainy_Day_-_Google_Art_Project.jpg/960px-Gustave_Caillebotte_-_Paris_Street%3B_Rainy_Day_-_Google_Art_Project.jpg', '72% 50%', 'Gustave Caillebotte', ['Rue de Paris, temps de pluie', 'Paris Street; Rainy Day'], '1877', 'Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg']
+  };
   var DOORS = ['cinema', 'maison', 'lire', 'ecouter', 'sortir'], TABS = [['regarder', 'screen'], ['lire', 'read'], ['ecouter', 'phones'], ['sortir', 'ticket']], WHERE = ['gratuit', 'abos', 'location'];
   /* Ce qu'une porte demande au départ. Tout est facultatif : sans rien toucher, elle répond. */
   var ASK = {
@@ -306,7 +315,11 @@
     /* ---------------------------------------------------------- les portes et leurs questions */
     function gear() { return '<a class="ia-gear" href="#reco/reglages" aria-label="' + t('settings') + '" title="' + t('settings') + '">' + kit.icon('settings') + '</a>'; }
     function start() {          /* la question du soir : rien d'autre à lire */
-      return '<div class="ia-top"><h2 class="ia-t">' + t('ask_t') + '</h2>' + gear() + '</div>' + past() + '<div class="ia-doors">' + TABS.map(function (x) { return btn('ia-tab', x[0], ico(x[1]) + '<span><b>' + t(x[0]) + '</b><small>' + t(x[0] + '_i') + '</small></span>', ''); }).join('') + '</div>' + kept() + foot();
+      return '<div class="ia-top"><h2 class="ia-t">' + t('ask_t') + '</h2>' + gear() + '</div>' + past() + '<div class="ia-doors">' + TABS.map(function (x) { return btn('ia-tab', x[0], '<img src="' + COMMONS + ART[x[0]][0] + '" alt="" referrerpolicy="no-referrer" style="object-position:' + ART[x[0]][1] + '"><i>' + ico(x[1]) + '</i><span><b>' + t(x[0]) + '</b><small>' + t(x[0] + '_i') + '</small></span>', 'ia-dr'); }).join('') + '</div>' + kept() + foot();
+    }
+    function arts() {          /* d'où viennent les quatre images */
+      var fr = kit.lang() === 'fr';
+      return '<p class="mut small">' + t('arts', TABS.map(function (x) { var a = ART[x[0]]; return a[2] + ', <a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(a[5]) + '" target="_blank" rel="noopener noreferrer">' + a[3][fr ? 0 : 1] + '</a> (' + (a[4].join ? a[4][fr ? 0 : 1] : a[4]) + ')'; }).join(fr ? '\u00a0; ' : '; ')) + '</p>';
     }
     function tabs() {
       return '<div class="ia-top"><div class="seg" role="group" aria-label="' + t('ask_t') + '">' + TABS.map(function (x) { return btn('ia-tab', x[0], t(x[0] === 'sortir' ? 'sortir_s' : x[0]), '', ' aria-pressed="' + (tab() === x[0]) + '"'); }).join('') + '</div>' + gear() + '</div>' +
@@ -575,7 +588,7 @@
       var d = T.door, publishers = d === 'ecouter' ? A.sources.filter(function (s) { return s.audio; }).map(function (s) { return s.name; }).join(', ') : '';
       var about = { cinema: [1, 2, 3], maison: [1, 2, 3], lire: [1, 2], ecouter: [1, 2, 3] }[d], aside = d === 'lire' || d === 'ecouter' || d === 'maison';
       return '<div class="ia-foot">' + (!d ? '<p class="mut small">' + t('advice') + '</p>' : d === 'sortir' ? sourceLine('paris') : cover()) + kit.tip('ia-how', t(about ? 'c_t' : 'how'), (about ? kit.points(about.map(function (n) { return t('c_' + d + '_' + n, esc(publishers)); }).concat(aside ? t('c_aside') : [])) + '<h3>' + t('how') + '</h3>' : '') +
-        kit.points([1, 2, 3, 7].concat(A.channels && A.channels.musique === 'actif' && (!d || d === 'sortir' || d === 'ecouter') ? 6 : [], 4, 5, 8).map(function (n) { return t('how_' + n); })) + '<p>' + t('advice') + '</p>') + '</div>';
+        kit.points([1, 2, 3, 7].concat(A.channels && A.channels.musique === 'actif' && (!d || d === 'sortir' || d === 'ecouter') ? 6 : [], 4, 5, 8).map(function (n) { return t('how_' + n); })) + '<p>' + t('advice') + '</p>' + (d ? '' : arts())) + '</div>';
     }
 
     /* ---------------------------------------------------------- « Affiner » : les envies, douze références, une recherche, l'import */

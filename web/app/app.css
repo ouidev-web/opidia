@@ -221,6 +221,10 @@ button{margin:0;cursor:pointer}          /* Safari en met une de 2 pixels : sans
 /* Les filtres des cartes : une seule ligne, la famille, « Filtres » et ce qu'on y a choisi, l'ordre */
 .bar.one{gap:6px;margin-bottom:10px} .bar.one .seg button{padding-inline:12px} .bar.one .fil-b{min-width:42px;min-height:40px;justify-content:center;gap:5px;padding:4px 9px} .bar.one .pick{flex:0 1 auto;height:40px;margin:0;padding:0 6px 0 11px;border-radius:999px;font-size:.84rem} .bar.one .pf-on{max-width:8.6rem} .bar.one .pf-on{min-height:40px}
 @media (max-width:620px){.bar.one{margin:-4px -16px 6px;padding:4px 16px;overflow-x:auto;scrollbar-width:none} .bar.one::-webkit-scrollbar{display:none} .bar.one>*{flex:none!important}}
+/* Sur un téléphone, sans catégorie choisie, la ligne tient en entier : les boutons se resserrent, et le nom de l'ordre se raccourcit s'il le faut */
+@media (max-width:620px){.bar.one:not(:has(.pf-on)) .pick{flex:0 1 auto!important}}
+@media (max-width:400px){.bar.one .seg button{padding-inline:7px} .bar.one .fil-b{min-width:36px;padding-inline:7px}}
+@media (max-width:384px){.bar.one .seg button{padding-inline:6px;font-size:.8rem} .bar.one .pick{font-size:.78rem}}
 .pf-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px} .pf-row .pick{flex:0 1 auto;height:36px;margin:0;padding:0 6px 0 9px;border-radius:999px;font-size:.84rem}
 .chips .ls-x{display:inline-flex;align-items:center;gap:6px;max-width:100%} .ls-x span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ls-x svg{flex:none;width:14px;height:14px}
 .pf-on{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;min-height:36px;padding:4px 9px 4px 13px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font-size:.84rem;font-weight:600} .pf-on span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pf-on .ico{flex:none;width:15px;height:15px}
@@ -446,7 +450,8 @@ button{margin:0;cursor:pointer}          /* Safari en met une de 2 pixels : sans
 @media (max-width:620px){.toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;border-radius:18px}}
 @media (max-width:345px){.nums{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:620px){.card-rate{height:clamp(240px,calc(100dvh - 418px),520px)}}
-@media (max-width:360px){.set-row .seg{display:flex;flex:1 1 100%} .set-row .seg button{flex:1 1 auto;padding-inline:4px} .rate5 [data-lv]{--d:48px} .none{gap:7px;padding-right:12px;font-size:.82rem} .none i{width:28px;height:28px} .deck-row{gap:6px} .skip{padding:0 0 0 4px;font-size:.82rem} .poll li{grid-template-columns:5.6rem minmax(0,1fr) 2.9rem 1.4rem;gap:6px;font-size:.8rem} .bar .seg button{padding:5px 10px} .bar.one{gap:4px} .bar.one .seg button{padding-inline:6px;font-size:.77rem} .bar.one .fil-b{min-width:36px;padding-inline:5px} .bar.one .pick{padding:0 2px 0 8px;font-size:.77rem}}
+@media (max-width:360px){.set-row .seg{display:flex;flex:1 1 100%} .set-row .seg button{flex:1 1 auto;padding-inline:4px} .rate5 [data-lv]{--d:48px} .none{gap:7px;padding-right:12px;font-size:.82rem} .none i{width:28px;height:28px} .deck-row{gap:6px} .skip{padding:0 0 0 4px;font-size:.82rem} .poll li{grid-template-columns:5.6rem minmax(0,1fr) 2.9rem 1.4rem;gap:6px;font-size:.8rem} .bar .seg button{padding:5px 10px} .bar.one{gap:4px} .bar.one .seg button{padding-inline:5px;font-size:.77rem} .bar.one .fil-b{min-width:36px;padding-inline:5px} .bar.one .pick{padding:0 2px 0 8px;font-size:.77rem}}
+@media (max-width:340px){.bar.one .seg button{padding-inline:4px} .bar.one .pick{padding:0 8px} .bar.one .pick .chev{display:none}}
 @media (max-width:400px){.nums dd{font-size:1.15rem} .cover .thumb{width:74px;height:74px} .cover h1{font-size:1.4rem} .tag{padding:2px 7px;font-size:.66rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:480px){.tag .wide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .tag .narrow{display:inline}}

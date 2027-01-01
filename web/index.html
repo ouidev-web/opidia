@@ -1006,10 +1006,10 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
     <div class="sim-text">
       <p class="note tour-hint">Tap a title to show that screen in the simulator.</p>
       <dl class="tour">
-        <div data-tour="news" data-on><dt><button type="button" aria-pressed="true" data-t="sub.topics">Front page</button></dt><dd>Does an article deserve more readers? Give it a ▲. A ▼ says it deserves less room.</dd></div>
+        <div data-tour="news" data-on><dt><button type="button" aria-pressed="true" data-t="nav.news">News</button></dt><dd>Does an article deserve more readers? Give it a ▲. A ▼ says it deserves less room.</dd></div>
         <div data-tour="popularity"><dt><button type="button" aria-pressed="false">Popularity</button></dt><dd>Give a rating. Discover the majority grade and see how the opinions are spread.</dd></div>
         <div data-tour="search"><dt><button type="button" aria-pressed="false" data-t="nav.search">Search</button></dt><dd>Find a topic, a public figure or an article. The pages draw on Wikipedia.</dd></div>
-        <div data-tour="opinion"><dt><button type="button" aria-pressed="false">Opinion</button></dt><dd>Read the arguments of others and push up the contributions that enrich the debate.</dd></div>
+        <div data-tour="opinion"><dt><button type="button" aria-pressed="false" data-t="nav.opinion">Opinions</button></dt><dd>Read the arguments of others and push up the contributions that enrich the debate.</dd></div>
         <div data-tour="ai"><dt><button type="button" aria-pressed="false">MyAI</button></dt><dd>Try a sample trip or outing. MyAI will be able to rely on your tastes and your budget, with no sponsored recommendation.</dd></div>
         <div data-tour="more"><dt><button type="button" aria-pressed="false" data-t="nav.more">More</button></dt><dd>Explore the profile, the contribution balance and the settings. Features to come are shown as a preview.</dd></div>
         <div data-tour="welcome"><dt><button type="button" aria-pressed="false" data-t="tour.w">Welcome</button></dt><dd>Discover the first steps after creating your passkey.</dd></div>
@@ -1024,10 +1024,10 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
         <div class="toast" id="app-toast" role="status" data-live hidden></div>
         <div class="app-pop" id="app-pop" data-live hidden></div>
         <nav class="app-nav" aria-label="App preview">
-          <button type="button" data-act="pillar" data-v="news" data-t="sub.topics" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"></path></svg>Front page</button>
+          <button type="button" data-act="pillar" data-v="news" data-t="nav.news" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"></path></svg>News</button>
           <button type="button" data-act="pillar" data-v="popularity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"></path></svg>Popularity</button>
           <button type="button" data-act="pillar" data-v="search" data-t="nav.search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5"></path></svg>Search</button>
-          <button type="button" data-act="pillar" data-v="opinion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5c0 4.1-3.8 7.5-8.5 7.5-1.3 0-2.6-.3-3.7-.8L3.5 19.5l1.4-3.9A7 7 0 0 1 3.5 11.5C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.5z"></path></svg>Opinion</button>
+          <button type="button" data-act="pillar" data-v="opinion" data-t="nav.opinion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5c0 4.1-3.8 7.5-8.5 7.5-1.3 0-2.6-.3-3.7-.8L3.5 19.5l1.4-3.9A7 7 0 0 1 3.5 11.5C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.5z"></path></svg>Opinions</button>
           <button type="button" data-act="pillar" data-v="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"></path></svg>MyAI</button>
         </nav>
       </div>
@@ -2068,7 +2068,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.30</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.31</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span></div></div>
 
@@ -2395,6 +2395,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Short and long posts by verified people. Push up what is worth reading, comment, and choose your own mix.": "Des posts courts et des textes longs écrits par des personnes vérifiées. Poussez vers le haut ce qui vaut la peine d'être lu, commentez, et réglez votre mélange.",
     "Settings": "Réglages",
     "nav.more": "Autre",
+    "nav.news": "Infos",
+    "nav.opinion": "Opinions",
     "nav.search": "Chercher",
     "s.people": "Personnes",
     "Companies and institutions ask for your opinion.": "Des entreprises et des institutions demandent votre avis.",
@@ -2802,7 +2804,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Add a comment…": "Ajouter un commentaire…",
     "My cards to rate": "Mes cartes à noter",
     "Pick one or more newspapers: their articles are gathered under “My newspapers”, beside the front page, ranked with the same score. The front page stays the same for everyone. Nobody else sees this setting.": "Choisissez un ou plusieurs journaux : leurs articles sont réunis sous « Mes journaux », à côté de la Une, rangés avec le même score. La Une reste la même pour tout le monde. Personne d'autre ne voit ce réglage.",
-    "Here you will set what the \"Opinion\" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.": "Vous réglerez ici ce que l'onglet « Opinion » vous montre : la part d'opinions opposées aux vôtres, et la part de publications hors de vos catégories. Ce réglage n'est pas encore ouvert.",
+    "Here you will set what the \"Opinions\" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.": "Vous réglerez ici ce que l'onglet « Opinions » vous montre : la part d'opinions opposées aux vôtres, et la part de publications hors de vos catégories. Ce réglage n'est pas encore ouvert.",
     "Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.": "Votre IA s'appuiera sur ces choix pour ses conseils : votre ville, vos écrans, votre budget, vos sorties. Ce réglage n'est pas encore ouvert.",
     "What is this for?": "À quoi ça sert ?",
     "Choose who you want to hear. The colour tells the group's opinion, the figure its number of ratings.": "Choisissez qui vous voulez écouter. La couleur annonce l'avis du groupe, le chiffre son nombre de notes.",
@@ -3717,7 +3719,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Take back my voice": "Reprendre ma voix",
     "Give my voice in {0}": "Donner ma voix en {0}",
     "From {0} voices in a category, the person becomes a Voice there: a badge, and more room to write. Your ratings do not change.": "À partir de {0} voix dans une catégorie, la personne y devient Voice : un badge, et plus de place pour écrire. Vos notes ne changent pas.",
-    "You follow {0}. Their posts appear in Following, in Opinion.": "Vous suivez {0}. Ses posts apparaissent dans Abonnements, dans Opinion.",
+    "You follow {0}. Their posts appear in Following, in Opinions.": "Vous suivez {0}. Ses posts apparaissent dans Abonnements, dans Opinions.",
     "You no longer follow {0}.": "Vous ne suivez plus {0}.",
     "You took back your voice in {0}.": "Vous avez repris votre voix en {0}.",
     "Your voice in {0} goes to {1}.": "Votre voix en {0} va à {1}.",
@@ -5450,11 +5452,11 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   /* ---------- App preview (the simulator) ---------- */
   var app = $('app'), body = $('app-body');
   /* The same structure and the same words as the app after sign-up (web/app/app.js), brought up to its version of 23 December 2026. Five tabs at the bottom.
-     At the top, one line: the "O" of the logo, the screens of the tab (Popularity and Opinion have several), and "⋯", which opens "More".
+     At the top, one line: the "O" of the logo, the screens of the tab (Popularity and Opinions have several), and "⋯", which opens "More".
      S.tab is the screen shown; S.home remembers the last screen opened under each tab. */
   var PILLAR = { rate: 'popularity', trends: 'popularity', spots: 'popularity', topics: 'news', search: 'search', posts: 'opinion', blog: 'opinion', reco: 'ai', other: 'more', me: 'more', polls: 'more', town: 'more', settings: 'more', feedback: 'more' };
   var SUBNAV = { popularity: [['rate', 'Rate'], ['trends', 'Ranking'], ['spots', 'Hot spots']], opinion: [['posts', 'Posts'], ['blog', 'Blog']] };
-  var TITLES = { popularity: ['Popularity'], news: ['Front page', 'sub.topics'], search: ['Search', 'nav.search'], opinion: ['Opinion'], ai: ['MyAI'], more: ['More', 'nav.more'] };
+  var TITLES = { popularity: ['Popularity'], news: ['News', 'nav.news'], search: ['Search', 'nav.search'], opinion: ['Opinions', 'nav.opinion'], ai: ['MyAI'], more: ['More', 'nav.more'] };
   var UNDER = { me: 1, polls: 1, town: 1, settings: 1, feedback: 1 };   /* the screens opened from "More": each has a link back */
   var LEFT = { comments: 27, articles: 9, blogs: 9, replies: 10 };      /* the balance of a new account, as in the app: 3 comments, 1 article and 1 long post a week in each of the 9 categories */
   function tabTitle(p) { return TITLES[p][1] ? trk(TITLES[p][1], TITLES[p][0]) : tr(TITLES[p][0]); }
@@ -6042,7 +6044,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     spots: ['Reading the map', '<ul class="pop-l"><li>Colour: the general opinion over the period, in five degrees (majority judgment).</li><li>Size of the box: the number of ratings.</li><li>Tap a box to see the details.</li></ul>'],
     pile: ['My cards to rate', 'This setting chooses the cards the "Rate" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.'],
     papers: ['My newspapers', 'Pick one or more newspapers: their articles are gathered under “My newspapers”, beside the front page, ranked with the same score. The front page stays the same for everyone. Nobody else sees this setting.'],
-    feed: ['My feed', 'Here you will set what the "Opinion" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
+    feed: ['My feed', 'Here you will set what the "Opinions" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
     reco: ['My recommendations', 'Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.'] };
   function infoButton(key) { return '<button type="button" class="info" data-act="info" data-v="' + key + '" aria-label="What is this for?">i</button>'; }
   /* An explanation: its title, a cross, the text. Touching beside it closes it too, as in the app. */
@@ -7029,7 +7031,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       case 'user': if (!UMAP[id] || S.user === id) return; enter('user', id); keep = false; break;
       case 'usecs': S.usecs = !S.usecs; break;
       case 'ufollow': if (!UMAP[id]) return; S.ufol[id] = !S.ufol[id];
-        toast(tr(S.ufol[id] ? 'You follow {0}. Their posts appear in Following, in Opinion.' : 'You no longer follow {0}.', UMAP[id].name)); break;
+        toast(tr(S.ufol[id] ? 'You follow {0}. Their posts appear in Following, in Opinions.' : 'You no longer follow {0}.', UMAP[id].name)); break;
       case 'vopen': S.vopen = !S.vopen; pick = UMAP[S.user];
         if (S.vopen && pick) S.vpick = pick.secs.filter(function (k) { return S.voice[k] === pick.id; })[0] || pick.main;
         break;

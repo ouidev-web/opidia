@@ -82,7 +82,7 @@ CE QU'IL N'Y A PAS ICI
 - La liste des sujets proposés au départ, celle des thèmes (themes.json), celle des médias (l'app la montre), les
   liens entre pages Wikipédia (clickstream.json), les fiches Wikidata des pays (wd_countries.json), les repères et les catalogues de MyIA
   (reperes.txt, musique.json, livres.json, films.json, ecoute.json, arte.json, photos.json et histoires.json), les essais automatiques, et le lancement sur l'ordinateur de l'équipe.
-- Ce qui n'est pas encore construit : la vérification d'identité, et le réglage de l'onglet « Opinion ». MyIA est à l'essai : elle ne répond
+- Ce qui n'est pas encore construit : la vérification d'identité, et le réglage de l'onglet « Opinions ». MyIA est à l'essai : elle ne répond
   qu'aux pionniers (is_open, dans myia.py), et ses sorties ne couvrent que Paris.
 
 OÙ CHERCHER
@@ -115,7 +115,7 @@ LES SEPT PILIERS, ET OÙ LES LIRE
    vérifie encore qu'un compte est une personne distincte.
 4. Le droit à l'anonymat : accounts.py et passkey.py. Le contrôle d'identité et sa séparation des avis ne sont pas construits.
 5. La souveraineté cognitive : front dans une.py, links et _refresh_score dans posts.py, LEVELS dans standing.py. Le fil de
-   presse que chacun règle : pour_vous.py. Le même réglage pour l'onglet « Opinion » n'est pas construit.
+   presse que chacun règle : pour_vous.py. Le même réglage pour l'onglet « Opinions » n'est pas construit.
 6. Une intelligence à soi : myia.py et conseil.py, pour regarder, lire, écouter et sortir à Paris. L'IA d'un fournisseur, appelée par ia.py et
    myia_ia.py, lit des textes publics : elle ne reçoit ni vos goûts, ni vos demandes à MyIA.
 7. Le droit de vérifier : ce fichier, version.py, et version dans app.py.

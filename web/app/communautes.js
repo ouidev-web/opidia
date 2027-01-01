@@ -8,7 +8,7 @@
   'use strict';
   var STR = {
     title: ['Communautés · Opidia', 'Communities · Opidia'], comms: ['Communautés', 'Communities'], t_mine: ['Pour vous', 'For you'], new_c: ['Créer une communauté', 'Create a community'], more_a: ['Autre', 'More'], brief: ['En bref', 'TL;DR'], brief_wait: ["L'IA lit l'article…", 'The AI is reading the article…'], brief_by: ["Résumé écrit par une IA à partir de l'article de {0}. Elle peut se tromper : c'est l'article qui fait foi.", 'Summary written by an AI from the article of {0}. It can be wrong: the article is what counts.'], brief_none: ["Pas de résumé : {0} ne laisse pas lire assez de cet article. Lisez-le sur son site.", 'No summary: {0} does not let us read enough of this article. Read it on its site.'],
-    data_6: ["« En bref » : quand quelqu'un le demande, le serveur d'Opidia lit l'article chez le journal et envoie son texte à une IA, qui écrit le résumé. Rien sur vous ni sur la communauté ne part avec. Le résumé est gardé 7 jours.", '"TL;DR": when someone asks for it, the Opidia server reads the article at the newspaper and sends its text to an AI, which writes the summary. Nothing about you or the community goes with it. The summary is kept for 7 days.'], t_news: ['La Une', 'Front page'], t_rate: ['Popularité', 'Popularity'], t_search: ['Chercher', 'Search'], t_feed: ['Opinion', 'Opinion'], t_reco: ['MyIA', 'MyAI'], all: ['Tout Opidia', 'All of Opidia'], close: ['Fermer', 'Close'], cancel: ['Annuler', 'Cancel'], retry: ['Réessayer', 'Try again'], wait: ['Un instant…', 'One moment…'],
+    data_6: ["« En bref » : quand quelqu'un le demande, le serveur d'Opidia lit l'article chez le journal et envoie son texte à une IA, qui écrit le résumé. Rien sur vous ni sur la communauté ne part avec. Le résumé est gardé 7 jours.", '"TL;DR": when someone asks for it, the Opidia server reads the article at the newspaper and sends its text to an AI, which writes the summary. Nothing about you or the community goes with it. The summary is kept for 7 days.'], t_infos: ['Infos', 'News'], t_news: ['La Une', 'Front page'], t_rate: ['Popularité', 'Popularity'], t_search: ['Chercher', 'Search'], t_feed: ['Opinions', 'Opinions'], t_reco: ['MyIA', 'MyAI'], all: ['Tout Opidia', 'All of Opidia'], close: ['Fermer', 'Close'], cancel: ['Annuler', 'Cancel'], retry: ['Réessayer', 'Try again'], wait: ['Un instant…', 'One moment…'],
     mine: ['Mes communautés', 'My communities'], mine_t: ['La Une d\'un groupe, choisie par celles et ceux qui la lisent.', 'A group\'s front page, chosen by the people who read it.'],
     mine_0: ['Aucune communauté pour le moment. Ouvrez une invitation, ou créez la vôtre.', 'No community for now. Open an invitation, or create your own.'],
     shut: ['Vos communautés s\'ouvrent avec votre clé Opidia, la même pour toutes.', 'Your communities open with your Opidia passkey, the same one for all of them.'], open: ['Créer une clé ou me connecter', 'Create a passkey or sign in'],
@@ -142,7 +142,7 @@
 
   /* ------------------------------------------------------------ morceaux d'écran */
   /* Les onglets de l'application (web/app/app.js, BAR), avec les mêmes dessins : pour une personne connectée, cette page est le troisième écran de
-     l'onglet « La Une ». Sans compte (une invitation ouverte), aucun onglet : seulement « Tout Opidia ». */
+     l'onglet « Infos ». Sans compte (une invitation ouverte), aucun onglet : seulement « Tout Opidia ». */
   var TABS = [['news', 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7'], ['rate', 'M3 17l6-6 4 4 8-9M15 6h6v6'], ['search', 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5'],
     ['feed', 'M20.5 11.5c0 4.1-3.8 7.5-8.5 7.5-1.3 0-2.6-.3-3.7-.8L3.5 19.5l1.4-3.9A7 7 0 0 1 3.5 11.5C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.5z'], ['reco', 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z']];
   function frame() {
@@ -150,11 +150,11 @@
     document.documentElement.lang = LANG; document.title = t('title');
     document.body.classList.toggle('inside', inside);
     $('feeds').hidden = $('tabs').hidden = $('bal').hidden = !inside; $('add').hidden = !inside || !NOW || !NOW.member;          /* « Proposer » : dans une communauté dont on est membre */
-    $('feeds').setAttribute('aria-label', t('t_news')); $('tabs').setAttribute('aria-label', 'Opidia');
+    $('feeds').setAttribute('aria-label', t('t_infos')); $('tabs').setAttribute('aria-label', 'Opidia');
     $('feeds').innerHTML = '<a href="app.html#news">' + t('t_news') + '</a><a href="app.html#news/mine">' + t('t_mine') + '</a><a href="#une" aria-current="page">' + t('comms') + '</a>';
     $('add').innerHTML = '<span aria-hidden="true">+</span>' + t('add_go'); $('add').setAttribute('aria-label', t('add'));
     $('bal').innerHTML = ico('dots'); $('bal').setAttribute('aria-label', t('more_a')); $('bal').title = t('more_a'); $('bal').href = 'app.html#more';
-    $('tabs').innerHTML = TABS.map(function (x, i) { return '<a href="app.html#' + x[0] + '"' + (i ? '' : ' aria-current="page"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + x[1] + '"/></svg>' + t('t_' + x[0]) + '</a>'; }).join('');
+    $('tabs').innerHTML = TABS.map(function (x, i) { return '<a href="app.html#' + x[0] + '"' + (i ? '' : ' aria-current="page"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + x[1] + '"/></svg>' + t('t_' + (i ? x[0] : 'infos')) + '</a>'; }).join('');
     $('all').textContent = t('all') + ' ›'; $('all').href = 'index.html'; $('all').hidden = inside;
     $('foot').innerHTML = '<div class="row"><a href="index.html">' + t('about') + '</a><button type="button" class="lnk" data-act="data">' + t('data') + '</button><button type="button" class="lnk" data-act="lang" lang="' + (LANG === 'en' ? 'fr' : 'en') + '">' + (LANG === 'en' ? 'Français' : 'English') + '</button></div>';
   }

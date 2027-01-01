@@ -2,8 +2,8 @@
    L'inscription est sur le site (index.html#sign-up). L'API est décrite dans server/app.py.
 
    Cinq onglets, comme dans le simulateur du site : Popularité (noter, classement, points chauds),
-   La une (les articles de presse, poussés ▲), Chercher au milieu (partout par défaut, ou seulement la presse, les posts ou le blogue),
-   Opinion (les posts, un avis court sur un sujet ; le blogue, les textes longs jusqu'à 10 000 caractères) et MyIA.
+   Infos (les articles de presse : la Une, poussée ▲ par les lecteurs, et « Pour vous »), Chercher au milieu (partout par défaut, ou seulement la presse, les posts ou le blogue),
+   Opinions (les posts, un avis court sur un sujet ; le blogue, les textes longs jusqu'à 10 000 caractères) et MyIA.
    En haut, l'icône « … » ouvre « Autre » : le profil, les sondages (polls), les décisions de la commune (town), les réglages (settings), la langue,
    puis « Un jour sur Opidia » : deux idées annoncées sans date (Débat différé, Affinité). On voit leurs noms ; un clic ouvre le dessin et l'explication.
    Écrans (adresse après #) : rate, rank, rank/CATÉGORIE, hot, topic/Q90, news, link/ID, search, feed, blog, blog/ID, reco, more, polls, town, settings, feedback (« Votre avis sur Opidia »), me, u/PSEUDO
@@ -30,7 +30,7 @@
     r_mode: ['Mode lecteur', 'Reader mode'], r_title: ['Vous pouvez tout lire.', 'You can read everything.'],
     r_text: ['Pour noter et écrire, Opidia vous pose trois questions : votre nationalité, votre sexe et votre année de naissance. Elles ne sont posées qu\'une fois. Le code postal est facultatif.', 'To rate and write, Opidia asks you three questions: your nationality, your sex and your year of birth. They are asked only once. The postal code is optional.'],
     r_go: ['Répondre aux trois questions', 'Answer the three questions'],
-    popularity: ['Popularité', 'Popularity'], opinion: ['Opinion', 'Opinion'], ai: ['MyIA', 'MyAI'], search: ['Chercher', 'Search'], other: ['Autre', 'More'], me: ['Profil', 'Profile'], polls: ['Sondages', 'Surveys'], town: ['Ma commune', 'My town'], settings: ['Réglages', 'Settings'],
+    popularity: ['Popularité', 'Popularity'], infos: ['Infos', 'News'], opinion: ['Opinions', 'Opinions'], ai: ['MyIA', 'MyAI'], search: ['Chercher', 'Search'], other: ['Autre', 'More'], me: ['Profil', 'Profile'], polls: ['Sondages', 'Surveys'], town: ['Ma commune', 'My town'], settings: ['Réglages', 'Settings'],
     rate: ['Noter', 'Rate'], rank: ['Classement', 'Ranking'], hot: ['Points chauds', 'Hot spots'], news: ['La Une', 'Front page'], feed: ['Posts', 'Posts'], blog: ['Blogue', 'Blog'],
     period: ['Période', 'Period'], p_day: ['24 h', '24 h'], p_week: ['7 jours', '7 days'], p_month: ['30 jours', '30 days'],
    
@@ -69,7 +69,7 @@
     sk_how: ["Seul ce navigateur s'en souvient. Cette mémoire s'efface quand vous vous déconnectez, ou si le navigateur supprime les données du site.", 'Only this browser remembers them. This memory is erased when you sign out, or if the browser deletes the data of the site.'],
     sk_again: ['Revoir', 'See again'], sk_clear: ['Effacer les cartes passées', 'Clear the skipped cards'], sk_gone_one: ['Effacée. La carte revient dans vos suggestions.', 'Cleared. The card is back in your suggestions.'], sk_gone: ['Effacées. Les {0} cartes reviennent dans vos suggestions.', 'Cleared. The {0} cards are back in your suggestions.'],
     dk_end: ['Vous avez fait le tour de cette sélection.', 'You have been through this whole selection.'], dk_end_land: ['Vous avez fait le tour des personnalités {0} dans cette sélection.', 'You have been through the public figures from {0} in this selection.'],
-    dk_zero: ['Aucune carte avec ces filtres.', 'No card with these filters.'], dk_order: ["Il n'y a plus de carte dans l'ordre « {0} ».", 'There are no more cards in the “{0}” order.'], dk_suggest: ['Passer aux Suggestions', 'Switch to Suggestions'],
+    dk_zero: ['Aucune carte avec ces filtres.', 'No card with these filters.'], dk_order: ["Il n'y a plus de carte dans l'ordre «\u00a0{0}\u00a0».", 'There are no more cards in the “{0}” order.'], dk_suggest: ['Passer aux Suggestions', 'Switch to Suggestions'],
     dk_wide: ['Élargir à tous les pays', 'Widen to all countries'], dk_filters: ['Modifier mes filtres', 'Change my filters'], dk_off: ["Les cartes ne sont pas arrivées.", 'The cards did not arrive.'],
     land_ask: ['De quel pays souhaitez-vous voir les personnalités en premier ?', 'Which country would you like to see public figures from first?'], land_pick: ['Choisir un pays', 'Choose a country'],
     land_empty: ['Pas encore de personnalités pour ce pays : {0}. Voici tous les pays.', 'No public figures for this country yet: {0}. Here are all countries.'], land_visit: ['Tous les pays, le temps de cette visite.', 'All countries, for this visit.'], land_keep: ['Garder ce choix', 'Keep this choice'],
@@ -189,7 +189,7 @@
     pp_all: ['Aucun', 'None'], pp_none: ["Aucun article n'a encore été partagé. Les journaux apparaîtront ici dès le premier.", 'No article has been shared yet. Newspapers will appear here from the first one.'], pp_go: ['Voir mes journaux', 'See my newspapers'], pp_set: ['Choisir', 'Choose'],
     info_pile: ["Ce réglage choisit les cartes que l'écran « Noter » vous propose, et leur ordre. Les filtres au-dessus des cartes sont les mêmes. Il ne change aucun résultat, et personne d'autre ne le voit.", 'This setting chooses the cards the "Rate" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.'],
     info_papers: ["Choisissez un ou plusieurs journaux : leurs articles sont réunis sous « Pour vous », à côté de la Une. Vous y réglez aussi vos thèmes, avec « Mes choix ». La Une reste la même pour tout le monde. Personne d'autre ne voit ce réglage.", 'Pick one or more newspapers: their articles are gathered under "For you", beside the front page. You set your themes there too, with "My choices". The front page stays the same for everyone. Nobody else sees this setting.'],
-    info_feed_t: ['Mon fil', 'My feed'], info_feed: ["Vous réglerez ici ce que l'onglet « Opinion » vous montre : la part d'opinions opposées aux vôtres, et la part de publications hors de vos catégories. Ce réglage n'est pas encore ouvert.", 'Here you will set what the "Opinion" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
+    info_feed_t: ['Mon fil', 'My feed'], info_feed: ["Vous réglerez ici ce que l'onglet « Opinions » vous montre : la part d'opinions opposées aux vôtres, et la part de publications hors de vos catégories. Ce réglage n'est pas encore ouvert.", 'Here you will set what the "Opinions" tab shows you: the share of opinions opposite to yours, and the share of posts outside your categories. This setting is not open yet.'],
     mi_sub: ['Ce que MyIA peut lire, sa façon de choisir, votre budget de sorties.', 'What MyAI may read, how it chooses, your outings budget.'], mi_go: ['Régler MyIA', 'Set up MyAI'],
     info_reco2_t: ['Mes recommandations', 'My recommendations'], info_reco2: ["MyIA s'appuiera aussi sur ces choix : vos écrans, pour les films et les séries, et qui vous aimeriez croiser. Ces réglages ne sont pas encore ouverts.", 'MyAI will also rely on these choices: your screens, for films and series, and who you would like to meet. These settings are not open yet.'],
     info_reco_t: ['Mes recommandations', 'My recommendations'], info_reco: ["Votre IA s'appuiera sur ces choix pour ses conseils : votre ville, vos écrans, votre budget, vos sorties. Ce réglage n'est pas encore ouvert.", 'Your AI will rely on these choices for its advice: your city, your screens, your budget, your outings. This setting is not open yet.'],
@@ -451,7 +451,7 @@
   var POP = ['rate', 'rank', 'hot'];                /* les trois onglets de Popularité */
   var FRONT = ['top', 'mine', 'comm'];          /* les trois onglets de la Une : celle de tout le monde, la sienne, celles des communautés (communautes.html) */
   var FEED = { top: 'news', mine: 'both', recent: 'n_recent' };   /* trois listes sont le même écran (« #news »), triées autrement : S.news dit laquelle. « recent » est une vue de la Une, comme les points chauds (« #heat ») : VIEWS */
-  var OPINION = ['feed', 'blog'];                   /* les deux onglets d'Opinion */
+  var OPINION = ['feed', 'blog'];                   /* les deux onglets d'Opinions */
   var SCOPES = ['all', 'wiki', 'links', 'posts', 'blogs'];  /* où chercher : partout, ou dans un seul rayon. « wiki » : les sujets à noter seulement, demandés à Wikipédia sans passer par le serveur ; les trois autres : server/posts.py, search */
   var DRAFT = 'opidia-draft';                       /* le texte long en cours : gardé sur l'appareil jusqu'à la publication */
 
@@ -609,7 +609,7 @@
     nav.innerHTML = more ? list.map(function (n) { return '<a href="#' + n + '" data-act="tab-go"' + (n === here ? ' aria-current="page"' : '') + '>' + t(n) + '</a>'; }).join('') : '';
     if (!front) return;
     $('add').innerHTML = '<span aria-hidden="true">+</span>' + t('propose'); $('add').setAttribute('aria-label', t('share'));
-    $('feeds').setAttribute('aria-label', t('news'));
+    $('feeds').setAttribute('aria-label', t('infos'));
     $('feeds').innerHTML = FRONT.filter(function (n) { return n !== 'comm' || COMM; }).map(function (n) {
       return n === 'comm' ? '<a href="communautes.html#une">' + t('comm_s') + '</a>' :
         '<a href="#news" data-act="feed-go" data-v="' + n + '"' + ((n === 'mine') === (here === 'news' && S.news === 'mine') ? ' aria-current="page"' : '') + '>' + t(FEED[n]) + '</a>';
@@ -2359,7 +2359,7 @@
   ICONS.fabrique = 'M14.5 6.5a4 4 0 0 0-5.2 5.1L4 17l3 3 5.4-5.3a4 4 0 0 0 5.1-5.2L15 12l-3-3z';
   ICONS.language = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17';
   function icon(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>'; }
-  var BAR = ['news', 'popularity', 'search', 'opinion', 'ai'];          /* la Une d'abord : c'est aussi l'écran sur lequel on arrive */
+  var BAR = ['news', 'popularity', 'search', 'opinion', 'ai'];          /* Infos d'abord, sur la Une : c'est aussi l'écran sur lequel on arrive */
   var HOME = { popularity: 'rate', news: 'news', search: 'search', opinion: 'feed', ai: 'reco' };      /* l'écran où mène chaque onglet : le dernier qu'on y a ouvert */
   function tabs() {
     var parts = route.split('/'), name = parts[0], mine = parts[1] && ME && decodeURIComponent(parts[1]) === ME.pseudo;
@@ -2367,7 +2367,7 @@
     if (/^(rate|rank|hot|feed)$/.test(name) || route === 'blog') HOME[on] = name;
     $('tabs').setAttribute('aria-label', 'Opidia');
     $('tabs').innerHTML = BAR.map(function (n) {
-      return '<a href="#' + HOME[n] + '" data-act="tab-go"' + (n === on ? ' aria-current="page"' : '') + '>' + icon(n) + t(n) + '</a>';
+      return '<a href="#' + HOME[n] + '" data-act="tab-go"' + (n === on ? ' aria-current="page"' : '') + '>' + icon(n) + t(n === 'news' ? 'infos' : n) + '</a>';
     }).join('');
     subnav(/^(rate|rank|hot)$/.test(name) ? POP : name === 'feed' || route === 'blog' ? OPINION : route === 'news' || route === 'heat' ? FRONT : null);
     if (on === 'more') $('bal').setAttribute('aria-current', 'page'); else $('bal').removeAttribute('aria-current');
