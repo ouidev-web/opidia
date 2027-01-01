@@ -9,6 +9,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Opidia", "alternateName": ["Opidia — The Opinion Media", "opidia.org"], "url": "https://opidia.org/"}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/app/installer.json">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Opidia">
 <meta property="og:url" content="https://opidia.org/">
@@ -2068,7 +2069,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.01.31</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.02.01</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span></div></div>
 
@@ -4213,6 +4214,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     return !alone && (/LinkedInApp|FBAN|FBAV|FB_IAB|Instagram|BytedanceWebview|Snapchat|; wv\)/.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua)));
   }
   var INSIDE = suInside(navigator.userAgent, navigator.standalone === true);
+  /* Opened from the home screen: on an iPhone, the installed app starts signed out, and the person usually has an account already. */
+  if (navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode:standalone)').matches)) SU.mode = 'old';
   function suAddress() {     /* where the person was going: the invitation to a community, a shared article, or this page */
     var back = suMark('opidia-back'), kept = null;
     if (back.indexOf('#link/') === 0) return location.origin + '/app.html' + back;

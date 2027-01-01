@@ -65,6 +65,9 @@ button{margin:0;cursor:pointer}          /* Safari en met une de 2 pixels : sans
 /* « Autre » : une ligne par écran */
 .m-list svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .m-list li{border-bottom:1px solid var(--rule)} .m-list a{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:70px;padding:10px 0;text-decoration:none} .m-list a>svg,.m-list a>.av{justify-self:center}
+.m-go{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:70px;padding:10px 0;border:0;background:none;text-align:left} .m-go>svg{justify-self:center} .m-go>i{color:var(--muted);font-style:normal} .m-go:hover b{text-decoration:underline;text-underline-offset:.18em}
+.in-l{margin:10px 0 4px} .in-l li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:13px;align-items:center;padding:7px 0} .in-l i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--panel)} .in-l svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} .in-l b{display:block;font-weight:700;line-height:1.3} .in-l small{display:block;margin-top:2px;color:var(--muted);font-size:.84rem;line-height:1.35}
+@media (display-mode:standalone){body{padding-top:env(safe-area-inset-top)}}
 .m-list b{font-weight:700} .m-list small{display:block;margin-top:2px;color:var(--muted);font-size:.84rem;line-height:1.35;overflow-wrap:anywhere} .m-list a>i{color:var(--muted);font-style:normal} .m-list a:hover b{text-decoration:underline;text-underline-offset:.18em}
 .m-lang{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:70px} .m-lang>svg{justify-self:center}
 .lang{display:inline-flex;padding:2px;border:1px solid var(--rule);border-radius:999px}

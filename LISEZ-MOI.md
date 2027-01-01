@@ -448,6 +448,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `web/preuves.html` | « Architecture et preuves » : où en est Opidia, pilier par pilier (la phrase de chaque pilier est celle de `piliers.html`, un essai le vérifie). Une page simple, en français, écrite à la main pour être lue par tous, IA comprises. À tenir à jour à chaque étape, avec la date sous le titre |
 | `web/admin.html` | Le portail de suivi. Aucun lien n'y mène : on tape l'adresse. Sans la clé, il est vide |
 | `web/app.html`, `web/app/` | La web app. `carte.js` : la carte des « Points chauds » (tailles, noms, portraits), commune à l'app et au simulateur du site. `fil.css` : les onglets de la Une et la carte d'un article, communs à l'app et à la page des communautés. `apercu.js` : les aperçus, MyIA tant qu'elle est fermée et une partie d'Autre (Sondages, Ma commune, Réglages), sans aucune donnée réelle |
+| `web/app/installer.json`, `web/app/icone-*.png` | Opidia sur l'écran d'accueil : le nom, les icônes et l'écran d'ouverture que lit le téléphone. L'app le propose dans « Autre », dans les réglages et à la fin de l'accueil (`install`, dans `app.js`) : Android et Chrome ouvrent leur propre fenêtre, l'iPhone demande trois gestes que l'app montre. Une fois ajoutée, elle n'en parle plus. Rien ne marche hors connexion |
 | `tools/sim_photos.py`, `tools/site_schemas.py` | Photos du simulateur, schémas des pages de pilier |
 | `tools/ouvrir_pilote.py` | Le jour où le pilote ouvre : montre, puis efface sur confirmation, tout ce que la version de test a laissé. Les sujets restent, à zéro note |
 | `tests/` | `python3 -m unittest discover tests` : une vraie base MongoDB, un faux Wikipédia |
@@ -535,6 +536,10 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.02.01 (1er janvier 2027) permet d'ajouter Opidia à l'écran d'accueil (`web/app/installer.json`, et `canInstall` dans `web/app/app.js`). Ouverte
+depuis cette icône, l'app occupe tout l'écran, et la page d'inscription commence par « Se connecter ». Après une heure sans servir, elle se recharge, sauf si un texte
+est commencé. Le serveur ne change que de numéro.
 
 La version 2027.01.31 (1er janvier 2027) ne change que les pages. Deux onglets changent de nom, dans l'app, dans les communautés et dans le simulateur du site :
 « Infos » (l'ancien « La Une ») et « Opinions ». La Une reste la première liste d'« Infos ». Dans « Noter », la ligne des choix tient en entier sur un téléphone. L'accueil de

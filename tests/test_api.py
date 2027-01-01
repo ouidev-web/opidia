@@ -4068,6 +4068,28 @@ class Delivery(unittest.TestCase):
                 self.assertIn("site/" + name, files, page)
         self.assertIn("site/app/apercu.js", files)
 
+    def test_opidia_can_be_added_to_the_home_screen(self):
+        """web/app/installer.json : ce que lit un téléphone pour poser l'icône. Chaque fichier cité existe, à la taille annoncée, et part dans le zip."""
+        import json
+        import struct
+        from tools import publier
+        files = publier.site()
+        sheet = json.loads(files["site/app/installer.json"])
+        self.assertEqual(("standalone", "/"), (sheet["display"], sheet["scope"]))
+        self.assertIn("site" + sheet["start_url"], files)
+        sizes = set()
+        for icon in sheet["icons"]:
+            data = files["site" + icon["src"]]
+            self.assertEqual(b"\x89PNG", data[:4])
+            self.assertEqual(icon["sizes"], "%dx%d" % struct.unpack(">II", data[16:24]))
+            sizes.add((icon["sizes"], icon["purpose"]))
+        self.assertLessEqual({("192x192", "any"), ("512x512", "any"), ("512x512", "maskable")}, sizes)
+        for page in ("site/app.html", "site/index.html"):
+            self.assertIn(b'<link rel="manifest" href="/app/installer.json">', files[page])
+        app = files["site/app/app.js"].decode("utf-8")
+        self.assertEqual(3, app.count('data-act="install"'))           # « Autre », les réglages, l'accueil d'après l'inscription
+        self.assertEqual(3, app.count("(canInstall() ? "))             # et nulle part une fois l'app ajoutée
+
     def test_the_founding_texts_are_delivered_and_the_site_leads_to_them(self):
         """Le manifeste, les sept piliers, la charte et « Transparence et vérification » sont quatre pages à part
         (tools/manifeste.py les installe telles quelles). Elles mènent l'une à l'autre, et le site mène à elles."""

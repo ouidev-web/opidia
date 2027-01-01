@@ -334,6 +334,12 @@
     fab_lab_1: ["MyIA est à l'essai chez les pionniers.", 'MyAI is being tested by the pioneers.'], fab_lab_2: ['Vous pouvez en voir un aperçu, et décider avec nous de ses règles.', 'You can see a preview, and decide on its rules with us.'], fab_lab_go: ["Voir l'aperçu de MyIA", 'See the MyAI preview'], fab_lab_q: ['Décider de ses règles', 'Decide on its rules'], fab_lab_new: ['En place : à vous de vérifier', 'In place: yours to check'],
     fab_badge: ['Montrer mon badge « Pionnier »', 'Show my "Pioneer" badge'], fab_badge_s: ["Vous êtes le pionnier n° {0}, un numéro que vous seul voyez. Le badge ne donne aucun poids de plus à vos avis.", 'You are pioneer no. {0}, a number only you can see. The badge gives your opinions no extra weight.'],
     e_pioneers: ['Seuls les pionniers écrivent ici.', 'Only pioneers write here.'], e_idea_closed: ["L'équipe a déjà répondu à cette proposition.", 'The team has already answered this proposal.'], e_theme: ['Choisissez un axe.', 'Choose an area.'], e_heading_empty: ["Écrivez d'abord le sujet.", 'Write the topic first.'], e_heading_long: ['Le sujet est trop long.', 'The topic is too long.'], e_not_done: ["Cette proposition n'est pas encore en place.", 'This proposal is not in place yet.'], e_item: ["Cet élément n'existe plus.", 'This item no longer exists.'],
+    in_t: ["Ajouter à l'écran d'accueil", 'Add to Home Screen'], in_t_pc: ["Ajouter à l'ordinateur", 'Add to this computer'], in_s: ["Opidia s'ouvrira comme une app.", 'Opidia will open like an app.'], in_go: ['Ajouter', 'Add'], in_ok: ['Opidia est ajoutée', 'Opidia is added'], in_copy: ["Copier l'adresse", 'Copy the address'],
+    in_i1: ['Touchez « Partager »', 'Tap "Share"'], in_i1_s: ["Vous ne le voyez pas ? Touchez d'abord les trois points.", 'Not there? Tap the three dots first.'], in_i2: ["Choisissez « Sur l'écran d'accueil »", 'Choose "Add to Home Screen"'], in_i2_s: ["C'est plus bas dans la liste.", 'It is further down the list.'], in_i3: ['Touchez « Ajouter »', 'Tap "Add"'],
+    in_i_k: ["À la première ouverture, connectez-vous une fois, comme d'habitude.", 'The first time you open it, sign in once, as usual.'],
+    in_a1: ['Ouvrez le menu du navigateur', 'Open the browser menu'], in_a1_s: ['Les trois points, ou les trois traits.', 'The three dots, or the three lines.'], in_a2: ["Choisissez « Ajouter à l'écran d'accueil »", 'Choose "Add to Home screen"'], in_a2_s: ["Ou « Installer l'application ».", 'Or "Install app".'], in_a3: ['Confirmez', 'Confirm'],
+    in_m1: ['Ouvrez le menu « Fichier » de Safari', 'Open the "File" menu of Safari'], in_m2: ['Choisissez « Ajouter au Dock »', 'Choose "Add to Dock"'],
+    in_x: ["Vous lisez Opidia dans une autre app. Pour l'ajouter, ouvrez la même adresse dans Safari ou Chrome.", 'You are reading Opidia inside another app. To add it, open the same address in Safari or Chrome.'],
     fb: ['Votre avis sur Opidia', 'Your feedback on Opidia'], m_feedback: ['Une idée, un problème : dites-le-nous.', 'An idea, a problem: tell us.'],
     soon: ['Un jour sur Opidia', 'One day on Opidia'], soon_debate: ['Débat différé', 'Slow debate'], soon_affinity: ['Affinité', 'Affinity'],
     soon_debate_t: ["Sur un plateau télé, on se coupe la parole et la formule choc l'emporte. Sur Opidia, chacun enregistrera sa vidéo à distance et répondra à l'autre sans être coupé, avec le temps de réfléchir. À la fin, le débat sera rassemblé et publié.", 'On a TV set, people cut each other off and the punchline wins. On Opidia, each person will record a video from wherever they are and answer the other without being interrupted, with time to think. At the end, the debate will be put together and published.'],
@@ -2133,7 +2139,7 @@
   function viewSettings() {
     return Promise.all([api('GET', 'pile'), api('GET', 'papers')]).then(function (d) {
       PILE = d[0]; PAPERS = d[1];
-      return toMore() + '<h1 class="h" tabindex="-1">' + t('settings') + '</h1><section class="card set" id="pile">' + pileHTML() + '</section><section class="card set" id="papers">' + papersHTML() + '</section>' + (MYIA ? '<section class="card set"><div class="set-h"><h2>' + t('ai') + '</h2></div><p class="mut small">' + t('mi_sub') + '</p><div class="go"><a class="btn quiet" href="#reco/reglages">' + t('mi_go') + '</a></div></section>' : '') + OpidiaPreview.settings(LANG, ME.town && ME.town.name, infoButton, !!MYIA);
+      return toMore() + '<h1 class="h" tabindex="-1">' + t('settings') + '</h1><section class="card set" id="pile">' + pileHTML() + '</section><section class="card set" id="papers">' + papersHTML() + '</section>' + (MYIA ? '<section class="card set"><div class="set-h"><h2>' + t('ai') + '</h2></div><p class="mut small">' + t('mi_sub') + '</p><div class="go"><a class="btn quiet" href="#reco/reglages">' + t('mi_go') + '</a></div></section>' : '') + (canInstall() ? '<section class="card set"><div class="set-h"><h2>' + installName() + '</h2></div><p class="mut small">' + t('in_s') + '</p><div class="go"><button type="button" class="btn quiet" data-act="install">' + t('in_go') + '</button></div></section>' : '') + OpidiaPreview.settings(LANG, ME.town && ME.town.name, infoButton, !!MYIA);
     });
   }
   /* Ce que fait chaque ordre des cartes. Ce qu'aucun ne regarde (pl_how) est derrière le « i » du réglage entier. */
@@ -2355,6 +2361,7 @@
   var ICONS = { popularity: 'M3 17l6-6 4 4 8-9M15 6h6v6', news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7', search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5', opinion: ICO.talk, ai: 'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z', more: 'M5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM19 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-6 8-6s7 2 8 6' };
   ICONS.polls = 'M5 20V11M12 20V4M19 20v-6'; ICONS.town = 'M4 20h16M6 20v-9M10 20v-9M14 20v-9M18 20v-9M3.5 11h17L12 4z'; ICONS.settings = 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4'; ICONS.feedback = 'M4 5h16v11H11l-5 4v-4H4zM8.5 10.5h7';
   ICONS.saved = ICO.mark;
+  ICONS.install = 'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7v7M9 11.2l3 3 3-3M10.5 17.8h3'; ICONS.share = ICO.share; ICONS.plus = 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8.3v7.4M8.3 12h7.4'; ICONS.check = 'M5 12.5l4.5 4.5L19 7.5';
   ICONS.comm = 'M9 11.2a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8zM3 19.5a6 6 0 0 1 12 0M15.5 4.8a3.2 3.2 0 0 1 0 6M17.2 14a5.6 5.6 0 0 1 3.8 5.5';
   ICONS.fabrique = 'M14.5 6.5a4 4 0 0 0-5.2 5.1L4 17l3 3 5.4-5.3a4 4 0 0 0 5.1-5.2L15 12l-3-3z';
   ICONS.language = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17';
@@ -2389,9 +2396,39 @@
       return '<details><summary>' + t('soon_' + k) + '</summary><div><svg class="m-art" viewBox="0 0 120 80" aria-hidden="true">' + ART[k] + '</svg><p>' + t('soon_' + k + '_t') + '</p></div></details>';
     }).join('') + '</section>';
   }
+  /* Ajouter Opidia à l'écran d'accueil : la même page, avec son icône et sa propre fenêtre (installer.json). Android et Chrome donnent leur fenêtre d'installation
+     (INSTALL) ; ailleurs, le navigateur ne laisse personne le faire à la place du lecteur, et l'app montre les gestes. Une fois installée (ALONE), elle n'en parle plus.
+     Sur iPhone, l'app installée ne partage pas la connexion de Safari : il faut se connecter une fois. */
+  var INSTALL = null, ALONE = navigator.standalone === true || matchMedia('(display-mode:standalone)').matches;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); INSTALL = e; if (ME && route === 'more' && !$('pop').open) render(true); });
+  window.addEventListener('appinstalled', function () { INSTALL = null; toast(t('in_ok')); });
+  function device() {
+    var ua = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(ua);
+    if (/LinkedInApp|FBAN|FBAV|FB_IAB|Instagram|BytedanceWebview|Snapchat|; wv\)/.test(ua) || (apple && !/Safari\//.test(ua))) return 'in';
+    if (apple || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+    return /Android/.test(ua) ? 'android' : /Macintosh/.test(ua) && /Version\/[\d.]+ Safari\//.test(ua) ? 'mac' : 'pc';
+  }
+  function canInstall() { return !ALONE && (!!INSTALL || device() !== 'pc'); }
+  function installName() { return t(/^(mac|pc)$/.test(device()) ? 'in_t_pc' : 'in_t'); }
+  function installHow(next) {          /* next : l'étape de l'accueil où reprendre ensuite */
+    var kind = device();
+    function step(pic, key) { return '<li><i aria-hidden="true">' + icon(pic) + '</i><span><b>' + t(key) + '</b>' + (STR[key + '_s'] ? '<small>' + t(key + '_s') + '</small>' : '') + '</span></li>'; }
+    var how = { ios: [['share', 'in_i1'], ['plus', 'in_i2'], ['check', 'in_i3']], android: [['more', 'in_a1'], ['install', 'in_a2'], ['check', 'in_a3']], mac: [['more', 'in_m1'], ['plus', 'in_m2']] }[kind];
+    note(installName(), (how ? '<ol class="in-l">' + how.map(function (s) { return step(s[0], s[1]); }).join('') + '</ol>' + (kind === 'ios' ? '<p class="mut small">' + t('in_i_k') + '</p>' : '') : '<p>' + t('in_x') + '</p>') +
+      '<div class="pop-go">' + (how ? '' : '<button type="button" class="btn' + (next ? ' quiet' : '') + '" data-act="install-copy">' + t('in_copy') + '</button>') +
+      (next ? '<button type="button" class="btn" data-act="welcome" data-v="' + next + '">' + t('wl_next') + '</button>' : how ? '<button type="button" class="btn" data-act="pop-close">' + t('ok') + '</button>' : '') + '</div>');
+  }
+  /* Installée, l'app n'a pas de bouton pour recharger : après une heure en arrière-plan, elle repart à neuf, sauf fenêtre ouverte ou texte commencé. */
+  if (ALONE) (function () {
+    var left = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { left = Date.now(); return; }
+      if (left && Date.now() - left > 36e5 && !$('pop').open && route.split('/')[0] !== 'reco' && ![].some.call(main.querySelectorAll('textarea'), function (x) { return x.value; })) location.reload();
+    });
+  })();
   function viewMore() {
     function go(name, title, text) { return '<li><a href="#' + name + '">' + (name === 'me' ? avatar(ME.pseudo, 'sm') : icon(name)) + '<span><b>' + esc(title) + '</b><small>' + esc(text) + '</small></span><i aria-hidden="true">›</i></a></li>'; }
-    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + (COMM ? '<li><a href="communautes.html">' + icon('comm') + '<span><b>' + t('comm') + '</b><small>' + t('m_comm') + '</small></span><i aria-hidden="true">›</i></a></li>' : '') + go('saved', t('kp_t'), Object.keys(SAVED).length ? many('m_saved_one', 'm_saved_n', Object.keys(SAVED).length) : t('m_saved')) + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
+    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + (canInstall() ? '<li><button type="button" class="m-go" data-act="install">' + icon('install') + '<span><b>' + installName() + '</b><small>' + t('in_s') + '</small></span><i aria-hidden="true">›</i></button></li>' : '') + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + (COMM ? '<li><a href="communautes.html">' + icon('comm') + '<span><b>' + t('comm') + '</b><small>' + t('m_comm') + '</small></span><i aria-hidden="true">›</i></a></li>' : '') + go('saved', t('kp_t'), Object.keys(SAVED).length ? many('m_saved_one', 'm_saved_n', Object.keys(SAVED).length) : t('m_saved')) + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
       '<li class="m-lang">' + icon('language') + '<b id="m-lang">' + t('language') + '</b><div class="lang" role="group" aria-labelledby="m-lang">' + [['fr', 'Français'], ['en', 'English']].map(function (l) { return '<button type="button" data-lang="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (l[0] === LANG) + '">' + l[1] + '</button>'; }).join('') + '</div></li></ul>' + soon());
   }
   /* « Votre avis sur Opidia » : un mot à l'équipe, gardé sans le compte (server/admin.py). */
@@ -2666,7 +2703,7 @@
     else if (step === 1) popup('<span class="pop-ico">' + ico('key') + '</span><h2 id="pop-t">' + t('wl_key_t') + '</h2><p>' + t('wl_key') + '</p><ul class="pop-l"><li>' + t('wl_key_1') + '</li><li>' + t('wl_key_2') + '</li><li>' + t('wl_key_3') + '</li></ul>' +
       '<div class="pop-go"><button type="button" class="btn" data-act="welcome" data-v="2">' + t('ok') + '</button></div>');
     else if (step === 2) popup('<h2 id="pop-t">' + t('wl_go_t') + '</h2><ol class="pop-l wl-go"><li>' + t('wl_go_1') + '</li>' + (COMM ? '<li>' + t('wl_go_2') + '</li>' : '') + '<li>' + t('wl_go_3') + '</li></ol>' +
-      '<div class="pop-go"><button type="button" class="btn" data-act="welcome" data-v="3">' + t('wl_next') + '</button></div>');
+      '<div class="pop-go"><button type="button" class="btn" data-act="welcome" data-v="3">' + t('wl_next') + '</button>' + (canInstall() ? '<button type="button" class="btn quiet" data-act="install" data-v="3">' + installName() + '</button>' : '') + '</div>');
     else thOpen(true);
   }
 
@@ -3006,6 +3043,13 @@
     list: function (el, v) { S[route] = v; render(true); },
     'nw-mine': function () { mineOpen(); },
     keep: function (el, v) { shutMenu(el); keep(el.getAttribute('data-k'), v, !SAVED[el.getAttribute('data-k') + '|' + v]); },
+    install: function (el, v) {
+      if (!INSTALL) { installHow(v); return; }
+      var ask = INSTALL;
+      INSTALL = null;          /* la fenêtre du navigateur ne se demande qu'une fois */
+      ask.prompt();
+    },
+    'install-copy': function () { $('pop').close(); copyLink(location.origin + '/app.html'); },
     'send-on': function (el, v) {
       shutMenu(el);
       if (navigator.share) navigator.share({ title: el.getAttribute('data-t'), url: v }).catch(function (err) { if (!err || err.name !== 'AbortError') copyLink(v); });
