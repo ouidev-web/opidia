@@ -11,7 +11,8 @@ Collections :
   challenges les défis tirés pour les clés d'accès : cinq minutes, un seul usage
   sessions   une connexion ouverte (le jeton du cookie n'est gardé que sous forme d'empreinte) ; et celles de l'équipe au
              suivi (server/admin.py)
-  topics     un sujet = une page Wikipédia, rangée sous son identifiant Wikidata (« Q90 »)
+  topics     un sujet = une page Wikipédia, rangée sous son identifiant Wikidata (« Q90 ») ; `photo_at` : la dernière fois
+             qu'on a cherché la photo d'une page qui n'en a pas (topics._photo)
   ratings    la note d'un compte sur un sujet : une seule par compte et par sujet, avec l'identifiant du compte, la
              date et l'heure, et la nationalité, le sexe et la tranche d'âge de ce moment-là ; `wait` : la
              personne attend encore de voir le résultat (topics.news)

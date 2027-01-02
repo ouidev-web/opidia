@@ -295,7 +295,7 @@ def ensure(db, lang: str, title) -> dict:
     qid = page.pop("qid")
     topic = {"_id": qid, "titles": {lang: page["title"]}, "pages": {lang: page},
              "category": "other", "section": "society", "class_version": 0,
-             "stats": dict(EMPTY), "at": now()}
+             "stats": dict(EMPTY), "at": now(), "photo_at": now()}
     try:
         entity = wiki.entities([qid])[qid]
         topic["titles"] = dict(entity["titles"], **{lang: page["title"]})
@@ -331,9 +331,29 @@ def opened(db, qid) -> dict:
     return topic
 
 
+PHOTO_HOURS = 6         # une page sans photo : on retourne voir à son ouverture, pas plus souvent que cela
+PHOTO_WAIT = 3          # secondes : la personne attend sa page
+
+
+def _photo(db, topic: dict, lang: str) -> dict:
+    """La photo d'une page qui n'en avait pas quand elle a été lue : Wikipédia en ajoute souvent une plus tard, sur un événement du jour par exemple.
+    Seule la photo change. Le moment est noté avant de demander : deux ouvertures en même temps ne font qu'une demande."""
+    code = page_lang(topic, lang)
+    page = topic["pages"][code]
+    if page["image"] or topic.get("closed"):
+        return {}
+    since = now() - datetime.timedelta(hours=PHOTO_HOURS)
+    if not db.topics.update_one({"_id": topic["_id"], "photo_at": {"$not": {"$gt": since}}}, {"$set": {"photo_at": now()}}).modified_count:
+        return {}
+    found = wiki.page(code, page["title"], PHOTO_WAIT)
+    if not found or found["qid"] != topic["_id"] or not found["image"]:
+        return {}
+    return {"pages.%s.%s" % (code, field): found[field] for field in ("image", "file")}
+
+
 def complete(db, topic: dict, lang: str) -> dict:
     """À l'ouverture d'un sujet : va chercher sa page dans la langue de l'interface
-    si on ne l'a pas encore, et le range s'il ne l'est pas. Jamais bloquant."""
+    si on ne l'a pas encore, ou la photo qui manquait, et le range s'il ne l'est pas. Jamais bloquant."""
     changes, lands = {}, None
     try:
         if topic.get("class_version") != categories.VERSION:
@@ -356,6 +376,8 @@ def complete(db, topic: dict, lang: str) -> dict:
             page = wiki.page(lang, topic["titles"][lang])
             if page and page.pop("qid") == topic["_id"]:
                 changes["pages.%s" % lang] = page
+        else:
+            changes.update(_photo(db, topic, lang))
     except wiki.WikiUnavailable:
         pass
     if not changes:

@@ -6,7 +6,8 @@ la page « Paris » et la page « باريس » sont un seul sujet, avec un seul
 Transparence : « Wikipédia sert à reconnaître le sujet dont on parle. » Un livre et son film, quand chacun a sa page, se notent à part.
 
 La recherche, elle, se fait depuis le navigateur de la personne. Le serveur
-n'appelle Wikipédia que la première fois qu'un sujet est ouvert.
+n'appelle Wikipédia que la première fois qu'un sujet est ouvert, et plus tard
+pour la photo d'une page qui n'en avait pas.
 """
 from __future__ import annotations
 
@@ -79,7 +80,7 @@ def get_json(url: str, params: dict, wait: float = TIMEOUT):
         raise WikiUnavailable(str(error))
 
 
-def pages(lang: str, titles) -> dict:
+def pages(lang: str, titles, wait: float = TIMEOUT) -> dict:
     """{titre demandé: fiche} pour au plus 20 pages d'une même Wikipédia."""
     titles = list(titles)[:20]
     data = get_json("https://%s.wikipedia.org/w/api.php" % lang, {
@@ -87,7 +88,7 @@ def pages(lang: str, titles) -> dict:
         "titles": "|".join(titles), "prop": "pageprops|description|extracts|pageimages|info",
         "ppprop": "wikibase_item|disambiguation", "inprop": "url",
         "exintro": "1", "explaintext": "1", "exsentences": "3", "exlimit": "20",
-        "piprop": "thumbnail|name", "pithumbsize": "400", "pilicense": "free", "pilimit": "20"})
+        "piprop": "thumbnail|name", "pithumbsize": "400", "pilicense": "free", "pilimit": "20"}, wait)
     query = data.get("query") or {}
     moved = {}
     for step in ("normalized", "redirects"):
@@ -116,9 +117,9 @@ def pages(lang: str, titles) -> dict:
     return found
 
 
-def page(lang: str, title: str):
+def page(lang: str, title: str, wait: float = TIMEOUT):
     """La fiche d'une page, ou None (page absente, ou page d'homonymie)."""
-    return pages(lang, [title]).get(title)
+    return pages(lang, [title], wait).get(title)
 
 
 # ------------------------------------------------- Wikidata : classement

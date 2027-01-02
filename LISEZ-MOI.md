@@ -244,6 +244,8 @@ Les règles appliquées :
   le titre : une page qui se dit réservée aux abonnés (`isAccessibleForFree`), un refus, une vidéo seule ou quelques lignes, et il n'y a pas de bouton.
   Seul oui ou non est gardé (`tldr`), jamais le texte. Pour les articles plus anciens, ou partagés pendant une panne du journal, l'app demande au
   serveur d'essayer (`POST /api/links/tldr`, douze articles au plus à la fois, trois essais) ;
+- la photo d'un sujet qui n'en avait pas (`server/topics.py`, `_photo`) : quand quelqu'un ouvre sa page, le serveur retourne voir sur Wikipédia, toutes les
+  six heures au plus. Il ne prend que la photo ;
 - un lien d'Opidia envoyé ailleurs (`server/partage.py`) : `/api/p/<sujet ou article>` donne à une messagerie le titre, quelques mots et l'image, puis ouvre
   l'app sur la page. Il se lit sans compte et ne montre ni note, ni résultat, ni qui partage. C'est l'adresse qu'envoie l'icône « Partager » d'un sujet,
   celle que copie « Copier le lien de la discussion » et, sur ces deux pages, celle du partage du navigateur (`canonical` dans `web/app/app.js`) ;
@@ -544,6 +546,9 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.02.04 (2 janvier 2027) retourne chercher la photo d'un sujet qui n'en avait pas (`server/topics.py`, `_photo`). Dans la base : un champ `photo_at`
+dans ces sujets, la date de la dernière recherche.
 
 La version 2027.02.03 (2 janvier 2027) ajoute un lien par sujet et par article (`/api/p/…`, `server/partage.py`) : une messagerie y lit le titre, quelques mots et
 l'image, puis l'app s'ouvre sur la page. En haut d'un sujet, « Enregistrer » et « Partager » sont deux icônes. Rien ne change dans la base.

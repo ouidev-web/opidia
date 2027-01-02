@@ -101,7 +101,7 @@ PAGES = {   # (langue, titre): (identifiant, nature selon Wikidata, titres dans 
 
 class FakeWiki:
     def __init__(self):
-        self.calls, self.down = [], False
+        self.calls, self.down, self.photos = [], False, {}          # photos : {titre: ce que Wikipédia dit de sa photo}
 
     def __call__(self, url, params, wait=8):
         from server import wiki
@@ -128,7 +128,7 @@ class FakeWiki:
             elif known:
                 pages.append({"ns": 0, "title": title, "description": "description %s" % lang,
                               "extract": "Texte.", "fullurl": "https://%s.wikipedia.org/x" % lang,
-                              "pageprops": {"wikibase_item": known[0]}})
+                              "pageprops": {"wikibase_item": known[0]}, **self.photos.get(title, {})})
             else:
                 pages.append({"ns": 0, "title": title, "missing": True})
         return {"query": {"pages": pages}}
@@ -495,6 +495,36 @@ class Topics(ApiTest):
         self.wiki.down = True
         self.error((502, "wiki_down"), someone.call("POST", "/api/topics", {"lang": "fr", "title": "Inception"}))
         someone.ok("GET", "/api/topics/Q90")      # un sujet déjà connu s'ouvre quand même
+
+    def test_a_missing_picture_is_looked_for_again(self):
+        """Wikipédia a souvent une photo plus tard : elle arrive à l'ouverture de la page, une demande toutes les six heures au plus."""
+        from server import topics
+        someone = self.person()
+        qid = someone.ok("POST", "/api/topics", {"lang": "fr", "title": "Couscous"})["id"]
+        old = topics.now() - datetime.timedelta(hours=topics.PHOTO_HOURS + 1)
+        seen = lambda: someone.ok("GET", "/api/topics/" + qid)
+        later = lambda: self.db.topics.update_one({"_id": qid}, {"$set": {"photo_at": old}})
+        asked = len(self.wiki.calls)
+        self.assertEqual((seen()["image"], len(self.wiki.calls)), ("", asked))                    # elle vient d'être lue
+        later()
+        self.assertEqual((seen()["image"], len(self.wiki.calls)), ("", asked + 1))                # toujours rien
+        self.wiki.photos["Couscous"] = {"thumbnail": {"source": "https://upload.wikimedia.org/c.jpg"}, "pageimage": "C.jpg"}
+        self.assertEqual((seen()["image"], len(self.wiki.calls)), ("", asked + 1))                # pas avant six heures
+        later()
+        self.wiki.down = True
+        self.assertEqual(seen()["image"], "")                                                     # Wikipédia en panne : la page s'ouvre
+        later()
+        self.wiki.down = False
+        self.db.topics.update_one({"_id": qid}, {"$set": {"pages.fr.extract": "Le texte d'avant."}})
+        view = seen()
+        self.assertEqual((view["image"], view["file"], view["extract"]), ("https://upload.wikimedia.org/c.jpg", "C.jpg", "Le texte d'avant."))
+        later()
+        asked = len(self.wiki.calls)
+        self.assertEqual((seen()["image"], len(self.wiki.calls)), (view["image"], asked))         # elle en a une : plus rien à demander
+        # un sujet ouvert par une version d'avant, sans date ; une page fermée n'est pas cherchée
+        for closed, image in ((None, view["image"]), ("foi", "")):
+            self.db.topics.update_one({"_id": qid}, {"$set": {"pages.fr.image": "", "closed": closed}, "$unset": {"photo_at": ""}})
+            self.assertEqual(seen()["image"], image)
 
 
 class Ratings(ApiTest):
