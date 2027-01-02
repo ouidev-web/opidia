@@ -744,7 +744,7 @@ def _total_score(collection, person: dict) -> int:
 
 def delete_account(db, account: dict) -> None:
     """Efface le compte, ses notes, ses réactions, ses signalements, ses voix, ses connexions et ce qu'il a écrit dans la
-    Fabrique ; oublie ce que MyIA retenait de lui (myia.py) ; et le fait sortir de ses communautés, comme un départ (communautes.py). Le texte de ses commentaires et de ses textes longs est vidé. Un article de presse partagé reste, sans auteur.
+    Fabrique ; oublie ce que MyIA retenait de lui (myia.py) ; et le fait sortir de ses groupes, comme un départ (communautes.py). Le texte de ses commentaires et de ses textes longs est vidé. Un article de presse partagé reste, sans auteur.
 
     Charte : « Vous pourrez quitter Opidia, supprimer votre compte et demander l'effacement de vos données. » Il n'y a ni
     délai ni demande à écrire : l'effacement se fait pendant l'appel. Restent ce qui n'a jamais porté le compte (les

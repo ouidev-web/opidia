@@ -113,7 +113,7 @@ def me(r):
 
 
 def communities(account=None) -> dict:
-    """La Une des communautés (communautes.py) et MyIA (myia.py). Fermées, rien n'en est dit. MyIA peut ne s'ouvrir d'abord qu'aux pionniers."""
+    """Les groupes (communautes.py) et MyIA (myia.py). Fermés, rien n'en est dit. MyIA peut ne s'ouvrir d'abord qu'aux pionniers."""
     return {**({"communautes": True} if communautes.is_open() else {}), **({"myia": True} if myia.is_open(account) else {})}
 
 
@@ -293,12 +293,15 @@ def topic(r, qid):
 
 
 def rate(r, qid):
-    topics.rate(r.db, r.account, qid, r.json().get("value"))
+    value = r.json().get("value")
+    topics.rate(r.db, r.account, qid, value)
+    communautes.follow(r.db, r.account, qid, value if value in topics.VALUES else None)
     return topics.full_view(r.db, topics.get(r.db, qid), r.lang, r.account)
 
 
 def unrate(r, qid):
     topics.unrate(r.db, r.account, qid)
+    communautes.follow(r.db, r.account, qid, None)
     return topics.full_view(r.db, topics.get(r.db, qid), r.lang, r.account)
 
 
@@ -557,7 +560,7 @@ def admin_unshare(r, item_id):
 
 
 def admin_communities(r):
-    """Les signalements des communautés. Fermées, il n'y a rien à lire."""
+    """Les signalements des groupes. Fermés, il n'y a rien à lire."""
     return {"open": communautes.is_open(), "items": communautes.reported(r.db) if communautes.is_open() else []}
 
 

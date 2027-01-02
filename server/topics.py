@@ -655,11 +655,11 @@ def summary(dist) -> dict:
             "median": median}
 
 
-def shown(dist) -> dict:
-    """Ce qu'on publie d'une répartition : rien d'autre que le nombre de notes tant qu'il en manque."""
-    s = summary(dist)
-    if s["n"] < MIN_NOTES:
-        return {"n": s["n"], "open": False, "need": MIN_NOTES - s["n"], "dist": None,
+def shown(dist, enough=None) -> dict:
+    """Ce qu'on publie d'une répartition : rien d'autre que le nombre de notes tant qu'il en manque. enough : combien il en faut (MIN_NOTES)."""
+    s, enough = summary(dist), enough or MIN_NOTES
+    if s["n"] < enough:
+        return {"n": s["n"], "open": False, "need": enough - s["n"], "dist": None,
                 "score": None if s["n"] else 0, "avg": None, "median": None, "split": False, "half": False}
     return dict(s, open=True, need=0, split=_split(dist), half=_half(dist))
 

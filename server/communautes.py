@@ -1,24 +1,35 @@
-"""La Une des communautés : un groupe choisit ensemble les articles qu'il lit.
+"""Les groupes : un groupe choisit ensemble les articles qu'il lit, et voit ce qu'il pense d'un sujet.
 
-Une personne crée la Une d'un groupe, envoie une invitation, et chacun propose des articles et les range avec ▲ et ▼.
+Une personne crée un groupe et envoie une invitation. Chacun propose des articles, rangés avec ▲ et ▼ (« Notre Une »), et des sujets, notés comme
+partout sur Opidia (« Nos avis »). Les deux ne se mélangent pas : ▲ ne dit rien du sujet, une note ne change pas la Une.
+
+UNE PERSONNE, UNE NOTE PAR SUJET. Noter dans un groupe enregistre la note sur Opidia (topics.rate), et dans les groupes où la personne a choisi de noter
+ce sujet. Noter sur Opidia met à jour ces mêmes groupes (follow). Un groupe où elle ne l'a pas noté ne reçoit rien, et ne dit pas qu'une note existe
+ailleurs. L'écran ne montre jamais la note donnée.
 
 CE QUI RELIE UN COMPTE À UN GROUPE. Rien, dans la base. Un membre y est rangé sous un code (code) : le compte et le groupe, brouillés ensemble avec
 OPIDIA_SECRET, qui est un réglage du serveur et n'est pas dans la base. Le serveur le recalcule quand la personne est connectée. Donc :
   - une copie de la base ne dit pas quel compte est dans quel groupe, et ne relie pas un groupe aux notes d'une personne ;
   - la même personne a un code différent dans chaque groupe ;
-  - elle retrouve ses groupes sur tous ses appareils, avec sa clé, et compte une seule fois par groupe.
+  - elle retrouve ses groupes sur tous ses appareils, avec sa clé, et compte une seule fois par groupe ;
+  - une note y est rangée sous un autre code, différent pour chaque sujet (_mark), et sa valeur est brouillée (_seal) : une copie de la base dit combien
+    de notes un sujet a reçues dans un groupe, ni lesquelles, ni que deux d'entre elles viennent de la même personne.
 
 LES LIMITES
   - Qui aurait à la fois la base et OPIDIA_SECRET pourrait refaire le lien. Et changer OPIDIA_SECRET fait perdre à tout le monde l'accès à ses groupes.
   - Quand il y a peu de membres, une date ou un article partagé aussi ailleurs peuvent faire deviner qui est qui. Les dates sont donc arrondies.
   - Dans un petit groupe, le contexte peut suffire.
+  - Une note de groupe est aussi une note d'Opidia : si seul un groupe a noté un sujet, une copie de la base montre quels comptes l'ont noté.
 
 Ce qui est gardé, et jusqu'à quand :
-  groupes               le nom, l'article d'accueil ; effacé après IDLE jours sans visite
+  groupes               le nom, l'article ou le sujet d'accueil ; effacé après IDLE jours sans visite
   groupes_acces         un membre : son code, et s'il gère le groupe ; effacé après IDLE jours sans visite
   groupes_invitations   l'empreinte du secret, jamais le secret ; INVITE jours
   groupes_articles      l'adresse, le titre, le journal et l'adresse de sa photo, l'heure sans les minutes, le code de qui l'a proposé ; KEEP jours
   groupes_reactions     ▲ ou ▼ d'un membre sur un article, au quart d'heure près ; HOURS heures
+  groupes_sujets        un sujet proposé : son identifiant, l'heure sans les minutes, le code de qui l'a proposé ; tant que le groupe existe
+  groupes_avis          une note, brouillée, sous un code propre à la personne, au groupe et au sujet. Pendant un quart d'heure au plus, celle d'avant et le
+                        moment où la nouvelle comptera (_put) ; tant que le groupe existe, ou jusqu'au départ de la personne
   groupes_apercus       le titre et l'adresse de la photo donnés par le journal, sans le groupe ; deux heures au plus
   groupes_signalements  ce que lit l'équipe (admin.html, tools/communautes.py) ; KEEP jours
   groupes_bloques       les adresses retirées par l'équipe
@@ -37,7 +48,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from pymongo.errors import DuplicateKeyError
 
-from . import accounts, bref, medias, press, une
+from . import accounts, bref, medias, press, topics, une
 from .db import ApiError, clean_text, hit, now
 
 MAX_NAME = 60
@@ -45,8 +56,10 @@ KEEP, IDLE, INVITE = 30, 30, 7          # jours : un article, un membre sans vis
 HOURS = une.HOURS                       # les ▲ et les ▼ comptent pendant trois jours, puis sont effacés
 WINDOW = datetime.timedelta(hours=HOURS)
 ENOUGH = une.ENOUGH                     # membres différents avant de classer un article
+TOGETHER = 2                            # avis avant de montrer ce qu'un groupe pense d'un sujet : à deux, on le voit ; seul, on reverrait sa propre note
+LIVE = 5                                # jusqu'à ce nombre d'avis, un nouvel avis se voit tout de suite
 STEP = 15                               # minutes : l'ordre est refait à heure fixe, pour qu'on ne voie pas l'effet d'une réaction à l'instant où elle est donnée
-SHOWN = 100                             # articles montrés, au plus
+SHOWN = 100                             # articles, et sujets, montrés au plus
 ID = r"[0-9a-f]{24}"
 
 
@@ -89,6 +102,10 @@ def prepare(db) -> None:
     db.groupes_signalements.create_index("until", expireAfterSeconds=0)
     db.groupes_signalements.create_index([("article", 1), ("access", 1)], unique=True, partialFilterExpression={"access": {"$exists": True}})
     db.groupes_apercus.create_index("until", expireAfterSeconds=0)
+    db.groupes_sujets.create_index([("group", 1), ("topic", 1)], unique=True)
+    db.groupes_sujets.create_index("topic")
+    db.groupes_avis.create_index([("group", 1), ("topic", 1)])
+    db.groupes_avis.create_index("at", sparse=True)
 
 
 # ------------------------------------------------------------------ les membres
@@ -110,14 +127,14 @@ def _access(r, group: str):
 def _member(r, group: str) -> dict:
     access = _access(r, group)
     if access is None:
-        raise ApiError(403, "no_access", "Ouvrez une invitation pour entrer dans cette communauté.")
+        raise ApiError(403, "no_access", "Ouvrez une invitation pour entrer dans ce groupe.")
     return access
 
 
 def _manager(r, group: str) -> dict:
     access = _member(r, group)
     if not access["manage"]:
-        raise ApiError(403, "not_manager", "Seule la personne qui gère la communauté peut faire cela.")
+        raise ApiError(403, "not_manager", "Seule la personne qui gère le groupe peut faire cela.")
     return access
 
 
@@ -138,7 +155,8 @@ def _all(db, account: dict) -> list:
 
 
 def forget(db, account: dict) -> None:
-    """Le compte est supprimé : c'est un départ de chacun de ses groupes."""
+    """Le compte est supprimé : c'est un départ de chacun de ses groupes. Ses notes s'effacent aussi là où son accès s'était déjà effacé."""
+    _erase(db, account)
     for access in _all(db, account):
         _depart(db, access)
 
@@ -187,15 +205,25 @@ def _read(r, url: str) -> dict:
     return {"key": press.key(url), "url": url, "title": title, "image": image, "tldr": tldr, "source": press.source(url)}
 
 
+def _rank(rows, group: str) -> datetime.datetime:
+    """L'heure, puis le rang dans l'heure : l'ordre des propositions, sans l'instant exact."""
+    hour = now().replace(minute=0, second=0, microsecond=0)
+    return hour + datetime.timedelta(seconds=min(rows.count_documents({"group": group, "at": {"$gte": hour}}), 3599))
+
+
+def _welcome(db, group: str, first: str) -> None:
+    """Un groupe créé vide : ce qu'on y propose en premier devient ce que voient les personnes invitées."""
+    db.groupes.update_one({"_id": group, "first": None}, {"$set": {"first": first}})
+
+
 def _add(db, group: str, access: str, article: dict) -> tuple:
     """(article, nouveau ?). Déjà proposé dans ce groupe : le premier reste à sa place, avec sa date et ses réactions."""
-    hour = now().replace(minute=0, second=0, microsecond=0)           # l'heure, puis le rang dans l'heure : l'ordre, sans l'instant exact
-    at = hour + datetime.timedelta(seconds=min(db.groupes_articles.count_documents({"group": group, "at": {"$gte": hour}}), 3599))
-    item = dict(article, _id=secrets.token_hex(12), group=group, by=access, at=at, until=_in(KEEP))
+    item = dict(article, _id=secrets.token_hex(12), group=group, by=access, at=_rank(db.groupes_articles, group), until=_in(KEEP))
     try:
         db.groupes_articles.insert_one(item)
     except DuplicateKeyError:
         return db.groupes_articles.find_one({"group": group, "key": article["key"]}) or item, False
+    _welcome(db, group, item["_id"])
     return item, True
 
 
@@ -236,7 +264,7 @@ def _une(db, group: str, access=None) -> list:
 def _of(db, group: str, article: str) -> dict:
     found = db.groupes_articles.find_one({"_id": article, "group": group, "until": {"$gt": now()}})
     if found is None:
-        raise ApiError(404, "gone", "Cet article n'est plus dans la communauté.")
+        raise ApiError(404, "gone", "Cet article n'est plus dans le groupe.")
     return found
 
 
@@ -257,11 +285,115 @@ def _withdraw(db, items: list, access: str) -> set:
     return held
 
 
+# ------------------------------------------------------------------ les avis
+
+def _mark(account: dict, group: str, topic: str) -> str:
+    """Où est rangée la note d'une personne sur un sujet, dans un groupe. Un autre code que celui de membre : d'un sujet à l'autre, rien ne montre
+    que deux notes viennent de la même personne."""
+    return hmac.digest(accounts._secret(), ("avis|%s|%s|%s" % (group, topic, account["_id"])).encode("utf-8"), "sha256").hex()[:24]
+
+
+def _seal(mark: str, value: int) -> str:
+    """Une note, illisible sans OPIDIA_SECRET."""
+    return hmac.digest(accounts._secret(), ("note|%s|%d" % (mark, value)).encode("utf-8"), "sha256").hex()[:16]
+
+
+def _dist(rows, moment) -> list:
+    """Les notes qui comptent en ce moment, valeur par valeur. Chacune se retrouve en essayant les cinq valeurs."""
+    dist = [0] * len(topics.VALUES)
+    for x in rows:
+        sealed = x.get("was") if x.get("at") and x["at"] > moment else x["v"]
+        if sealed:
+            dist[[_seal(x["_id"], value) for value in topics.VALUES].index(sealed)] += 1
+    return dist
+
+
+def _result(rows) -> dict:
+    """Ce qu'on montre : le même calcul que pour tout sujet d'Opidia (topics.shown), dès TOGETHER avis. Un avis retiré qui fait passer en dessous
+    ferme le résultat tout de suite."""
+    s = topics.shown(_dist(rows, now()), TOGETHER) if sum(1 for x in rows if x["v"]) >= TOGETHER else {"open": False}
+    return {"open": True, **{k: s[k] for k in ("n", "dist", "median", "avg", "split", "half")}} if s["open"] else {"open": False}
+
+
+def _put(db, account: dict, group: str, topic: str, value, new: bool = False) -> None:
+    """Range la note d'une personne dans un groupe ; None la retire. Sans `new`, seulement si elle y a déjà noté ce sujet.
+
+    Les premiers avis se voient tout de suite (LIVE). Ensuite, ou pour un avis changé ou retiré, le résultat bouge au prochain quart d'heure, comme
+    l'ordre de la Une : sur un téléphone prêté, toucher une autre note ne dit pas aussitôt celle d'avant."""
+    mark, moment, here = _mark(account, group, topic), now(), {"group": group, "topic": topic}
+    old = db.groupes_avis.find_one({"_id": mark})
+    sealed = None if value is None else _seal(mark, value)
+    if (old["v"] if old else None) == sealed or not new and not (old and old["v"]):
+        return
+    was = (old.get("was") if old.get("at") and old["at"] > moment else old["v"]) if old else None
+    live = was is None and sealed and db.groupes_avis.count_documents(dict(here, _id={"$ne": mark}, v={"$ne": None})) < LIVE
+    later = {} if live else {"was": was, "at": _counted() + datetime.timedelta(minutes=STEP)}
+    db.groupes_avis.replace_one({"_id": mark}, dict(here, v=sealed, **later), upsert=True)
+    _tidy(db)
+
+
+def _tidy(db) -> None:
+    """Le quart d'heure est passé : la note d'avant et l'heure s'effacent, et les avis retirés avec."""
+    db.groupes_avis.update_many({"at": {"$lte": now()}}, {"$unset": {"at": "", "was": ""}})
+    db.groupes_avis.delete_many({"v": None, "at": None})
+
+
+def follow(db, account: dict, topic: str, value) -> None:
+    """Une note donnée, changée ou retirée sur Opidia : les groupes où cette personne a noté ce sujet suivent."""
+    for x in db.groupes_sujets.find({"topic": topic}, {"group": 1}):
+        _put(db, account, x["group"], topic, value)
+
+
+def _erase(db, account: dict, group: str = "") -> int:
+    """Efface les notes d'une personne dans un groupe, ou dans tous. Rend leur nombre."""
+    marks = [_mark(account, x["group"], x["topic"]) for x in db.groupes_sujets.find({"group": group} if group else {}, {"group": 1, "topic": 1})]
+    return db.groupes_avis.delete_many({"_id": {"$in": marks}}).deleted_count if marks else 0
+
+
+def _topic(db, group: str, topic: str) -> dict:
+    found = db.groupes_sujets.find_one({"group": group, "topic": topic})
+    if found is None:
+        raise ApiError(404, "gone_topic", "Ce sujet n'est plus dans le groupe.")
+    return found
+
+
+def _page(page: dict, lang: str) -> dict:
+    """Un sujet, sans rien de ses résultats sur Opidia, ni de ce que la personne en a fait ailleurs."""
+    row = topics.row_view(page, lang)
+    return {"id": row["id"], "title": row["title"], "desc": row["desc"] or page["pages"][topics.page_lang(page, lang)]["desc"], "image": row["image"]}
+
+
+def _topics(r, group: str, access: dict) -> list:
+    """« Nos avis » : les sujets du groupe, du plus récent au plus ancien. done : la personne a noté ce sujet ici ; jamais combien."""
+    rows = list(r.db.groupes_sujets.find({"group": group}).sort("at", -1).limit(SHOWN))
+    pages = {x["_id"]: x for x in r.db.topics.find({"_id": {"$in": [x["topic"] for x in rows]}, "closed": None})}
+    notes = {}
+    for x in r.db.groupes_avis.find({"group": group}):
+        notes.setdefault(x["topic"], []).append(x)
+    return [_row(r, group, access, x, pages[x["topic"]], notes.get(x["topic"], [])) for x in rows if x["topic"] in pages]
+
+
+def _row(r, group: str, access: dict, item: dict, page: dict, notes: list) -> dict:
+    mark = _mark(r.account, group, item["topic"])
+    return dict(_page(page, r.lang), **_result(notes), done=any(x["_id"] == mark and x["v"] for x in notes), own=item["by"] == access["_id"])
+
+
+def _leave_topics(db, items: list) -> int:
+    """Retire des sujets proposés. Un sujet que quelqu'un a noté reste, sans rien qui mène à qui l'a proposé. Rend le nombre de ceux qui partent."""
+    gone = [x["_id"] for x in items if not db.groupes_avis.find_one({"group": x["group"], "topic": x["topic"], "v": {"$ne": None}}, {"_id": 1})]
+    for x in items:
+        if x["_id"] in gone:
+            db.groupes_avis.delete_many({"group": x["group"], "topic": x["topic"]})
+    db.groupes_sujets.delete_many({"_id": {"$in": gone}})
+    db.groupes_sujets.update_many({"_id": {"$in": [x["_id"] for x in items]}}, {"$set": {"by": None}})
+    return len(gone)
+
+
 # ------------------------------------------------------------------ partir
 
 def _close(db, group: str) -> None:
     """Efface un groupe et tout ce qu'il contient. Les accès en dernier : tant qu'il en reste un, le ménage recommence."""
-    for name in ("groupes_invitations", "groupes_reactions", "groupes_signalements", "groupes_articles"):
+    for name in ("groupes_invitations", "groupes_reactions", "groupes_signalements", "groupes_articles", "groupes_avis", "groupes_sujets"):
         db[name].delete_many({"group": group})
     db.groupes.delete_one({"_id": group})
     db.groupes_acces.delete_many({"group": group})
@@ -276,6 +408,7 @@ def _depart(db, access: dict) -> None:
         return
     db.groupes_reactions.delete_many({"access": who})
     _withdraw(db, list(db.groupes_articles.find({"group": group, "by": who})), who)
+    _leave_topics(db, list(db.groupes_sujets.find({"group": group, "by": who})))
     db.groupes_signalements.update_many({"access": who}, {"$unset": {"access": ""}})            # l'équipe garde le signalement, pas qui l'a envoyé
     db.limits.delete_many({"_id": {"$regex": r"^groupes-(proposer|reagir)\|%s\|" % who}})
     if access["manage"]:                                                                # sans personne pour gérer : plus de nouvelles entrées
@@ -284,53 +417,71 @@ def _depart(db, access: dict) -> None:
 
 
 def _sweep(db) -> None:
-    """Les membres sans visite depuis IDLE jours, et les départs restés au milieu : le même ménage que pour un départ."""
+    """Les membres sans visite depuis IDLE jours, et les départs restés au milieu : le même ménage que pour un départ. Leurs notes restent, tant
+    qu'ils ne les retirent pas : rien dans la base ne dit lesquelles sont les leurs."""
     for access in list(db.groupes_acces.find({"$or": [{"until": {"$lte": now()}}, {"leaving": True}]}).limit(20)):
         _depart(db, access)
+    _tidy(db)
 
 
 # ------------------------------------------------------------------ les demandes
 
 def mine(r):
-    """« Mes communautés », par ordre alphabétique."""
+    """« Mes groupes », par ordre alphabétique."""
     here = [x["group"] for x in _all(r.db, r.account) if not x.get("leaving") and x["until"] > now()]
     return {"items": sorted(({"id": x["_id"], "name": x["name"]} for x in r.db.groupes.find({"_id": {"$in": here}}, {"name": 1})), key=lambda x: x["name"].lower())}
 
 
+def _sharing(r, topic: str) -> list:
+    """Parmi ses groupes, ceux où ce sujet est proposé."""
+    there = {x["group"] for x in r.db.groupes_sujets.find({"topic": topic}, {"group": 1})}
+    return [x for x in mine(r)["items"] if x["id"] in there]
+
+
 def open_invite(r):
-    """Une invitation ouverte, sans compte : le nom du groupe et l'article d'accueil. Rien n'est enregistré. all : toute la Une, si on la demande."""
+    """Une invitation ouverte, sans compte : le nom du groupe, et l'article ou le sujet d'accueil, ou le sujet que le lien désigne. Rien n'est enregistré,
+    et aucun résultat n'est donné. all : toute la Une, si on la demande."""
     _calm(r, "ouvrir", 300)
     asked = r.json()
     group = _invited(r, asked.get("invite"))
-    first = r.db.groupes_articles.find_one({"_id": group["first"], "group": group["_id"], "until": {"$gt": now()}}) if group["first"] else None
-    return dict({"id": group["_id"], "name": group["name"], "first": _view(first) if first else None},
+    first = str(asked.get("topic") or group["first"] or "")
+    article = r.db.groupes_articles.find_one({"_id": first, "group": group["_id"], "until": {"$gt": now()}})
+    page = r.db.topics.find_one({"_id": first, "closed": None}) if r.db.groupes_sujets.find_one({"group": group["_id"], "topic": first}) else None
+    return dict({"id": group["_id"], "name": group["name"], "first": _view(article) if article else None, "topic": _page(page, r.lang) if page else None,
+                 "empty": group["first"] is None},
                 **({"items": _une(r.db, group["_id"])} if asked.get("all") is True else {}))
 
 
 def look(r):
-    """L'article derrière une adresse collée, avant de créer ou de proposer."""
+    """L'article derrière une adresse collée, ou un sujet, avant de créer ou de proposer."""
     _calm(r, "apercu", 60)
+    if r.json().get("topic"):
+        return _page(topics.opened(r.db, r.json()["topic"]), r.lang)
     found = _read(r, _address(r.json().get("url")))
     return {"url": found["url"], "title": found["title"], "source": found["source"]}
 
 
 def create(r, group):
-    """Une communauté, avec son premier article. L'identifiant est tiré par le navigateur : une demande répétée ne crée pas deux groupes."""
+    """Un groupe : un nom, et un premier article ou un premier sujet si on en a un. L'identifiant est tiré par le navigateur : une demande répétée
+    ne crée pas deux groupes."""
     asked = r.json()
     if r.db.groupes.find_one({"_id": group}, {"_id": 1}):
         _manager(r, group)
         return {"id": group, "invite": _invite(r.db, group)}
     name = clean_text(asked.get("name"), MAX_NAME, "name").replace("\n", " ")
     _calm(r, "creer", 10)
-    article = _read(r, _address(asked.get("url")))
+    article = _read(r, _address(asked["url"])) if asked.get("url") else None
+    topic = topics.opened(r.db, asked["topic"]) if asked.get("topic") else None
     try:
         r.db.groupes.insert_one({"_id": group, "name": name, "first": None, "until": _in(IDLE)})
     except DuplicateKeyError:
-        raise ApiError(409, "request", "Cette communauté existe déjà.")
+        raise ApiError(409, "request", "Ce groupe existe déjà.")
     try:
         by = _admit(r, group, True)
-        first, _ = _add(r.db, group, by, article)
-        r.db.groupes.update_one({"_id": group}, {"$set": {"first": first["_id"]}})
+        if article:
+            _add(r.db, group, by, article)
+        if topic:
+            _propose(r.db, group, by, topic["_id"])
         return {"id": group, "invite": _invite(r.db, group)}
     except Exception:           # une étape a manqué : rien ne reste
         _close(r.db, group)
@@ -341,6 +492,8 @@ def enter(r, group):
     """Rejoindre, avec une invitation. Déjà entrée : rien de plus."""
     old = r.db.groupes_acces.find_one({"_id": code(r.account, group), "$or": [{"until": {"$lte": now()}}, {"leaving": True}]})
     if old:                     # partie, ou sans visite depuis longtemps : le ménage d'abord, puis elle entre comme une nouvelle personne
+        if old.get("leaving"):
+            _erase(r.db, r.account, group)
         _depart(r.db, old)
     there = _invited(r, r.json().get("invite"), group)
     if _access(r, group) is None:
@@ -355,12 +508,12 @@ def show(r, group):
     access = _member(r, group)
     there = r.db.groupes.find_one({"_id": group})
     if there is None:
-        raise ApiError(403, "no_access", "Cette communauté n'existe plus.")
+        raise ApiError(403, "no_access", "Ce groupe n'existe plus.")
     items = _une(r.db, group, access)
-    out = {"id": group, "name": there["name"], "manage": access["manage"], "items": items}
+    out = {"id": group, "name": there["name"], "manage": access["manage"], "items": items, "topics": _topics(r, group, access)}
     if access["manage"]:
-        first = r.db.groupes_articles.find_one({"_id": there["first"]}, {"_id": 1}) if there["first"] else None
-        out.update(first=first and first["_id"], invites=r.db.groupes_invitations.count_documents({"group": group, "kind": "entrer", "until": {"$gt": now()}}))
+        known = [x["id"] for x in out["topics"]] + r.db.groupes_articles.distinct("_id", {"_id": there["first"]})
+        out.update(first=there["first"] if there["first"] in known else None, invites=r.db.groupes_invitations.count_documents({"group": group, "kind": "entrer", "until": {"$gt": now()}}))
     return out
 
 
@@ -372,6 +525,80 @@ def add(r, group):
     known = r.db.groupes_articles.find_one({"group": group, "key": press.key(url), "until": {"$gt": now()}})
     item, new = (known, False) if known else _add(r.db, group, access["_id"], _read(r, url))
     return {"id": item["_id"], "title": item["title"], "new": new}
+
+
+def _propose(db, group: str, access: str, topic: str) -> bool:
+    """Un sujet de plus dans le groupe ; faux s'il y est déjà. Il arrive sans aucune note, même si qui le propose l'a noté ailleurs."""
+    try:
+        db.groupes_sujets.insert_one({"_id": secrets.token_hex(12), "group": group, "topic": topic, "by": access, "at": _rank(db.groupes_sujets, group)})
+    except DuplicateKeyError:
+        return False
+    _welcome(db, group, topic)
+    return True
+
+
+def add_topic(r, group):
+    access, asked = _member(r, group), r.json().get("topic")
+    if not hit(r.db, "groupes-proposer|" + access["_id"], 40, 3600) or r.db.groupes_sujets.count_documents({"group": group}) >= 2 * SHOWN:
+        raise ApiError(429, "too_many", "Beaucoup de propositions. Réessayez plus tard.")
+    found = topics.opened(r.db, asked)          # une page fermée ne se propose pas
+    return {"id": found["_id"], "new": _propose(r.db, group, access["_id"], found["_id"])}
+
+
+def show_topic(r, group, topic):
+    """Un sujet dans un groupe. others : ses autres groupes où il est proposé et où elle ne l'a pas encore noté. Rien ne dit si elle l'a noté sur Opidia."""
+    access, item = _member(r, group), _topic(r.db, group, topic)
+    _tidy(r.db)
+    page = topics.complete(r.db, topics.opened(r.db, topic), r.lang)
+    there = page["pages"][topics.page_lang(page, r.lang)]
+    groups = _sharing(r, topic)
+    rated = {x["_id"] for x in r.db.groupes_avis.find({"_id": {"$in": [_mark(r.account, x["id"], topic) for x in groups]}, "v": {"$ne": None}}, {"_id": 1})}
+    return dict(_row(r, group, access, item, page, list(r.db.groupes_avis.find({"group": group, "topic": topic}))), url=there["url"],
+                group=r.db.groupes.find_one({"_id": group})["name"], manage=access["manage"], compare=len(groups) > 1,
+                others=[x for x in groups if x["id"] != group and _mark(r.account, x["id"], topic) not in rated])
+
+
+def rate(r, group, topic):
+    """Donner ou changer son avis : sur Opidia, dans ce groupe, dans ceux qu'elle a cochés (also), et dans ceux où elle l'a déjà noté."""
+    access, value, also = _member(r, group), r.json().get("value"), r.json().get("also") or []
+    _topic(r.db, group, topic)
+    if isinstance(value, bool) or value not in topics.VALUES:
+        raise ApiError(400, "value", "Les notes possibles sont -10, -3, 0, +3 et +10.")
+    allowed = {x["id"] for x in _sharing(r, topic)} if also else set()
+    if not isinstance(also, list) or not all(isinstance(x, str) and x in allowed for x in also):
+        raise ApiError(403, "no_access", "Vous n'êtes pas dans ce groupe.")
+    if not hit(r.db, "groupes-reagir|" + access["_id"], 300, 3600):
+        raise ApiError(429, "too_many", "Beaucoup d'avis à la suite. Réessayez plus tard.")
+    topics.rate(r.db, r.account, topic, value)
+    for one in [group] + also:
+        _put(r.db, r.account, one, topic, value, True)
+    follow(r.db, r.account, topic, value)
+    mine = r.db.groupes_avis.find_one({"_id": _mark(r.account, group, topic)})
+    return dict(show_topic(r, group, topic), later=bool(mine and mine.get("at")))          # later : cet avis se verra au prochain quart d'heure
+
+
+def unrate(r, group, topic):
+    """Retirer son avis de ce groupe. Il ne change ni sur Opidia ni ailleurs, et ce groupe ne suit plus."""
+    _member(r, group)
+    _put(r.db, r.account, group, topic, None)
+    return show_topic(r, group, topic)
+
+
+def take_topic_back(r, group, topic):
+    access, item = _member(r, group), _topic(r.db, group, topic)
+    if item["by"] != access["_id"]:
+        raise ApiError(403, "not_yours", "Ce sujet a été proposé par une autre personne.")
+    return {"removed": bool(_leave_topics(r.db, [item]))}
+
+
+def compare(r, topic):
+    """Un même sujet, dans chacun de ses groupes et sur Opidia. Chaque ligne suit la même règle, et rien ne s'additionne."""
+    page, notes, groups = topics.opened(r.db, topic), {}, _sharing(r, topic)
+    for x in r.db.groupes_avis.find({"topic": topic, "group": {"$in": [x["id"] for x in groups]}}):
+        notes.setdefault(x["group"], []).append(x)
+    s = topics.shown(page["stats"]["dist"])
+    return {"title": _page(page, r.lang)["title"], "items": [dict(x, **_result(notes.get(x["id"], []))) for x in groups],
+            "all": {k: s[k] for k in ("open", "n", "median", "split")}}
 
 
 def react(r, group, article):
@@ -437,11 +664,12 @@ def revoke(r, group):
 
 
 def set_first(r, group):
-    """L'article que voient les personnes invitées. Aucun autre ne prend sa place tout seul."""
+    """L'article ou le sujet que voient les personnes invitées. Aucun autre ne prend sa place tout seul."""
     _manager(r, group)
-    article = _of(r.db, group, str(r.json().get("article") or ""))
-    r.db.groupes.update_one({"_id": group}, {"$set": {"first": article["_id"]}})
-    return {"first": article["_id"]}
+    asked = r.json()
+    first = _topic(r.db, group, str(asked["topic"]))["topic"] if asked.get("topic") else _of(r.db, group, str(asked.get("article") or ""))["_id"]
+    r.db.groupes.update_one({"_id": group}, {"$set": {"first": first}})
+    return {"first": first}
 
 
 def hand_over(r, group):
@@ -492,11 +720,14 @@ def before_leaving(r, group):
     held = _held(r.db, mine, access["_id"])
     others = r.db.groupes_acces.find_one({"group": group, "_id": {"$ne": access["_id"]}, "leaving": None, "until": {"$gt": now()}}, {"_id": 1})
     return {"removed": len(mine) - len(held), "kept": [{"id": x["_id"], "title": x["title"]} for x in mine if x["_id"] in held],
+            "notes": r.db.groupes_avis.count_documents({"_id": {"$in": [_mark(r.account, group, x["topic"]) for x in r.db.groupes_sujets.find({"group": group}, {"topic": 1})]}, "v": {"$ne": None}}),
             "manage": access["manage"], "last": others is None}
 
 
 def leave(r, group):
-    _depart(r.db, _member(r, group))
+    access = _member(r, group)
+    _erase(r.db, r.account, group)
+    _depart(r.db, access)
     return {"ok": True}
 
 
@@ -528,7 +759,7 @@ def remove(db, article: str) -> int:
 
 
 def close(db, group: str) -> bool:
-    """Ferme une communauté, avec tout ce qu'elle contient. Faux si elle n'existe pas."""
+    """Ferme un groupe, avec tout ce qu'il contient. Faux s'il n'existe pas."""
     if db.groupes.find_one({"_id": group}) is None:
         return False
     _close(db, group)
@@ -536,7 +767,7 @@ def close(db, group: str) -> bool:
 
 
 def settle(db, item: str, what) -> None:
-    """Un signalement lu : `keep` ne change rien, `remove` retire l'article partout, `close` ferme la communauté."""
+    """Un signalement lu : `keep` ne change rien, `remove` retire l'article partout, `close` ferme le groupe."""
     if what not in ("keep", "remove", "close"):
         raise ApiError(400, "what", "Choix inconnu.")
     if what == "keep":
@@ -553,13 +784,14 @@ def _when_open(function):
     return run
 
 
-G = r"/api/groupes/(" + ID + r")"
+G, QID = r"/api/groupes/(" + ID + r")", r"(Q[0-9]{1,12})"
 ROUTES = tuple((method, pattern, who, _when_open(function)) for method, pattern, who, function in (      # who : comme dans app.py ; 0, sans compte
     ("GET", r"/api/groupes", 1, mine),
     ("POST", r"/api/groupes/ouvrir", 0, open_invite),
     ("POST", r"/api/groupes/apercu", 1, look),
     ("GET", r"/api/groupes/photo/(" + ID + ")", 0, photo),
     ("POST", r"/api/groupes/bref/(" + ID + ")", 0, brief),
+    ("GET", r"/api/groupes/comparer/" + QID, 1, compare),
     ("PUT", G, 1, create),
     ("GET", G, 1, show),
     ("DELETE", G, 1, leave),
@@ -575,4 +807,9 @@ ROUTES = tuple((method, pattern, who, _when_open(function)) for method, pattern,
     ("PUT", G + "/articles/(" + ID + ")", 1, react),
     ("DELETE", G + "/articles/(" + ID + ")", 1, take_back),
     ("POST", G + "/articles/(" + ID + ")/signaler", 1, report),
+    ("POST", G + "/sujets", 1, add_topic),
+    ("GET", G + "/sujets/" + QID, 1, show_topic),
+    ("DELETE", G + "/sujets/" + QID, 1, take_topic_back),
+    ("PUT", G + "/sujets/" + QID + "/avis", 2, rate),          # une note compte aussi sur Opidia : il faut avoir répondu aux trois questions
+    ("DELETE", G + "/sujets/" + QID + "/avis", 1, unrate),
 ))

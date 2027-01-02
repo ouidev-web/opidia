@@ -73,8 +73,8 @@ code à 6 chiffres ne s'ouvrent pas en mode pilote ; ils ne sont pas effacés po
    5 notes.
    **Pour voir un résultat, il faut au moins 2 notes sur le sujet** : en local, créez un
    deuxième compte de test (un autre code) et notez le même sujet.
-5. **Infos** : la Une, c'est-à-dire les articles de presse rangés par les ▲ et les ▼ des lecteurs (`server/une.py`), « Pour vous » et les communautés.
-   **Chercher**, au milieu de la barre : un seul champ. « Opidia », le choix de départ, cherche
+5. **Infos** : la Une, c'est-à-dire les articles de presse rangés par les ▲ et les ▼ des lecteurs (`server/une.py`), et « Pour vous ».
+   **Chercher**, la loupe en haut de tous les écrans : un seul champ. « Opidia », le choix de départ, cherche
    partout : les sujets à noter (sur Wikipédia), puis les personnes, les articles de presse, les
    posts et les textes longs. On peut ne garder que **Wikipédia** (les sujets à noter, et rien
    d'autre), **Presse**, **Posts** ou **Blogue**.
@@ -269,23 +269,28 @@ Les règles appliquées :
 `python3 tools/publier.py` écrit `publication/opidia-org.zip`, à envoyer tel quel. La marche à
 suivre est dans la notice, en tête de ce zip.
 
-## La Une des communautés
+## Les groupes
 
-Un groupe a sa propre Une : une personne la crée avec un premier article, envoie une invitation, et chacun propose des
-articles et les range avec ▲ et ▼. **Ouverte par défaut.** Avec `OPIDIA_COMMUNAUTES=non`, rien ne s'affiche dans l'app et l'API répond
+L'onglet du milieu. Une personne crée un groupe, un nom suffit, et envoie une invitation. « Notre Une » : chacun propose des articles et
+les range avec ▲ et ▼. « Nos avis » : chacun propose un sujet et donne son avis, et le groupe voit ce qu'il en pense. **Ouverts par défaut.** Avec `OPIDIA_COMMUNAUTES=non`, rien ne s'affiche dans l'app et l'API répond
 « Adresse inconnue ».
 
-L'essayer sur un Mac : `python3 run.py`, puis « Autre », « Mes communautés ».
+Les essayer sur un Mac : `python3 run.py`, puis « Groupes ».
 
 - Le serveur : `server/communautes.py`, dans la même API et la même base, sous `/api/groupes`. La page : `web/communautes.html`.
 - La base ne dit pas quel compte est dans quel groupe. Un membre y est rangé sous un code, calculé à partir du compte et du groupe avec
   `OPIDIA_SECRET`, qui n'est pas dans la base. Une copie de la base seule ne permet pas de refaire ce lien ; la base et le secret ensemble, si.
   Changer `OPIDIA_SECRET` fait perdre à tout le monde l'accès à ses groupes.
+- Un avis donné dans un groupe est la note de la personne sur Opidia. Il compte aussi dans les groupes où elle a choisi de noter ce sujet, et dans
+  aucun autre : une note donnée sur Opidia n'entre pas seule dans un groupe. Dans un groupe, il est rangé sous un code par sujet, et sa valeur est
+  illisible sans `OPIDIA_SECRET`. Un résultat s'ouvre dès deux avis (`TOGETHER`). Un avis
+  changé ou retiré, ou un nouvel avis après les cinq premiers, s'y voit au prochain quart d'heure. L'écran ne redit
+  jamais une note, même à la personne qui l'a donnée.
 - On lit une invitation sans compte. Pour participer, il faut un compte ; il compte une fois par groupe, sur tous ses appareils.
 - Les photos des articles passent par le serveur, qui ne les garde pas : le journal ne voit pas qui lit.
 - Ce qui est gardé, combien de temps, et les autres limites : en tête de `server/communautes.py`.
 - Supprimer son compte fait sortir de tous ses groupes.
-- L'équipe : `admin.html` montre les signalements, retire un article, ferme une communauté. `python3 tools/communautes.py` fait la même chose.
+- L'équipe : `admin.html` montre les signalements, retire un article, ferme un groupe. `python3 tools/communautes.py` fait la même chose.
 
 ## La Fabrique et les pionniers
 
@@ -417,7 +422,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/themes.py` | De quels thèmes parle un article, et quand l'IA lit les titres |
 | `server/titres.py` | Les titres de presse traduits en français et en anglais |
 | `server/partage.py` | Un lien envoyé dans une messagerie (`/api/p/…`) : le titre, quelques mots et l'image, puis l'app s'ouvre sur la page |
-| `server/communautes.py`, `web/communautes.html`, `web/app/communautes.js` | La Une des communautés : le serveur et sa page. `tools/communautes.py` : les signalements, pour l'équipe |
+| `server/communautes.py`, `web/communautes.html`, `web/app/communautes.js` | Les groupes : le serveur et sa page. `tools/communautes.py` : les signalements, pour l'équipe |
 | `server/medias.py`, `server/medias.txt` | Les médias dont on peut partager un article, et ce qui distingue un article d'un accueil. La liste est fabriquée par `tools/medias.py` à partir d'un tableau `.xlsx` et de `tools/medias_ajouts.txt` |
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
 | `server/myia.py`, `web/app/myia.js`, `web/app/myia.css` | MyIA : les accords, les adresses `/api/myia…`, ce qui est gardé ; et l'écran |
@@ -457,7 +462,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `tools/manifeste_ppt.py`, `tools/manifeste_word.py` | Sortent le manifeste installé en fichiers modifiables, dans `manifeste-modifiable/` : PowerPoint (texte court, puis texte long), Word et texte brut. Des copies : les modifier ne change pas le site. Ils lisent la forme de la version du 20 décembre (20 passages) : sur le document d'aujourd'hui ils s'arrêtent sans rien écrire, à adapter |
 | `web/preuves.html` | « Architecture et preuves » : où en est Opidia, pilier par pilier (la phrase de chaque pilier est celle de `piliers.html`, un essai le vérifie). Une page simple, en français, écrite à la main pour être lue par tous, IA comprises. À tenir à jour à chaque étape, avec la date sous le titre |
 | `web/admin.html` | Le portail de suivi. Aucun lien n'y mène : on tape l'adresse. Sans la clé, il est vide |
-| `web/app.html`, `web/app/` | La web app. `carte.js` : la carte des « Points chauds » (tailles, noms, portraits), commune à l'app et au simulateur du site. `fil.css` : les onglets de la Une et la carte d'un article, communs à l'app et à la page des communautés. `apercu.js` : les aperçus, MyIA tant qu'elle est fermée et une partie d'Autre (Sondages, Ma commune, Réglages), sans aucune donnée réelle |
+| `web/app.html`, `web/app/` | La web app. `carte.js` : la carte des « Points chauds » (tailles, noms, portraits), commune à l'app et au simulateur du site. `fil.css` : les onglets de la Une et la carte d'un article, communs à l'app et à la page des groupes. `apercu.js` : les aperçus, MyIA tant qu'elle est fermée et une partie d'Autre (Sondages, Ma commune, Réglages), sans aucune donnée réelle |
 | `web/app/installer.json`, `web/app/icone-*.png` | Opidia sur l'écran d'accueil : le nom, les icônes et l'écran d'ouverture que lit le téléphone. L'app le propose dans « Autre », dans les réglages et à la fin de l'accueil (`install`, dans `app.js`) : Android et Chrome ouvrent leur propre fenêtre, l'iPhone demande trois gestes que l'app montre. Une fois ajoutée, elle n'en parle plus. Rien ne marche hors connexion |
 | `tools/sim_photos.py`, `tools/site_schemas.py` | Photos du simulateur, schémas des pages de pilier |
 | `tools/ouvrir_pilote.py` | Le jour où le pilote ouvre : montre, puis efface sur confirmation, tout ce que la version de test a laissé. Les sujets restent, à zéro note |
@@ -546,6 +551,9 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.02.05 (2 janvier 2027) ajoute les opinions dans les groupes (`server/communautes.py`, `web/app/communautes.js`), met « Groupes » au milieu de la
+barre du bas et « Chercher » derrière une loupe. Dans la base : deux collections, `groupes_sujets` et `groupes_avis`.
 
 La version 2027.02.04 (2 janvier 2027) retourne chercher la photo d'un sujet qui n'en avait pas (`server/topics.py`, `_photo`). Dans la base : un champ `photo_at`
 dans ces sujets, la date de la dernière recherche.

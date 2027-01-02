@@ -7,7 +7,7 @@ son titre, et l'article garde oui ou non (« tldr »), jamais son texte. Seuls l
 
 L'IA qui vient de lire l'article dit aussi de quels thèmes il parle, dans la même réponse. Ce qu'on en fait à la Une : themes.py.
 
-Le résumé est rangé sous l'adresse de l'article et la langue. Le même article, à la Une et dans une communauté, n'est donc lu et résumé
+Le résumé est rangé sous l'adresse de l'article et la langue. Le même article, à la Une et dans un groupe, n'est donc lu et résumé
 qu'une fois, et rien n'y dit où ni par qui il a été demandé.
 """
 from __future__ import annotations
@@ -44,7 +44,7 @@ def of(db, url: str, title: str, source: str, lang: str, turn=None) -> dict:
 
 
 def learn(shelf, item: dict, found: dict) -> None:
-    """Un résumé demandé dit aussi si l'article se laisse lire. shelf : là où il est rangé, à la Une ou dans une communauté."""
+    """Un résumé demandé dit aussi si l'article se laisse lire. shelf : là où il est rangé, à la Une ou dans un groupe."""
     if item.get("tldr") is not bool(found["text"]):
         shelf.update_one({"_id": item["_id"]}, {"$set": {"tldr": bool(found["text"])}})
 

@@ -9,7 +9,7 @@ que lisent la Une (une.py), les thèmes, « En bref » et le partage hors d'Opid
 
 Quand l'IA traduit (fill) : après un partage, jamais quand quelqu'un ouvre une liste. Elle reçoit les LOT derniers titres pas encore traduits, et rien
 d'autre : ni le journal, ni l'adresse, ni qui l'a partagé ou lu. Un titre écrit par un membre, parce que le journal n'a pas donné le sien, ne lui est
-pas envoyé ; un titre recopié par le fondateur, si. Les communautés n'en dépendent pas : leurs titres restent ceux des journaux.
+pas envoyé ; un titre recopié par le fondateur, si. Les groupes n'en dépendent pas : leurs titres restent ceux des journaux.
 
 On ne croit pas l'IA sur parole (check) : si un nombre a changé, si la longueur est folle ou si le texte ressemble à une adresse, la traduction est
 jetée et le titre du journal s'affiche.

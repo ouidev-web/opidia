@@ -43,7 +43,7 @@ Quand ASK gestes vont au même thème, qui n'est pas choisi, ou ASK ▼ au même
 c'est la réponse qui change le réglage.
 
 Les gestes ne choisissent qu'entre des articles du même thème : ni le nombre de places d'un thème, ni les découvertes n'en dépendent.
-Rien de ce calcul n'est gardé. Éteindre un réglage suffit pour que ces gestes ne soient plus lus. Ceux des communautés ne le sont jamais.
+Rien de ce calcul n'est gardé. Éteindre un réglage suffit pour que ces gestes ne soient plus lus. Ceux d'un groupe ne le sont jamais.
 
 De quel thème est un article : themes.py. L'IA peut le dire d'après le titre ou le texte de l'article ; elle ne sait rien de la personne, ne choisit
 aucun article, et n'est jamais appelée quand on ouvre cette liste.

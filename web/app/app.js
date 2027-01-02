@@ -128,7 +128,7 @@
     un_f: ["Pendant le pilote, le fondateur d'Opidia partage des articles sans limite de nombre, pour lancer la Une. C'est écrit sur chacun, et ils se classent comme les autres.", 'During the pilot, the founder of Opidia shares any number of articles, to get the front page started. It is written on each one, and they are ranked like the others.'],
     n_found: ['À découvrir', 'To discover'], n_left: ['Encore {0} cette semaine', '{0} left this week'],
     wl_go_t: ['Par où commencer ?', 'Where to start?'], wl_go_1: ["<b>La Une.</b> Donnez un ▲ aux articles qui méritent d'être lus.", '<b>The front page.</b> Give a ▲ to the articles that deserve to be read.'],
-    wl_go_2: ['<b>Votre communauté.</b> Créez la Une de votre groupe : famille, promo, quartier.', "<b>Your community.</b> Create your group's front page: family, class, neighbourhood."], wl_go_3: ['<b>Noter.</b> Donnez votre avis sur des personnalités et des sujets, en un geste.', '<b>Rate.</b> Give your opinion on people and topics, in one gesture.'], wl_next: ['Continuer', 'Continue'],
+    wl_go_2: ['<b>Vos groupes.</b> Famille, promo, quartier : choisissez quoi lire, et voyez ce que vous en pensez entre vous.', '<b>Your groups.</b> Family, class, neighbourhood: choose what to read, and see what you think of it among yourselves.'], wl_go_3: ['<b>Noter.</b> Donnez votre avis sur des personnalités et des sujets, en un geste.', '<b>Rate.</b> Give your opinion on people and topics, in one gesture.'], wl_next: ['Continuer', 'Continue'],
     kp: ['Enregistrer', 'Save'], kp_on: ['Enregistré', 'Saved'], kp_of: ['Enregistrer : {0}', 'Save: {0}'], kp_t: ['Mes enregistrements', 'Saved items'], m_saved: ['Les pages que vous gardez pour plus tard.', 'The pages you keep for later.'],
     m_saved_one: ['{0} page enregistrée', '{0} saved page'], m_saved_n: ['{0} pages enregistrées', '{0} saved pages'], kp_only: ['Vous seul pouvez voir cette liste.', 'Only you can see this list.'], kp_all: ['Tout voir', 'See all'],
     kp_f: ['Tout', 'All'], kp_things: ['Sujets', 'Topics'], kp_people: ['Personnalités', 'People'], kp_link: ['Articles', 'Articles'], kp_empty: ['Touchez le signet sur une carte pour la retrouver ici.', 'Tap the bookmark on a card to find it here.'],
@@ -184,7 +184,7 @@
     pw_ranked: ['Il est au classement public, le même pour tout le monde.', 'It is in the public ranking, the same for everyone.'], pw_latest: ["Il vient d'être partagé. Vos goûts n'y sont pour rien.", 'It was shared recently. Your tastes play no part.'],
     nw_empty: ['Aucun article dans vos choix pour le moment.', 'No article in your choices for now.'], 
     nw_none_sec: ['Aucun article dans cette catégorie pour le moment.', 'No article in this category for now.'], 
-    comm_s: ['Communautés', 'Communities'], cm_t: ['La Une de votre groupe', "Your group's front page"], cm_sub: ['Famille, promo, quartier : choisissez ensemble les articles à lire.', 'Family, class, neighbourhood: choose together what to read.'], cm_new: ['Voir', 'See'], cm_add: ['Nouvelle', 'New'],
+    comm_s: ['Groupes', 'Groups'],
     pp_t: ['Mes journaux', 'My newspapers'],
     pp_all: ['Aucun', 'None'], pp_none: ["Aucun article n'a encore été partagé. Les journaux apparaîtront ici dès le premier.", 'No article has been shared yet. Newspapers will appear here from the first one.'], pp_go: ['Voir mes journaux', 'See my newspapers'], pp_set: ['Choisir', 'Choose'],
     info_pile: ["Ce réglage choisit les cartes que l'écran « Noter » vous propose, et leur ordre. Les filtres au-dessus des cartes sont les mêmes. Il ne change aucun résultat, et personne d'autre ne le voit.", 'This setting chooses the cards the "Rate" screen offers you, and their order. The filters above the cards are the same ones. It changes no result, and nobody else sees it.'],
@@ -208,7 +208,7 @@
     wl_key_t: ['Votre clé est prête.', 'Your passkey is ready.'], wl_key: ['Pour revenir sur Opidia, choisissez « Se connecter » et déverrouillez votre appareil comme d’habitude.', 'To come back to Opidia, choose "Sign in" and unlock your device as usual.'],
     wl_key_1: ['Vous n’avez aucun mot de passe à mémoriser pour Opidia.', 'You have no password to remember for Opidia.'],
     wl_key_2: ['Quand vous vous connectez avec votre clé, Opidia ne reçoit ni votre code, ni votre empreinte, ni l’image de votre visage.', 'When you sign in with your passkey, Opidia receives neither your code, nor your fingerprint, nor an image of your face.'],
-    wl_key_3: ['La même clé vous donne accès à toutes vos communautés.', 'The same passkey gives you access to all your communities.'],
+    wl_key_3: ['La même clé vous donne accès à tous vos groupes.', 'The same passkey gives you access to all your groups.'],
     wl_q: ["Qu'est-ce qui vous intéresse dans le projet ?", 'What interests you in the project?'], wl_many: ['Plusieurs réponses possibles.', 'You can pick several.'],
     wl_anon: ['Vos réponses sont comptées sans votre compte : on ne sait pas qui a répondu quoi.', 'Your answers are counted without your account: nobody knows who answered what.'],
     wl_o_t: ['Et les autres, pourquoi sont-ils là ?', 'And the others, why are they here?'], wl_o_one: ['{0} personne a répondu, vous compris.', '{0} person answered, you included.'], wl_o_n: ['{0} personnes ont répondu, vous compris.', '{0} people answered, you included.'],
@@ -416,8 +416,8 @@
     p_ratings: ['Notes données', 'Ratings given'], p_avg: ['Moyenne', 'Average'], p_pushed: ['Poussés reçus', 'Pushes received'], p_avg_why: ['La moyenne se montre à partir de {0} notes. Les notes, elles, ne se montrent jamais.', 'The average shows from {0} ratings. The ratings themselves never show.'],
     p_posts: ['Publications', 'Posts'], p_none: ['Aucune publication.', 'No post yet.'],
     rename: ['Changer de pseudo', 'Change my name'], new_name: ['Nouveau pseudo', 'New name'], save: ['Enregistrer', 'Save'], renamed: ['Pseudo changé', 'Name changed'],
-    comm: ['Mes communautés', 'My communities'], m_comm: ['La Une d\'un groupe, choisie ensemble', 'A group\'s front page, chosen together'], comm_to: ['Proposer à une communauté', 'Suggest to a community'],
-    comm_del: ['Vous sortez aussi de vos communautés. Ce que vous y avez proposé s\'efface, sauf un article qu\'une autre personne soutient.', 'You also leave your communities. What you suggested there is erased, except an article that someone else supports.'], comm_man: ['Voir mes communautés', 'See my communities'],
+    comm_to: ['Proposer à un groupe', 'Suggest to a group'],
+    comm_del: ['Vous sortez aussi de vos groupes. Vos avis y sont effacés, et ce que vous y avez proposé aussi, sauf ce qu\'une autre personne soutient ou a noté.', 'You also leave your groups. Your opinions there are erased, and so is what you suggested, except what someone else supports or has rated.'], comm_man: ['Voir mes groupes', 'See my groups'],
     signout: ['Se déconnecter', 'Sign out'], delete_me: ['Supprimer mon compte', 'Delete my account'],
     delete_why: ['Vos notes, vos commentaires et vos informations seront effacés. On ne peut pas revenir en arrière.', 'Your ratings, your comments and your details will be erased. This cannot be undone.'], delete_yes: ['Oui, tout effacer', 'Yes, erase everything'],
     b_title: ['Votre solde', 'Your balance'], b_chip: ['Il vous reste {0} commentaires cette semaine.', 'You have {0} comments left this week.'],
@@ -455,7 +455,7 @@
   var VAL = [-10, -3, 0, 3, 10];
   var MAX_TEXT = 1000, MAX_BLOG = 10000;          /* les mêmes nombres que dans server/posts.py */
   var POP = ['rate', 'rank', 'hot'];                /* les trois onglets de Popularité */
-  var FRONT = ['top', 'mine', 'comm'];          /* les trois onglets de la Une : celle de tout le monde, la sienne, celles des communautés (communautes.html) */
+  var FRONT = ['top', 'mine'];          /* les deux fils d'Infos : la Une de tout le monde, et la sienne */
   var FEED = { top: 'news', mine: 'both', recent: 'n_recent' };   /* trois listes sont le même écran (« #news »), triées autrement : S.news dit laquelle. « recent » est une vue de la Une, comme les points chauds (« #heat ») : VIEWS */
   var OPINION = ['feed', 'blog'];                   /* les deux onglets d'Opinions */
   var SCOPES = ['all', 'wiki', 'links', 'posts', 'blogs'];  /* où chercher : partout, ou dans un seul rayon. « wiki » : les sujets à noter seulement, demandés à Wikipédia sans passer par le serveur ; les trois autres : server/posts.py, search */
@@ -503,7 +503,7 @@
     return new Promise(function () {});      /* la page s'en va : ni réponse, ni message d'erreur */
   }
   /* Sans compte, ou déconnecté : la page d'inscription ramène ensuite à l'écran demandé, la discussion d'un article dont on a reçu le lien par exemple.
-     L'invitation d'une communauté, si elle attend, garde sa place. */
+     L'invitation d'un groupe, si elle attend, garde sa place. */
   function signIn() {
     try { if (location.hash && sessionStorage.getItem('opidia-back') !== '#groupes') sessionStorage.setItem('opidia-back', location.hash); } catch (err) {}
     location.replace('index.html#sign-up');
@@ -523,7 +523,7 @@
   }
   function message(err) { return t(err && STR['e_' + err.error] ? 'e_' + err.error : 'e_server'); }
 
-  /* La Une des communautés (server/communautes.py) a sa page, communautes.html. COMM dit si elle est ouverte ; sinon, rien n'en parle ici. */
+  /* Les groupes (server/communautes.py) ont leur page, communautes.html. COMM dit s'ils sont ouverts ; sinon, rien n'en parle ici. */
   var COMM = false;
   /* MyIA (server/myia.py) a son écran dans myia.js. MYIA reste vide tant qu'elle n'est pas ouverte : l'onglet montre alors l'aperçu (apercu.js). */
   var MYIA = null;
@@ -531,7 +531,7 @@
     MYIA = OpidiaMyIA({ lang: function () { return LANG; }, shelf: function () { return ME.shelf; }, api: api, esc: esc, num: num, pct: pct, ago: ago, popup: popup, note: note, toast: toast, oops: oops, tip: tipButton, points: points, picker: picker, icon: icon, theme: function (k) { return t('th-' + k); }, hue: hue, thumb: thumb, deck: { card: cardHTML, out: cardOut, fit: fitFace, load: loadFace, level: levelOf } });
     Object.assign(ACTS, MYIA.acts);
   }
-  function quit(next) { try { sessionStorage.removeItem('opidia-groupe'); } catch (err) {} location.href = next; }          /* en sortant du compte, l'invitation gardée par l'onglet s'efface */
+  function quit(next) { try { sessionStorage.removeItem('opidia-groupe'); localStorage.removeItem('opidia-groupe-dernier'); } catch (err) {} location.href = next; }          /* en sortant du compte, l'invitation gardée par l'onglet et le dernier groupe ouvert s'effacent */
 
   var toastTimer;
   function toast(text, label, action) {
@@ -607,7 +607,7 @@
     return '<div class="meter" aria-hidden="true">' + VAL.map(function (v, i) { return '<span data-lv="' + i + '" style="flex:' + wide[i] + '">' + sign(v) + '</span>'; }).join('') + '</div>';
   }
   /* Les écrans d'un même onglet (Noter | Classement | Points chauds, Posts | Blogue) : dans l'en-tête, sur la même ligne que le logo et le bouton « ⋯ ».
-     Sur un téléphone, le logo se réduit alors à son « O ». La Une a sa propre ligne, sous l'en-tête : trois onglets entiers, et « Proposer » à côté de « ⋯ ». */
+     Sur un téléphone, le logo se réduit alors à son « O ». La Une a sa propre ligne, sous l'en-tête : deux onglets entiers, et « Proposer » à côté de « ⋯ ». */
   function subnav(list) {
     var here = route.split('/')[0], nav = $('sub'), front = list === FRONT, more = !!list && !front;
     nav.hidden = !more; $('top').classList.toggle('has-sub', more); $('top').classList.toggle('front', front); $('feeds').hidden = $('add').hidden = !front;
@@ -616,9 +616,8 @@
     if (!front) return;
     $('add').innerHTML = '<span aria-hidden="true">+</span>' + t('propose'); $('add').setAttribute('aria-label', t('share'));
     $('feeds').setAttribute('aria-label', t('infos'));
-    $('feeds').innerHTML = FRONT.filter(function (n) { return n !== 'comm' || COMM; }).map(function (n) {
-      return n === 'comm' ? '<a href="communautes.html#une">' + t('comm_s') + '</a>' :
-        '<a href="#news" data-act="feed-go" data-v="' + n + '"' + ((n === 'mine') === (here === 'news' && S.news === 'mine') ? ' aria-current="page"' : '') + '>' + t(FEED[n]) + '</a>';
+    $('feeds').innerHTML = FRONT.map(function (n) {
+      return '<a href="#news" data-act="feed-go" data-v="' + n + '"' + ((n === 'mine') === (here === 'news' && S.news === 'mine') ? ' aria-current="page"' : '') + '>' + t(FEED[n]) + '</a>';
     }).join('');
   }
   /* L'onglet d'à côté, dans la ligne de la Une : +1 vers la droite, -1 vers la gauche. C'est le geste du doigt glissé de côté. */
@@ -694,7 +693,7 @@
   }
   function noneButton(act) { return '<p class="none-row"><button type="button" class="none" data-act="' + act + '" data-lv="none"><i>' + smiley('none') + '</i>' + t('none') + '</button></p>'; }
   function levelOf(el) { var v = el.getAttribute('data-lv'); return v === 'none' ? v : +v; }
-  var ICO = {
+  var ICO = { group: 'M9 11.2a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8zM3 19.5a6 6 0 0 1 12 0M15.5 4.8a3.2 3.2 0 0 1 0 6M17.2 14a5.6 5.6 0 0 1 3.8 5.5',
     off: 'M4 4l16 16M10.4 6.2Q11.2 6 12 6c5 0 8.3 4.2 9.3 6q-.7 1.5-2.3 3M6.5 7.7C4.6 9 3.3 10.7 2.7 12c1 1.8 4.3 6 9.3 6q2 0 3.8-.9M9.9 9.9a3 3 0 0 0 4.2 4.2',
     mark: 'M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z', filter: 'M4 8h8M17 8h3M4 16h3M12 16h8M14.5 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM9.5 13.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', x: 'M6 6l12 12M18 6L6 18',
     undo: 'M8 5L3.5 9.5 8 14M3.5 9.5H14a5.5 5.5 0 0 1 0 11h-3', next: 'M6 6.5l5.5 5.5L6 17.5M12.5 6.5L18 12l-5.5 5.5',
@@ -747,7 +746,7 @@
   }
   /* Le menu ⋯ : supprimer ce qui est à soi, signaler le reste. Pour un article dans une liste, il dit aussi qui l'a partagé, son sujet et les autres
      journaux qui racontent le même événement ; sur la page de l'article (`page`), cela se lit déjà. */
-  /* « ⋯ ». Sur un article : le garder, le lien de sa discussion, une communauté ; puis d'où il vient ; puis le signaler. Rien ne part sans un geste de plus. */
+  /* « ⋯ ». Sur un article : le garder, le lien de sa discussion, un groupe ; puis d'où il vient ; puis le signaler. Rien ne part sans un geste de plus. */
   function dots(x, page) {
     var link = x.type === 'link', kept = x.mine && link && x.comments, saved = SAVED['link|' + x.id];
     var first = !link ? '' : (page ? '' : '<button type="button" data-act="keep" data-k="link" data-v="' + x.id + '"><span data-off="kp_add" data-on="kp_rm">' + t(saved ? 'kp_rm' : 'kp_add') + '</span></button>') + sendButton(x, true) +
@@ -792,7 +791,7 @@
       '<div class="pop-go"><button type="button" class="btn quiet" data-act="nw-mine">' + t('nw_mine_b') + '</button>' + (k.about && !calmed(k.about) ? '<button type="button" class="btn quiet" data-act="calm" data-v="' + x.id + '">' + t('ls_topic') + '</button>' : '') + '</div>');
   }
   /* Un article dans une liste, partout le même. La vue peut ajouter une mention au-dessus (x.mark), ou le mettre en avant (x.top : le premier du classement). */
-  /* Partager un article : son titre, celui du journal, et l'adresse du journal, rien d'autre (ni pseudo, ni avis, ni communauté). Fermer la fenêtre du téléphone n'envoie et ne copie rien.
+  /* Partager un article : son titre, celui du journal, et l'adresse du journal, rien d'autre (ni pseudo, ni avis, ni groupe). Fermer la fenêtre du téléphone n'envoie et ne copie rien.
      Là où cette fenêtre n'existe pas, le même bouton copie l'adresse. line : dans « ⋯ », où il descend quand l'écran est trop étroit (fil.css). */
   function sendButton(x, line) {
     var name = t(navigator.share ? 'sh' : 'sh_copy');
@@ -1627,7 +1626,7 @@
   function topicMain() {        /* noté : les résultats, puis la ligne de sa note ; pas encore noté : la carte pour noter, puis les résultats */
     var res = '<section class="card" id="t-res">' + resultCard() + '</section>', mine = '<section id="t-rate" class="' + (slim() ? 'mine-row' : 'card') + '">' + rateCard() + '</section>';
     res += topic.open ? '<section class="card evo" id="t-evo">' + evoCard() + '</section>' : '';
-    return topic.rated ? res + mine : mine + res;
+    return (topic.rated ? res + mine : mine + res) + (COMM ? '<p class="to-g"><a class="pill" href="communautes.html#p=' + topic.id + '">' + ico('group') + t('comm_to') + '</a></p>' : '');
   }
   function rateCard() {         /* la phrase du cadenas accompagne les boutons pour noter ; une fois la note donnée, elle n'est plus répétée */
     if (slim()) return '<div class="voted' + (topic.lv === undefined ? '' : ' mine') + '">' + (topic.lv === undefined ? '' : '<i class="mine-f" data-lv="' + topic.lv + '">' + smiley(topic.lv) + '</i>') + '<b>' + t('you_rated') + '</b><button type="button" class="lnk" data-act="again">' + t('again') + '</button><button type="button" class="lnk" data-act="unrate">' + t('unrate') + '</button></div>';
@@ -1975,7 +1974,7 @@
   function readAgain() { READ = { at: 0, since: 0, far: false, sent: null }; }
   /* Les articles ouverts chez le journal, ou résumés par « En bref » : les OPENED derniers, sur cet appareil et pour ce compte, si la personne a dit oui.
      Ils partent avec la demande de « Pour vous » (server/pour_vous.py, _reads), qui ne les garde pas. Rien d'écrit : la question n'a pas eu de
-     réponse. « 0 » : c'est non. Les communautés ont leur propre page : rien n'y est retenu. */
+     réponse. « 0 » : c'est non. Les groupes ont leur propre page : rien n'y est retenu. */
   var OPENED = 30, NOASK = false;
   function openKey() { return 'opidia-lus-' + ME.shelf; }
   function opened() { var list = null; try { list = JSON.parse(load(openKey())); } catch (err) {} return Array.isArray(list) ? list : null; }
@@ -2113,8 +2112,7 @@
       }
       ranked = top && !!first && first.rank === 1;
       head = feedHead(t(!top ? 'n_recent' : ranked ? 'vw_top' : 'fh_prop'), true, filterButton('nw-sec', t('nw_sec'), S.sec, cats), t(!top ? 'fh_recent_s' : ranked ? 'fh_rank_s' : 'fh_prop_s', words(uneDays())), top ? arrowsButton() : infoButton('recent'));
-      return head + (d.items.length ? '<ol id="list" class="nlist">' + newsItems(d) + '</ol>' + moreButton(d, 1) : empty(t(S.sec ? 'nw_none_sec' : 'news_empty'))) + viewsEnd(S.news) +
-        (COMM && top ? '<div class="cm-0"><p><b>' + t('cm_t') + '</b> ' + t('cm_sub') + '</p><a class="btn quiet" href="communautes.html#une">' + t('cm_new') + '</a></div>' : '');
+      return head + (d.items.length ? '<ol id="list" class="nlist">' + newsItems(d) + '</ol>' + moreButton(d, 1) : empty(t(S.sec ? 'nw_none_sec' : 'news_empty'))) + viewsEnd(S.news);
     });
   }
   function viewFeed() {
@@ -2391,19 +2389,21 @@
   ICONS.polls = 'M5 20V11M12 20V4M19 20v-6'; ICONS.town = 'M4 20h16M6 20v-9M10 20v-9M14 20v-9M18 20v-9M3.5 11h17L12 4z'; ICONS.settings = 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4'; ICONS.feedback = 'M4 5h16v11H11l-5 4v-4H4zM8.5 10.5h7';
   ICONS.saved = ICO.mark;
   ICONS.install = 'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7v7M9 11.2l3 3 3-3M10.5 17.8h3'; ICONS.share = ICO.share; ICONS.plus = 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8.3v7.4M8.3 12h7.4'; ICONS.check = 'M5 12.5l4.5 4.5L19 7.5';
-  ICONS.comm = 'M9 11.2a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8zM3 19.5a6 6 0 0 1 12 0M15.5 4.8a3.2 3.2 0 0 1 0 6M17.2 14a5.6 5.6 0 0 1 3.8 5.5';
+  ICONS.groups = 'M9 11.2a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8zM3 19.5a6 6 0 0 1 12 0M15.5 4.8a3.2 3.2 0 0 1 0 6M17.2 14a5.6 5.6 0 0 1 3.8 5.5';
   ICONS.fabrique = 'M14.5 6.5a4 4 0 0 0-5.2 5.1L4 17l3 3 5.4-5.3a4 4 0 0 0 5.1-5.2L15 12l-3-3z';
   ICONS.language = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17';
   function icon(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>'; }
-  var BAR = ['news', 'popularity', 'search', 'opinion', 'ai'];          /* Infos d'abord, sur la Une : c'est aussi l'écran sur lequel on arrive */
-  var HOME = { popularity: 'rate', news: 'news', search: 'search', opinion: 'feed', ai: 'reco' };      /* l'écran où mène chaque onglet : le dernier qu'on y a ouvert */
+  var BAR = ['news', 'popularity', 'groups', 'opinion', 'ai'];          /* Infos d'abord, sur la Une : c'est aussi l'écran sur lequel on arrive. Chercher est dans l'en-tête de tous les écrans, et Groupes a sa page (communautes.html) */
+  var HOME = { popularity: 'rate', news: 'news', opinion: 'feed', ai: 'reco' };      /* l'écran où mène chaque onglet : le dernier qu'on y a ouvert */
   function tabs() {
     var parts = route.split('/'), name = parts[0], mine = parts[1] && ME && decodeURIComponent(parts[1]) === ME.pseudo;
     var on = { rate: 'popularity', rank: 'popularity', hot: 'popularity', topic: 'popularity', news: 'news', heat: 'news', link: 'news', search: 'search', feed: 'opinion', blog: 'opinion', reco: 'ai', more: 'more', saved: 'more', polls: 'more', town: 'more', settings: 'more', feedback: 'more', fabrique: 'more', me: 'more', u: mine ? 'more' : 'opinion' }[name];
     if (/^(rate|rank|hot|feed)$/.test(name) || route === 'blog') HOME[on] = name;
     $('tabs').setAttribute('aria-label', 'Opidia');
-    $('tabs').innerHTML = BAR.map(function (n) {
-      return '<a href="#' + HOME[n] + '" data-act="tab-go"' + (n === on ? ' aria-current="page"' : '') + '>' + icon(n) + t(n === 'news' ? 'infos' : n) + '</a>';
+    $('loupe').innerHTML = icon('search'); $('loupe').title = t('search'); $('loupe').setAttribute('aria-label', t('search'));
+    if (on === 'search') $('loupe').setAttribute('aria-current', 'page'); else $('loupe').removeAttribute('aria-current');
+    $('tabs').innerHTML = BAR.filter(function (n) { return n !== 'groups' || COMM; }).map(function (n) {
+      return n === 'groups' ? '<a href="communautes.html#une">' + icon(n) + t('comm_s') + '</a>' : '<a href="#' + HOME[n] + '" data-act="tab-go"' + (n === on ? ' aria-current="page"' : '') + '>' + icon(n) + t(n === 'news' ? 'infos' : n) + '</a>';
     }).join('');
     subnav(/^(rate|rank|hot)$/.test(name) ? POP : name === 'feed' || route === 'blog' ? OPINION : route === 'news' || route === 'heat' ? FRONT : null);
     if (on === 'more') $('bal').setAttribute('aria-current', 'page'); else $('bal').removeAttribute('aria-current');
@@ -2457,7 +2457,7 @@
   })();
   function viewMore() {
     function go(name, title, text) { return '<li><a href="#' + name + '">' + (name === 'me' ? avatar(ME.pseudo, 'sm') : icon(name)) + '<span><b>' + esc(title) + '</b><small>' + esc(text) + '</small></span><i aria-hidden="true">›</i></a></li>'; }
-    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + (canInstall() ? '<li><button type="button" class="m-go" data-act="install">' + icon('install') + '<span><b>' + installName() + '</b><small>' + t('in_s') + '</small></span><i aria-hidden="true">›</i></button></li>' : '') + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + (COMM ? '<li><a href="communautes.html">' + icon('comm') + '<span><b>' + t('comm') + '</b><small>' + t('m_comm') + '</small></span><i aria-hidden="true">›</i></a></li>' : '') + go('saved', t('kp_t'), Object.keys(SAVED).length ? many('m_saved_one', 'm_saved_n', Object.keys(SAVED).length) : t('m_saved')) + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
+    return Promise.resolve('<h1 class="sr">' + t('other') + '</h1><ul class="m-list">' + go('me', t('me'), ME.pseudo + (ME.complete && BAL ? ' · ' + t('b_chip', num(BAL.comments)) : '')) + (canInstall() ? '<li><button type="button" class="m-go" data-act="install">' + icon('install') + '<span><b>' + installName() + '</b><small>' + t('in_s') + '</small></span><i aria-hidden="true">›</i></button></li>' : '') + go('fabrique', t('fab'), FAB && ME.workshop ? many('m_fab_one', 'm_fab_n', FAB) : t('m_fab')) + go('saved', t('kp_t'), Object.keys(SAVED).length ? many('m_saved_one', 'm_saved_n', Object.keys(SAVED).length) : t('m_saved')) + go('polls', t('polls'), t('m_polls')) + go('town', t('town'), ME.town ? ME.town.name : t('m_town')) + go('settings', t('settings'), t('m_settings')) + go('feedback', t('fb'), t('m_feedback')) +
       '<li class="m-lang">' + icon('language') + '<b id="m-lang">' + t('language') + '</b><div class="lang" role="group" aria-labelledby="m-lang">' + [['fr', 'Français'], ['en', 'English']].map(function (l) { return '<button type="button" data-lang="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (l[0] === LANG) + '">' + l[1] + '</button>'; }).join('') + '</div></li></ul>' + soon());
   }
   /* « Votre avis sur Opidia » : un mot à l'équipe, gardé sans le compte (server/admin.py). */
@@ -2641,7 +2641,7 @@
   }
   function render(quiet) {
     var hash = location.hash.slice(1) || 'news', parts = hash.split('/'), name = parts[0], arg = parts[1], mine = ++seq, views, promise, top, timer, page = '';
-    if (name === 'news' && arg) { if (FEED[arg]) S.news = arg; history.replaceState(null, '', '#news'); hash = name; arg = ''; }          /* « #news/mine » : un lien de la page des communautés, qui ouvre ce fil */
+    if (name === 'news' && arg) { if (FEED[arg]) S.news = arg; history.replaceState(null, '', '#news'); hash = name; arg = ''; }          /* « #news/mine » : un lien qui ouvre ce fil */
     views = {
       rate: viewRate, rank: (!arg || STR[arg]) && (!parts[2] || ROLE_HOME[parts[2]] === arg) && viewRank, hot: (!arg || STR[arg]) && viewHot, feed: viewFeed, news: viewNews, blog: arg ? /^[0-9a-f]{24}$/.test(arg) && viewBlog : viewBlogs, me: function () { return ME.complete ? viewProfile(ME.pseudo) : viewReader(); }, search: viewSearch, more: viewMore, saved: viewSaved, heat: viewHeat,
       reco: MYIA ? MYIA.view : !arg && function () { return Promise.resolve(OpidiaPreview.reco(LANG)); },
@@ -3494,7 +3494,7 @@
   /* ------------------------------------------------------------ au départ */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   /* La langue : le français, sauf choix contraire. Un choix se garde sur l'appareil et dans le compte (server/accounts.py, set_lang), pour le retrouver sur
-     un autre appareil. « opidia-lang-compte » : ce que le compte disait la dernière fois. Un choix fait depuis, ici ou sur la page des communautés, passe devant. */
+     un autre appareil. « opidia-lang-compte » : ce que le compte disait la dernière fois. Un choix fait depuis, ici ou sur la page des groupes, passe devant. */
   function langSet(lang) { LANG = lang === 'en' ? 'en' : 'fr'; document.documentElement.lang = LANG; }
   function langKeep() { store('opidia-lang', LANG); if (ME) api('PUT', 'me/lang', { lang: LANG }).then(function () { store('opidia-lang-compte', LANG); }, function () {}); }
   function langStart() {

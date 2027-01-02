@@ -4443,7 +4443,7 @@ class Newspapers(unittest.TestCase):
         self.assertTrue(all(isinstance(name, str) for name in medias.SITES.values()))
 
     def test_one_card_for_every_list_of_articles(self):
-        """La carte d'un article : un seul dessin (fil.css), pour l'app et pour les communautés ; et un résumé rangé sous son article."""
+        """La carte d'un article : un seul dessin (fil.css), pour l'app et pour les groupes ; et un résumé rangé sous son article."""
         def read(*path):
             with open(os.path.join(ROOT, "web", *path), encoding="utf-8") as f:
                 return f.read()
@@ -4451,7 +4451,7 @@ class Newspapers(unittest.TestCase):
         for page, sheet, script in (("app.html", "app.css", "app.js"), ("communautes.html", "communautes.css", "communautes.js")):
             html, code = read(page), read("app", script)
             self.assertLess(html.index("app/fil.css"), html.index("app/" + sheet), page)       # la feuille commune d'abord
-            self.assertIn('id="feeds"', html, page)
+            self.assertIn('id="loupe"', html, page)
             self.assertIn('id="add"', html, page)
             self.assertNotIn(".ncard{", read("app", sheet), sheet)
             self.assertIn("n-brief", code, script)
@@ -4459,6 +4459,12 @@ class Newspapers(unittest.TestCase):
         for rule in (".feeds{", ".ncard{", ".acts{", ".push,.pill{", ".n-brief{"):
             self.assertEqual(shared.count("\n" + rule), 1, rule)
         self.assertEqual(read("app", "app.js").count("function newsCard("), 1)
+        app, groups = read("app", "app.js"), read("app", "communautes.js")          # la barre du bas : deux pages, les mêmes onglets dans le même ordre, les mêmes dessins
+        bar = re.findall(r"'(\w+)'", re.search(r"var BAR = \[(.*?)\];", app).group(1))
+        tabs = re.findall(r"\['(\w*)', '(\w+)', '([^']+)'\]", re.search(r"var TABS = (.*?\]\]);", groups, re.S).group(1))
+        self.assertEqual((["news", "popularity", "groups", "opinion", "ai"], ["infos", "rate", "groups", "feed", "reco"]), (bar, [x[1] for x in tabs]))
+        for name, (_, _, drawing) in zip(bar, tabs):
+            self.assertIn(drawing, app, name)
 
     def test_the_category_is_guessed_from_the_address(self):
         from server.press import guess_section
@@ -5838,7 +5844,7 @@ class Communities(ApiTest):
         before = {name: self.db[name].count_documents({}) for name in self.db.list_collection_names() if name.startswith("groupes")}
         reader = self.person()
         seen = reader.ok("POST", "/api/groupes/ouvrir", {"invite": invite})
-        self.assertEqual({"id", "name", "first"}, set(seen))
+        self.assertEqual({"id", "name", "first", "topic", "empty"}, set(seen))
         self.assertEqual("La promo", seen["name"])
         self.assertEqual({"id", "url", "title", "source", "photo", "tldr", "day"}, set(seen["first"]))
         self.assertEqual(2, len(reader.ok("POST", "/api/groupes/ouvrir", {"invite": invite, "all": True})["items"]))      # la Une, si on la demande
@@ -6123,7 +6129,7 @@ class Communities(ApiTest):
             self.assertFalse(communautes.is_open())
 
     def test_the_page_loads_nothing_from_elsewhere(self):
-        """communautes.html : aucune ressource d'ailleurs, aucun programme dans la page, aucune clé demandée, aucun cookie lu. Et elle part avec le site."""
+        """communautes.html : rien d'ailleurs, sauf Wikipédia (la photo d'un sujet, la recherche d'une page) ; aucun programme dans la page, aucune clé demandée, aucun cookie lu. Et elle part avec le site."""
         text = {}
         for name in ("communautes.html", "app/communautes.js", "app/communautes.css"):
             with open(os.path.join(ROOT, "web", name), encoding="utf-8") as f:
@@ -6131,14 +6137,17 @@ class Communities(ApiTest):
         from tools import publier
         self.assertEqual({"site/" + name for name in text}, {name for name in publier.site() if "communautes" in name})
         page, script = text["communautes.html"], text["app/communautes.js"]
-        self.assertEqual({"/favicon.svg", "app/fil.css", "app/communautes.css", "app/communautes.js"}, set(re.findall(r'(?:src|href)="([^"]+)"', page)) - {"#", "#main"})
-        self.assertIn("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'", page)
+        self.assertEqual({"/favicon.svg", "app/fil.css", "app/communautes.css", "app/communautes.js"}, set(re.findall(r'(?:src|href)="([^"]+)"', page)) - {"#", "#main", "app.html#search"})
+        self.assertIn("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://fr.wikipedia.org https://en.wikipedia.org;", page)
         self.assertNotRegex(page, r"<script(?! src=)|<style| style=| on\w+=")
         with open(os.path.join(ROOT, "web", "app", "fil.css"), encoding="utf-8") as f:
             self.assertNotRegex(text["app/communautes.css"] + f.read(), r"@import|url\((?!['\"]?data:)")
         script = re.sub(r"/\*.*?\*/", "", script, flags=re.S)
         for word in ("navigator.credentials", "document.cookie", "sendBeacon", "XMLHttpRequest", "innerHTML +=", "eval(", " style="):
             self.assertNotIn(word, script)
+        self.assertEqual(["'https://' + LANG + '.wikipedia.org/w/api.php"], re.findall(r"""['"]https?://.{0,45}?php""", script))          # le navigateur demande une page à Wikipédia, sans cookie et sans dire d'où
+        self.assertEqual(1, len(re.findall(r"https?://(?=')", script)))
+        self.assertIn("{ credentials: 'omit', referrerPolicy: 'no-referrer' }", script)
         self.assertEqual([], re.findall(r"""['"]https?://[^'"]+""", script))
 
     def test_too_many_requests_without_keeping_the_address(self):
@@ -6190,6 +6199,243 @@ class Communities(ApiTest):
                     self.assertEqual((404, "address"), (lambda a: (a[0], a[1]["error"]))(self.owner.call(*call)))
         for where in ("/api/version", "/api/me"):
             self.assertIs(True, self.owner.ok("GET", where)["communautes"])
+
+
+class GroupOpinions(ApiTest):
+    """« Nos avis » (server/communautes.py) : ce qu'un groupe pense d'un sujet, ce que l'écran n'en dit pas, et ce qu'une copie de la base ne dit pas."""
+
+    found, paper, make, join, dump = (Communities.__dict__[name] for name in ("found", "paper", "make", "join", "dump"))
+
+    def setUp(self):
+        from server import topics
+        super().setUp()
+        topics.MIN_NOTES = 5
+        self.owner = self.person()
+
+    def group(self, people=0, topic="Q90", name="La promo", owner=None):
+        """Un groupe inventé où un sujet est proposé : (son adresse, son invitation, ses membres)."""
+        path, invite = self.make(owner, name=name)
+        (owner or self.owner).ok("POST", path + "/sujets", {"topic": topic})
+        return path, invite, [self.join(path, invite) for _ in range(people)]
+
+    def note(self, who, path, value, topic="Q90", **more):
+        return who.ok("PUT", "%s/sujets/%s/avis" % (path, topic), dict({"value": value}, **more))
+
+    def see(self, who, path, topic="Q90"):
+        return who.ok("GET", "%s/sujets/%s" % (path, topic))
+
+    def later(self):
+        """Le quart d'heure passe."""
+        self.db.groupes_avis.update_many({"at": {"$exists": True}}, {"$set": {"at": datetime.datetime(2026, 1, 1)}})
+
+    def value(self, who, topic="Q90"):
+        """La note rangée sur Opidia : l'API ne la donne à personne, le test la lit dans la base."""
+        found = self.db.ratings.find_one({"account": self.db.accounts.find_one({"pseudo": who.pseudo})["_id"], "topic": topic})
+        return found and found["value"]
+
+    def test_two_opinions_open_the_result(self):
+        """À deux, on voit le résultat. Seul, non : ce serait revoir sa propre note."""
+        path, _, people = self.group(6)
+        seen = self.note(people[0], path, -10)
+        self.assertEqual((False, True), (seen["open"], seen["done"]))
+        self.assertFalse({"n", "dist", "median"} & set(seen))
+        self.assertFalse({"n", "dist", "median"} & set(self.owner.ok("GET", path)["topics"][0]))
+        seen = self.note(people[1], path, 10)
+        self.assertEqual((2, [1, 0, 0, 0, 1], True, False), (seen["n"], seen["dist"], seen["split"], seen["later"]))
+        for n, value in ((2, 0), (3, 10), (4, -10)):                            # les cinq premiers se voient tout de suite
+            self.assertEqual(n + 1, self.note(people[n], path, value)["n"])
+        seen = self.see(self.owner, path)
+        self.assertEqual(([2, 0, 1, 0, 2], 0, True), (seen["dist"], seen["median"], seen["split"]))
+        seen = self.note(people[5], path, 3)                                    # le sixième attend le quart d'heure
+        self.assertEqual((5, True), (seen["n"], seen["later"]))
+        self.later()
+        self.assertEqual((6, [2, 0, 1, 1, 2]), (lambda x: (x["n"], x["dist"]))(self.see(self.owner, path)))
+        self.assertEqual(6, self.owner.ok("GET", path)["topics"][0]["n"])
+        rare = people[0].ok("GET", "/api/topics/Q90")                           # sur Opidia, rien ne change : cinq notes
+        self.assertEqual((True, 6), (rare["open"], rare["n"]))
+
+    def test_opidia_still_needs_five(self):
+        path, _, people = self.group(2)
+        for who in people:
+            self.note(who, path, 3)
+        self.assertTrue(self.see(people[0], path)["open"])
+        seen = people[0].ok("GET", "/api/topics/Q90")
+        self.assertEqual((2, False, 3, None), (seen["n"], seen["open"], seen["need"], seen["dist"]))
+        self.assertFalse(people[0].ok("GET", "/api/groupes/comparer/Q90")["all"]["open"])
+
+    def test_a_change_does_not_show_at_once(self):
+        """Sur un téléphone prêté, toucher une autre note, ou retirer l'avis, ne dit pas aussitôt celle d'avant."""
+        path, _, people = self.group(3)
+        for who in people:
+            self.note(who, path, 3)
+        self.assertEqual([0, 0, 0, 3, 0], self.see(people[0], path)["dist"])
+        for value in (-10, 10):
+            seen = self.note(people[0], path, value)
+            self.assertEqual(([0, 0, 0, 3, 0], True), (seen["dist"], seen["later"]))
+        seen = people[1].ok("DELETE", path + "/sujets/Q90/avis")
+        self.assertEqual(([0, 0, 0, 3, 0], False), (seen["dist"], seen["done"]))
+        self.later()
+        self.assertEqual([0, 0, 0, 1, 1], self.see(people[0], path)["dist"])
+        self.assertEqual(2, self.db.groupes_avis.count_documents({}))
+        self.assertEqual(0, self.db.groupes_avis.count_documents({"$or": [{"at": {"$exists": True}}, {"was": {"$exists": True}}]}))      # l'heure ne reste pas
+        self.assertEqual({"open": False}, {k: v for k, v in people[2].ok("DELETE", path + "/sujets/Q90/avis").items() if k in ("open", "n", "dist")})      # il en reste un : fermé tout de suite
+
+    def test_the_screen_is_the_same_for_who_rated_elsewhere(self):
+        path, _, (one, two) = self.group(2)
+        one.ok("PUT", "/api/topics/Q90/rating", {"value": -3})
+        self.assertEqual(self.see(one, path), self.see(two, path))
+        self.assertEqual(one.ok("GET", path), two.ok("GET", path))
+        self.assertEqual(0, self.db.groupes_avis.count_documents({}))
+        self.note(one, path, -3)
+        self.assertEqual({"done"}, {k for k, v in self.see(one, path).items() if v != self.see(two, path)[k]})      # noté ici : on le dit, jamais combien
+
+    def test_one_opinion_follows_where_it_was_given(self):
+        """Une même personne, sur un même sujet : Opidia, puis trois groupes, dans l'ordre où elle agit."""
+        from server import communautes
+        me, paths = self.person(), []
+        for name in ("Amis", "Promo", "Travail"):
+            path, invite, _ = self.group(name=name)
+            me.ok("POST", path + "/entrer", {"invite": invite})
+            paths.append(path)
+        friends, school, work = paths
+        account = self.db.accounts.find_one({"pseudo": me.pseudo})
+
+        def held():
+            out = [self.value(me)]
+            for path in paths:
+                mark = communautes._mark(account, path[-24:], "Q90")
+                row = self.db.groupes_avis.find_one({"_id": mark}) or {"v": None}
+                out.append(next((v for v in (-10, -3, 0, 3, 10) if communautes._seal(mark, v) == row["v"]), None))
+            return out
+        me.ok("PUT", "/api/topics/Q90/rating", {"value": -3})
+        self.assertEqual([-3, None, None, None], held())
+        self.note(me, friends, 3)
+        self.assertEqual([3, 3, None, None], held())
+        self.note(me, school, 10)
+        self.assertEqual([10, 10, 10, None], held())
+        me.ok("PUT", "/api/topics/Q90/rating", {"value": -10})
+        self.assertEqual([-10, -10, -10, None], held())
+        me.ok("DELETE", school + "/sujets/Q90/avis")
+        self.assertEqual([-10, -10, None, None], held())
+        self.note(me, friends, 0)
+        self.assertEqual([0, 0, None, None], held())                            # un avis retiré d'un groupe n'y revient pas tout seul
+        self.assertEqual(["Promo", "Travail"], [x["name"] for x in self.see(me, friends)["others"]])
+        self.note(me, friends, 3, also=[work[-24:]])
+        self.assertEqual([3, 3, None, 3], held())
+        me.ok("DELETE", "/api/topics/Q90/rating")
+        self.assertEqual([None, None, None, None], held())
+        self.assertEqual(1, self.db.topics.find_one({"_id": "Q90"})["stats"]["n"] + 1)
+
+    def test_who_may_write_where(self):
+        path, _, (me,) = self.group(1)
+        other, _, _ = self.group(name="La ville")
+        outside = self.person()
+        for call in (("GET", "/sujets/Q90"), ("PUT", "/sujets/Q90/avis", {"value": 3}), ("DELETE", "/sujets/Q90/avis"), ("POST", "/sujets", {"topic": "Q90"}), ("DELETE", "/sujets/Q90")):
+            self.found("no_access", outside.call(call[0], path + call[1], *call[2:]))
+        self.found("no_access", me.call("PUT", path + "/sujets/Q90/avis", {"value": 3, "also": [other[-24:]]}))
+        for value in (5, True, "3", None, "none"):
+            self.found("value", me.call("PUT", path + "/sujets/Q90/avis", {"value": value}))
+        self.found("gone_topic", me.call("PUT", path + "/sujets/Q7889/avis", {"value": 3}))
+        self.assertEqual((0, 0), (self.db.groupes_avis.count_documents({}), self.db.ratings.count_documents({})))
+        new = Person("10.9.0.7")
+        new.ok("POST", "/api/account", {"code": "777321"})                      # les trois questions d'abord : la note compte aussi sur Opidia
+        new.ok("POST", path + "/entrer", {"invite": self.owner.ok("POST", path + "/invitation")["invite"]})
+        self.found("incomplete", new.call("PUT", path + "/sujets/Q90/avis", {"value": 3}))
+
+    def test_a_topic_is_proposed_once_and_without_a_rating(self):
+        path, _, (me,) = self.group(1)
+        me.ok("PUT", "/api/topics/Q7889/rating", {"value": 10})
+        self.assertTrue(me.ok("POST", path + "/sujets", {"topic": "Q7889"})["new"])
+        self.assertFalse(self.owner.ok("POST", path + "/sujets", {"topic": "Q7889"})["new"])
+        self.assertEqual(["Q7889", "Q90"], [x["id"] for x in me.ok("GET", path)["topics"]])
+        self.assertEqual((0, True, False), (self.db.groupes_avis.count_documents({}), self.see(me, path, "Q7889")["own"], self.see(me, path, "Q7889")["done"]))
+        self.db.topics.update_one({"_id": "Q7889"}, {"$set": {"closed": "foi"}})         # fermée depuis : elle ne se montre plus
+        self.assertEqual(["Q90"], [x["id"] for x in me.ok("GET", path)["topics"]])
+        self.found("closed", me.call("POST", path + "/sujets", {"topic": "Q7889"}))
+        self.found("topic", me.call("POST", path + "/sujets", {"topic": "Q999999999"}))
+        self.found("not_yours", me.call("DELETE", path + "/sujets/Q90"))
+        self.note(me, path, 3)
+        self.assertFalse(self.owner.ok("DELETE", path + "/sujets/Q90")["removed"])       # quelqu'un l'a noté : le sujet reste, sans qui l'a proposé
+        self.assertIsNone(self.db.groupes_sujets.find_one({"topic": "Q90"})["by"])
+
+    def test_an_arrow_and_an_opinion_do_not_mix(self):
+        path, _, (me,) = self.group(1)
+        article = me.ok("GET", path)["items"][0]["id"]
+        me.ok("PUT", path + "/articles/" + article, {"value": 1})
+        self.assertEqual((0, 0), (self.db.groupes_avis.count_documents({}), self.db.ratings.count_documents({})))
+        self.note(me, path, -10)
+        self.assertEqual([1], [x["value"] for x in self.db.groupes_reactions.find()])
+
+    def test_an_empty_group_then_its_first_topic(self):
+        import secrets
+        path = "/api/groupes/" + secrets.token_hex(12)
+        invite = self.owner.ok("PUT", path, {"name": "Les amis"})["invite"]
+        reader, ask = Person("10.9.0.8"), {"invite": invite}
+        seen = reader.ok("POST", "/api/groupes/ouvrir", ask)
+        self.assertEqual((None, None, True), (seen["first"], seen["topic"], seen["empty"]))
+        self.owner.ok("POST", path + "/sujets", {"topic": "Q90"})
+        self.owner.ok("POST", path + "/sujets", {"topic": "Q7889"})
+        seen = reader.ok("POST", "/api/groupes/ouvrir", ask)
+        self.assertEqual(({"id", "title", "desc", "image"}, "Q90", False), (set(seen["topic"]), seen["topic"]["id"], seen["empty"]))      # aucun résultat avant d'entrer
+        self.assertEqual("Q7889", reader.ok("POST", "/api/groupes/ouvrir", dict(ask, topic="Q7889"))["topic"]["id"])      # le lien d'un sujet ouvre ce sujet
+        self.assertIsNone(reader.ok("POST", "/api/groupes/ouvrir", dict(ask, topic="Q9001"))["topic"])      # pas proposé ici : aucun autre à sa place
+        self.assertEqual("Q7889", self.owner.ok("PUT", path + "/accueil", {"topic": "Q7889"})["first"])
+        self.assertEqual("Q7889", self.owner.ok("GET", path)["first"])
+        made = "/api/groupes/" + secrets.token_hex(12)
+        self.owner.ok("PUT", made, {"name": "La ville", "topic": "Q90"})
+        self.assertEqual("Q90", self.owner.ok("GET", made)["first"])
+
+    def test_the_same_topic_in_each_group(self):
+        first, one, people = self.group(5, name="Amis")
+        second, two, _ = self.group(name="Promo")
+        for who in people:
+            self.note(who, first, -10)
+        people[0].ok("POST", second + "/entrer", {"invite": two})
+        seen = people[0].ok("GET", "/api/groupes/comparer/Q90")
+        self.assertEqual([("Amis", True), ("Promo", False)], [(x["name"], x["open"]) for x in seen["items"]])
+        self.assertEqual((5, -10, 5), (seen["items"][0]["n"], seen["items"][0]["median"], seen["all"]["n"]))
+        self.assertEqual(["Amis"], [x["name"] for x in people[1].ok("GET", "/api/groupes/comparer/Q90")["items"]])
+
+    def test_leaving_erases_the_opinions_of_this_group_only(self):
+        first, _, (me, other) = self.group(2, name="Amis")
+        second, two, _ = self.group(name="Promo")
+        me.ok("POST", second + "/entrer", {"invite": two})
+        for path in (first, second):
+            self.note(me, path, 3)
+        self.note(other, first, 3)
+        self.assertEqual(1, me.ok("GET", first + "/depart")["notes"])
+        me.ok("DELETE", first)
+        self.assertEqual((1, 1, 3), (self.db.groupes_avis.count_documents({"group": first[-24:]}), self.db.groupes_avis.count_documents({"group": second[-24:]}), self.value(me)))
+        self.db.groupes_acces.update_many({"manage": False}, {"$set": {"until": datetime.datetime(2026, 1, 1)}})      # un accès oublié : l'avis reste
+        self.owner.ok("GET", first)
+        self.assertEqual((2, 0), (self.db.groupes_avis.count_documents({}), self.db.groupes_acces.count_documents({"manage": False})))
+        me.ok("DELETE", "/api/me")                                              # le compte supprimé l'efface quand même
+        self.assertEqual(1, self.db.groupes_avis.count_documents({}))
+        self.owner.ok("DELETE", "/api/me")
+        other.ok("DELETE", "/api/me")
+        self.assertEqual(0, self.db.groupes_avis.count_documents({}))
+
+    def test_a_stolen_base_does_not_tell_who_thinks_what(self):
+        """Une copie de la base : ni le compte, ni la note, ni deux notes d'une même personne qui se ressemblent."""
+        path, _, (me, other) = self.group(2)
+        me.ok("POST", path + "/sujets", {"topic": "Q7889"})
+        for topic in ("Q90", "Q7889"):
+            self.note(me, path, 10, topic)
+            self.note(other, path, 10, topic)
+        rows = list(self.db.groupes_avis.find())
+        self.assertEqual((4, 4, 4), (len(rows), len({x["_id"] for x in rows}), len({x["v"] for x in rows})))      # quatre fois +10 : rien de commun
+        self.assertEqual({"_id", "group", "topic", "v"}, set().union(*rows))
+        codes = {x["_id"] for x in self.db.groupes_acces.find()}
+        self.assertFalse(codes & {x["_id"] for x in rows})
+        inside, outside = self.dump(True), self.dump(False)
+        for account in self.db.accounts.find():
+            self.assertNotIn(str(account["_id"]), inside)
+        for x in rows:
+            self.assertNotIn(x["_id"], outside)
+        self.note(me, path, 3)                                                  # un avis changé : l'heure où il comptera, au quart d'heure près
+        moment = self.db.groupes_avis.find_one({"at": {"$exists": True}})["at"]
+        self.assertEqual((0, 0), (moment.minute % 15, moment.second))
+        self.assertNotIn(path[-24:], "".join(json.dumps(list(self.db[name].find()), default=str) for name in ("ratings", "topics", "events", "history", "accounts", "sessions")))
 
 
 if __name__ == "__main__":

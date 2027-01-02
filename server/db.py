@@ -44,7 +44,7 @@ Collections :
              que l'équipe a décidé (server/fabrique.py)
   fabrique_notes  la note d'un compte sur une proposition : une seule, avec l'identifiant du compte, la date et l'heure
   fabrique_checks  pour une proposition mise en place, la réponse d'un compte : est-ce bien ce qui avait été décidé ?
-  groupes, groupes_…  la Une des communautés, si elle est ouverte. Un membre y a un code par groupe, jamais son compte
+  groupes, groupes_…  les groupes, s'ils sont ouverts. Un membre y a un code par groupe, jamais son compte ; un avis y est illisible
              (server/communautes.py)
   myia_memory  pour un membre qui a donné un accord à MyIA ou changé un réglage : ses accords et leur date, son réglage, et, s'il l'a
              demandé, ce que MyIA doit retenir (ce qu'il a déjà vu, ce qu'il a aimé). Tout éteindre efface la ligne (server/myia.py)

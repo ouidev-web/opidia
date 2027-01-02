@@ -1,10 +1,13 @@
-/* Le fil de presse, commun à l'application (app.html) et à la page des communautés (communautes.html) : les trois onglets, l'en-tête d'un fil, la carte
+/* Le fil de presse, commun à l'application (app.html) et à la page des groupes (communautes.html) : la recherche, les onglets d'Infos, l'en-tête d'un fil, la carte
    d'un article, ses gestes et son résumé. Chargé avant app.css et communautes.css, qui donnent les couleurs, les lettres et les cas particuliers. */
 
 /* « + Proposer », dans l'en-tête, à côté de « ⋯ » : le seul bouton plein de l'écran */
 .add{display:inline-flex;flex:none;align-items:center;gap:5px;min-height:38px;margin-left:auto;padding:0 16px 0 13px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.92rem;font-weight:700;white-space:nowrap} .add:hover{opacity:.85} .add span{font-size:1.25em;font-weight:500;line-height:1}
-.add:not([hidden])~.bal{margin-left:0}
-/* Les trois onglets, toujours entiers. Si le texte est très agrandi, le dernier passe à la ligne. */
+.add:not([hidden])~.bal,.loupe:not([hidden])~.add,.loupe:not([hidden])~.bal{margin-left:0}
+/* « Chercher » : une loupe, à la même place sur tous les écrans */
+.loupe{position:relative;display:grid;flex:none;place-items:center;width:38px;height:38px;margin-left:auto;border-radius:50%;color:var(--ink);text-decoration:none} .loupe:hover,.loupe[aria-current]{background:var(--panel)} .loupe svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round} .loupe::after{content:"";position:absolute;inset:-3px}
+@media (max-width:350px){.add{gap:4px;padding:0 12px 0 10px;font-size:.88rem}}
+/* Les onglets, toujours entiers. Si le texte est très agrandi, le dernier passe à la ligne. */
 .feeds{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 16px;padding:4px;border-radius:15px;background:var(--panel)}
 .feeds a{display:grid;flex:1 1 auto;place-items:center;min-height:42px;padding:6px 8px;border-radius:11px;color:var(--muted);font-size:.95rem;font-weight:700;line-height:1.2;text-align:center;text-decoration:none} .feeds a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 1px 5px rgb(0 0 0/.14)}
 @media (max-width:350px){.feeds{gap:2px} .feeds a{padding:6px 4px;font-size:.9rem}}

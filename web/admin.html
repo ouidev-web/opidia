@@ -168,7 +168,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;col
       columns('Nouveaux comptes', 'Par jour, sur ' + days.length + ' jours.', ['compte', 'comptes'], days, d.days.accounts) +
       columns('Nouvelles notes', 'Par jour, sur ' + days.length + ' jours. Une note changée ne compte pas en plus.', ['note', 'notes'], days, d.days.ratings) +
       '<section class="box all"><h2>Messages reçus</h2><p class="mut">Envoyés depuis « Votre avis sur Opidia ». Ils arrivent sans pseudonyme.</p><div id="msgs"></div></section>' +
-      (FLAGS.open ? '<section class="box all"><h2>Signalements des communautés</h2><p class="mut">Un signalement ne masque rien. Il arrive sans dire qui l\'a envoyé, et s\'efface après 30 jours.</p><div id="flags"></div></section>' : '') +
+      (FLAGS.open ? '<section class="box all"><h2>Signalements des groupes</h2><p class="mut">Un signalement ne masque rien. Il arrive sans dire qui l\'a envoyé, et s\'efface après 30 jours.</p><div id="flags"></div></section>' : '') +
       '<section class="box all"><h2>La Fabrique</h2><p class="mut">' + num(SHOP.places - SHOP.left) + ' pionniers sur ' + num(SHOP.places) + '. Ce que vous écrivez ici est public, signé « L\'équipe d\'Opidia ».</p><div id="shop"></div></section>' +
       '<section class="box"><h2>Nationalités</h2><p class="mut">Celle que chacun indique, la première fois qu\'il note ou écrit.</p>' + (first.length ? bars(first, a.total) : none()) + (rest.length ? '<details><summary>Voir les ' + rest.length + ' autres</summary>' + bars(rest, a.total) + '</details>' : '') + '</section>' +
       '<section class="box"><h2>Âge</h2><p class="mut">Par tranche d\'âge.</p>' + (d.ages.length ? bars(split(d.ages, function (x) { return x.replace('-', ' à ').replace('65+', '65 ans et plus') + (x === '65+' ? '' : ' ans'); }), a.total) : none()) + '<h2 style="margin-top:20px">Sexe</h2>' + (d.sexes.length ? bars(split(d.sexes, function (x) { return SEX[x] || x; }), a.total) : none()) + '</section>' +
@@ -245,8 +245,8 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th{padding:5px 0;col
     var box = document.getElementById('flags');
     if (box) box.innerHTML = FLAGS.items.length ? '<ul class="msgs">' + FLAGS.items.map(function (x) {
       var whole = x.id === x.group, name = esc(x.what || 'Déjà parti');
-      return '<li><div class="m-top"><span class="tag">' + (x.remove ? 'Retrait demandé' : whole ? 'Communauté' : 'Article') + '</span><span>' + num(x.n) + (x.n > 1 ? ' signalements' : ' signalement') + '</span></div><p>' + (x.url && !whole ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + name + '</a>' : '<b>' + name + '</b>') + '</p>' +
-        '<p class="do">' + doing('flag-keep', x.id, 'Ne rien changer') + (!x.what ? '' : whole ? doing('flag-close', x.id, 'Fermer la communauté') : doing('flag-remove', x.id, 'Retirer l\'article partout')) + '</p></li>';
+      return '<li><div class="m-top"><span class="tag">' + (x.remove ? 'Retrait demandé' : whole ? 'Groupe' : 'Article') + '</span><span>' + num(x.n) + (x.n > 1 ? ' signalements' : ' signalement') + '</span></div><p>' + (x.url && !whole ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + name + '</a>' : '<b>' + name + '</b>') + '</p>' +
+        '<p class="do">' + doing('flag-keep', x.id, 'Ne rien changer') + (!x.what ? '' : whole ? doing('flag-close', x.id, 'Fermer le groupe') : doing('flag-remove', x.id, 'Retirer l\'article partout')) + '</p></li>';
     }).join('') + '</ul>' : none();
   }
   function flag(what, sure) {

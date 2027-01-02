@@ -8,7 +8,7 @@ Un article a deux thèmes au plus. Ce que disent la page reliée ou le journal p
 aucun thème : l'article reste à la Une et dans « Derniers arrivés ».
 
 À quoi cela sert : à ranger « Pour vous » (pour_vous.py) et la carte « Points chauds » (posts.hot). Ni la Une, ni le classement, ni les
-communautés ne lisent ces thèmes. Ce sont les thèmes de l'article, les mêmes pour tout le monde : rien n'y dit qui l'a lu, partagé ou soutenu.
+groupes ne lisent ces thèmes. Ce sont les thèmes de l'article, les mêmes pour tout le monde : rien n'y dit qui l'a lu, partagé ou soutenu.
 
 Quand l'IA lit les titres (fill) : après un partage, jamais quand quelqu'un ouvre une liste. Elle lit d'un coup les LOT derniers articles qu'elle
 n'a pas encore lus ; ceux d'une panne passent donc avec les suivants. Un titre écrit par la personne qui partage, parce que le journal n'a

@@ -885,11 +885,16 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
    its results and their filter, the author first, the page of an article, the windows, the settings in cards. Everything is kept under .app: the rest of the site has its own rules. ---------- */
 .app .app-top{gap:8px;min-height:51px;padding:6px 12px}
 .app-top .logo{flex:none;padding:4px 0;border:0;background:none;color:inherit;font-family:var(--logo);cursor:pointer}
-.app-top.has-sub .logo span{display:none} .app-top.has-sub .logo svg{width:50px;height:50px;margin:-25px -25px 0 0}
 .app-top .sub-nav{flex:1 1 auto;min-width:0;margin:0} .app-top .sub-nav[hidden]{display:none} .app-top .sub-nav button{padding:7px 4px;overflow:hidden;font-size:.82rem;text-overflow:ellipsis}
 .app .app-more{display:inline-flex;flex:none;align-items:center;gap:5px;width:auto;height:auto;margin:0;padding:3px 3px 3px 10px;border:1px solid var(--rule);border-radius:999px;font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
 .app .app-more:hover,.app .app-more[aria-current]{border-color:var(--muted)} .app-more .plus{display:grid;place-items:center;width:28px;height:28px} .app .app-more .plus svg{width:20px;height:20px;stroke-width:2.8} .app-left{display:inline-flex;align-items:center;gap:4px} .app .app-left svg{width:15px;height:15px}
 .app-top.has-sub .app-left{display:none} .app-top.has-sub .app-more{padding:3px}
+.app-lens{display:grid;flex:none;place-items:center;width:34px;height:34px;margin-left:auto;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer} .app-lens svg{width:21px;height:21px} .app-lens:hover,.app-lens[aria-current]{background:var(--panel)} .app-top.has-sub .app-lens{margin-left:0} .app-top.has-sub .logo{display:none}
+/* A group: its articles and its opinions */
+.app .gr-h{margin:2px 0 2px;font-size:1.25rem;font-weight:800;letter-spacing:-.02em;line-height:1.2} .app .gr-l{margin:0;padding:0;list-style:none} .app .gr-l li+li{border-top:1px solid var(--rule)}
+.app .gr-l button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;width:100%;padding:10px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.app .gr-l b{display:block;font-size:.9rem;font-weight:700;line-height:1.25} .app .gr-l small{display:block;margin-top:2px;color:var(--muted);font-size:.76rem;line-height:1.3} .app .gr-l em{padding:6px 13px;border:1px solid var(--rule);border-radius:999px;font-size:.78rem;font-style:normal;font-weight:700}
+.app .gr-ok{margin:0 0 11px;padding:8px 11px;border-radius:10px;background:var(--panel);font-size:.82rem;font-weight:700}
 .app .bar{display:flex;align-items:center;gap:8px;margin:0 0 11px} .app .bar .seg{flex:none;grid-auto-columns:auto;margin:0} .app .bar .seg button{padding:7px 11px}
 .app .pick{min-width:0;max-width:100%;height:34px;margin-left:auto;padding:0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);font-size:.8rem;font-weight:600;text-overflow:ellipsis} .app .pick~.pick{margin-left:0} .app select.pick{font-size:1rem}
 .app .pick.over{position:relative;display:inline-flex;align-items:center;justify-content:space-between} .app .over>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .app .over .chev{flex:none;width:.95em;height:.95em;margin-left:.2em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round} .app .over select{position:absolute;inset:0;overflow:hidden;width:100%;height:100%;margin:0;opacity:0;-webkit-appearance:none;appearance:none;font-size:1rem;cursor:pointer} .app .over:has(select:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
@@ -994,7 +999,8 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .app .wl-like{margin:9px 0 2px;padding:9px 12px;border-radius:11px;background:var(--panel);font-size:.82rem} .app .wl-bars{margin:8px 0 10px;padding:0;list-style:none} .app .wl-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 11px;padding:6px 0;font-size:.79rem;line-height:1.3} .app .wl-bars b{font-variant-numeric:tabular-nums} .app .wl-bars li:not(.me) b{color:var(--muted);font-weight:600}
 .app .wl-bars i{grid-column:1/-1;height:6px;border-radius:999px;background:linear-gradient(var(--muted),var(--muted)) 0/var(--v) 100% no-repeat var(--panel);animation:sim-grow .7s var(--d) cubic-bezier(.2,.8,.3,1) both} .app .wl-bars .me i{background-image:linear-gradient(var(--up),var(--up))} .app .wl-bars .me span{font-weight:700} .app .wl-bars small{margin-left:3px;padding:1px 7px;border-radius:999px;background:var(--up);color:#06140c;font-size:.64rem;font-weight:700} @keyframes sim-grow{from{background-size:0 100%}}
 @media (max-width:400px){.app-top .sub-nav button{padding:7px 2px;font-size:.78rem}}
-@media (max-width:350px){.app-top .sub-nav button{padding:7px 2px;font-size:.74rem} .app .bar .seg button{padding:7px 8px} .app .poll li{grid-template-columns:4.9rem minmax(0,1fr) 2.5rem 2.1rem;gap:5px}}
+@media (max-width:384px){.app .app-top.has-sub{gap:4px;padding:6px 8px} .app-top .sub-nav button{padding:7px 1px;font-size:.68rem;letter-spacing:-.02em} .app-top.has-sub .app-lens{width:28px}}
+@media (max-width:350px){.app .bar .seg button{padding:7px 8px} .app .poll li{grid-template-columns:4.9rem minmax(0,1fr) 2.5rem 2.1rem;gap:5px}}
 </style>
 <section id="simulator" class="view band" aria-label="Simulator" hidden>
   <div class="band-in">
@@ -1009,9 +1015,10 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
       <dl class="tour">
         <div data-tour="news" data-on><dt><button type="button" aria-pressed="true" data-t="nav.news">News</button></dt><dd>Does an article deserve more readers? Give it a ▲. A ▼ says it deserves less room.</dd></div>
         <div data-tour="popularity"><dt><button type="button" aria-pressed="false">Popularity</button></dt><dd>Give a rating. Discover the majority grade and see how the opinions are spread.</dd></div>
-        <div data-tour="search"><dt><button type="button" aria-pressed="false" data-t="nav.search">Search</button></dt><dd>Find a topic, a public figure or an article. The pages draw on Wikipedia.</dd></div>
+        <div data-tour="groups"><dt><button type="button" aria-pressed="false" data-t="nav.groups">Groups</button></dt><dd>Read and rate with your friends or your colleagues. From two opinions, you see what the group thinks.</dd></div>
         <div data-tour="opinion"><dt><button type="button" aria-pressed="false" data-t="nav.opinion">Opinions</button></dt><dd>Read the arguments of others and push up the contributions that enrich the debate.</dd></div>
         <div data-tour="ai"><dt><button type="button" aria-pressed="false">MyAI</button></dt><dd>Try a sample trip or outing. MyAI will be able to rely on your tastes and your budget, with no sponsored recommendation.</dd></div>
+        <div data-tour="search"><dt><button type="button" aria-pressed="false" data-t="nav.search">Search</button></dt><dd>Find a topic, a public figure or an article. The pages draw on Wikipedia.</dd></div>
         <div data-tour="more"><dt><button type="button" aria-pressed="false" data-t="nav.more">More</button></dt><dd>Explore the profile, the contribution balance and the settings. Features to come are shown as a preview.</dd></div>
         <div data-tour="welcome"><dt><button type="button" aria-pressed="false" data-t="tour.w">Welcome</button></dt><dd>Discover the first steps after creating your passkey.</dd></div>
       </dl>
@@ -1019,7 +1026,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
     </div>
     <div class="phone">
       <div class="app" id="app" role="group" aria-label="Opidia app preview">
-        <header class="app-top" id="app-top"><button type="button" class="logo" data-act="tab" data-v="rate" aria-label="Opidia" data-live><svg viewBox="-80 -80 160 160" aria-hidden="true"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span aria-hidden="true"><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></button><nav class="sub-nav" id="app-sub" data-live hidden></nav><button type="button" class="app-more" id="app-more" data-act="pillar" data-v="more" data-live></button></header>
+        <header class="app-top" id="app-top"><button type="button" class="logo" data-act="tab" data-v="rate" aria-label="Opidia" data-live><svg viewBox="-80 -80 160 160" aria-hidden="true"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span aria-hidden="true"><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></button><nav class="sub-nav" id="app-sub" data-live hidden></nav><button type="button" class="app-lens" id="app-lens" data-act="pillar" data-v="search" data-live><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5"></path></svg></button><button type="button" class="app-more" id="app-more" data-act="pillar" data-v="more" data-live></button></header>
         <div class="app-search" id="app-search" hidden><label class="sr" for="sim-q" data-t="nav.search">Search</label><input type="search" id="sim-q" autocomplete="off" enterkeyhint="search" maxlength="80" data-live></div>
         <div class="app-body" id="app-body" data-live></div>
         <div class="toast" id="app-toast" role="status" data-live hidden></div>
@@ -1027,7 +1034,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
         <nav class="app-nav" aria-label="App preview">
           <button type="button" data-act="pillar" data-v="news" data-t="nav.news" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"></path></svg>News</button>
           <button type="button" data-act="pillar" data-v="popularity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"></path></svg>Popularity</button>
-          <button type="button" data-act="pillar" data-v="search" data-t="nav.search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5"></path></svg>Search</button>
+          <button type="button" data-act="pillar" data-v="groups" data-t="nav.groups"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.2a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8zM3 19.5a6 6 0 0 1 12 0M15.5 4.8a3.2 3.2 0 0 1 0 6M17.2 14a5.6 5.6 0 0 1 3.8 5.5"></path></svg>Groups</button>
           <button type="button" data-act="pillar" data-v="opinion" data-t="nav.opinion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5c0 4.1-3.8 7.5-8.5 7.5-1.3 0-2.6-.3-3.7-.8L3.5 19.5l1.4-3.9A7 7 0 0 1 3.5 11.5C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.5z"></path></svg>Opinions</button>
           <button type="button" data-act="pillar" data-v="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"></path></svg>MyAI</button>
         </nav>
@@ -1055,7 +1062,7 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
 .ask .page-body .ask-limit{margin-top:1.1em;color:var(--muted);font-size:.88rem}
 .ask-limit a{color:var(--tone)}
 </style>
-<!-- A group's front page: one article is enough to start. The links to this page show when the communities are open (/api/version says so). -->
+<!-- A group's front page: one article is enough to start. The links to this page show when the groups are open (/api/version says so). -->
 <article id="group-front" class="view page" hidden>
   <header class="page-head"><h1 tabindex="-1">Your group's front page</h1></header>
   <div class="page-body">
@@ -1063,8 +1070,9 @@ button.tk-it{cursor:pointer} button.tk-it:hover b{text-decoration:underline}
     <p>Paste the link to a first article and invite your friends, your classmates or your colleagues. Everyone can suggest other reads and push up the ones that deserve the front page.</p>
     <p class="go"><a class="btn" href="communautes.html">Create my group's front page</a></p>
     <h2>How does it work?</h2>
-    <p>Your guests can open the first link without an Opidia account. A single passkey is enough to take part in all your communities.</p>
+    <p>Your guests can open the first link without an Opidia account. A single passkey is enough to take part in all your groups.</p>
     <p>Your group's reactions only shape its own front page. They do not change the general front page.</p>
+    <p>Your group can also give its opinion on a topic. Everyone rates, and the result opens from two opinions. That rating also counts on Opidia.</p>
   </div>
 </article>
 
@@ -1543,7 +1551,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
 <article id="sign-up" class="view page" hidden>
   <header class="page-head"><h1 tabindex="-1">Join</h1><p class="from" id="su-from" data-live></p></header>
   <div class="page-body">
-    <div class="su-back" id="su-back" hidden><p>One passkey is enough for all your communities. Then you go back to where you were.</p></div>
+    <div class="su-back" id="su-back" hidden><p>One passkey is enough for all your groups. Then you go back to where you were.</p></div>
     <div class="su-back" id="su-talk" hidden><p>The discussion of this article opens right after.</p></div>
     <aside class="su-note" id="su-note" hidden>
       <p data-only="test"><b>This sign-up is only for the tests.</b> A 6-digit code is enough for now.</p>
@@ -1867,7 +1875,7 @@ html:not([data-code]) [data-if="code"]{display:none!important}
         <div class="mjx" aria-hidden="true"><span class="mjx-row"><i data-lv="-2">−10</i><i data-lv="-2">−10</i><i data-lv="-1" class="mid">−3</i><i data-lv="1">+3</i><i data-lv="2">+10</i><i data-lv="2">+10</i></span><span class="mjx-to">→</span><span class="mjv" data-lv="-1">−3</span></div></li>
     </ul>
     <h2>From 5 ratings</h2>
-    <p>In the pilot, the result of a topic is shown from 5 ratings. Below that, only the number of ratings appears: showing one or two ratings would amount to showing someone's rating. The same rule holds for a group (sex, age, nationality) in a filter, and for the curve of a topic.</p>
+    <p>In the pilot, the result of a topic is shown from 5 ratings. Below that, only the number of ratings appears: showing one or two ratings would amount to showing someone's rating. The same rule holds for a group (sex, age, nationality) in a filter, and for the curve of a topic. Between friends or colleagues, in Groups, the result opens from 2 opinions.</p>
     <h2>Divided opinions</h2>
     <p>The word shown first is the one of the median. There is one exception: when at least 4 ratings in 10 are negative and at least 4 in 10 are positive, “Divided” takes its place. The median is still worked out: on the page of the topic, its word is written just below, with both numbers.</p>
     <h2>Equal medians</h2>
@@ -2069,7 +2077,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   <p class="fine">Independent project, not affiliated with Wikipedia or the Wikimedia Foundation. Topics come from the public Wikipedia API.</p>
   <p class="fine">In the simulator and in “Main trends · Demo”, figures, comments and headlines are sample data invented for the demonstration, including about real people.</p>
   <p class="fine">Photos from Wikipedia and Wikimedia Commons under free licences; author and licence on the Information tab of each topic.</p>
-  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.02.04</a></p>
+  <p class="fine"><a href="preuves.html#verifier" hreflang="fr" data-raw>Version 2027.02.05</a></p>
 </footer>
 <div class="bigmark" aria-hidden="true"><div class="bm-in"><span class="logo bm-dim"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-auto"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span><span class="logo bm-ptr"><svg viewBox="-80 -80 160 160"><path d="M52.68 -52.68A74.5 74.5 0 0 0 -68.06 30.30L-43.81 36.46L-49.07 9.60A50 50 0 0 1 35.36 -35.36ZM-52.68 52.68A74.5 74.5 0 0 0 68.06 -30.30L43.81 -36.46L49.07 -9.60A50 50 0 0 1 -35.36 35.36Z"></path></svg><span><svg class="lt" viewBox="0 -700 2176 700" fill="currentColor" aria-hidden="true"><use href="#pidia"></use></svg></span></span></div></div>
 
@@ -2125,7 +2133,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "In the Opidia Workshop, pioneers put forward ideas and debate them. Every member can read and rate the proposals. The team then explains its decisions.": "Dans la Fabrique d’Opidia, les pionniers proposent des idées et en débattent. Tous les membres peuvent lire et noter les propositions. L’équipe explique ensuite ses décisions.",
     "to come back to Opidia tomorrow?": "de revenir demain sur Opidia ?",
     "Which feature would make you want": "Quelle fonctionnalité vous donnerait envie",
-    "The same passkey gives you access to all your communities.": "La même clé vous donne accès à toutes vos communautés.",
+    "The same passkey gives you access to all your groups.": "La même clé vous donne accès à tous vos groupes.",
     "When you sign in with your passkey, Opidia receives neither your code, nor your fingerprint, nor an image of your face.": "Quand vous vous connectez avec votre clé, Opidia ne reçoit ni votre code, ni votre empreinte, ni l’image de votre visage.",
     "You have no password to remember for Opidia.": "Vous n’avez aucun mot de passe à mémoriser pour Opidia.",
     "No real passkey is created in this simulator. In Opidia, to come back, you choose “Sign in” and unlock your device as usual.": "Aucune vraie clé n’est créée dans ce simulateur. Dans Opidia, pour revenir, vous choisissez « Se connecter » et vous déverrouillez votre appareil comme d’habitude.",
@@ -2163,7 +2171,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Main trends · Demo": "Grandes tendances · Démonstration",
     "Pilot open": "Pilote ouvert",
     "Your group's reactions only shape its own front page. They do not change the general front page.": "Les réactions de votre groupe servent uniquement à sa Une. Elles ne modifient pas la Une générale.",
-    "Your guests can open the first link without an Opidia account. A single passkey is enough to take part in all your communities.": "Vos invités peuvent ouvrir le premier lien sans compte Opidia. Une seule clé d’accès suffit pour participer à toutes vos communautés.",
+    "Your guests can open the first link without an Opidia account. A single passkey is enough to take part in all your groups.": "Vos invités peuvent ouvrir le premier lien sans compte Opidia. Une seule clé d’accès suffit pour participer à tous vos groupes.",
     "How does it work?": "Comment ça marche ?",
     "Create my group's front page": "Créer la Une de mon groupe",
     "Paste the link to a first article and invite your friends, your classmates or your colleagues. Everyone can suggest other reads and push up the ones that deserve the front page.": "Collez le lien d’un premier article et invitez vos amis, votre promo ou vos collègues. Chacun pourra proposer d’autres lectures et faire remonter celles qui méritent la Une.",
@@ -2398,6 +2406,22 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "nav.more": "Autre",
     "nav.news": "Infos",
     "nav.opinion": "Opinions",
+    "nav.groups": "Groupes",
+    "gr.mine": "Mes groupes",
+    "gr.n": "{0} avis",
+    "gr.rate": "Noter",
+    "gr.edit": "Modifier",
+    "Childhood friends": "Amis d'enfance",
+    "Our front page": "Notre Une",
+    "Our opinions": "Nos avis",
+    "Result from 2 opinions": "Résultat dès 2 avis",
+    "Opinion saved.": "Avis enregistré.",
+    "What is your opinion today?": "Quel est votre avis aujourd'hui ?",
+    "Counts in this group and on Opidia": "Compte dans ce groupe et sur Opidia",
+    "What the group thinks": "Ce que pense le groupe",
+    "This group, its article and its opinions are invented for this preview.": "Ce groupe, son article et ses avis sont inventés pour cet aperçu.",
+    "Read and rate with your friends or your colleagues. From two opinions, you see what the group thinks.": "Lisez et notez avec vos amis ou vos collègues. Dès deux avis, vous voyez ce que le groupe en pense.",
+    "Your group can also give its opinion on a topic. Everyone rates, and the result opens from two opinions. That rating also counts on Opidia.": "Votre groupe peut aussi donner son avis sur un sujet. Chacun note, et le résultat s’ouvre dès deux avis. Cette note compte aussi sur Opidia.",
     "nav.search": "Chercher",
     "s.people": "Personnes",
     "Companies and institutions ask for your opinion.": "Des entreprises et des institutions demandent votre avis.",
@@ -3383,7 +3407,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "Try here anyway": "Essayer quand même ici",
     "It does not work here. Open Opidia in Safari or Chrome.": "Ça ne marche pas ici. Ouvrez Opidia dans Safari ou Chrome.",
     "The discussion of this article opens right after.": "La discussion de cet article s’ouvre juste après.",
-    "One passkey is enough for all your communities. Then you go back to where you were.": "Une seule clé suffit pour toutes vos communautés. Ensuite, vous revenez là où vous étiez.",
+    "One passkey is enough for all your groups. Then you go back to where you were.": "Une seule clé suffit pour tous vos groupes. Ensuite, vous revenez là où vous étiez.",
     "Without an e-mail, Opidia cannot give a lost account back. If you lose the device that keeps your passkey and the passkey is not backed up, you will have to create a new account.": "Sans e-mail, Opidia ne peut pas vous rendre un compte perdu. Si vous perdez l'appareil qui garde votre clé d'accès et qu'elle n'est pas sauvegardée, il faudra créer un nouveau compte.",
     "Not now, I keep reading": "Pas maintenant, je continue à lire",
     "Passkeys do not work at this address.": "Les clés d'accès ne marchent pas à cette adresse.",
@@ -3531,7 +3555,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     "The word shown first is the one of the median. There is one exception: when at least 4 ratings in 10 are negative and at least 4 in 10 are positive, “Divided” takes its place. The median is still worked out: on the page of the topic, its word is written just below, with both numbers.": "Le mot affiché en premier est celui de la médiane. Une exception : quand au moins 4 notes sur 10 sont négatives et au moins 4 sur 10 sont positives, « Avis divisés » prend sa place. La médiane reste calculée : sur la page du sujet, son mot est écrit juste en dessous, avec les deux nombres.",
     "Finding the median": "Trouver la médiane",
     "From 5 ratings": "À partir de 5 notes",
-    "In the pilot, the result of a topic is shown from 5 ratings. Below that, only the number of ratings appears: showing one or two ratings would amount to showing someone's rating. The same rule holds for a group (sex, age, nationality) in a filter, and for the curve of a topic.": "Dans le pilote, le résultat d'un sujet s'affiche à partir de 5 notes. En dessous, seul le nombre de notes apparaît : montrer une ou deux notes reviendrait à montrer la note de quelqu'un. La même règle vaut pour un groupe (sexe, âge, nationalité) dans un filtre, et pour la courbe d'un sujet.",
+    "In the pilot, the result of a topic is shown from 5 ratings. Below that, only the number of ratings appears: showing one or two ratings would amount to showing someone's rating. The same rule holds for a group (sex, age, nationality) in a filter, and for the curve of a topic. Between friends or colleagues, in Groups, the result opens from 2 opinions.": "Dans le pilote, le résultat d'un sujet s'affiche à partir de 5 notes. En dessous, seul le nombre de notes apparaît : montrer une ou deux notes reviendrait à montrer la note de quelqu'un. La même règle vaut pour un groupe (sexe, âge, nationalité) dans un filtre, et pour la courbe d'un sujet. Entre amis ou collègues, dans Groupes, le résultat s'ouvre dès 2 avis.",
     "The ratings are counted from −10 upwards. The median is the one at which the count reaches half of the ratings. With an even number of ratings, it is the lower of the two in the middle, never an average of the two. A rating of 0 counts; a skipped topic does not.": "Les notes sont comptées en partant de −10. La médiane est celle où le compte atteint la moitié des notes. Avec un nombre pair de notes, c'est la plus basse des deux du milieu, jamais leur moyenne. Une note de 0 compte ; un sujet passé ne compte pas.",
     "5 ratings: −10, −3, +3, +3, +10. The one in the middle is the third: the median is +3.": "5 notes : −10, −3, +3, +3, +10. Celle du milieu est la troisième : la médiane est +3.",
     "6 ratings: −10, −10, −3, +3, +10, +10. The two in the middle are −3 and +3; the lower one is kept, so the median is −3, not 0.": "6 notes : −10, −10, −3, +3, +10, +10. Les deux du milieu sont −3 et +3 ; on garde la plus basse, donc la médiane est −3, pas 0.",
@@ -4991,7 +5015,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
 
   /* ---------- State, kept in the page only. `my` holds the votes of a sample profile: they feed the statistics and the mix of the feed; a ranking shows the vote just given, on its own row. ---------- */
   function freshState() {
-    return { tab: 'topics', home: { popularity: 'rate', opinion: 'posts' }, stack: [], user: null, detail: null, wiki: null, art: null, pop: null, mfrom: '',
+    return { tab: 'topics', home: { popularity: 'rate', opinion: 'posts' }, stack: [], user: null, detail: null, wiki: null, art: null, pop: null, mfrom: '', gsel: '', gmy: {}, gnew: false,
       kind: 'people', grp: '', none: {}, skip: {}, dlast: null, rgrp: '', hgrp: '', role: '', life: '', sort: 'median', gback: 0, hot: 'w',
       dtab: 'com', fil: {}, evo: 'month', evoAt: null, evoThen: true, again: null, just: null, fresh: false, tldr: {}, wsign: false, usort: 'new', umenu: false, vopen: false, vpick: '', usecs: false,
       q: '', scope: 'all', wmore: false, nsort: 'front', fsort: 'you', open: {}, ans: {}, wl: {}, fbk: 'idea', fbt: '', fbs: false,
@@ -5005,6 +5029,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   /* tab: the screen shown. home: the last screen opened under Popularity and Opinion. user, detail, wiki, art: the page open over it, and stack the ones underneath. pop: the window open.
      kind: people or topics, on the three screens of Popularity. grp: the category of the cards; rgrp, role, life, sort: the ranking. none, skip, dlast: the cards marked "No opinion", the ones skipped,
      and the last card left, so that it can be taken back. fil: the filter of the results. evo, evoAt, evoThen: the period of the curve, the moment chosen on it (0 to 1, null when nobody touched it), and whether it is drawn around the story of the page (STORIES). again, just: the topic being rated again, and the one just rated. mine to papers: the settings. */
+  /* gsel: the topic open in the group. gmy: what the visitor rated there. gnew: just rated. */
   var S = freshState(), B = 'top';
 
   /* ---------- Statistics ---------- */
@@ -5115,7 +5140,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     return '<div class="seg' + (fit ? ' fit' : '') + '">' + opts.map(function (o) { return '<button type="button" data-act="' + act + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
   }
   function chip(act, v, label, on) { return '<button type="button" class="chip" data-act="' + act + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + label + '</button>'; }
-  /* Search: one screen for everything, in the middle of the bar at the bottom (viewSearch). The field stays out of the part that is redrawn. */
+  /* Search: one screen for everything, behind the magnifying glass (viewSearch). The field stays out of the part that is redrawn. */
   function searchOpen() { return S.tab === 'search' && !pageOn(); }
   function hit(text, q) { return fold(text).indexOf(q) > -1; }
   var KICON = { Book: 'education', 'Board game': 'culture', Trip: 'environment', Outing: 'environment', Film: 'culture', Series: 'culture', Concert: 'culture', Play: 'culture', Opera: 'culture', Museum: 'culture' };
@@ -5454,16 +5479,16 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
 
   /* ---------- App preview (the simulator) ---------- */
   var app = $('app'), body = $('app-body');
-  /* The same structure and the same words as the app after sign-up (web/app/app.js), brought up to its version of 23 December 2026. Five tabs at the bottom.
-     At the top, one line: the "O" of the logo, the screens of the tab (Popularity and Opinions have several), and "⋯", which opens "More".
+  /* The same structure and the same words as the app after sign-up (web/app/app.js), brought up to its version of 23 December 2026, and to the groups of 2 January 2027. Five tabs at the bottom.
+     At the top, one line: the "O" of the logo, the screens of the tab (Popularity and Opinions have several), the magnifying glass (Search), and "⋯", which opens "More".
      S.tab is the screen shown; S.home remembers the last screen opened under each tab. */
-  var PILLAR = { rate: 'popularity', trends: 'popularity', spots: 'popularity', topics: 'news', search: 'search', posts: 'opinion', blog: 'opinion', reco: 'ai', other: 'more', me: 'more', polls: 'more', town: 'more', settings: 'more', feedback: 'more' };
+  var PILLAR = { rate: 'popularity', trends: 'popularity', spots: 'popularity', topics: 'news', group: 'groups', search: 'search', posts: 'opinion', blog: 'opinion', reco: 'ai', other: 'more', me: 'more', polls: 'more', town: 'more', settings: 'more', feedback: 'more' };
   var SUBNAV = { popularity: [['rate', 'Rate'], ['trends', 'Ranking'], ['spots', 'Hot spots']], opinion: [['posts', 'Posts'], ['blog', 'Blog']] };
-  var TITLES = { popularity: ['Popularity'], news: ['News', 'nav.news'], search: ['Search', 'nav.search'], opinion: ['Opinions', 'nav.opinion'], ai: ['MyAI'], more: ['More', 'nav.more'] };
+  var TITLES = { popularity: ['Popularity'], news: ['News', 'nav.news'], groups: ['Groups', 'nav.groups'], search: ['Search', 'nav.search'], opinion: ['Opinions', 'nav.opinion'], ai: ['MyAI'], more: ['More', 'nav.more'] };
   var UNDER = { me: 1, polls: 1, town: 1, settings: 1, feedback: 1 };   /* the screens opened from "More": each has a link back */
   var LEFT = { comments: 27, articles: 9, blogs: 9, replies: 10 };      /* the balance of a new account, as in the app: 3 comments, 1 article and 1 long post a week in each of the 9 categories */
   function tabTitle(p) { return TITLES[p][1] ? trk(TITLES[p][1], TITLES[p][0]) : tr(TITLES[p][0]); }
-  function screenOf(p) { return S.home[p] || { news: 'topics', search: 'search', ai: 'reco', more: 'other' }[p]; }
+  function screenOf(p) { return S.home[p] || { news: 'topics', groups: 'group', search: 'search', ai: 'reco', more: 'other' }[p]; }
   function backTo() { return UNDER[S.tab] ? '<button type="button" class="lnk back" data-act="mback">← Back</button>' : ''; }
   /* over: a page is open over the screen (a topic, an article, a profile). The logo is then whole, as in the app. */
   function drawHead(pil, over) {
@@ -5477,6 +5502,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     sub.hidden = !list; $('app-top').classList.toggle('has-sub', !!list);
     for (i = 0; i < sub.children.length; i++) { if (sub.children[i].getAttribute('data-v') === S.tab) sub.children[i].setAttribute('aria-current', 'page'); else sub.children[i].removeAttribute('aria-current'); }
     if (pil === 'more') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current');
+    $('app-lens').setAttribute('aria-label', tabTitle('search')); $('app-lens').title = tabTitle('search');
+    if (pil === 'search') $('app-lens').setAttribute('aria-current', 'page'); else $('app-lens').removeAttribute('aria-current');
   }
   function visitor() { return { name: tr('Visitor'), h: 236 }; }
 
@@ -6074,7 +6101,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     function go(label, v, quiet) { return '<button type="button" class="btn' + (quiet ? ' quiet' : '') + '" data-act="' + (v === null ? 'pop-close' : 'welcome') + '"' + (v === null ? '' : ' data-v="' + v + '"') + '>' + label + '</button>'; }
     if (!step) return '<div class="wl"><svg class="wl-art" viewBox="-110 -110 220 220" aria-hidden="true"><path class="wl-o" d="' + RING + '"/><path class="wl-ck" d="M-24 2L-7 20L26 -17"/>' + [[-92, -34], [-56, -80], [0, -98], [56, -80], [92, -34]].map(function (d, i) {
       return '<circle r="7" style="--x:' + d[0] + 'px;--y:' + d[1] + 'px;--d:' + i * 60 + 'ms;fill:var(--z' + (i - 2) + ')"/>'; }).join('') + '</svg><h4 id="pop-t">Thank you!</h4><p data-raw>' + tr('Your account is created. Welcome to Opidia, {0}.', '<b>' + esc(visitor().name) + '</b>') + '</p></div><div class="pop-go">' + go('Continue', 1) + '</div>';
-    if (step === 1) return '<span class="pop-ico">' + ico('key') + '</span><h4 id="pop-t">Your sample passkey is ready.</h4><p>No real passkey is created in this simulator. In Opidia, to come back, you choose “Sign in” and unlock your device as usual.</p><ul class="pop-l"><li>You have no password to remember for Opidia.</li><li>When you sign in with your passkey, Opidia receives neither your code, nor your fingerprint, nor an image of your face.</li><li>The same passkey gives you access to all your communities.</li></ul><div class="pop-go">' + go('Got it', 2) + '</div>';
+    if (step === 1) return '<span class="pop-ico">' + ico('key') + '</span><h4 id="pop-t">Your sample passkey is ready.</h4><p>No real passkey is created in this simulator. In Opidia, to come back, you choose “Sign in” and unlock your device as usual.</p><ul class="pop-l"><li>You have no password to remember for Opidia.</li><li>When you sign in with your passkey, Opidia receives neither your code, nor your fingerprint, nor an image of your face.</li><li>The same passkey gives you access to all your groups.</li></ul><div class="pop-go">' + go('Got it', 2) + '</div>';
     if (step === 2) return '<h4 id="pop-t">What interests you in the project?</h4><p class="hint">You can pick several.</p><div class="wl-list">' + REASONS.map(function (r) { return '<label><input type="checkbox" name="wl" value="' + r[0] + '"' + (S.wl[r[0]] ? ' checked' : '') + '><span>' + r[1] + '</span></label>'; }).join('') +
       '</div><p class="hint">Your answers are counted without your account: nobody knows who answered what.</p><div class="pop-go">' + go('Send', 3) + go('Skip', null, true) + '</div>';
     var rows = REASONS.slice().sort(function (a, b) { return b[2] - a[2]; }), best = rows.filter(function (r) { return S.wl[r[0]]; })[0];
@@ -6735,7 +6762,29 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
     }).join('') + '</ul><p class="note">Your answer stays secret. Only the overall result is shared.</p>';
   }
 
-  /* Search, the screen in the middle of the bar. By default it looks everywhere: the topics, first those of this preview, which can be rated here, then the rest
+  /* A group, as in the app (web/app/communautes.js): its articles, then its opinions. The group and its ratings are invented; the last topic waits for a second
+     opinion, which opens the result. The five choices are always blank, and nothing recalls the rating given. */
+  var GROUP = { article: 'rw', topics: [['rw', [0, 1, 1, 4, 2]], ['zoo', [3, 1, 0, 2, 2]], ['su', [0, 1, 0, 0, 0]]] };
+  function grLv(x) { var lv = x[1].slice(), my = S.gmy[x[0]]; if (my !== undefined) lv[my + 2]++; return lv; }
+  function grN(n) { return trk('gr.n', '{0} opinions').replace('{0}', num(n)); }
+  function viewGroup() {
+    var x = GROUP.topics.filter(function (g) { return g[0] === S.gsel; })[0], t = x && T[x[0]], lv, n, v, art;
+    if (!x) {
+      art = NEWS.filter(function (a) { return a.t === GROUP.article; })[0] || NEWS[0];
+      return '<p class="hint" data-t="gr.mine">My groups</p><h4 class="gr-h">Childhood friends</h4><h5 class="h5">Our front page</h5><ol class="ncards"><li class="ncard norank"><div>' + nPress(art) + '</div></li></ol><h5 class="h5">Our opinions</h5><ul class="gr-l">' + GROUP.topics.map(function (g) {
+        var t = T[g[0]], lv = grLv(g), n = lv.reduce(add), v = verdictOf(lv);
+        return '<li><button type="button" data-act="gopen" data-v="' + t.id + '">' + thumb(t.wiki, t.sec, '') + '<span data-raw><b>' + esc(L(t, 'name')) + '</b><small>' + (n > 1 ? '<i class="dot" data-lv="' + v.lv + '"></i> ' + grN(n) + ' · ' + esc(v.word) : esc(tr('Result from 2 opinions'))) + '</small></span><em>' + (S.gmy[t.id] === undefined ? trk('gr.rate', 'Rate') : trk('gr.edit', 'Change')) + '</em></button></li>';
+      }).join('') + '</ul><p class="note rfoot">This group, its article and its opinions are invented for this preview.</p>';
+    }
+    lv = grLv(x); n = lv.reduce(add); v = verdictOf(lv);
+    return '<button type="button" class="lnk back" data-act="gopen" data-v="">← <span>Childhood friends</span></button><h4 class="gr-h" data-raw>' + esc(L(t, 'name')) + '</h4><section class="rate" role="group" aria-label="Your rating">' + (S.gnew ? '<p class="gr-ok" role="status">✓ <span>Opinion saved.</span></p>' : '') +
+      '<h5 class="h5">What is your opinion today?</h5>' + rateButtons('grate', t.id) + '<p class="secret">' + ico('lock') + '<span>Counts in this group and on Opidia</span></p></section><section class="res"><div class="res-top"><h5 class="h5">What the group thinks</h5>' + (n > 1 ? '<span data-raw>' + grN(n) + '</span>' : '') + '</div>' +
+      (n > 1 ? '<div data-raw><p class="res-v" data-lv="' + v.lv + '">' + esc(v.word) + '</p><ul class="poll">' + [4, 3, 2, 1, 0].map(function (i) {
+        return '<li data-lv="' + LEVELS[i] + '"><span>' + tr(LNAME[i]) + '</span><i style="--w:' + (lv[i] / n).toFixed(4) + '"></i><b>' + pct(Math.round(100 * lv[i] / n)) + '</b><small>' + lv[i] + '</small></li>';
+      }).join('') + '</ul></div>' : '<p class="hint">Result from 2 opinions</p>') + '</section>';
+  }
+
+  /* Search, behind the magnifying glass. By default it looks everywhere: the topics, first those of this preview, which can be rated here, then the rest
      of Wikipedia; then people, press articles, posts and long posts. "Wikipedia" keeps the topics only. The same screen exists in the app after sign-up (web/app/app.js, #search). */
   var SCOPES = [['all', 'Opidia'], ['wiki', 'Wikipedia'], ['links', 'Press'], ['posts', 'Posts'], ['blogs', 'Blog']], EACH = 3, WFIRST = 4;   /* EACH: answers shown per kind when looking everywhere */
   var SHOW_IN = { all: ['Search Opidia', 'A topic, a public figure, an article, a post: type at least two letters.'], wiki: ['Search Wikipedia', 'Topics to rate: almost any Wikipedia page.'], links: ['Search the press', 'The press articles people have shared.'],
@@ -6844,7 +6893,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       '<button type="button" class="btn quiet" data-act="reset">Reset the preview</button>';
   }
 
-  var SCREENS = { rate: viewRate, trends: viewTrends, spots: viewSpots, topics: viewTopics, posts: viewFeed, blog: viewFeed, search: viewSearch, reco: viewReco, other: viewOther, me: viewMe, polls: viewAsks, town: viewAsks, settings: viewSettings, feedback: viewFeedback };
+  var SCREENS = { rate: viewRate, trends: viewTrends, spots: viewSpots, topics: viewTopics, posts: viewFeed, blog: viewFeed, group: viewGroup, search: viewSearch, reco: viewReco, other: viewOther, me: viewMe, polls: viewAsks, town: viewAsks, settings: viewSettings, feedback: viewFeedback };
   var tour = document.querySelectorAll('.tour [data-tour]');
   function focusKey(el) {
     if (!el || !body.contains(el)) return '';
@@ -6965,7 +7014,7 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
   }
   function goTab(v) {
     if (UNDER[v] && !UNDER[S.tab]) S.mfrom = S.tab;   /* the link back of a screen opened from "More" returns to where the person was */
-    S.tab = v; S.stack = []; S.user = S.detail = S.wiki = S.art = S.pop = null; S.fil = {}; S.rsel = S.task = S.dlast = null; S.hgrp = ''; S.wmore = S.fbs = false;
+    S.tab = v; S.stack = []; S.user = S.detail = S.wiki = S.art = S.pop = null; S.fil = {}; S.rsel = S.task = S.dlast = null; S.hgrp = S.gsel = ''; S.wmore = S.fbs = S.gnew = false;
     if (SUBNAV[PILLAR[v]]) S.home[PILLAR[v]] = v;   /* the tab at the bottom comes back to the last screen opened under it */
   }
 
@@ -6989,6 +7038,8 @@ body[data-view]:not([data-view="home"]) .bigmark{display:block}
       case 'my-papers': S.nsort = 'mine';   /* then the front page tab, as below */
       case 'pillar': goTab(screenOf(v)); keep = false; toField = v === 'search' && !S.q; break;   /* a tab at the bottom, or "More" at the top */
       case 'mback': goTab(S.mfrom || 'other'); keep = false; break;
+      case 'gopen': S.gsel = v; S.gnew = false; keep = false; break;
+      case 'grate': S.gmy[id] = Number(v); S.gnew = true; keep = false; break;
       case 'scope': S.scope = SHOW_IN[v] ? v : 'all'; keep = false; break;
       case 'qtry': S.q = v; keep = false; break;
       case 'wmore': S.wmore = true; break;

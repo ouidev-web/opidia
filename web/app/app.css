@@ -205,13 +205,13 @@ button{margin:0;cursor:pointer}          /* Safari en met une de 2 pixels : sans
 /* Les écrans d'un même onglet (Noter | Classement | Points chauds, Posts | Blogue), dans l'en-tête ; et la ligne de choix sous l'en-tête */
 .sub-nav{display:flex;flex:0 1 auto;gap:3px;min-width:0;margin:0 auto;padding:4px;border-radius:15px;background:var(--panel)} .sub-nav[hidden]{display:none}
 .sub-nav a{flex:1 1 auto;min-width:0;padding:8px 14px;overflow:hidden;border-radius:11px;color:var(--muted);font-size:.92rem;font-weight:700;text-align:center;text-decoration:none;text-overflow:ellipsis;white-space:nowrap} .sub-nav a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 1px 5px rgb(0 0 0/.14)}
-.has-sub .bal{margin-left:0}
+.has-sub .bal,.has-sub .loupe{margin-left:0} @media (max-width:620px){.has-sub .loupe{width:32px;margin:0 -3px}}
 @media (max-width:620px){
   .top{flex-wrap:wrap;min-height:56px;padding:8px 0} .has-sub.top{gap:8px}
   .has-sub .logo span,.has-sub .tag,.has-sub .bal b,.has-sub .bal>.ico{display:none} .has-sub .logo svg{width:54px;height:54px;margin:-27px -27px 0 0} .has-sub .bal{padding:3px}
   .sub-nav{flex:1 1 auto;margin:0} .sub-nav a{padding:8px 2px;font-size:clamp(.68rem,3.35vw,.86rem)}          /* trois noms entiers : la taille suit la largeur de l'écran, la place libre se répartit entre les noms */
 }
-@media (max-width:340px){.sub-nav{gap:0;padding:3px} .sub-nav a{padding:8px 1px;letter-spacing:-.015em}}
+@media (max-width:340px){.has-sub .logo{display:none} .sub-nav{gap:0;padding:3px} .sub-nav a{padding:8px 1px;letter-spacing:-.015em}}
 .bar{display:flex;align-items:center;gap:8px;margin:0 0 12px} .bar .seg{flex:none}
 /* Un rappel sous la ligne de choix : le réglage qui trie ce qu'on voit, et le lien pour le changer */
 .note-l{margin:-4px 0 12px;color:var(--muted);font-size:.84rem;line-height:1.4} .note-l a{margin-left:4px;color:var(--ink);font-weight:700;text-underline-offset:.18em}
@@ -335,7 +335,7 @@ button{margin:0;cursor:pointer}          /* Safari en met une de 2 pixels : sans
 .res-how{margin:16px 0 0;padding:10px 13px;border-radius:12px;background:var(--panel);color:var(--muted);font-size:.84rem;line-height:1.45}
 .res-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0} .res-nums dt{color:var(--muted);font-size:.76rem} .res-nums dd{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em} .res-nums small{display:block;color:var(--muted);font-size:.74rem;line-height:1.3}
 
-/* La Une : son en-tête porte « Proposer » et « ⋯ » ; ses onglets et ses cartes sont dans fil.css, communs avec la page des communautés */
+/* La Une : son en-tête porte « Proposer » et « ⋯ » ; ses onglets et ses cartes sont dans fil.css, communs avec la page des groupes */
 @media (max-width:620px){.front .bal b,.front .bal>.ico{display:none} .front .bal{padding:3px}} @media (max-width:480px){.front .tag{display:none}}
 .menu a{display:block;padding:12px 16px;border-radius:9px;color:var(--muted);font-size:.88rem;line-height:1.35;overflow-wrap:anywhere;text-decoration:none} .menu a b,.menu p b{color:var(--ink)} .menu p{margin:0;padding:12px 16px;color:var(--muted);font-size:.88rem;line-height:1.35} .menu a:hover{background:var(--panel)} .menu a+button,.menu button+a{margin-top:4px;border-top:1px solid var(--rule);border-radius:0 0 9px 9px}
 /* « Pour vous » : pourquoi un article est là ; de quoi choisir ses thèmes ; la fin de la liste, et « Mes choix » */
@@ -545,9 +545,6 @@ a.hm-h{position:relative;z-index:1;height:28px;overflow:visible;line-height:28px
 .fb-k{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0} .fb-k legend{margin:0 0 7px;padding:0;font-size:.88rem;font-weight:700}
 .form .fb-k label{position:relative;font-weight:600} .form .fb-k input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .fb-k span{display:block;padding:8px 14px;border:1px solid var(--rule);border-radius:999px} .fb-k :checked+span{border-color:var(--ink);background:var(--ink);color:var(--paper)} .fb-k :focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
-/* Les communautés de la personne, au-dessus de la Une : leurs noms sur une ligne qu'on fait défiler, et de quoi en créer une */
-.cm-0{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:11px 13px;border-radius:16px;background:var(--panel);font-size:.86rem;line-height:1.4}
-.cm-0 p{flex:1;min-width:0;color:var(--muted)} .cm-0 b{display:block;color:var(--ink);font-size:.95rem} .cm-0 .btn{flex:none;padding:.5em 1.1em;font-size:.88rem;text-decoration:none}
 /* Après la première visite d'un écran, son texte de présentation se range derrière un « i » : il reste l'action */
 .lead-s{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 12px} .lead-s .btn{padding:.5em 1.1em;font-size:.88rem}
 .lead-p{color:var(--muted);font-size:.95rem;line-height:1.45} .lead-p b{display:block;margin:0 0 4px;color:var(--ink);font-size:1.15rem}
@@ -566,5 +563,7 @@ a.hm-h{position:relative;z-index:1;height:28px;overflow:visible;line-height:28px
 .kp-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px} .kp-h h2{margin:0} .kp-h h2 span{color:var(--muted);font-weight:600;white-space:nowrap} .kp-h a{position:relative;flex:none;font-size:.88rem;font-weight:700;text-decoration:none} .kp-h a::after{content:"";position:absolute;inset:-14px -8px} .kp-h a:hover{text-decoration:underline} .kp-card>.mut{margin:4px 0 0} .kp-card .kp{margin:4px 0 -8px} .kp-card .kp li:last-child{border-bottom:0} .kp-card .kp a{min-height:58px} .kp-card .thumb{width:42px;height:42px} .kp-card>p:not(.mut){margin:10px 0 0} .kp-go .btn{padding:.55em 1.15em;font-size:.9rem;text-decoration:none}
 .cp{width:100%;height:46px;margin:4px 0 0;padding:0 12px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink);font-size:.92rem}          /* un lien que le navigateur n'a pas pu copier */
 .pop-h{margin:16px 0 8px;font-size:.92rem;font-weight:800}
-/* Sur la page d'un article, proposer cet article à une communauté : un lien discret, à droite */
+/* Sur la page d'un article, proposer cet article à un groupe : un lien discret, à droite */
 .comm-l{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:.86rem;font-weight:600;text-decoration:none} .comm-l:hover{color:var(--ink);text-decoration:underline}
+/* Sous un sujet : le proposer à un groupe */
+.to-g{margin:12px 0 18px;text-align:center} .to-g .pill{height:40px;color:var(--muted)} .to-g .pill:hover{color:var(--ink)} .to-g .ico{width:18px;height:18px}

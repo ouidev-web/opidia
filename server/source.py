@@ -32,7 +32,7 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("bref.py", "« En bref » : le résumé d'un article par l'IA, ce qui part chez elle et ce qui est gardé"),
     ("medias.py", "les médias dont on peut partager un article"),
     ("partage.py", "le lien d'un sujet ou d'un article envoyé dans une messagerie : ce qui s'y lit sans compte"),
-    ("communautes.py", "la Une des communautés : ce qui est gardé, et ce qui ne relie pas un compte à un groupe"),
+    ("communautes.py", "les groupes : ce qui est gardé, l'avis rangé illisible, et ce qui ne relie pas un compte à un groupe"),
     ("fabrique.py", "la Fabrique : les questions par thème, les propositions, leurs notes, et les réponses de l'équipe"),
     ("myia.py", "MyIA : ce qu'elle lit d'une personne avec son accord, ses réponses, et ce qu'elle garde"),
     ("conseil.py", "le calcul de MyIA : les limites, le score, les trois places, et la raison de chacune"),
@@ -101,7 +101,7 @@ OÙ CHERCHER
 - Ce que MyIA lit de vous, si vous l'avez permis, et rien d'autre : _own dans myia.py. Ce qu'elle garde : _keep dans myia.py. Comment elle
   choisit : le début de conseil.py, puis rank, choose et explain. D'où viennent ses idées : SOURCES dans sorties.py. Ce qu'elle ne propose
   pas d'elle-même : tender dans oeuvres.py.
-- Ce que garde la Une des communautés, et pourquoi la base ne dit pas quel compte est dans quel groupe : le début de communautes.py, puis
+- Ce que gardent les groupes, et pourquoi la base ne dit pas quel compte est dans quel groupe : le début de communautes.py, puis
   code dans communautes.py.
 - Le nombre de messages permis à chacun : LEVELS dans standing.py.
 - Ce que change le badge de pionnier, et comment une place passe au suivant : _pioneer et pass_on dans accounts.py, write et note dans fabrique.py.
