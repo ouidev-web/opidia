@@ -196,7 +196,7 @@ class ApiTest(unittest.TestCase):
             raise Unreadable("panne")
         if self.papers[url] == 404:                 # le journal répond que la page n'existe pas
             raise Unreadable("réponse 404", final=True, missing=True)
-        return url, self.papers[url]
+        return url, self.papers[url], True
 
     def person(self, sex="F", country="FR", birth="1990"):
         ApiTest.number += 1
@@ -2607,6 +2607,84 @@ class Posts(ApiTest):
         self.assertEqual(sorted(kept), ["_id", "at", "kind", "text", "themes", "until"])
         self.assertNotIn(link, kept["_id"])
 
+    def test_an_article_kept_for_subscribers_has_no_summary(self):
+        """Ce que dit la page : réservée aux abonnés, même quand elle en montre le début ; ou gratuite, avec le texte dans sa fiche."""
+        from server import press
+        text = "Le tramway roulera au printemps, selon la mairie. " * 12
+        body, sheet = "<article><p>%s</p></article>" % text, '<script type="application/ld+json">{"@type":"NewsArticle",%s}</script>'
+        for closed in ('"isAccessibleForFree":false', '"isAccessibleForFree": "False"', '"isAccessibleForFree":"http://schema.org/False","hasPart":{"isAccessibleForFree":false}',
+                       '"isAccessibleForFree":false,"articleBody":"%s"' % text):
+            self.assertEqual(press.read_text(sheet % closed + body), "", closed)
+        self.assertEqual(press.read_text('<meta itemprop="isAccessibleForFree" content="false">' + body), "")
+        for free in ('"isAccessibleForFree":true', '"isAccessibleForFree":"True"', '"isAccessibleForFree":true,"hasPart":{"isAccessibleForFree":false}', '"headline":"x"'):
+            self.assertEqual(press.read_text(sheet % free + body), text.strip(), free)
+        said = sheet % ('"articleBody":"Il a dit \\"oui\\". <b>%s</b>"' % text)
+        self.assertEqual(press.read_text(said), 'Il a dit "oui". ' + text.strip())
+        self.assertEqual(press.read_text(said + said), "")                                            # plusieurs fiches : un direct, ou une liste
+        self.assertLessEqual(len(press.read_text(sheet % ('"articleBody":"%s"' % ("mot " * 5000)))), press.MAX_TEXT)
+        self.assertEqual(press.read_text('"articleBody":"%s\\q"' % text), "")                         # une fiche mal écrite
+        # <article> n'entoure que les autres titres : le texte est à côté, s'il y en a assez pour ne pas être un message du journal
+        beside = "<article><p>Un autre titre.</p></article><p>%s</p>"
+        self.assertEqual(press.read_text(beside % (text + text)), (text + text).strip())
+        self.assertEqual(press.read_text(beside % text), "")
+        # une page mal fermée se lit quand même, et sans faire attendre la personne qui partage
+        self.assertEqual(press.read_text("<article><p>%s<p>%s" % (text, text)), text.strip() + "\n" + text.strip())
+        for opened in ("<p>", "<button>", "<article><p>", "<aside><p>", "<", '"articleBody":"'):
+            start = time.monotonic()
+            press.read_text((opened + "Une phrase assez longue pour compter comme un vrai paragraphe. ") * 8000)
+            self.assertLess(time.monotonic() - start, 2, opened)
+
+    def test_the_summary_button_follows_the_paper(self):
+        """« tldr » : oui, non, ou pas encore ; lu avec le titre, au partage, puis par fill pour les articles d'avant."""
+        from server import bref, ia, press
+        text = "<article><p>" + "Le tramway roulera au printemps, selon la mairie. " * 12 + "</p></article>"
+        head, shut = '<head><meta property="og:title" content="Un titre"></head>', '<script>{"isAccessibleForFree":false}</script>'
+        refs = {}
+        for name, page in (("ouvert", head + text), ("abonnes", head + shut + text), ("court", head + "<p>Une vidéo.</p>"), ("panne", None)):
+            url = "https://journal.fr/un-article-de-test-" + name
+            self.papers[url] = page
+            refs[name] = self.person().ok("POST", "/api/links", {"url": url, "title": "Mon titre"})["id"]
+        refs["refus"] = self.person().ok("POST", "/api/links", {"url": "https://journal.fr/un-article-de-test-refus", "title": "Mon titre"})["id"]
+        def seen():
+            return {name: self.bob.ok("GET", "/api/links/" + ref)["tldr"] for name, ref in refs.items()}
+        self.assertEqual(seen(), {"ouvert": True, "abonnes": False, "court": False, "panne": None, "refus": False})
+        self.assertNotIn("tramway", json.dumps([self.db.links.find_one({"_id": refs["ouvert"]}), self.db.previews.find_one({"title": "Un titre"})], default=str))      # jamais le texte
+        ask = lambda: self.bob.ok("POST", "/api/links/tldr")
+        asked, answer = [], {}
+        def article(url):
+            asked.append(url.rsplit("-", 1)[1])
+            return answer.get(asked[-1])
+        with mock.patch.object(press, "article", article):
+            self.assertEqual((ask(), asked), ({"done": {}, "more": False}, []))                       # sans IA, pas de bouton : rien à lire
+            with mock.patch.dict(os.environ, {"OPIDIA_AI_KEY": "clef-de-test"}), mock.patch.object(ia, "_send", lambda *a, **k: self.fail("l'IA n'est pas appelée")):
+                self.assertEqual((ask(), asked), ({"done": {}, "more": False}, ["panne"]))             # toujours en panne
+                ask()
+                self.assertEqual(asked, ["panne"])                                                    # une fois par heure
+                def later():
+                    self.db.links.update_many({}, {"$set": {"tldr_at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=2)}})
+                later()
+                ask()
+                later()
+                self.assertEqual(ask(), {"done": {refs["panne"]: False}, "more": False})               # le troisième essai est le dernier
+                later()
+                ask()
+                self.assertEqual(len(asked), bref.TRIES)
+                # les articles d'avant cette règle, à la Une et dans une communauté : deux par journal à chaque fois
+                self.db.links.update_many({}, {"$unset": {"tldr": "", "tldr_at": "", "tldr_n": ""}})
+                there, until = "cd" * 12, datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1)
+                self.db.groupes_articles.insert_one({"_id": there, "group": "ab" * 12, "key": "essai", "url": "https://autre.fr/a-ouvert", "source": "autre.fr", "at": until, "until": until})
+                answer.update(ouvert="un texte", abonnes="", court="", panne="", refus="")
+                found = [ask(), ask(), ask()]
+                self.assertEqual([x["more"] for x in found], [True, True, False])
+                self.assertEqual({k: v for x in found for k, v in x["done"].items()}, {ref: name == "ouvert" for name, ref in refs.items()})
+                kept = self.db.groupes_articles.find_one({"_id": there})
+                self.assertEqual((kept["tldr"], "tldr_at" in kept), (True, False))
+                self.assertEqual(seen(), {name: name == "ouvert" for name in refs})
+            answer["ouvert"] = ""
+            with mock.patch.dict(os.environ, {"OPIDIA_AI_KEY": "clef-de-test"}):                       # le journal s'est fermé depuis : le bouton s'en va
+                self.assertEqual(self.bob.ok("POST", "/api/links/%s/brief" % refs["ouvert"])["text"], "")
+            self.assertIs(seen()["ouvert"], False)
+
     def test_search_in_opinions(self):
         from urllib.parse import quote
         from server import posts
@@ -2767,11 +2845,11 @@ class Posts(ApiTest):
         item = self.ana.ok("POST", "/api/links", {"url": url, "title": "Mon titre"})["id"]
         again = lambda: self.bob.ok("POST", "/api/links/%s/photo" % item)
         self.assertTrue(self.bob.ok("GET", "/api/links")["items"][0]["silent"])
-        self.assertEqual(again(), {"image": "", "title": "Mon titre", "original": "", "typed": True})          # toujours en panne
+        self.assertEqual(again(), {"image": "", "title": "Mon titre", "original": "", "typed": True, "tldr": None})          # toujours en panne
         self.papers[url] = '<meta property="og:title" content="Le vrai titre"><meta property="og:image" content="%s">' % photo
         self.assertEqual(again()["image"], "")                                                # une fois par heure au plus
         self.db.limits.delete_many({})
-        self.assertEqual(again(), {"image": photo, "title": "Le vrai titre", "original": "", "typed": False})
+        self.assertEqual(again(), {"image": photo, "title": "Le vrai titre", "original": "", "typed": False, "tldr": False})
         shown = self.ana.ok("GET", "/api/links/" + item)
         self.assertEqual((shown["image"], shown["title"], shown["silent"]), (photo, "Le vrai titre", False))
 
@@ -2788,7 +2866,7 @@ class Posts(ApiTest):
         self.db.limits.delete_many({})
         self.db.previews.delete_many({})
         press.fetch = lambda asked: self.fail("ne devait pas être redemandé")
-        self.assertEqual(self.bob.ok("POST", "/api/links/%s/photo" % item), {"image": "", "title": "Mon titre", "original": "", "typed": True})
+        self.assertEqual(self.bob.ok("POST", "/api/links/%s/photo" % item), {"image": "", "title": "Mon titre", "original": "", "typed": True, "tldr": False})
 
     def test_a_photo_that_comes_later_is_found(self):
         """La page s'ouvre, sans photo encore : on la relit deux fois au plus, sans rien changer d'autre."""
@@ -2804,7 +2882,7 @@ class Posts(ApiTest):
         self.assertEqual((again()["image"], looks()), ("", 0))                                  # la première lecture est encore gardée : elle ne compte pas
         self.db.previews.update_many({}, {"$set": {"expires_at": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=1)}})
         self.papers[url] = '<meta property="og:title" content="Titre changé depuis"><meta property="og:image" content="%s">' % photo
-        self.assertEqual(again(), {"image": photo, "title": "Titre du journal", "original": "", "typed": False})
+        self.assertEqual(again(), {"image": photo, "title": "Titre du journal", "original": "", "typed": False, "tldr": False})
         other = "https://journal.fr/un-article-qui-reste-sans-photo"
         self.papers[other] = '<meta property="og:title" content="Sans photo">'
         item = self.bob.ok("POST", "/api/links", {"url": other})["id"]
@@ -4317,6 +4395,7 @@ class Newspapers(unittest.TestCase):
                          "/pdf": (200, [("Content-Type", "application/pdf")], b"x"),
                          "/down": (503, [("Content-Type", "text/html")], b"x"),
                          "/gone": (404, [("Content-Type", "text/html")], b"x"),
+                         "/long": (200, [("Content-Type", "text/html")], b'<head><meta property="og:title" content="Long"></head>' + b"y" * 400000),
                          "/closed": (403, [("Content-Type", "text/html")], b"x"),
                          "/busy": (429, [("Content-Type", "text/html")], b"x"),
                          "/moved.jpg": (302, [("Location", "/a.jpg")], b""),
@@ -4346,9 +4425,14 @@ class Newspapers(unittest.TestCase):
             return press.http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
         press._connect = connect
         try:
-            url, page = press.fetch("http://journal.example.com/old")
+            url, page, whole = press.fetch("http://journal.example.com/old")
             self.assertEqual(url, "http://journal.example.com/%C3%A9t%C3%A9")
             self.assertLessEqual(len(page), press.MAX_PAGE)
+            self.assertTrue(whole)
+            with mock.patch.object(press, "REST", -1):                                # la suite tarde : le titre est déjà là, et on ne dit pas « illisible »
+                found = press.look("http://journal.example.com/long")
+                self.assertEqual((found["title"], found["tldr"]), ("Long", None))
+            self.assertIs(press.look("http://journal.example.com/long")["tldr"], False)
             self.assertEqual(press.read_tags(url, page)["title"], "L'été")
             for path, final in (("out", True), ("loop", True), ("pdf", True), ("down", False)):
                 with self.assertRaises(press.Unreadable) as caught:
@@ -4357,7 +4441,7 @@ class Newspapers(unittest.TestCase):
                 self.assertFalse(caught.exception.missing, path)
             # « cette page n'existe pas » n'est pas « je ne vous ouvre pas » : la première réponse fait refuser l'article
             self.assertEqual(press.look("http://journal.example.com/gone"), {"title": "", "image": "", "missing": True})
-            self.assertEqual(press.look("http://journal.example.com/closed"), {"title": "", "image": ""})
+            self.assertEqual(press.look("http://journal.example.com/closed"), {"title": "", "image": "", "tldr": False})
             self.assertIsNone(press.look("http://journal.example.com/down"))
             self.assertIsNone(press.look("http://journal.example.com/busy"))          # « trop de demandes » n'est pas un refus
             # une photo : lue jusqu'au bout, jamais un dessin qui contient du code, jamais une page, jamais trop lourde
@@ -5668,7 +5752,7 @@ class Communities(ApiTest):
         seen = reader.ok("POST", "/api/groupes/ouvrir", {"invite": invite})
         self.assertEqual({"id", "name", "first"}, set(seen))
         self.assertEqual("La promo", seen["name"])
-        self.assertEqual({"id", "url", "title", "source", "photo", "day"}, set(seen["first"]))
+        self.assertEqual({"id", "url", "title", "source", "photo", "tldr", "day"}, set(seen["first"]))
         self.assertEqual(2, len(reader.ok("POST", "/api/groupes/ouvrir", {"invite": invite, "all": True})["items"]))      # la Une, si on la demande
         self.assertEqual(before, {name: self.db[name].count_documents({}) for name in before})
         self.found("no_access", reader.call("GET", path))                      # lire l'invitation ne donne pas d'accès
@@ -5738,7 +5822,7 @@ class Communities(ApiTest):
         self.older()
         after = self.owner.ok("GET", path)["items"]
         self.assertEqual([(items[1]["id"], 1), (items[0]["id"], None)], [(x["id"], x["rank"]) for x in after])
-        self.assertEqual({"id", "url", "title", "source", "photo", "day", "my", "own", "rank", "also"}, set(after[0]))      # aucun nombre
+        self.assertEqual({"id", "url", "title", "source", "photo", "tldr", "day", "my", "own", "rank", "also"}, set(after[0]))      # aucun nombre
         five[0].ok("DELETE", path)                                             # un départ repasse sous cinq : plus de rang
         self.assertEqual(before, self.owner.ok("GET", path))
 

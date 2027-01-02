@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote
 
 from pymongo.errors import PyMongoError
 
-from . import accounts, admin, communautes, fabrique, ia, medias, myia, passkey, pile, posts, press, standing, suivis, themes, titres, topics, towns, wiki
+from . import accounts, admin, bref, communautes, fabrique, ia, medias, myia, passkey, pile, posts, press, standing, suivis, themes, titres, topics, towns, wiki
 from .version import CODE, VERSION
 from .countries import COUNTRIES
 from .db import ApiError, database, ensure_indexes
@@ -341,6 +341,11 @@ def link_brief(r, item_id):
     return posts.brief(r.db, r.account, item_id, r.lang)
 
 
+def links_tldr(r):
+    """« En bref » : lit les articles dont on ne sait pas encore s'ils se laissent résumer (bref.py), quelques-uns à la fois. « more » : il en reste."""
+    return bref.fill(r.db)
+
+
 def links_themes(r):
     """Après un partage : l'IA lit les titres qu'elle n'a pas encore lus, pour leurs thèmes (themes.py) et pour les traduire (titres.py).
     « more » : il en reste, l'app redemande. Rien à dire à la personne."""
@@ -606,6 +611,7 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("GET", r"/api/links/hot", 1, links_hot),
     ("POST", r"/api/links/" + ID + "/brief", 1, link_brief),
     ("POST", r"/api/links/themes", 1, links_themes),
+    ("POST", r"/api/links/tldr", 1, links_tldr),
     ("POST", r"/api/links/mine", 1, links_mine),
     ("POST", r"/api/links", 2, share),
     ("POST", r"/api/preview", 2, preview),

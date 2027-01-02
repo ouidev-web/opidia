@@ -179,12 +179,12 @@ def _read(r, url: str) -> dict:
     found = known or press.look(url) or {}
     if found.get("missing"):
         raise ApiError(400, "link_missing", "Le journal répond que cette page n'existe pas.")
-    title, image = found.get("title") or press.guess_title(url), found.get("image") or ""
+    title, image, tldr = found.get("title") or press.guess_title(url), found.get("image") or "", found.get("tldr")
     if found.get("title") and not known:
-        r.db.groupes_apercus.replace_one({"_id": press.key(url)}, {"title": title, "image": image, "until": now().replace(minute=0, second=0, microsecond=0) + datetime.timedelta(hours=2)}, upsert=True)
+        r.db.groupes_apercus.replace_one({"_id": press.key(url)}, {"title": title, "image": image, "tldr": tldr, "until": now().replace(minute=0, second=0, microsecond=0) + datetime.timedelta(hours=2)}, upsert=True)
     if not title:
         raise ApiError(400, "no_title", "Le journal ne donne pas le titre de cet article.")
-    return {"key": press.key(url), "url": url, "title": title, "image": image, "source": press.source(url)}
+    return {"key": press.key(url), "url": url, "title": title, "image": image, "tldr": tldr, "source": press.source(url)}
 
 
 def _add(db, group: str, access: str, article: dict) -> tuple:
@@ -201,7 +201,7 @@ def _add(db, group: str, access: str, article: dict) -> tuple:
 
 def _view(item: dict, **more) -> dict:
     """Ce qu'on voit d'un article : ni qui l'a proposé, ni l'heure."""
-    return dict({"id": item["_id"], "url": item["url"], "title": item["title"], "source": item["source"], "photo": bool(item.get("image")),
+    return dict({"id": item["_id"], "url": item["url"], "title": item["title"], "source": item["source"], "photo": bool(item.get("image")), "tldr": bool(item.get("tldr")),
                  "day": (item["at"] + datetime.timedelta(hours=1)).date().isoformat()}, **more)          # le jour à Paris et à Rabat, à une heure près
 
 
@@ -477,10 +477,12 @@ def photo(r, article):
 def brief(r, article):
     """« En bref » : le résumé d'un article, écrit par l'IA quand quelqu'un le demande (bref.py). Sans compte, comme l'invitation et la photo :
     l'article est désigné par un numéro tiré au hasard. Le résumé est rangé sous l'adresse de l'article, sans le groupe."""
-    item = r.db.groupes_articles.find_one({"_id": article, "until": {"$gt": now()}}, {"url": 1, "title": 1, "source": 1})
+    item = r.db.groupes_articles.find_one({"_id": article, "until": {"$gt": now()}}, {"url": 1, "title": 1, "source": 1, "tldr": 1})
     if item is None:
         raise ApiError(404, "article", "Cet article n'est plus là.")
-    return bref.of(r.db, item["url"], item["title"], item["source"], r.lang, lambda: _calm(r, "bref", 60))
+    found = bref.of(r.db, item["url"], item["title"], item["source"], r.lang, lambda: _calm(r, "bref", 60))
+    bref.learn(r.db.groupes_articles, item, found)
+    return found
 
 
 def before_leaving(r, group):

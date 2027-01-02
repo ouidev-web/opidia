@@ -20,7 +20,8 @@ Collections :
   history    l'évolution des avis : le résultat d'un sujet à la fin de chaque jour, et de chaque heure pendant huit
              jours. Le nombre de notes de chaque valeur, rien d'autre : ni compte, ni pseudonyme (topics._remember)
   links      les articles de presse partagés (`founder` : partagé par le fondateur, sans compte ; `typed` : le titre vient de la personne qui partage, pas du journal ; `read` : les thèmes que
-             l'IA y a trouvés, d'après le titre ou le texte ; `titles` : son titre en français et en anglais, titres.py)
+             l'IA y a trouvés, d'après le titre ou le texte ; `titles` : son titre en français et en anglais, titres.py ; `tldr` : le
+             journal laisse-t-il lire l'article ? sinon, pas de bouton « En bref », bref.py)
   blogs      les textes longs (le blogue) : un titre, un texte, une catégorie
   previews   le titre et la photo lus chez un journal, gardés un jour
   towns      les communes d'un code postal, lues dans un annuaire public, gardées un mois. Pas qui les demande

@@ -195,6 +195,7 @@ def brief(db, account: dict, link_id, lang: str) -> dict:
         if not hit(db, "summary|" + account["_id"], MAX_SUMMARIES_PER_HOUR, 3600):
             raise ApiError(429, "too_many", "Vous demandez beaucoup de résumés. Réessayez plus tard.")
     found = bref.of(db, link["url"], link["title"], link["source"], lang, turn)
+    bref.learn(db.links, link, found)
     themes.from_text(db, link["_id"], found["themes"])
     return found
 
@@ -282,7 +283,7 @@ def share(db, account, url, title, topic=None, section=None) -> tuple:
     title = found["title"] or clean_text(title, press.MAX_TITLE, "title").replace("\n", " ")
     item = {"_id": secrets.token_hex(12), "key": press.key(url), "url": url, "title": title,
             "typed": not found["title"],
-            "image": found["image"], "silent": bool(found.get("silent")), "looks": 0,
+            "image": found["image"], "silent": bool(found.get("silent")), "looks": 0, "tldr": found.get("tldr"),
             "source": press.source(url), "topic": topic or None, "section": section,
             "account": account["_id"] if account else None, "at": now(), "up": 0, "down": 0, "score": 0, "comments": 0,
             "hidden": False, **({} if account else {"founder": True})}
@@ -320,12 +321,14 @@ def read_again(db, item_id: str, lang: str) -> dict:
         except ApiError:          # la page n'existe plus
             found = {"title": "", "image": ""}
         change = {"image": found["image"], "silent": bool(found.get("silent")), "looks": item.get("looks", 0) + 1}
+        if found.get("tldr") is not None:
+            change["tldr"] = found["tldr"]
         if found["title"] and item.get("typed", True):
             change.update(title=found["title"], typed=False, titles=None)          # la traduction était celle du titre d'avant
         db.links.update_one({"_id": item["_id"]}, {"$set": change})
         item.update(change)
     title, original = titres.shown(item, lang)
-    return {"image": item.get("image", ""), "title": title, "original": original, "typed": bool(item.get("typed"))}
+    return {"image": item.get("image", ""), "title": title, "original": original, "typed": bool(item.get("typed")), "tldr": item.get("tldr")}
 
 
 def link_views(db, account: dict, items, lang: str) -> list:
@@ -335,6 +338,7 @@ def link_views(db, account: dict, items, lang: str) -> list:
     return [dict(_common(i, account, authors, pushes, levels), type="link", url=i["url"], **dict(zip(("title", "original"), titres.shown(i, lang))),
                  typed=bool(i.get("typed")),       # le titre vient de la personne qui partage, pas du journal
                  image=i.get("image", ""), silent=_silent(i), source=i["source"], paper=medias.name(i["source"]), section=i.get("section") or standing.DEFAULT,
+                 tldr=i.get("tldr"),               # « En bref » : l'article se laisse-t-il lire ? None : on ne le sait pas encore (bref.py)
                  comments=i["comments"], topic=titles.get(i["topic"]),
                  up=i.get("up", 0), down=i.get("down", 0), une=une.place(*recent.get(i["_id"], (0, 0))))
             for i in items]

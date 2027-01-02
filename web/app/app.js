@@ -779,8 +779,9 @@
   function translated(x) { return x.original ? ' <button type="button" class="n-tr" data-act="original" data-v="' + x.id + '" aria-pressed="false" title="' + esc(t('tr_go')) + '">' + t('tr_t') + '</button>' : ''; }
   function paperOf(x) { return x.paper || x.source; }          /* le nom du journal, d'après la liste des médias ; à défaut, son adresse */
   function secOf(x) { return x.section && STR[x.section] ? t(x.section) : ''; }
-  /* « En bref » : le résumé d'un article, écrit par l'IA quand on le demande. Le bouton ouvre la zone de sa propre carte (.n-brief), et la referme. */
-  function briefButton(x) { return AI ? '<button type="button" class="pill tldr" data-act="brief" data-v="' + x.id + '" aria-expanded="false">' + ico('spark') + '<span>' + t('tldr') + '</span></button>' : ''; }
+  /* « En bref » : le résumé d'un article, écrit par l'IA quand on le demande. Le bouton ne se montre que si le journal laisse lire l'article
+     (x.tldr, server/bref.py). Il ouvre la zone de sa propre carte (.n-brief), et la referme. */
+  function briefButton(x) { return AI && x.tldr ? '<button type="button" class="pill tldr" data-act="brief" data-v="' + x.id + '" aria-expanded="false">' + ico('spark') + '<span>' + t('tldr') + '</span></button>' : ''; }
   /* « Pour vous » seulement (server/pour_vous.py) : pourquoi cet article est là, en un mot ; le toucher ouvre la phrase entière. Ni l'un ni l'autre ne disent
      la note donnée, ou son sens. */
   function pickName(k) { return t(k.why === 'theme' ? 'th-' + k.theme : k.why === 'discovery' ? 'th_found' : 'pw_k_' + (k.why === 'reads' ? 'reads' : k.how)); }
@@ -855,10 +856,23 @@
       ASKED[x.id] = 1;
       api('POST', 'links/' + x.id + '/photo').then(function (d) {
         var el = main.querySelector('[data-kind="link"][data-id="' + x.id + '"]');
-        x.image = d.image; x.title = d.title; x.original = d.original; x.typed = d.typed;
+        x.image = d.image; x.title = d.title; x.original = d.original; x.typed = d.typed; x.tldr = d.tldr;
         if (d.image && el && !el.querySelector('.n-brief').firstChild) el.outerHTML = el.matches('.art') ? articlePage(x) : newsCard(x);          /* un résumé ouvert reste ouvert */
       }, function () {});
     });
+  }
+  /* Des articles dont on ne sait pas encore si le journal les laisse lire : le serveur essaie, quelques-uns à la fois (server/bref.py, fill), et le
+     bouton « En bref » prend sa place sur les cartes déjà à l'écran. */
+  function askBriefs(items, turn) {
+    if (!AI || !ME.complete || !turn && !items.some(function (x) { return x.tldr === null; })) return;
+    api('POST', 'links/tldr').then(function (d) {
+      Object.keys(d.done).forEach(function (id) {
+        var x = LINKS[id], el = main.querySelector('[data-kind="link"][data-id="' + id + '"] .acts');
+        if (x) x.tldr = d.done[id];
+        if (x && x.tldr && el && !el.querySelector('.tldr')) el.querySelector('.push').insertAdjacentHTML('afterend', briefButton(x));
+      });
+      if (d.more && (turn || 0) < 8) askBriefs([], (turn || 0) + 1);
+    }, function () {});
   }
   /* Après un partage, l'IA lit les derniers titres et les traduit (server/themes.py, server/titres.py), quelques-uns à la fois. Celui qu'on vient de partager
      change à l'écran si sa page est encore ouverte. */
@@ -2074,7 +2088,7 @@
     if (Date.now() - READ.since > 18e5) readAgain();
     return listPage('news', 0).then(function (d) {
       var mine = S.news === 'mine', top = S.news === 'top', first = d.items[0], cats = [['', t('nw_all')]].concat(SECTIONS.map(function (s) { return [s, t(s)]; })), ranked, picked, head;
-      lookAgain(d.items); d.fresh = true;
+      lookAgain(d.items); askBriefs(d.items); d.fresh = true;
       if (mine) {
         MINE = { papers: d.papers, sections: d.sections, themes: d.themes, pile: d.pile, zero: d.zero, less: d.less, ask: d.ask };
         if (!READ.at) READ = { at: d.at, since: Date.now(), far: false, sent: READ.sent };
@@ -2117,7 +2131,7 @@
   function viewLink(id) {
     return api('GET', 'links/' + id).then(function (d) {
       talk = { kind: 'link', target: id, section: d.section };
-      lookAgain([d]);
+      lookAgain([d]); askBriefs([d]);
       return backRow('#news', 'link', d.id) + articlePage(d) + threadHead() + '<div id="thread"></div>' + dockForm();
     });
   }

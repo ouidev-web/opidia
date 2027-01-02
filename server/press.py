@@ -16,6 +16,7 @@ from __future__ import annotations
 import html
 import http.client
 import ipaddress
+import json
 import re
 import socket
 import ssl
@@ -39,7 +40,8 @@ TRIES = 3                       # photos essayées, quand un journal en annonce 
 PATIENCE = 3                    # secondes : après, plus de nouvel essai
 MAX_TITLE = 200
 MAX_TEXT = 6000                 # caractères du texte d'un article lus pour son résumé
-MIN_TEXT = 400                  # en dessous, la page ne donne pas l'article (réservé aux abonnés, par exemple) : pas de résumé
+MIN_TEXT = 400                  # en dessous, la page ne donne pas l'article (une vidéo, par exemple) : pas de résumé
+REST = 3                        # secondes, pour lire la suite d'une page dont on a déjà l'en-tête
 
 
 class Picture(NamedTuple):
@@ -192,7 +194,7 @@ def _ask(url: str, accept: str) -> tuple:
 
 
 def fetch(url: str) -> tuple:
-    """(adresse finale, début de la page). S'arrête à la fin de l'en-tête."""
+    """(adresse finale, page, est-elle entière ?)."""
     end = time.monotonic() + TOTAL
     url, connection, response = _ask(url, PAGE)
     try:
@@ -201,47 +203,98 @@ def fetch(url: str) -> tuple:
             # 429 : « trop de demandes ». Ce n'est pas un refus, on pourra réessayer.
             raise Unreadable("réponse %d" % response.status, final=response.status < 500 and response.status != 429,
                              missing=response.status in (404, 410))
-        return url, _text(_head(response, end), kind)
+        page, whole = _body(response, end, REST)
+        return url, _text(page, kind), whole
     except (OSError, http.client.HTTPException, zlib.error, ValueError) as error:
         raise Unreadable(str(error))
     finally:
         connection.close()
 
 
-def _body(response, end: float) -> bytes:
-    """Toute la page, jusqu'à MAX_PAGE."""
+def _body(response, end: float, rest: float = TOTAL) -> tuple:
+    """(la page, jusqu'à MAX_PAGE ; est-elle entière ?). `rest` : secondes accordées à la suite, une fois l'en-tête lu. L'en-tête donne déjà le
+    titre et la photo : si la suite manque, on garde ce qu'on a."""
     gzipped = (response.getheader("Content-Encoding") or "").lower() == "gzip"
     unzip = zlib.decompressobj(31) if gzipped else None
-    page = bytearray()
-    while len(page) < MAX_PAGE and time.monotonic() < end:
-        chunk = response.read1(65536)
-        if not chunk:
-            break
-        page += unzip.decompress(chunk, MAX_PAGE) if unzip else chunk
-    return bytes(page[:MAX_PAGE])
+    page, seen, head = bytearray(), 0, False
+    try:
+        while len(page) < MAX_PAGE:
+            if time.monotonic() >= end:
+                return bytes(page), False
+            chunk = response.read1(65536)
+            if not chunk:
+                break
+            page += unzip.decompress(chunk, MAX_PAGE) if unzip else chunk
+            if not head and page.find(b"</head", seen) > -1:
+                head, end = True, min(end, time.monotonic() + rest)
+            seen = max(0, len(page) - 8)
+    except (OSError, http.client.HTTPException, zlib.error):
+        if not head:
+            raise
+        return bytes(page), False
+    return bytes(page[:MAX_PAGE]), True
 
 
-_PARAGRAPH = re.compile(r"<p\b[^>]*>(.*?)</p>", re.IGNORECASE | re.DOTALL)
-_ARTICLE = re.compile(r"<article\b.*?</article>", re.IGNORECASE | re.DOTALL)
-_NOT_TEXT = re.compile(r"<(script|style|figure|figcaption|aside|nav|form|button)\b.*?</\1>", re.IGNORECASE | re.DOTALL)
+# Une balise jamais fermée s'arrête à la suivante : chaque morceau de la page n'est lu qu'une fois, même si elle est mal écrite.
+_PARAGRAPH = re.compile(r"<p\b[^>]*>(.*?)(?=</p>|<p\b|</article>|</body>|\Z)", re.IGNORECASE | re.DOTALL)
+_ARTICLE = re.compile(r"<article\b.*?(?:</article>|(?=<article\b)|\Z)", re.IGNORECASE | re.DOTALL)
+_FREE = re.compile(r'isAccessibleForFree\\?["\']\s*(?::|content=)\s*\\?["\']?(?:https?://schema\.org/)?(\w+)', re.IGNORECASE)
+_SHEET_TEXT = re.compile(r'"articleBody"\s*:\s*("(?:[^"\\]|\\.)*")')
+_NOT_TEXT = re.compile(r"<(script|style|figure|figcaption|aside|nav|form|button)\b", re.IGNORECASE)
 
 
-def read_text(page: str) -> str:
-    """Le texte de l'article dans cette page : ses paragraphes, sans les menus ni les légendes. Vide s'il n'y en a pas assez pour un résumé."""
-    found = max(_ARTICLE.findall(page), key=len, default=page)
+def _plain(inside: str) -> str:
+    return " ".join(html.unescape(re.sub(r"<[^<>]*>", " ", inside)).split())
+
+
+def _only_text(part: str) -> str:
+    """Ce morceau de page sans ses menus, ses légendes ni son code. Une balise qui n'est jamais fermée n'enlève rien."""
+    kept, at, open_ended = [], 0, set()
+    for tag in _NOT_TEXT.finditer(part):
+        name = tag[1].lower()
+        if tag.start() < at or name in open_ended:
+            continue
+        end = re.compile("</%s>" % name, re.IGNORECASE).search(part, tag.end())
+        if end is None:
+            open_ended.add(name)
+            continue
+        kept.append(part[at:tag.start()])
+        at = end.end()
+    return " ".join(kept + [part[at:]])
+
+
+def _lines(part: str) -> str:
+    """Les paragraphes d'un morceau de page, sans les menus ni les légendes, jusqu'à MAX_TEXT."""
     lines, room = [], MAX_TEXT
-    for inside in _PARAGRAPH.findall(_NOT_TEXT.sub(" ", found)):
-        line = " ".join(html.unescape(re.sub(r"<[^>]*>", " ", inside)).split())
+    for inside in _PARAGRAPH.findall(_only_text(part)):
+        line = _plain(inside)
         if len(line) >= 60 and room > 0:          # une vraie phrase, pas un bouton ni une signature
             lines.append(line[:room])
             room -= len(line)
-    text = "\n".join(lines)
+    return "\n".join(lines)
+
+
+def read_text(page: str) -> str:
+    """Le texte de l'article dans cette page : ses paragraphes, ou celui de sa fiche (« articleBody ») s'il est plus long. Vide si la page se dit réservée aux abonnés (« isAccessibleForFree »), même quand elle en montre le début, ou s'il n'y en a pas assez
+    pour un résumé."""
+    free = {word.lower() for word in _FREE.findall(page)}
+    if free == {"false"}:
+        return ""
+    text, sheets = _lines(max(_ARTICLE.findall(page), key=len, default=page)), _SHEET_TEXT.findall(page)
+    if len(text) < MIN_TEXT:          # chez certains journaux, <article> n'entoure que les autres titres de la page
+        rest = _lines(_ARTICLE.sub(" ", page))
+        text = rest if len(rest) >= 2 * MIN_TEXT else text          # deux fois plus : hors de l'article, il y a aussi des messages de service
+    if len(sheets) == 1:          # plusieurs : un direct, ou une liste d'articles
+        try:
+            text = max(text, _plain(json.loads(sheets[0], strict=False))[:MAX_TEXT], key=len)
+        except ValueError:
+            pass
     return text if len(text) >= MIN_TEXT else ""
 
 
 def article(url: str):
     """Le texte de l'article, lu chez le journal sous notre vrai nom, comme son titre. Vide si le journal ne le donne pas (il refuse, ou
-    la page n'en montre que quelques lignes) ; None si la page ne répond pas maintenant. Rien n'en est gardé ici."""
+    read_text n'y trouve rien) ; None si la page ne répond pas maintenant. Rien n'en est gardé ici."""
     end = time.monotonic() + TOTAL
     try:
         _, connection, response = _ask(url, PAGE)
@@ -251,7 +304,8 @@ def article(url: str):
         kind = response.getheader("Content-Type") or ""
         if response.status != 200 or "html" not in kind.lower():
             return None if response.status >= 500 or response.status == 429 else ""
-        return read_text(_text(_body(response, end), kind))
+        page, whole = _body(response, end)
+        return read_text(_text(page, kind)) or ("" if whole else None)
     except (OSError, http.client.HTTPException, zlib.error, ValueError):
         return None
     finally:
@@ -279,21 +333,6 @@ def picture(url: str) -> Picture:
         raise Unreadable(str(error))
     finally:
         connection.close()
-
-
-def _head(response, end: float) -> bytes:
-    gzipped = (response.getheader("Content-Encoding") or "").lower() == "gzip"
-    unzip = zlib.decompressobj(31) if gzipped else None
-    page = bytearray()
-    while len(page) < MAX_PAGE and time.monotonic() < end:
-        chunk = response.read1(65536)
-        if not chunk:
-            break
-        seen = max(0, len(page) - 8)
-        page += unzip.decompress(chunk, MAX_PAGE) if unzip else chunk
-        if page.find(b"</head", seen) > -1:
-            break
-    return bytes(page[:MAX_PAGE])
 
 
 def _text(page: bytes, kind: str) -> str:
@@ -344,16 +383,17 @@ def _choose(photos: list) -> str:
 
 
 def look(url: str):
-    """{'title', 'image'} ; vides si le journal ne les donne pas. None si la page ne
+    """{'title', 'image', 'tldr'} ; les deux premiers sont vides si le journal ne les donne pas. None si la page ne
     répond pas : on pourra réessayer plus tard. Avec 'missing' si le journal répond
     que la page n'existe pas ; avec 'silent' si la page s'ouvre sans donner de photo :
-    un article tout juste publié peut recevoir la sienne un peu après."""
+    un article tout juste publié peut recevoir la sienne un peu après.
+    'tldr' : son texte se laisse-t-il lire, pour un résumé ? None si on ne le sait pas encore. Le texte, lui, n'est pas gardé."""
     try:
-        url, page = fetch(url)
+        url, page, whole = fetch(url)
     except Unreadable as error:
         if error.missing:
             return {"title": "", "image": "", "missing": True}
-        return {"title": "", "image": ""} if error.final else None
-    title, photos = vignettes.announced(url, page, _public)
+        return {"title": "", "image": "", "tldr": False} if error.final else None
+    title, photos = vignettes.announced(url, page.partition("</head")[0], _public)
     image = _choose(photos)
-    return {"title": title[:MAX_TITLE], "image": image, "silent": not image}
+    return {"title": title[:MAX_TITLE], "image": image, "silent": not image, "tldr": bool(read_text(page)) or (False if whole else None)}

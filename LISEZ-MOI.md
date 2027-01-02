@@ -240,6 +240,10 @@ Les règles appliquées :
   demande à l'IA un résumé court. Il ne paraît que si l'IA est branchée et si la discussion compte plus de
   cinq commentaires (`SUMMARY_MIN`). Seuls le titre et le texte des commentaires partent, sans les pseudonymes. Le
   résumé est gardé tant que le fil ne change pas (`server/posts.py`, `summary`) ;
+- « En bref » sur un article (`server/bref.py`) : le bouton ne paraît que si le journal laisse lire l'article. Le serveur le voit au partage, en lisant
+  le titre : une page qui se dit réservée aux abonnés (`isAccessibleForFree`), un refus, une vidéo seule ou quelques lignes, et il n'y a pas de bouton.
+  Seul oui ou non est gardé (`tldr`), jamais le texte. Pour les articles plus anciens, ou partagés pendant une panne du journal, l'app demande au
+  serveur d'essayer (`POST /api/links/tldr`, douze articles au plus à la fois, trois essais) ;
 - les thèmes d'un article (`server/themes.py`) : la page reliée, la rubrique écrite dans l'adresse du journal, puis l'IA. Après un partage, elle lit le
   titre publié par le journal et la rubrique (`POST /api/links/themes`, vingt titres au plus à la fois) ; avec « En bref » sur un article, elle les donne
   d'après le texte. Ils servent à « Pour vous » et aux « Points chauds » de la presse, jamais à la Une ni aux communautés ;
@@ -536,6 +540,10 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.02.02 (2 janvier 2027) ne montre « En bref » que sur les articles que le journal laisse lire (`server/press.py`, `read_text` ;
+`server/bref.py`, `fill`), à la Une, dans « Pour vous » et dans les communautés. La lecture d'une page reconnaît aussi le texte rangé dans sa fiche ou à côté
+de la balise `<article>`. Dans la base : un champ `tldr`, oui ou non, dans les articles. Ni collection, ni index, ni variable de plus.
 
 La version 2027.02.01 (1er janvier 2027) permet d'ajouter Opidia à l'écran d'accueil (`web/app/installer.json`, et `canInstall` dans `web/app/app.js`). Ouverte
 depuis cette icône, l'app occupe tout l'écran, et la page d'inscription commence par « Se connecter ». Après une heure sans servir, elle se recharge, sauf si un texte

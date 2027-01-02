@@ -166,8 +166,9 @@
     function one(v, name) { return '<button type="button" data-act="push" data-v="' + v + '" aria-pressed="' + (x.my === v) + '" aria-label="' + t(name) + '" title="' + t(x.own ? 'own_push' : name) + '"' + (x.own ? ' disabled' : '') + '>' + ico(name) + '</button>'; }
     return '<span class="push" data-on="' + (x.my || 0) + '" data-id="' + x.id + '">' + one(1, 'up') + one(-1, 'down') + '</span>';
   }
-  /* « En bref » : le résumé de l'article, écrit par l'IA quand on le demande (server/bref.py). Rien n'est demandé avant ce geste. */
-  function briefButton(x) { return AI ? '<button type="button" class="pill tldr" data-act="brief" data-v="' + x.id + '" aria-expanded="false">' + ico('spark') + '<span>' + t('brief') + '</span></button>' : ''; }
+  /* « En bref » : le résumé de l'article, écrit par l'IA quand on le demande (server/bref.py), si le journal laisse lire l'article. Rien n'est demandé
+     à l'IA avant ce geste. */
+  function briefButton(x) { return AI && x.tldr ? '<button type="button" class="pill tldr" data-act="brief" data-v="' + x.id + '" aria-expanded="false">' + ico('spark') + '<span>' + t('brief') + '</span></button>' : ''; }
   /* La même carte que dans l'application (web/app/fil.css), sans ce qu'un groupe ne montre pas : ni nombre entre les flèches, ni commentaires, ni qui a proposé. */
   function card(x) {
     var member = NOW && NOW.member, notes = [day(x.day)].concat(x.own ? t('own') : [], member && NOW.first === x.id ? t('is_first') : []);
