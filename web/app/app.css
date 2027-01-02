@@ -554,10 +554,10 @@ a.hm-h{position:relative;z-index:1;height:28px;overflow:visible;line-height:28px
 .wl-go li{padding-bottom:10px}
 /* En haut d'une page : le lien de retour, puis le titre ou le signet */
 .hd-row{display:flex;align-items:center;gap:2px;min-height:44px;margin:-6px 0 6px} .hd-row .h{margin:0;min-width:0;overflow-wrap:anywhere} .hd-back{display:grid;flex:none;place-items:center;width:44px;height:44px;margin-left:-13px;border-radius:50%} .hd-back .ico{width:22px;height:22px}
-.back-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 10px} .back-row .back{margin:0}
-/* Le signet (« Enregistrer ») : vide, puis plein quand la page est dans « Mes enregistrements ». Avec son mot en haut d'une page, seul sur une carte ou au bout d'une ligne */
+.back-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 10px} .back-row .back{margin:0} .back-row span{display:flex;flex:none;margin-right:-11px}
+/* Le signet (« Enregistrer ») : vide, puis plein quand la page est dans « Mes enregistrements » */
 .keep .ico{width:20px;height:20px} .keep[aria-pressed="true"] .ico{fill:currentColor} .keep[aria-busy="true"]{opacity:.6}
-.keep.pill{position:relative;color:var(--ink)} .keep.pill .ico{width:17px;height:17px} .keep.pill::after{content:"";position:absolute;inset:-6px -2px}
+.back-row .keep{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink)} .back-row .keep .ico{width:21px;height:21px}
 .kp li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--rule)} .kp li[hidden]{display:none} .kp a{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-width:0;min-height:66px;padding:9px 0;text-decoration:none}
 .kp a b,.kp a small{display:block;overflow-wrap:anywhere} .kp a b{display:-webkit-box;overflow:hidden;font-weight:700;line-height:1.25;-webkit-box-orient:vertical;-webkit-line-clamp:2} .kp a small{margin-top:3px;color:var(--muted);font-size:.84rem;line-height:1.35} .kp a small i{color:var(--ink);font-style:normal;font-weight:600;white-space:nowrap} .kp a:hover i{text-decoration:underline} .kp a .kp-ev{color:var(--ink);font-weight:600}
 .kp .keep{display:grid;flex:none;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink)}

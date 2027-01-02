@@ -134,7 +134,7 @@
     kp_f: ['Tout', 'All'], kp_things: ['Sujets', 'Topics'], kp_people: ['Personnalités', 'People'], kp_link: ['Articles', 'Articles'], kp_empty: ['Touchez le signet sur une carte pour la retrouver ici.', 'Tap the bookmark on a card to find it here.'],
     kp_go: ['Découvrir des sujets', 'Explore topics'], kp_none: ['Rien de ce genre dans votre liste.', 'Nothing of this kind in your list.'], kp_rate: ['Noter', 'Rate'], kp_res: ['Voir le résultat', 'See the result'], kp_page: ['Voir la fiche', 'See the page'], kp_read: ["Voir l'article", 'See the article'],
     kp_add: ["Enregistrer l'article", 'Save the article'], kp_rm: ['Retirer de mes enregistrements', 'Remove from my saved items'],
-    deep: ['Approfondir ce sujet', 'Go deeper on this subject'], sh: ["Partager l'article", 'Share the article'], sh_copy: ["Copier le lien de l'article", 'Copy the link of the article'], sh_talk: ['Copier le lien de la discussion', 'Copy the link of the discussion'], cp_done: ['Lien copié', 'Link copied'], cp_hand: ['Copiez ce lien', 'Copy this link'], to_talk: ['Aller aux commentaires', 'Go to the comments'],
+    deep: ['Approfondir ce sujet', 'Go deeper on this subject'], sh: ["Partager l'article", 'Share the article'], sh_copy: ["Copier le lien de l'article", 'Copy the link of the article'], sh_talk: ['Copier le lien de la discussion', 'Copy the link of the discussion'], sh_p: ['Partager cette page', 'Share this page'], sh_pc: ['Copier le lien de cette page', 'Copy the link of this page'], sh_say: ['{0} : votre avis compte.', '{0}: your opinion counts.'], cp_done: ['Lien copié', 'Link copied'], cp_hand: ['Copiez ce lien', 'Copy this link'], to_talk: ['Aller aux commentaires', 'Go to the comments'],
     kp_done: ['Ajouté à vos enregistrements', 'Added to your saved items'], kp_off: ['Retiré de vos enregistrements', 'Removed from your saved items'], kp_see: ['Voir', 'See'], kp_undo: ['Annuler', 'Undo'], e_saved_full: ["Votre liste est pleine. Retirez une page d'abord.", 'Your list is full. Remove a page first.'],
     /* une page de la liste, au singulier */
     'one-film': ['Film', 'Film'], 'one-serie': ['Série', 'Series'], 'one-emission': ['Émission', 'TV show'], 'one-livre': ['Livre', 'Book'], 'one-bd': ['BD', 'Comic'], 'one-jeu_video': ['Jeu vidéo', 'Video game'], 'one-musique': ['Musique', 'Music'], 'one-people': ['Personnalité', 'Person'], 'one-things': ['Sujet', 'Topic'], 'one-link': ['Article', 'Article'],
@@ -797,6 +797,20 @@
   function sendButton(x, line) {
     var name = t(navigator.share ? 'sh' : 'sh_copy');
     return '<button type="button" class="' + (line ? 'sh-m' : 'ib sh') + '" data-act="send-on" data-v="' + esc(x.url) + '" data-t="' + esc(x.original || x.title) + '"' + (line ? '>' + name : ' aria-label="' + name + '" title="' + name + '">' + ico('share')) + '</button>';
+  }
+  /* L'adresse d'une page d'Opidia à envoyer : elle donne à la messagerie le titre, quelques mots et l'image, puis ouvre l'app sur cette page (server/partage.py).
+     Après « # », une messagerie ne lit rien. Le message porte le nom de la page, jamais la note donnée. */
+  function pageLink(id) { return location.origin + '/api/p/' + id + (LANG === 'en' ? '?lang=en' : ''); }
+  function sendPage(id, title) {
+    var name = t(navigator.share ? 'sh_p' : 'sh_pc');
+    return '<button type="button" class="ib" data-act="send-on" data-v="' + pageLink(id) + '" data-t="' + esc(title) + '" data-s="' + esc(t('sh_say', title)) + '" aria-label="' + name + '" title="' + name + '">' + ico('share') + '</button>';
+  }
+  /* Le partage du navigateur envoie l'adresse « canonical » de la page, quand elle en a une : sur un sujet ou un article, la même que celle du bouton. */
+  function canonical(id) {
+    var link = document.querySelector('link[rel="canonical"]');
+    if (!id) { if (link) link.remove(); return; }
+    if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
+    link.href = pageLink(id);
   }
   /* « Lien copié » ne s'affiche que si c'est fait. Sinon, le lien est montré, déjà sélectionné. */
   function copyLink(url) {
@@ -1577,7 +1591,7 @@
     return api('GET', 'topics/' + id).then(function (d) {
       if (FIL_OF !== d.id) { FIL_OF = d.id; FIL = { sex: '', age: '', country: '' }; }
       topic = d; topic.again = false;
-      return (d.closed ? '<a class="back" href="#rank" data-act="back">' + t('back') + '</a>' : backRow('#rank', 'topic', d.id)) + '<div class="cover">' + thumb(d, true) + '<div>' + (d.closed ? '' : '<a class="kind" href="#rank/' + d.group + '">' + t(d.kind) + ' · ' + t(d.group) + '</a>') + '<h1 tabindex="-1" dir="auto">' + esc(d.title) + '</h1><p dir="auto">' + esc(d.desc) + '</p>' + topicRoles(d) + '</div></div>' +
+      return (d.closed ? '<a class="back" href="#rank" data-act="back">' + t('back') + '</a>' : backRow('#rank', 'topic', d)) + '<div class="cover">' + thumb(d, true) + '<div>' + (d.closed ? '' : '<a class="kind" href="#rank/' + d.group + '">' + t(d.kind) + ' · ' + t(d.group) + '</a>') + '<h1 tabindex="-1" dir="auto">' + esc(d.title) + '</h1><p dir="auto">' + esc(d.desc) + '</p>' + topicRoles(d) + '</div></div>' +
         '<div class="sum-box cut" id="t-sum-box"><p class="sum" id="t-sum" dir="auto" lang="' + d.page_lang + '">' + esc(d.extract) + '</p><button type="button" class="lnk sum-more" data-act="sum" aria-expanded="false" aria-controls="t-sum" hidden>' + t('sum_more') + '</button></div>' +
         '<p class="src"><a href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">' + t('on_wiki') + '</a>' +
         (d.image && d.file ? ' · <a href="https://' + d.page_lang + '.wikipedia.org/wiki/File:' + encodeURIComponent(d.file) + '" target="_blank" rel="noopener noreferrer">' + t('photo') + '</a>' : '') + '</p>' +
@@ -1891,9 +1905,9 @@
      Un signet ne se remplit, et ne se vide, que lorsque le serveur a répondu. SAVING : les envois en cours ; un deuxième appui n'en fait pas partir un autre. */
   var SAVED = {}, SAVING = {};
   function savedSet(keys) { SAVED = {}; keys.forEach(function (k) { SAVED[k] = 1; }); }
-  function markButton(kind, id, title, words) {          /* words : avec son mot, en haut d'une page ; sinon le signet seul, sur une carte ou une ligne */
+  function markButton(kind, id, title) {
     var on = !!SAVED[kind + '|' + id];
-    return '<button type="button" class="keep' + (words ? ' pill' : '') + '" data-act="keep" data-k="' + kind + '" data-v="' + id + '" aria-pressed="' + on + '"' + (words ? '' : ' aria-label="' + esc(t('kp_of', title)) + '" title="' + t(on ? 'kp_on' : 'kp') + '"') + '>' + ico('mark') + (words ? '<span>' + t(on ? 'kp_on' : 'kp') + '</span>' : '') + '</button>';
+    return '<button type="button" class="keep" data-act="keep" data-k="' + kind + '" data-v="' + id + '" aria-pressed="' + on + '" aria-label="' + esc(t('kp_of', title)) + '" title="' + t(on ? 'kp_on' : 'kp') + '">' + ico('mark') + '</button>';
   }
   function marks(kind, id) {          /* tous les signets de cette page à l'écran, d'un coup : le bouton reste le même, le doigt et le lecteur d'écran ne le perdent pas */
     var on = !!SAVED[kind + '|' + id];
@@ -1914,7 +1928,8 @@
       else if (route === 'saved') toast(t('kp_done')); else toast(t('kp_done'), t('kp_see'), function () { location.hash = 'saved'; });
     }, function (err) { delete SAVING[key]; marks(kind, id); toast(message(err), t('retry'), function () { keep(kind, id, on, back); }); });
   }
-  function backRow(href, kind, id) { return '<div class="back-row"><a class="back" href="' + href + '" data-act="back">' + t('back') + '</a>' + markButton(kind, id, '', true) + '</div>'; }
+  /* En haut d'une page : le retour, le signet et, pour un sujet, le partage. Un article a déjà le sien, avec ses autres gestes */
+  function backRow(href, kind, x) { return '<div class="back-row"><a class="back" href="' + href + '" data-act="back">' + t('back') + '</a><span>' + markButton(kind, x.id, x.title) + (kind === 'topic' ? sendPage(x.id, x.title) : '') + '</span></div>'; }
   /* Une ligne de la liste : le nom, ce que c'est, et ce qu'on peut y faire. Si l'avis général a changé depuis le jour de l'ajout, elle le dit. */
   function savedRow(x, full) {
     var link = x.type === 'link', what = link ? 'link' : (x.roles || []).filter(function (r) { return STR['one-' + r]; })[0] || x.kind;
@@ -2132,7 +2147,7 @@
     return api('GET', 'links/' + id).then(function (d) {
       talk = { kind: 'link', target: id, section: d.section };
       lookAgain([d]); askBriefs([d]);
-      return backRow('#news', 'link', d.id) + articlePage(d) + threadHead() + '<div id="thread"></div>' + dockForm();
+      return backRow('#news', 'link', d) + articlePage(d) + threadHead() + '<div id="thread"></div>' + dockForm();
     });
   }
 
@@ -2657,6 +2672,7 @@
       main.innerHTML = html;
       if (SLIDE && main.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) main.animate([{ transform: 'translateX(' + 36 * SLIDE + 'px)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'ease-out' });
       SLIDE = 0;
+      canonical(name === 'link' || (name === 'topic' && !topic.closed) ? arg : '');
       if (name === 'topic') { sumFit(); if (!topic.closed) { evoLoad(); topicBody(); } }
       if (name === 'link' || (name === 'blog' && arg)) thread();
       if (name === 'search') find();
@@ -3066,10 +3082,12 @@
     'install-copy': function () { $('pop').close(); copyLink(location.origin + '/app.html'); },
     'send-on': function (el, v) {
       shutMenu(el);
-      if (navigator.share) navigator.share({ title: el.getAttribute('data-t'), url: v }).catch(function (err) { if (!err || err.name !== 'AbortError') copyLink(v); });
+      var what = { title: el.getAttribute('data-t'), url: v }, say = el.getAttribute('data-s');
+      if (say) what.text = say;
+      if (navigator.share) navigator.share(what).catch(function (err) { if (!err || err.name !== 'AbortError') copyLink(v); });
       else copyLink(v);
     },
-    'copy-talk': function (el, v) { shutMenu(el); copyLink(location.origin + location.pathname + '#link/' + v); },
+    'copy-talk': function (el, v) { shutMenu(el); copyLink(pageLink(v)); },
     'deepen': function (el, v) { MYIA.deepen(v); location.hash = 'reco'; },          /* des lectures sur ce sujet, dans MyIA. Un ▲ ou une note n'y entrent pas */
     'to-talk': function () { var h = $('l-count'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
     'kp-f': function (el, v) { S.kept = v; el.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b === el); }); savedShow(); },

@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /api/
+Allow: /api/p/
 
 Sitemap: https://opidia.org/sitemap.xml

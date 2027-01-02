@@ -3,7 +3,10 @@
 Une base vide est créée dans un dossier temporaire, puis effacée. Wikipédia et
 Wikidata sont remplacés par des réponses écrites ici : aucun appel sur internet.
 """
+import base64
 import datetime
+import hashlib
+import html
 import json
 import os
 import re
@@ -2606,6 +2609,61 @@ class Posts(ApiTest):
         kept = self.db.summaries.find_one({"kind": "article"})                  # rangé sous l'adresse de l'article : ni compte, ni lieu
         self.assertEqual(sorted(kept), ["_id", "at", "kind", "text", "themes", "until"])
         self.assertNotIn(link, kept["_id"])
+
+    def shared(self, item, lang=""):
+        """La page que lit une messagerie, sans compte : (statut, en-têtes, son code, ses balises og:)."""
+        from server.app import Request, handle
+        with mock.patch.dict(os.environ, {"OPIDIA_SITE": "https://opidia.org"}):
+            status, headers, data = handle(Request("GET", "/api/p/" + item, lang))
+        text = data.decode("utf-8")
+        return status, dict(headers), text, {k: html.unescape(v) for k, v in re.findall(r'<meta property="og:([a-z_]+)" content="([^"]*)">', text)}
+
+    def test_a_shared_link_says_what_it_is_about(self):
+        """Sans compte, une messagerie lit le titre, quelques mots et l'image, et rien de ce que disent les membres."""
+        ann = self.person()
+        topic = self.db.topics.find_one({"closed": None, "pages.fr.image": {"$regex": "^https://"}, "pages.fr.desc": {"$ne": ""}})
+        qid, page = topic["_id"], topic["pages"]["fr"]
+        ann.ok("PUT", "/api/topics/%s/rating" % qid, {"value": -10})
+        status, headers, text, tags = self.shared(qid)
+        self.assertEqual((status, headers["Content-Type"], headers["X-Robots-Tag"]), (200, "text/html; charset=utf-8", "noindex"))
+        self.assertEqual((tags["title"], tags["description"], tags["image"]), (topic["titles"]["fr"], page["desc"][0].upper() + page["desc"][1:], page["image"]))
+        self.assertNotIn("&#x27;", text)
+        self.assertTrue(tags["url"].endswith("/api/p/" + qid))
+        self.assertIn('<a href="/app.html#topic/%s">' % qid, text)
+        self.assertEqual(text, self.shared(qid)[2])
+        self.db.topics.update_one({"_id": qid}, {"$set": {"stats.dist": [9, 9, 9, 9, 9]}})
+        self.assertEqual(text, self.shared(qid)[2])                                                    # les notes n'y changent rien
+        self.assertEqual(self.shared(qid, "lang=en")[3]["title"], topic["titles"]["en"])
+        self.assertTrue(self.shared(qid, "lang=en")[3]["url"].endswith(qid + "?lang=en"))
+        # une page sans photo, ou fermée : le logo
+        for change in ({"pages.fr.image": ""}, {"pages.fr.image": page["image"], "closed": "foi"}):
+            self.db.topics.update_one({"_id": qid}, {"$set": change})
+            self.assertTrue(self.shared(qid)[3]["image"].endswith("/apple-touch-icon.png"), change)
+        self.db.topics.replace_one({"_id": qid}, topic)
+        # une page inconnue s'ouvre quand même
+        status, _, text, tags = self.shared("Q999999999999")
+        self.assertEqual((status, tags["title"]), (200, "Opidia"))
+        self.assertIn('<a href="/app.html#topic/Q999999999999">', text)
+        for wrong in ("Q1%22", "abc", "Q1/../me", ""):
+            self.assertEqual(self.shared(wrong)[0], 404, wrong)
+
+    def test_a_shared_article_shows_the_paper_and_nobody(self):
+        from server import partage
+        bea = self.person()
+        with mock.patch("server.press.look", lambda url: {"title": 'Le "tram" <b>& la ville</b>', "image": "https://www.lemonde.fr/p.jpg?a=1&b=2"}):
+            ref = bea.ok("POST", "/api/links", {"url": "https://www.lemonde.fr/monde/article/2027/01/02/un-lien-a-envoyer_1_3210.html", "section": "culture"})["id"]
+        status, headers, text, tags = self.shared(ref)
+        self.assertEqual((status, tags["title"], tags["image"]), (200, 'Le "tram" <b>& la ville</b>', "https://www.lemonde.fr/p.jpg?a=1&b=2"))
+        self.assertIn("Le Monde", tags["description"])
+        self.assertNotIn("<b>", text)
+        self.assertNotIn(bea.ok("GET", "/api/me")["account"]["pseudo"], html.unescape(text))
+        self.assertIn('<a href="/app.html#link/%s">' % ref, text)
+        # le seul script de la page est celui que la règle de sécurité autorise
+        script = re.search(r"<script>(.*?)</script>", text)[1]
+        self.assertIn("'sha256-%s'" % base64.b64encode(hashlib.sha256(script.encode()).digest()).decode(), headers["Content-Security-Policy"])
+        self.assertEqual(headers["Content-Security-Policy"], partage.CSP)
+        bea.ok("DELETE", "/api/links/" + ref)                # retiré : son titre ne se lit plus
+        self.assertEqual(self.shared(ref)[3]["title"], "Opidia")
 
     def test_an_article_kept_for_subscribers_has_no_summary(self):
         """Ce que dit la page : réservée aux abonnés, même quand elle en montre le début ; ou gratuite, avec le texte dans sa fiche."""

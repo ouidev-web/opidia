@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote
 
 from pymongo.errors import PyMongoError
 
-from . import accounts, admin, bref, communautes, fabrique, ia, medias, myia, passkey, pile, posts, press, standing, suivis, themes, titres, topics, towns, wiki
+from . import accounts, admin, bref, communautes, fabrique, ia, medias, myia, partage, passkey, pile, posts, press, standing, suivis, themes, titres, topics, towns, wiki
 from .version import CODE, VERSION
 from .countries import COUNTRIES
 from .db import ApiError, database, ensure_indexes
@@ -385,6 +385,10 @@ def link(r, item_id):
     return posts.link(r.db, r.account, item_id, r.lang)
 
 
+def shared_page(r, item):
+    return partage.page(r.db, item, r.lang)
+
+
 def link_photo(r, item_id):
     return posts.read_again(r.db, item_id, r.lang)
 
@@ -574,6 +578,7 @@ ROUTES = [(m, re.compile(p), who, f) for m, p, who, f in (
     ("GET", r"/api/me", 0, me),
     ("GET", r"/api/version", 0, version),
     ("GET", r"/api/pioneers", 0, pioneers),
+    ("GET", r"/api/p/(Q[0-9]{1,12}|[0-9a-f]{24})", 0, shared_page),
     ("POST", r"/api/passkey/(new|in)", 0, passkey_start),
     ("POST", r"/api/account", 0, sign_up),
     ("POST", r"/api/session", 0, log_in),
@@ -725,6 +730,8 @@ def handle(r: Request):
         status, payload = 500, {"error": "server", "message": "Erreur interne du serveur."}
     if isinstance(payload, press.Picture):          # une photo : le navigateur la garde un jour
         return status, [("Content-Type", payload.kind), ("Cache-Control", "private, max-age=86400")] + list(HEADERS[2:]), payload.data
+    if isinstance(payload, partage.Page):          # un lien partagé : une page, pas des données. Les moteurs de recherche ne la gardent pas
+        return status, [("Content-Type", "text/html; charset=utf-8"), ("Content-Security-Policy", partage.CSP), ("X-Robots-Tag", "noindex")] + list(HEADERS[1:]), payload.html.encode("utf-8")
     headers = list(HEADERS)
     if r.cookie:
         headers.append(("Set-Cookie", r.cookie))

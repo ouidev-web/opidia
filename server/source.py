@@ -31,6 +31,7 @@ FILES = (       # dans l'ordre où il vaut mieux les lire
     ("titres.py", "les titres de presse en français et en anglais : ce que l'IA traduit, ce qu'on vérifie, et le titre du journal toujours à portée"),
     ("bref.py", "« En bref » : le résumé d'un article par l'IA, ce qui part chez elle et ce qui est gardé"),
     ("medias.py", "les médias dont on peut partager un article"),
+    ("partage.py", "le lien d'un sujet ou d'un article envoyé dans une messagerie : ce qui s'y lit sans compte"),
     ("communautes.py", "la Une des communautés : ce qui est gardé, et ce qui ne relie pas un compte à un groupe"),
     ("fabrique.py", "la Fabrique : les questions par thème, les propositions, leurs notes, et les réponses de l'équipe"),
     ("myia.py", "MyIA : ce qu'elle lit d'une personne avec son accord, ses réponses, et ce qu'elle garde"),

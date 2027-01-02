@@ -244,6 +244,9 @@ Les règles appliquées :
   le titre : une page qui se dit réservée aux abonnés (`isAccessibleForFree`), un refus, une vidéo seule ou quelques lignes, et il n'y a pas de bouton.
   Seul oui ou non est gardé (`tldr`), jamais le texte. Pour les articles plus anciens, ou partagés pendant une panne du journal, l'app demande au
   serveur d'essayer (`POST /api/links/tldr`, douze articles au plus à la fois, trois essais) ;
+- un lien d'Opidia envoyé ailleurs (`server/partage.py`) : `/api/p/<sujet ou article>` donne à une messagerie le titre, quelques mots et l'image, puis ouvre
+  l'app sur la page. Il se lit sans compte et ne montre ni note, ni résultat, ni qui partage. C'est l'adresse qu'envoie l'icône « Partager » d'un sujet,
+  celle que copie « Copier le lien de la discussion » et, sur ces deux pages, celle du partage du navigateur (`canonical` dans `web/app/app.js`) ;
 - les thèmes d'un article (`server/themes.py`) : la page reliée, la rubrique écrite dans l'adresse du journal, puis l'IA. Après un partage, elle lit le
   titre publié par le journal et la rubrique (`POST /api/links/themes`, vingt titres au plus à la fois) ; avec « En bref » sur un article, elle les donne
   d'après le texte. Ils servent à « Pour vous » et aux « Points chauds » de la presse, jamais à la Une ni aux communautés ;
@@ -411,6 +414,7 @@ requirements.txt`, puis `MONGODB_URI=mongodb://… python3 run.py`.
 | `server/une.py` | La Une : quels articles, et dans quel ordre |
 | `server/themes.py` | De quels thèmes parle un article, et quand l'IA lit les titres |
 | `server/titres.py` | Les titres de presse traduits en français et en anglais |
+| `server/partage.py` | Un lien envoyé dans une messagerie (`/api/p/…`) : le titre, quelques mots et l'image, puis l'app s'ouvre sur la page |
 | `server/communautes.py`, `web/communautes.html`, `web/app/communautes.js` | La Une des communautés : le serveur et sa page. `tools/communautes.py` : les signalements, pour l'équipe |
 | `server/medias.py`, `server/medias.txt` | Les médias dont on peut partager un article, et ce qui distingue un article d'un accueil. La liste est fabriquée par `tools/medias.py` à partir d'un tableau `.xlsx` et de `tools/medias_ajouts.txt` |
 | `server/standing.py` | Le solde, les voix données et reçues, le statut de chaque personne par catégorie. Les nombres des règles sont en haut du fichier |
@@ -540,6 +544,9 @@ votre groupe », le simulateur, la Fabrique, le pilote et « Qui peut voir votre
 ferme elle-même son bandeau après une seconde (`rowRate`, `BAND`), et seule cette ligne change : la liste ne se recharge plus, elle est reclassée à sa prochaine ouverture.
 « Ma note » n'est gardée que par l'écran ouvert, le serveur ne la rend pas. Si l'enregistrement échoue, la ligne dit « Pas enregistré ». Sur un téléphone, aucun champ
 n'est écrit en moins de 16 pixels, et aucun écran ne dépasse en largeur : `tests/test_api.py` le vérifie dans les styles. Le serveur ne change que de numéro.
+
+La version 2027.02.03 (2 janvier 2027) ajoute un lien par sujet et par article (`/api/p/…`, `server/partage.py`) : une messagerie y lit le titre, quelques mots et
+l'image, puis l'app s'ouvre sur la page. En haut d'un sujet, « Enregistrer » et « Partager » sont deux icônes. Rien ne change dans la base.
 
 La version 2027.02.02 (2 janvier 2027) ne montre « En bref » que sur les articles que le journal laisse lire (`server/press.py`, `read_text` ;
 `server/bref.py`, `fill`), à la Une, dans « Pour vous » et dans les communautés. La lecture d'une page reconnaît aussi le texte rangé dans sa fiche ou à côté
